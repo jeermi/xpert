@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert Lycée</title>
+<style>
+:root{--bg:#eef0f6;--ink:#12141f;--muted:#5a5f77;--card:#ffffff;--line:#d6d9e6;--acc:#e8501e;--accink:#ffffff;--chip:#fbe5dc;--chipink:#a52d0e;--danger:#c22b3a;
+--disp:"Archivo Black",system-ui,sans-serif;--txt:"IBM Plex Sans",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10121c;--ink:#eef0f7;--muted:#a3a9c2;--card:#1a1d2b;--line:#2c3148;--chip:#3a2016;--chipink:#ffb59c;--danger:#ff8a8a;color-scheme:dark}}
+body{background:var(--bg)}
+
+*{box-sizing:border-box;margin:0}
+html,body{color:var(--ink);font-family:var(--txt);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+main#app{max-width:640px;margin:0 auto;padding:22px 16px 28px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
+.tete{display:flex;flex-direction:column;gap:8px}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--disp);font-size:clamp(26px,7.5vw,38px);line-height:1.08;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--acc)}
+h2.sec{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.lead{color:var(--muted);font-size:16px;line-height:1.45;max-width:46ch}
+.liste{display:grid;gap:12px}
+.carte{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;text-decoration:none;color:inherit;
+  background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;transition:transform .12s}
+.carte:active{transform:scale(.98)}
+.carte:focus-visible,.btn:focus-visible,.av-btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.carte img{width:64px;height:64px;border-radius:16px;display:block}
+.carte .t{min-width:0}
+.carte .nom{font-family:var(--disp);font-size:19px;line-height:1.15}
+.carte .jeu{font-size:13px;font-weight:700;color:var(--acc);margin-top:2px;letter-spacing:.02em}
+.carte .desc{font-size:14px;line-height:1.35;color:var(--muted);margin-top:4px}
+.carte .prog{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--chipink)}
+.carte .go{font-family:var(--disp);font-size:24px;color:var(--acc)}
+.carte.methode{border:2px solid var(--acc)}
+.carte.methode .ico{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:34px;background:var(--chip)}
+.pied{margin-top:auto;color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:800;font-size:17px;background:var(--acc);color:var(--accink);min-height:52px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.alt{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.danger{background:transparent;border:2px solid var(--danger);color:var(--danger)}
+.roue{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px 6px 6px;font-weight:700;font-size:15px;min-height:48px;max-width:100%}
+.roue>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roue .g{font-size:20px}
+.boite{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.l{font-weight:800;font-size:16px}
+input.prenom{width:100%;font:600 20px var(--txt);padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input.prenom:focus{outline:none;border-color:var(--acc)}
+.anciens{display:flex;flex-wrap:wrap;gap:8px}
+.anciens button{border:1.5px solid var(--acc);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;min-height:40px}
+.avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;max-height:46vh;overflow-y:auto;padding:6px;border-radius:14px;border:1px solid var(--line)}
+.av-btn{border:0;background:transparent;padding:3px;border-radius:50%;display:grid;place-items:center}
+.av-btn .rv-av{width:48px;height:48px}
+.av-btn[aria-checked=true]{box-shadow:0 0 0 3px var(--acc)}
+.apercu{display:flex;align-items:center;gap:14px;min-width:0}
+.apercu b{font-family:var(--disp);font-size:20px;overflow-wrap:anywhere}
+.msg{font-size:14px;color:var(--muted);line-height:1.4}
+.msg:empty{display:none}
+.msg.err{color:var(--danger);font-weight:700}
+.reg{display:grid;grid-template-columns:44px 1fr;gap:10px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.reg img{width:44px;height:44px;border-radius:12px}
+.reg .n{font-weight:800}
+.reg .p{font-size:13.5px;color:var(--muted)}
+.reg .btn{grid-column:1/-1;width:100%;font-size:16px}
+.retour{align-self:flex-start;border:0;background:transparent;color:var(--muted);font-weight:700;padding:10px 0;font-size:15px}
+.voile{position:fixed;inset:0;z-index:9000;background:rgba(8,10,30,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.modal{width:100%;max-width:440px;background:var(--card);color:var(--ink);border-radius:22px;padding:22px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:monte .22s ease-out}
+.modal h3{font-family:var(--disp);font-size:21px;line-height:1.2}
+.modal p{line-height:1.5}
+.modal ul{margin:0;padding-left:20px;line-height:1.5;color:var(--muted)}
+@keyframes monte{from{transform:translateY(30px);opacity:0}}
+.tenir{position:relative;overflow:hidden;border:0;border-radius:16px;min-height:60px;font-weight:800;font-size:17px;background:var(--danger);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tenir i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.3)}
+.tenir.on i{width:100%;transition:width 2s linear}
+.tenir span{position:relative}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9500;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:90vw;text-align:center}
+.apropos p{line-height:1.5;color:var(--muted)}
+/* v2.3 : styles des pages hub (accueil enrichi, entraînement, progression) */
+.retour{text-decoration:none;display:inline-block}
+.msg{font-size:14px;color:var(--muted);line-height:1.45}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.btn.grand{font-size:19px;min-height:60px}
+.btn.petit{min-height:40px;padding:8px 14px;font-size:15px;border-radius:12px}
+.liste{display:grid;gap:10px}
+/* chiffres clés */
+.hz-chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hz-chiffres>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.hz-chiffres b{font-family:var(--disp);font-size:22px}
+.hz-chiffres span{font-size:12.5px;color:var(--muted);line-height:1.25}
+/* série */
+.hz-serie{gap:10px}
+.hz-flamme{display:flex;align-items:baseline;gap:10px}
+.hz-flamme b{font-family:var(--disp);font-size:30px}
+.hz-flamme span{color:var(--muted);font-weight:700}
+.hz-sem{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.hz-sem span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;border:2px solid var(--line);color:var(--muted)}
+.hz-sem span.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.hz-sem span.auj{box-shadow:0 0 0 3px var(--chip)}
+/* accueil : bandeau série + défi + tuiles */
+.hz-bandeau{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;text-decoration:none;color:inherit}
+.hz-bandeau .f{font-family:var(--disp);font-size:20px;white-space:nowrap}
+.hz-bandeau .d{display:flex;gap:4px}
+.hz-bandeau .d i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.hz-bandeau .d i.on{background:var(--acc)}
+.hz-bandeau small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+.hz-defi{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;text-decoration:none;color:var(--accink);background:var(--acc);border-radius:20px;padding:14px 16px}
+.hz-defi .ico{font-size:34px;text-align:center}
+.hz-defi b{font-family:var(--disp);font-size:19px;display:block;line-height:1.15}
+.hz-defi span{font-size:14px;line-height:1.35;display:block;margin-top:3px;opacity:.92}
+.hz-defi .go{font-family:var(--disp);font-size:24px}
+.hz-defi.fait{background:var(--card);color:var(--ink);border:2px solid var(--acc)}
+.hz-tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.hz-tuiles a{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;position:relative;min-height:96px;justify-content:center}
+.hz-tuiles .ico{font-size:26px}
+.hz-tuiles b{font-size:14px;line-height:1.2}
+.hz-tuiles span{font-size:12px;color:var(--muted);line-height:1.2}
+.hz-tuiles .pastille{position:absolute;top:6px;right:6px;background:var(--danger);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 7px}
+.hz-rappel{border:2px dashed var(--acc)}
+.hz-rappel .rg{display:flex;gap:8px;flex-wrap:wrap}
+.heures{display:flex;gap:8px;flex-wrap:wrap}
+.heures button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;min-height:42px}
+.heures button[aria-pressed=true]{border-color:var(--acc);background:var(--chip);color:var(--chipink)}
+.interr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.interr button{width:64px;height:36px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none}
+.interr button::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .15s}
+.interr button[aria-checked=true]{background:var(--acc)}
+.interr button[aria-checked=true]::after{left:32px}
+/* entraînement */
+.hz-haut{display:flex;align-items:center;justify-content:space-between}
+.chrono{font-family:var(--disp);font-size:20px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-variant-numeric:tabular-nums}
+.chrono.presse{background:var(--danger);color:#fff;border-color:var(--danger)}
+.hz-hud{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted);font-weight:700}
+.hz-mat{color:var(--acc)}
+.hz-pas{display:flex;gap:4px}
+.hz-pas i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.hz-pas i.on{background:var(--acc)}
+.hz-pas i.bon{background:#2bb673}
+.hz-pas i.ko{background:var(--danger)}
+.hz-pas i.vu{background:var(--muted)}
+.hz-q{gap:14px}
+.hz-ch{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choix.lg{grid-template-columns:1fr}
+.ch{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:14px 12px;font-weight:700;font-size:17px;min-height:56px;text-align:center;line-height:1.3}
+.choix.lg .ch{text-align:left;font-size:16px}
+.ch.ok{border-color:#2bb673;background:rgba(43,182,115,.15)}
+.ch.ko{border-color:var(--danger);background:rgba(255,90,90,.12)}
+.ch.pris{border-color:var(--acc)}
+.ch[disabled]{cursor:default}
+.ligne-rep{display:flex;align-items:center;gap:10px;font-weight:700}
+.ligne-rep output{flex:1;font-family:var(--disp);font-size:24px;border-bottom:3px solid var(--line);padding:4px 8px;min-height:44px}
+.ligne-rep output.ok{border-color:#2bb673}.ligne-rep output.ko{border-color:var(--danger)}
+.pave{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pave button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:800;font-size:20px}
+.pave .val{grid-column:1/-1;background:var(--acc);color:var(--accink);border:0}
+.hz-indice{background:var(--chip);color:var(--ink);border-radius:12px;padding:10px 12px;line-height:1.45}
+.hz-fb{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;line-height:1.5}
+.hz-fb.ok{background:rgba(43,182,115,.14);border:1.5px solid #2bb673}
+.hz-fb.ko{background:rgba(255,90,90,.10);border:1.5px solid var(--danger)}
+.hz-fb strong{font-size:17px}
+.hz-esp{font-weight:700;color:var(--acc)}
+.hz-fin{align-items:center;text-align:center;gap:12px}
+.hz-fin .rv-recap{text-align:left;width:100%}
+.hz-note{display:flex;align-items:baseline;gap:4px;justify-content:center}
+.hz-note b{font-family:var(--disp);font-size:64px;line-height:1;color:var(--acc)}
+.hz-note span{font-family:var(--disp);font-size:24px;color:var(--muted)}
+.hz-fin h2{font-family:var(--disp);font-size:22px}
+.hz-xp{font-family:var(--disp);font-size:22px;color:var(--acc)}
+.hz-nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+.hz-nav .btn{flex:1;min-width:140px}
+.carte-s{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.carte-s b{font-family:var(--disp);font-size:17px}
+.carte-s span{font-size:13.5px;color:var(--muted)}
+.hz-l{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.hz-l:first-child{border-top:0}
+/* progression */
+.hz-barre{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.hz-barre i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.hz-barre.bon i{background:#2bb673}.hz-barre.moyen i{background:#f2a516}.hz-barre.faible i{background:var(--danger)}
+.hz-faible{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hz-faible:first-of-type{border-top:0}
+.hz-faible b{display:block}
+.hz-faible span{font-size:13px;color:var(--muted)}
+.hz-mat-d{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.hz-mat-d summary{list-style:none;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.hz-mat-d summary::-webkit-details-marker{display:none}
+.hz-mat-d summary img{width:44px;height:44px;border-radius:12px}
+.hz-mat-d summary b{font-family:var(--disp);font-size:17px;display:block}
+.hz-mat-d summary span{font-size:13px;color:var(--muted)}
+.hz-chaps{list-style:none;padding:0 14px 12px;display:flex;flex-direction:column}
+.hz-chaps li{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.hz-c-t{display:flex;gap:10px;align-items:center}
+.hz-v{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800;border:2px solid var(--line);color:var(--muted)}
+.hz-v.ok{background:#2bb673;border-color:#2bb673;color:#fff}
+.hz-c-s{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;font-size:13px;color:var(--muted);padding-left:36px}
+.hz-c-s .hz-barre{margin:0}
+.hz-c-s a{color:var(--acc);font-weight:800;text-decoration:none}
+.hz-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;width:100%}
+.bdg{border-radius:14px;padding:10px 12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:3px;text-align:left}
+.bdg b{font-size:14.5px}
+.bdg span{font-size:12.5px;color:var(--muted);line-height:1.3}
+.bdg em{font-style:normal;font-size:12px;font-weight:800;color:var(--acc)}
+.bdg.on{border:2px solid var(--acc);background:var(--chip)}
+.bdg.on b{color:var(--chipink)}
+.bdg.off{opacity:.7}
+/* contenu des questions (repris des jeux) */
+.math{font-size:clamp(22px,6vw,30px);font-weight:800;text-align:center;padding:14px 8px;background:var(--bg);border-radius:14px;line-height:1.6;overflow-x:auto}
+.math.long{font-size:clamp(17px,4.6vw,21px);font-weight:700;line-height:1.45}
+.math small{display:block;font-size:15px;font-weight:600;color:var(--muted);line-height:1.35;margin-top:6px}
+sup.q{background:var(--acc);color:var(--accink);border-radius:5px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;border-collapse:collapse}
+table.vt td{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child{color:var(--muted);font-weight:600}
+.fig{display:block;margin:0 auto 4px;width:100%;max-width:290px;color:var(--ink)}
+.fig polygon,.fig path{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}
+.fig path.arc{stroke:var(--acc)}
+.fig text{font:700 15px var(--txt);fill:currentColor}
+.fig .qm{fill:var(--acc);font-size:20px}
+.fig .vx text{fill:var(--muted);font-weight:600}
+.scr{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:fit-content;margin:0 auto 6px;text-align:left}
+.scr span{background:#ffab19;color:#12122e;border-radius:8px;padding:4px 11px;font-size:16px;font-weight:700;line-height:1.35}
+.scr span.in{margin-left:24px;background:#4cbfe6}
+.math code,.math pre,.rv-q code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--card);border-radius:6px;padding:1px 5px}
+.math pre{display:block;text-align:left;white-space:pre;padding:10px;margin:6px auto;width:fit-content;max-width:100%;overflow-x:auto}
+.rv-q svg{max-width:220px;display:block}
+.code,pre.code{font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+/* v2.6 : jeux */
+.jx-liste{display:flex;flex-direction:column;gap:10px}
+.jx-carte{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;text-decoration:none;color:inherit}
+.jx-carte .ico{font-size:32px;flex:none;width:44px;text-align:center}.jx-carte div{display:flex;flex-direction:column;gap:2px}.jx-carte b{font-size:17px}
+.jx-carte span{color:var(--muted);font-size:14px;line-height:1.3}.jx-carte small{font-size:12px;color:var(--muted);font-weight:700}
+.jx-haut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.jx-haut .retour{margin:0}
+.jx-score{font-family:var(--disp);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.jx-temps{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:10px}.jx-temps i{display:block;height:100%;width:100%;background:#2bb673;transition:width .1s linear}
+.jx-temps.presse i{background:var(--danger)}
+.jx-fb{margin-top:12px;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.jx-fb p{margin:0;line-height:1.45}
+.jx-fb.ok{background:rgba(43,182,115,.12);border:1.5px solid #2bb673}.jx-fb.moyen{background:rgba(242,165,22,.12);border:1.5px solid #f2a516}.jx-fb.ko{background:rgba(255,90,90,.10);border:1.5px solid var(--danger)}
+.jx-fin{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.jx-total{font-family:var(--disp);font-size:56px;line-height:1}
+.jx-rec{font-weight:800;font-size:18px;margin:6px 0}
+.jx-manches{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}.jx-manches i{font-style:normal;font-size:12px;font-weight:800;min-width:34px;padding:4px 0;border-radius:8px;color:#fff;background:#2bb673}
+.jx-manches i.moyen{background:#f2a516}.jx-manches i.ko{background:var(--danger)}
+.sim.jeu{--lp:var(--card);--lt:var(--ink);--lmu:var(--muted);--ll:var(--line)}.sim.jeu .lab-svg,.sim.jeu .lab-out{border:1px solid var(--line)}
+
+.cls button{min-width:64px;font-size:18px}
+.cl-puce{align-self:flex-start;display:inline-flex;align-items:baseline;gap:2px;border:2px solid var(--acc);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font-family:var(--disp);font-size:20px;min-height:44px}
+.cl-puce sup{font-size:12px}
+.cl-puce span{font-family:var(--txt);font-size:14px;font-weight:700;color:var(--muted);margin-left:8px}
+.lvs{display:flex;flex-wrap:wrap;gap:8px}
+.lvs button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px}
+.lvs button[aria-checked=true]{border-color:var(--acc);background:var(--acc);color:var(--accink)}
+.lvs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lvs button[disabled]{opacity:.35;cursor:not-allowed}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>var MAT=[{"slug": "2nde-maths", "nom": "Maths", "jeu": "{P}, XPert en maths", "desc": "Nombres, équations, vecteurs, fonctions, probabilités, Python…", "cle": "xpert2-joueurs", "cl": "2nde"}, {"slug": "2nde-francais", "nom": "Français", "jeu": "{P}, XPert en français", "desc": "Accords, phrase complexe, figures de style, versification, récit, théâtre…", "cle": "xpert2-fr-joueurs", "cl": "2nde"}, {"slug": "2nde-anglais", "nom": "Anglais", "jeu": "{P}, XPert en anglais", "desc": "Tenses, irregular verbs, modals, passive, false friends, phrasal verbs…", "cle": "xpert2-en-joueurs", "lv": "en", "cl": "2nde"}, {"slug": "2nde-allemand", "nom": "Allemand", "jeu": "{P}, XPert en allemand", "desc": "Cas, place du verbe, prétérit, subordonnées, passif, subjonctif II…", "cle": "xpert2-de-joueurs", "lv": "de", "cl": "2nde"}, {"slug": "2nde-espagnol", "nom": "Espagnol", "jeu": "{P}, XPert en espagnol", "desc": "Passés, subjonctif, impératif, hypothèse, por / para, culture hispanique…", "cle": "xpert2-es-joueurs", "lv": "es", "cl": "2nde"}, {"slug": "2nde-italien", "nom": "Italien", "jeu": "{P}, XPert en italien", "desc": "Passés, pronoms, futur, conditionnel, subjonctif, culture italienne…", "cle": "xpert2-it-joueurs", "lv": "it", "cl": "2nde"}, {"slug": "2nde-histoire-geo", "nom": "Histoire-Géo", "jeu": "{P}, XPert en histoire-géo", "desc": "Méditerranée, Renaissance, Lumières, environnements, mobilités…", "cle": "xpert2-hg-joueurs", "cl": "2nde"}, {"slug": "2nde-emc", "nom": "EMC", "jeu": "{P}, XPert en EMC", "desc": "Libertés, État de droit, laïcité, débat démocratique, citoyenneté, engagement…", "cle": "xpertl-2nde-emc-joueurs", "cl": "2nde"}, {"slug": "2nde-physique-chimie", "nom": "Physique-Chimie", "jeu": "{P}, XPert en physique-chimie", "desc": "Mélanges, solutions, mole, transformations, mouvement, son, lumière…", "cle": "xpert2-pc-joueurs", "cl": "2nde"}, {"slug": "2nde-svt", "nom": "SVT", "jeu": "{P}, XPert en SVT", "desc": "Cellules, métabolisme, biodiversité, sols, procréation, microbiote…", "cle": "xpert2-svt-joueurs", "cl": "2nde"}, {"slug": "2nde-ses", "nom": "SES", "jeu": "{P}, XPert en SES", "desc": "Production, richesse, marché, socialisation, politique, diplôme et emploi…", "cle": "xpert2-ses-joueurs", "cl": "2nde"}, {"slug": "2nde-snt", "nom": "SNT", "jeu": "{P}, XPert en SNT", "desc": "Internet, Web, réseaux sociaux, données, géolocalisation, photo, Python…", "cle": "xpert2-snt-joueurs", "cl": "2nde"}, {"slug": "1re-francais", "nom": "Français", "jeu": "{P}, XPert en français", "desc": "Grammaire, figures de style, poésie, roman, théâtre, littérature d'idées, bac de français…", "cle": "xpertl-1re-francais-joueurs", "cl": "1re"}, {"slug": "1re-anglais", "nom": "Anglais", "jeu": "Anglais en 1re", "desc": "Temps, modaux, passif, discours indirect, conditionnels, axes culturels du programme…", "cle": "xpertl-1re-anglais-joueurs", "lv": "en", "cl": "1re"}, {"slug": "1re-allemand", "nom": "Allemand", "jeu": "Allemand en 1re", "desc": "Cas, subordonnées, passif, subjonctif II, prépositions, axes culturels du programme…", "cle": "xpertl-1re-allemand-joueurs", "lv": "de", "cl": "1re"}, {"slug": "1re-espagnol", "nom": "Espagnol", "jeu": "Espagnol en 1re", "desc": "Subjonctif, concordance des temps, hypothèse, por/para, ser/estar, axes culturels du programme…", "cle": "xpertl-1re-espagnol-joueurs", "lv": "es", "cl": "1re"}, {"slug": "1re-italien", "nom": "Italien", "jeu": "Italien en 1re", "desc": "Subjonctif, conditionnel, hypothèse, pronoms, passés, axes culturels du programme…", "cle": "xpertl-1re-italien-joueurs", "lv": "it", "cl": "1re"}, {"slug": "1re-histoire-geo-emc", "nom": "Histoire-Géo · EMC", "jeu": "{P}, XPert en histoire-géo", "desc": "Révolutions, nationalités, IIIe République, Grande Guerre, métropoles, espaces productifs, Chine…", "cle": "xpertl-1re-histoire-geo-emc-joueurs", "cl": "1re"}, {"slug": "1re-enseignement-scientifique", "nom": "Enseignement scientifique", "jeu": "{P}, XPert en sciences", "desc": "Matière, Soleil, Terre, son et musique, et les maths du tronc commun…", "cle": "xpertl-1re-enseignement-scientifique-joueurs", "cl": "1re"}, {"slug": "1re-ses", "nom": "SES", "jeu": "{P}, XPert en SES", "desc": "Marché, monnaie, financement, socialisation, opinion publique, risques…", "cle": "xpertl-1re-ses-joueurs", "cl": "1re", "spe": "ses"}, {"slug": "1re-hggsp", "nom": "HGGSP", "jeu": "{P}, XPert en HGGSP", "desc": "Démocraties, puissances, frontières, information, religion et politique…", "cle": "xpertl-1re-hggsp-joueurs", "cl": "1re", "spe": "hggsp"}, {"slug": "1re-hlp", "nom": "HLP", "jeu": "{P}, XPert en HLP", "desc": "Les pouvoirs de la parole, les représentations du monde, grands auteurs…", "cle": "xpertl-1re-hlp-joueurs", "cl": "1re", "spe": "hlp"}, {"slug": "1re-nsi", "nom": "NSI", "jeu": "{P}, XPert en NSI", "desc": "Python, types, tableaux, tris, binaire, logique, réseaux, Web, OS…", "cle": "xpertl-1re-nsi-joueurs", "cl": "1re", "spe": "nsi"}, {"slug": "1re-maths", "nom": "Maths", "jeu": "{P}, XPert en maths", "desc": "Second degré, suites, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités…", "cle": "xpertl-1re-maths-joueurs", "cl": "1re", "spe": "maths"}, {"slug": "1re-physique-chimie", "nom": "Physique-chimie", "jeu": "{P}, XPert en physique-chimie", "desc": "Quantité de matière, oxydoréduction, molécules, mouvements, énergie, ondes, lumière…", "cle": "xpertl-1re-physique-chimie-joueurs", "cl": "1re", "spe": "physique-chimie"}, {"slug": "1re-svt", "nom": "SVT", "jeu": "{P}, XPert en SVT", "desc": "ADN et mutations, expression génétique, tectonique, écosystèmes, immunité, cerveau…", "cle": "xpertl-1re-svt-joueurs", "cl": "1re", "spe": "svt"}, {"slug": "1re-si", "nom": "SI", "jeu": "{P}, XPert en SI", "desc": "Systèmes, chaînes de puissance et d'information, mécanique, électricité, programmation…", "cle": "xpertl-1re-si-joueurs", "cl": "1re", "spe": "si"}, {"slug": "1re-llcer-anglais", "nom": "LLCER anglais", "jeu": "{P}, XPert en LLCER anglais", "desc": "Gothique, utopies, fantasy, science-fiction, amour, théâtre, rencontre de l'autre…", "cle": "xpertl-1re-llcer-anglais-joueurs", "cl": "1re", "spe": "llcer-anglais"}, {"slug": "1re-llcer-allemand", "nom": "LLCER allemand", "jeu": "{P}, XPert en LLCER allemand", "desc": "Contes, classicisme, fantastique, poésie, amour, l'étranger, Est et Ouest…", "cle": "xpertl-1re-llcer-allemand-joueurs", "cl": "1re", "spe": "llcer-allemand"}, {"slug": "1re-llcer-espagnol", "nom": "LLCER espagnol", "jeu": "{P}, XPert en LLCER espagnol", "desc": "Don Quichotte, Siècle d'or, réalisme magique, amour, conquête, al-Ándalus, cinéma…", "cle": "xpertl-1re-llcer-espagnol-joueurs", "cl": "1re", "spe": "llcer-espagnol"}, {"slug": "1re-llcer-italien", "nom": "LLCER italien", "jeu": "{P}, XPert en LLCER italien", "desc": "Dante, Pétrarque et Boccace, Arioste, contes, amour, voyages, théâtre, cinéma…", "cle": "xpertl-1re-llcer-italien-joueurs", "cl": "1re", "spe": "llcer-italien"}, {"slug": "1re-amc", "nom": "AMC", "jeu": "{P}, XPert en AMC", "desc": "Sciences, espace, Silicon Valley, IA, médias, réseaux sociaux, stéréotypes, patrimoine…", "cle": "xpertl-1re-amc-joueurs", "cl": "1re", "spe": "amc"}, {"slug": "1re-latin", "nom": "LLCA latin", "jeu": "{P}, XPert en LLCA latin", "desc": "Déclinaisons, conjugaisons, cité, utopie, justice, amour, mythes, histoire de Rome, étymologie…", "cle": "xpertl-1re-latin-joueurs", "cl": "1re", "spe": "latin"}, {"slug": "1re-grec", "nom": "LLCA grec", "jeu": "{P}, XPert en LLCA grec", "desc": "Alphabet, déclinaisons, verbe, Athènes, Sparte, justice, amour, dieux, Homère, mots grecs…", "cle": "xpertl-1re-grec-joueurs", "cl": "1re", "spe": "grec"}, {"slug": "1re-bio-eco", "nom": "Biologie-écologie", "jeu": "{P}, XPert en Biologie-écologie", "desc": "Écosystèmes, biodiversité, cycles, sol, cellule, photosynthèse, génétique, agroécologie, alimentation…", "cle": "xpertl-1re-bio-eco-joueurs", "cl": "1re", "spe": "bio-eco"}, {"slug": "1re-eppcs", "nom": "EPPCS", "jeu": "{P}, XPert en EPPCS", "desc": "Physiologie de l'effort, entraînement, santé, histoire du sport, olympisme, éthique", "cle": "xpertl-1re-eppcs-joueurs", "cl": "1re", "spe": "eppcs"}, {"slug": "1re-arts-plastiques", "nom": "Arts plastiques", "jeu": "{P}, XPert en Arts plastiques", "desc": "Couleur, figuration, abstraction, techniques, sculpture, photo, exposition, design", "cle": "xpertl-1re-arts-plastiques-joueurs", "cl": "1re", "spe": "arts-plastiques"}, {"slug": "1re-cinema", "nom": "Cinéma-audiovisuel", "jeu": "{P}, XPert en Cinéma-audiovisuel", "desc": "Plans, montage, son, lumière, récit, histoire du cinéma, genres, métiers", "cle": "xpertl-1re-cinema-joueurs", "cl": "1re", "spe": "cinema"}, {"slug": "1re-danse", "nom": "Danse", "jeu": "{P}, XPert en Danse", "desc": "Corps, espace, temps, énergie, composition, histoire de la danse, danses urbaines", "cle": "xpertl-1re-danse-joueurs", "cl": "1re", "spe": "danse"}, {"slug": "1re-histoire-des-arts", "nom": "Histoire des arts", "jeu": "{P}, XPert en Histoire des arts", "desc": "Méthode, Préhistoire, Antiquité, roman, gothique, Renaissance, baroque, classicisme, XIXe siècle", "cle": "xpertl-1re-histoire-des-arts-joueurs", "cl": "1re", "spe": "histoire-des-arts"}, {"slug": "1re-musique", "nom": "Musique", "jeu": "{P}, XPert en Musique", "desc": "Langage musical, du Moyen Âge au romantisme, musiques populaires, voix", "cle": "xpertl-1re-musique-joueurs", "cl": "1re", "spe": "musique"}, {"slug": "1re-theatre", "nom": "Théâtre", "jeu": "{P}, XPert en Théâtre", "desc": "Texte, espace, jeu, genres, histoire du théâtre, mise en scène", "cle": "xpertl-1re-theatre-joueurs", "cl": "1re", "spe": "theatre"}, {"slug": "tle-philosophie", "nom": "Philosophie", "jeu": "{P}, XPert en philo", "desc": "Les 17 notions, les repères, les grands auteurs, dissertation et explication de texte…", "cle": "xpertl-tle-philosophie-joueurs", "cl": "tle"}, {"slug": "tle-anglais", "nom": "Anglais", "jeu": "Anglais en Tle", "desc": "Tous les temps, structures complexes, connecteurs, vocabulaire du bac, axes culturels…", "cle": "xpertl-tle-anglais-joueurs", "lv": "en", "cl": "tle"}, {"slug": "tle-allemand", "nom": "Allemand", "jeu": "Allemand en Tle", "desc": "Grammaire avancée, connecteurs, argumenter, vocabulaire du bac, axes culturels…", "cle": "xpertl-tle-allemand-joueurs", "lv": "de", "cl": "tle"}, {"slug": "tle-espagnol", "nom": "Espagnol", "jeu": "Espagnol en Tle", "desc": "Grammaire avancée, connecteurs, argumenter, vocabulaire du bac, axes culturels…", "cle": "xpertl-tle-espagnol-joueurs", "lv": "es", "cl": "tle"}, {"slug": "tle-italien", "nom": "Italien", "jeu": "Italien en Tle", "desc": "Grammaire avancée, connecteurs, argumenter, vocabulaire du bac, axes culturels…", "cle": "xpertl-tle-italien-joueurs", "lv": "it", "cl": "tle"}, {"slug": "tle-histoire-geo-emc", "nom": "Histoire-Géo · EMC", "jeu": "{P}, XPert en histoire-géo", "desc": "Années 1930, Seconde Guerre mondiale, guerre froide, mers et océans, France et Europe…", "cle": "xpertl-tle-histoire-geo-emc-joueurs", "cl": "tle"}, {"slug": "tle-enseignement-scientifique", "nom": "Enseignement scientifique", "jeu": "{P}, XPert en sciences", "desc": "Climat, énergies, histoire du vivant, évolution, IA et sciences…", "cle": "xpertl-tle-enseignement-scientifique-joueurs", "cl": "tle"}, {"slug": "tle-ses", "nom": "SES", "jeu": "{P}, XPert en SES", "desc": "Croissance, commerce international, chômage, crises, mobilité sociale, travail, action publique…", "cle": "xpertl-tle-ses-joueurs", "cl": "tle", "spe": "ses"}, {"slug": "tle-hggsp", "nom": "HGGSP", "jeu": "{P}, XPert en HGGSP", "desc": "Guerre et paix, océans et espace, patrimoine, environnement, connaissance…", "cle": "xpertl-tle-hggsp-joueurs", "cl": "tle", "spe": "hggsp"}, {"slug": "tle-hlp", "nom": "HLP", "jeu": "{P}, XPert en HLP", "desc": "La recherche de soi, l'humanité en question, grands auteurs…", "cle": "xpertl-tle-hlp-joueurs", "cl": "tle", "spe": "hlp"}, {"slug": "tle-nsi", "nom": "NSI", "jeu": "{P}, XPert en NSI", "desc": "Récursivité, POO, structures de données, graphes, SQL, algorithmes…", "cle": "xpertl-tle-nsi-joueurs", "cl": "tle", "spe": "nsi"}, {"slug": "tle-maths", "nom": "Maths", "jeu": "{P}, XPert en maths", "desc": "Suites, limites, continuité, logarithme, intégrales, géométrie dans l'espace, lois de probabilité…", "cle": "xpertl-tle-maths-joueurs", "cl": "tle", "spe": "maths"}, {"slug": "tle-physique-chimie", "nom": "Physique-chimie", "jeu": "{P}, XPert en physique-chimie", "desc": "Acides et bases, cinétique, mécanique de Newton, ondes, thermodynamique, électricité…", "cle": "xpertl-tle-physique-chimie-joueurs", "cl": "tle", "spe": "physique-chimie"}, {"slug": "tle-svt", "nom": "SVT", "jeu": "{P}, XPert en SVT", "desc": "Génétique et évolution, géologie, climat, plantes, réflexe, comportement, stress…", "cle": "xpertl-tle-svt-joueurs", "cl": "tle", "spe": "svt"}, {"slug": "tle-si", "nom": "SI", "jeu": "{P}, XPert en SI", "desc": "Performances, modélisation, asservissement, énergie, transmission de l'information…", "cle": "xpertl-tle-si-joueurs", "cl": "tle", "spe": "si"}, {"slug": "tle-llcer-anglais", "nom": "LLCER anglais", "jeu": "{P}, XPert en LLCER anglais", "desc": "Contestation, essais, construction de soi, aventure, migrations, Amérique, commentaire, traduction…", "cle": "xpertl-tle-llcer-anglais-joueurs", "cl": "tle", "spe": "llcer-anglais"}, {"slug": "tle-llcer-allemand", "nom": "LLCER allemand", "jeu": "{P}, XPert en LLCER allemand", "desc": "Lumières, exil, mémoire, chute du Mur, voyages, Heimat, commentaire, traduction…", "cle": "xpertl-tle-llcer-allemand-joueurs", "cl": "tle", "spe": "llcer-allemand"}, {"slug": "tle-llcer-espagnol", "nom": "LLCER espagnol", "jeu": "{P}, XPert en LLCER espagnol", "desc": "Art engagé, mémoire, voix de femmes, écritures du moi, voyages, Caraïbes, commentaire, traduction…", "cle": "xpertl-tle-llcer-espagnol-joueurs", "cl": "tle", "spe": "llcer-espagnol"}, {"slug": "tle-llcer-italien", "nom": "LLCER italien", "jeu": "{P}, XPert en LLCER italien", "desc": "Machiavel, Risorgimento, Résistance, engagement, Grand Tour, le Sud, émigration, commentaire, traduction…", "cle": "xpertl-tle-llcer-italien-joueurs", "cl": "tle", "spe": "llcer-italien"}, {"slug": "tle-amc", "nom": "AMC", "jeu": "{P}, XPert en AMC", "desc": "Démocratie, droits civiques, éducation, travail, diversité, climat, villes, énergie, numérique…", "cle": "xpertl-tle-amc-joueurs", "cl": "tle", "spe": "amc"}, {"slug": "tle-latin", "nom": "LLCA latin", "jeu": "{P}, XPert en LLCA latin", "desc": "Subjonctif, infinitive, traduction, l'homme et l'animal, Méditerranée, croire, savoir, pouvoir…", "cle": "xpertl-tle-latin-joueurs", "cl": "tle", "spe": "latin"}, {"slug": "tle-grec", "nom": "LLCA grec", "jeu": "{P}, XPert en LLCA grec", "desc": "Aoriste, optatif, traduction, tragédie, comédie, Méditerranée, oracles, philosophes, Jeux…", "cle": "xpertl-tle-grec-joueurs", "cl": "tle", "spe": "grec"}, {"slug": "tle-bio-eco", "nom": "Biologie-écologie", "jeu": "{P}, XPert en Biologie-écologie", "desc": "Populations, évolution, services écosystémiques, climat, conservation, physiologie, biotechnologies…", "cle": "xpertl-tle-bio-eco-joueurs", "cl": "tle", "spe": "bio-eco"}, {"slug": "tle-eppcs", "nom": "EPPCS", "jeu": "{P}, XPert en EPPCS", "desc": "Planifier, tester, biomécanique, mental, inclusion, métiers, institutions, numérique", "cle": "xpertl-tle-eppcs-joueurs", "cl": "tle", "spe": "eppcs"}, {"slug": "tle-arts-plastiques", "nom": "Arts plastiques", "jeu": "{P}, XPert en Arts plastiques", "desc": "Paysage, corps, performance, numérique, art engagé, art urbain, art conceptuel, marché, patrimoine", "cle": "xpertl-tle-arts-plastiques-joueurs", "cl": "tle", "spe": "arts-plastiques"}, {"slug": "tle-cinema", "nom": "Cinéma-audiovisuel", "jeu": "{P}, XPert en Cinéma-audiovisuel", "desc": "Hollywood, néoréalisme, Nouvelle Vague, monde, animation, séries, critique, analyse", "cle": "xpertl-tle-cinema-joueurs", "cl": "tle", "spe": "cinema"}, {"slug": "tle-danse", "nom": "Danse", "jeu": "{P}, XPert en Danse", "desc": "Interprète, improvisation, chorégraphes, butô, danse et société, institutions, patrimoine", "cle": "xpertl-tle-danse-joueurs", "cl": "tle", "spe": "danse"}, {"slug": "tle-histoire-des-arts", "nom": "Histoire des arts", "jeu": "{P}, XPert en Histoire des arts", "desc": "Avant-gardes, architecture moderne, totalitarismes, musique du XXe, pop art, art contemporain mondialisé", "cle": "xpertl-tle-histoire-des-arts-joueurs", "cl": "tle", "spe": "histoire-des-arts"}, {"slug": "tle-musique", "nom": "Musique", "jeu": "{P}, XPert en Musique", "desc": "Analyse, XXe siècle, électro, film, musiques du monde, société", "cle": "xpertl-tle-musique-joueurs", "cl": "tle", "spe": "musique"}, {"slug": "tle-theatre", "nom": "Théâtre", "jeu": "{P}, XPert en Théâtre", "desc": "Metteurs en scène, corps, marionnettes, écritures contemporaines, théâtres du monde", "cle": "xpertl-tle-theatre-joueurs", "cl": "tle", "spe": "theatre"}],UNITE="modules",SOUS="Le programme de ta classe et tes langues vivantes. Chaque matière garde sa propre progression.",NOM="XPert Lycée",VER="1.5",TXT_LV2="Ta LVB (deuxième langue)";var LVL=REV.classe()||'2nde',EXAMEN=LVL==='2nde'?'Contrôle bilan':'Bac blanc';var MATTOUT=MAT;MAT=REV.filtre(MAT);</script>
+<script src="banque.js"></script>
+<script src="hub.js"></script>
+<script>
+(function(){
+'use strict';
+var app=document.getElementById('app'),esc=REV.esc;
+function lire(c){try{return JSON.parse(localStorage.getItem(c))}catch(e){return null}}
+function ecrire(c,d){try{localStorage.setItem(c,JSON.stringify(d))}catch(e){}}
+function joueur(m,P){var d=lire(m.cle);P=P||REV.profil();if(!d||!d.pl||!P)return null;return d.pl[P.nom.toLowerCase()]||null}
+function avance(p){var t=Array.isArray(p.m)?p.m:Array.isArray(p.stars)?p.stars:[];return{f:t.filter(function(x){return x>0}).length,n:t.length}}
+function resume(m){var p=joueur(m);if(!p||!(p.xp>0||avance(p).f))return '';var a=avance(p),b=window.HUB&&HUB.mat(m.slug),n=Math.max(a.n,b?b.mods.length:0);return p.xp+' XP · '+a.f+' '+UNITE+' sur '+n}
+function anciens(){var s={};MATTOUT.forEach(function(m){var d=lire(m.cle);if(d&&d.pl)Object.keys(d.pl).forEach(function(k){var n=d.pl[k]&&d.pl[k].name;if(n)s[k]=String(n).slice(0,16)})});return Object.keys(s).map(function(k){return s[k]})}
+function lvTexte(P){function n(c){for(var i=0;i<REV.LANGUES.length;i++)if(REV.LANGUES[i][0]===c)return REV.LANGUES[i][1];return c}
+  var sp=(P.sp&&P.sp[P.cl])||[],t=REV.spesDe(P.cl||'').length?' · Spécialités : '+(sp.length?sp.map(function(c){for(var i=0;i<REV.SPES.length;i++)if(REV.SPES[i][0]===c)return REV.SPES[i][1];return c}).join(', '):'aucune'):'';
+  return 'LV1 : '+n(P.lv1)+' · LV2 : '+(P.lv2?n(P.lv2):'aucune')+t}
+function toast(t){var e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2600)}
+
+/* --- Profil : premier lancement ou modification --- */
+var F=null;
+function vueProfil(modif){
+  var P=REV.profil();F={nom:P?P.nom:'',av:P?P.av:Math.floor(Math.random()*REV.AV.length),lv1:P?P.lv1:'en',lv2:P?P.lv2:'',cl:P?P.cl:'',sp:JSON.parse(JSON.stringify(P?P.sp:{})),modif:modif};
+  var a=modif?[]:anciens();
+  app.innerHTML=(modif?'<button class="retour" data-a="param">← Paramètres</button>':'')+
+  '<div class="tete"><h1>'+(modif?'Mon <em>profil</em>':'Bienvenue <em>!</em>')+'</h1><p class="lead">'+(modif?'Change ton pseudo, ton avatar, ta classe, tes spécialités ou tes langues. Ta progression te suit dans toutes les matières.':'Choisis ton pseudo, ton avatar, ta classe, tes spécialités et tes langues vivantes. Tu ne le feras qu\'une fois : toutes les matières s\'en souviendront.')+'</p></div>'+
+  '<div class="boite"><label class="l" for="prenom">Ton pseudo</label><input id="prenom" class="prenom" maxlength="16" autocomplete="off" autocapitalize="words" value="'+esc(F.nom)+'">'+
+  (a.length?'<p class="msg">Tu as déjà joué ? Touche ton pseudo pour retrouver ta progression :</p><div class="anciens">'+a.map(function(n){return '<button type="button" data-a="ancien" data-n="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>':'')+
+  '<p class="msg" id="msg"></p></div>'+
+  '<div class="boite"><span class="l" id="av-l">Ton avatar ('+REV.AV.length+' au choix)</span><div class="apercu">'+REV.pastille(F.av,'xl')+'<b id="ap-nom">'+esc(F.nom||'…')+'</b></div>'+
+  '<div class="avs" role="radiogroup" aria-labelledby="av-l">'+REV.AV.map(function(e,i){return '<button type="button" class="av-btn" role="radio" aria-checked="'+(i===F.av)+'" aria-label="'+esc(REV.nomAv(i))+' '+(i%4+1)+'" data-a="av" data-i="'+i+'">'+REV.pastille(i)+'</button>'}).join('')+'</div></div>'+
+  '<div class="boite"><span class="l" id="cl-l">Ta classe</span><div class="lvs cls" role="radiogroup" aria-labelledby="cl-l" id="cl"></div>'+
+  '<p class="msg">Tu verras le programme de ta classe. Chaque classe garde ses propres scores : tu peux en changer à tout moment dans les Paramètres, par exemple à la rentrée.</p></div>'+
+  '<div class="boite" id="sp-boite" hidden><span class="l" id="sp-l">Tes spécialités</span><div class="lvs" role="group" aria-labelledby="sp-l" id="sp"></div>'+
+  '<p class="msg" id="sp-msg"></p></div>'+
+  '<div class="boite"><span class="l" id="lv1-l">Ta LV1 (première langue)</span><div class="lvs" role="radiogroup" aria-labelledby="lv1-l" id="lv1"></div>'+
+  '<span class="l" id="lv2-l">'+TXT_LV2+'</span><div class="lvs" role="radiogroup" aria-labelledby="lv2-l" id="lv2"></div>'+
+  '<p class="msg">Seules tes langues apparaissent dans la liste des matières. Tu peux les changer à tout moment dans les Paramètres.</p></div>'+
+  '<button class="btn" data-a="valider">'+(modif?'Enregistrer':'C\'est parti !')+'</button>'+
+  (modif?'':'<button class="btn alt" data-a="reprendre">📂 J\'ai déjà une sauvegarde : reprendre ma progression</button>');
+  majLv();
+  var inp=document.getElementById('prenom');
+  inp.addEventListener('input',function(){document.getElementById('ap-nom').textContent=inp.value.trim()||'…'});
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')valider()});
+}
+function majLv(){
+  function puce(g,c,t,on,dis){return '<button type="button" role="radio" data-a="'+g+'" data-l="'+c+'" aria-checked="'+on+'"'+(dis?' disabled':'')+'>'+t+'</button>'}
+  document.getElementById('cl').innerHTML=REV.CLASSES.map(function(c){return puce('cl',c[0],REV.puceCl(c[0]),F.cl===c[0])}).join('');
+  var sb=document.getElementById('sp-boite'),ls=REV.spesDe(F.cl||''),mx=REV.SPEMAX[F.cl]||0;
+  if(sb){sb.hidden=!ls.length;if(ls.length){var ch=(F.sp[F.cl]=F.sp[F.cl]||[]);
+    document.getElementById('sp').innerHTML=ls.map(function(s){var on=ch.indexOf(s[0])>=0;return '<button type="button" role="checkbox" data-a="sp" data-l="'+s[0]+'" aria-checked="'+on+'" title="'+esc(REV.SPENOMS[s[0]]||s[1])+'"'+(!on&&ch.length>=mx?' disabled':'')+'>'+esc(s[1])+'</button>'}).join('');
+    document.getElementById('sp-msg').textContent='Coche jusqu\'à '+mx+' spécialités ('+(F.cl==='tle'?'tu en gardes 2 en terminale':'3 en première')+'). Seules celles disponibles dans l\'appli sont proposées ; les autres arriveront plus tard.'}}
+  document.getElementById('lv1').innerHTML=REV.LANGUES.map(function(l){return puce('lv1',l[0],l[2]+' '+l[1],F.lv1===l[0])}).join('');
+  document.getElementById('lv2').innerHTML=puce('lv2','','Aucune',!F.lv2)+REV.LANGUES.map(function(l){return puce('lv2',l[0],l[2]+' '+l[1],F.lv2===l[0],F.lv1===l[0])}).join('');
+}
+function choisirAv(i){F.av=i;app.querySelectorAll('.av-btn').forEach(function(b){b.setAttribute('aria-checked',String(+b.dataset.i===i))});
+  var x=app.querySelector('.apercu .rv-av');x.outerHTML=REV.pastille(i,'xl')}
+function valider(){
+  var n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16),msg=document.getElementById('msg');
+  if(!n){msg.textContent='Écris ton pseudo pour continuer.';msg.className='msg err';document.getElementById('prenom').focus();return}
+  if(!F.cl){msg.textContent='Choisis ta classe pour continuer.';msg.className='msg err';document.getElementById('cl').scrollIntoView({block:'center'});return}
+  var P=REV.profil();
+  if(P&&P.nom.toLowerCase()!==n.toLowerCase()){ // renommage : la progression suit le nouveau pseudo
+    var ok=P.nom.toLowerCase(),nk=n.toLowerCase();
+    MATTOUT.forEach(function(m){var d=lire(m.cle);if(!d||!d.pl||!d.pl[ok])return;
+      if(!d.pl[nk]){d.pl[nk]=d.pl[ok];delete d.pl[ok]}d.pl[nk].name=n;d.cur=nk;ecrire(m.cle,d)});
+  }
+  var avant=MAT.map(function(m){return m.slug}).join();
+  REV.setProfil(n,F.av,F.lv1,F.lv2,F.cl,F.sp);
+  if(REV.filtre(MATTOUT).map(function(m){return m.slug}).join()!==avant){ // langues changées : la page recharge la liste des matières
+    try{sessionStorage.setItem('toast',F.modif?'Profil enregistré.':'')}catch(e){}location.replace(F.modif?'index.html#parametres':'index.html');location.reload();return}
+  if(F.modif){toast('Profil enregistré.');aller('parametres')}else aller('');
+}
+
+/* --- v2.3 : série, défi du jour, erreurs, examen, progression, rappel --- */
+function blocHub(P){
+  var X=XP.etat(),s=XP.serie(),sem=XP.semaine(),fait=XP.defiFait(),d=X.d,er=XP.aRevoir().length,auj=!!X.j[XP.jour()];
+  var eus=HUB.BADGES.filter(function(b){return X.b[b[0]]}).length;
+  var h='<a class="hz-bandeau" href="progression.html" aria-label="Ma série et ma progression"><div><span class="f">🔥 '+s+' jour'+(s>1?'s':'')+'</span><small>'+
+    (s?(auj?'Série entretenue aujourd\'hui, bravo !':'Joue aujourd\'hui pour garder ta série !'):'Réponds à quelques questions pour lancer ta série.')+'</small></div><div class="d" aria-hidden="true">'+
+    sem.map(function(x){return '<i class="'+(x.on?'on':'')+'"></i>'}).join('')+'</div></a>';
+  h+='<a class="hz-defi'+(fait?' fait':'')+'" href="entrainement.html#defi"><div class="ico" aria-hidden="true">'+(fait?'✅':'⚡')+'</div><div><b>Défi du jour</b><span>'+
+    (fait?'Fait : '+d.score+'/10. Un nouveau défi t\'attend demain.':'10 questions de toutes les matières · XP doublés')+'</span></div><div class="go" aria-hidden="true">›</div></a>';
+  h+='<div class="hz-tuiles"><a href="entrainement.html#erreurs">'+(er?'<span class="pastille">'+er+'</span>':'')+'<span class="ico" aria-hidden="true">🔁</span><b>Mes erreurs</b><span>'+(er?er+' à revoir':'à jour')+'</span></a>'+
+    '<a href="entrainement.html#examen"><span class="ico" aria-hidden="true">⏱️</span><b>'+esc(EXAMEN)+'</b><span>noté sur 20</span></a>'+
+    '<a href="progression.html"><span class="ico" aria-hidden="true">📈</span><b>Ma progression</b><span>'+eus+' badge'+(eus>1?'s':'')+'</span></a>'+
+    '<a href="jeux.html"><span class="ico" aria-hidden="true">🎮</span><b>Jeux</b><span>'+(XP.partiesJeux()?'record '+XP.recordJeux():'nouveau !')+'</span></a></div>';
+  if(XP.aNatif()&&!X.r.vu&&(s>=1||d.nb>=1))h+='<div class="boite hz-rappel"><span class="l">Un petit rappel chaque jour ?</span><p class="msg">Une notification à 18 h, seulement si tu n\'as pas encore joué ce jour-là, pour garder ta série. Tu pourras la couper ou changer l\'heure dans les Paramètres.</p><div class="rg"><button class="btn" data-a="rappel-oui">Oui, à 18 h</button><button class="btn alt" data-a="rappel-non">Non merci</button></div></div>';
+  return h;
+}
+function blocRappel(){
+  var r=XP.etat().r;
+  if(!XP.aNatif())return '<div class="boite"><p class="msg">Le rappel quotidien fonctionne dans l\'appli Android.</p></div>';
+  return '<div class="boite"><div class="interr"><div><div class="n l">Rappel quotidien</div><p class="msg">Une notification seulement les jours où tu n\'as pas encore joué.</p></div><button role="switch" aria-checked="'+r.on+'" aria-label="Rappel quotidien" data-a="rappel-bascule"></button></div>'+
+    (r.on?'<div class="heures" role="group" aria-label="Heure du rappel">'+[16,17,18,19,20,21].map(function(h){return '<button data-a="heure" data-h="'+h+'" aria-pressed="'+(r.h===h)+'">'+h+' h</button>'}).join('')+'</div>'+
+      (XP.autorise()?'':'<p class="msg err">Les notifications de '+esc(NOM)+' sont bloquées : autorise-les dans les réglages du téléphone (Applications › '+esc(NOM)+' › Notifications).</p>'):'')+'</div>';
+}
+
+/* --- Accueil --- */
+function vueAccueil(){
+  var P=REV.profil(),nvb=HUB.badges();if(nvb.length)setTimeout(function(){toast('Nouveau badge : '+nvb.map(function(b){return b[1]}).join(', '))},400);
+  app.innerHTML='<div class="haut"><span></span><button class="roue" data-a="param" aria-label="Paramètres">'+REV.pastille(P.av)+'<span>'+esc(P.nom)+'</span><span class="g" aria-hidden="true">⚙</span></button></div>'+
+  '<div class="tete"><h1>Salut '+esc(P.nom)+', on révise <em>quoi</em> ?</h1><p class="lead">'+esc(SOUS)+'</p>'+
+  (P.cl?'<button class="cl-puce" data-a="classe" aria-label="Classe : '+esc(REV.nomClasse(P.cl))+'. Changer de classe">'+REV.puceCl(P.cl)+'<span>'+esc(REV.nomClasse(P.cl))+' · changer</span></button>':'')+'</div>'+
+  (REV.spesDe(P.cl||'').length&&!((P.sp&&P.sp[P.cl])||[]).length?'<div class="boite"><span class="l">Tes spécialités</span><p class="msg">Choisis tes spécialités de '+esc(REV.nomClasse(P.cl).toLowerCase())+' pour les voir dans la liste des matières : '+REV.spesDe(P.cl).map(function(s){return esc(s[1])}).join(', ')+'.</p><button class="btn" data-a="profil">Choisir mes spécialités</button></div>':'')+
+  (P.lvChoisi?'':'<div class="boite"><span class="l">Nouveau : tes langues vivantes</span><p class="msg">Allemand, espagnol et italien arrivent dans l\'appli. Choisis ta LV1 et, si tu veux, ta LV2 : seules tes langues s\'afficheront.</p><button class="btn" data-a="profil">Choisir mes langues</button></div>')+
+  '<h2 class="sec">Les matières</h2><nav class="liste" aria-label="Matières">'+MAT.map(function(m){var r=resume(m);
+    return '<a class="carte" href="'+m.slug+'.html"><img src="icons/'+m.slug+'.png" alt=""><div class="t"><div class="nom">'+esc(m.nom)+'</div><div class="jeu">'+esc(m.jeu.replace('{P}',P.nom))+'</div><div class="desc">'+esc(m.desc)+'</div>'+(r?'<span class="prog">'+esc(r)+'</span>':'')+'</div><div class="go" aria-hidden="true">›</div></a>'}).join('')+'</nav>'+
+  '<h2 class="sec">Chaque jour</h2>'+
+  blocHub(P)+
+  '<h2 class="sec">Méthode</h2>'+
+  '<a class="carte methode" href="methode.html"><div class="ico" aria-hidden="true">🎯</div><div class="t"><div class="nom">Réussir ses contrôles</div><div class="desc">Bien réviser, s\'organiser, le jour J et gérer son stress.</div></div><div class="go" aria-hidden="true">›</div></a>'+
+  '<p class="pied">Pendant une partie, le lien « ← Toutes les matières » en bas de l\'écran ramène ici. La progression est enregistrée automatiquement.</p>';
+}
+
+/* --- Paramètres --- */
+function vueParam(){
+  var P=REV.profil();
+  app.innerHTML='<button class="retour" data-a="accueil">← Accueil</button><div class="tete"><h1><em>Paramètres</em></h1></div>'+
+  '<h2 class="sec">Mon profil</h2><div class="boite"><div class="apercu">'+REV.pastille(P.av,'xl')+'<b>'+esc(P.nom)+'</b></div><p class="msg">'+lvTexte(P)+'</p><button class="btn alt" data-a="profil">Changer de pseudo, d\'avatar, de langues'+(REV.SPES.length?' ou de spécialités':'')+'</button></div>'+
+  '<h2 class="sec" id="ma-classe">Ma classe</h2><div class="boite"><div class="lvs cls" role="radiogroup" aria-label="Ma classe">'+REV.CLASSES.map(function(c){return '<button type="button" role="radio" data-a="cl-param" data-l="'+c[0]+'" aria-checked="'+(P.cl===c[0])+'">'+REV.puceCl(c[0])+'</button>'}).join('')+'</div>'+
+  '<p class="msg">Tu passes en classe supérieure ? Change ici : tes scores de '+esc(REV.nomClasse(P.cl).toLowerCase())+' restent enregistrés et tu les retrouves si tu reviens en arrière.</p></div>'+
+  
+  '<h2 class="sec">Ma progression par matière</h2><div class="boite"><p class="msg">Remettre une matière à zéro efface ton XP, tes '+UNITE+', tes badges, tes records, tes statistiques et tes erreurs à revoir dans cette matière seulement.</p>'+
+  MAT.map(function(m,i){var r=resume(m);return '<div class="reg"><img src="icons/'+m.slug+'.png" alt=""><div><div class="n">'+esc(m.nom)+'</div><div class="p">'+(r?esc(r):'Pas encore commencé')+'</div></div>'+
+    (r?'<button class="btn danger" data-a="raz" data-i="'+i+'">Réinitialiser '+esc(m.nom)+'…</button>':'')+'</div>'}).join('')+'</div>'+
+  '<h2 class="sec" id="sauvegarde">Sauvegarder ma progression</h2><div class="boite"><p class="msg">Enregistre toute ta progression (toutes les classes, toutes les matières et tes spécialités, ton profil, ta série, tes badges, tes erreurs à revoir) dans un fichier. Tu pourras la reprendre plus tard, sur cet ordinateur ou sur un autre, ou dans l\'appli Android (téléphone ou tablette).</p>'+
+  '<button class="btn" data-a="sauver">💾 Sauvegarder dans un fichier</button><button class="btn alt" data-a="reprendre">📂 Reprendre une sauvegarde…</button>'+
+  '<p class="msg">Conseil : enregistre le fichier dans Google Drive ou envoie-le-toi par e-mail, pour ne pas le perdre si tu changes d\'ordinateur.</p></div>'+
+  '<h2 class="sec">À propos</h2><div class="boite apropos"><p><b>'+esc(NOM)+'</b> · version '+VER+'</p><p>Des fiches, des quiz et des ligues pour réviser à ton rythme. Gratuite, sans publicité et sans compte : aucune donnée ne quitte ton ordinateur.</p>'+
+  '<p>Une aide pour réviser, pas un cours : appuie-toi avant tout sur tes cours et sur les conseils de tes professeurs. L\'application est fournie telle quelle ; en cas de doute, c\'est ton cours qui a raison.</p>'+
+  '<p>Une idée, une erreur repérée ? Toutes les suggestions sont les bienvenues : <a href="mailto:jeermi@gmail.com?subject='+encodeURIComponent(NOM+' v'+VER+' : suggestion')+'">écrire au développeur</a>.</p></div>';
+}
+/* --- v1.5 : sauvegarde et reprise de la progression (fichier JSON) --- */
+var SAUV_APP='xpert-lycee';
+function cles(){var L=localStorage,a=[],i;for(i=0;i<L.length;i++)a.push(L.key(i));return a}
+function exporter(){var d={},n=0;cles().forEach(function(k){d[k]=localStorage.getItem(k);n++});
+  return JSON.stringify({app:SAUV_APP,format:1,version:VER,date:new Date().toISOString(),pseudo:(REV.profil()||{}).nom||'',cles:n,data:d})}
+function nomFichier(){var t=new Date(),z=function(x){return (x<10?'0':'')+x};return 'XPert-Lycee-sauvegarde-'+t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+'.json'}
+function sauverFichier(){var txt=exporter();
+  if(window.XPertNatif&&window.XPertNatif.sauvegarder){try{window.XPertNatif.sauvegarder(txt,nomFichier());return}catch(e){}}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nomFichier();document.body.appendChild(a);a.click();a.remove();XPSauve.fin(true)}catch(e){XPSauve.fin(false)}}
+function choisirFichier(){
+  if(window.XPertNatif&&window.XPertNatif.reprendre){try{window.XPertNatif.reprendre();return}catch(e){}}
+  var i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';
+  i.onchange=function(){var f=i.files&&i.files[0];if(!f)return XPSauve.recu(null);var r=new FileReader();r.onload=function(){XPSauve.recu(String(r.result))};r.onerror=function(){XPSauve.recu('')};r.readAsText(f)};i.click()}
+function lireSauvegarde(txt){try{var o=JSON.parse(txt);if(!o||o.app!==SAUV_APP||!o.data||typeof o.data!=='object')return null;
+  var ok=true;Object.keys(o.data).forEach(function(k){if(typeof o.data[k]!=='string')ok=false});return ok&&o.data.profil?o:null}catch(e){return null}}
+function appliquer(o){var garde={};
+  try{cles().forEach(function(k){garde[k]=localStorage.getItem(k)});localStorage.clear();
+    Object.keys(o.data).forEach(function(k){localStorage.setItem(k,o.data[k])})}
+  catch(e){try{localStorage.clear();Object.keys(garde).forEach(function(k){localStorage.setItem(k,garde[k])})}catch(e2){}return false}
+  try{XP.recharger();var r=XP.etat().r;if(XP.aNatif())XP.rappel(r.on,r.h)}catch(e){}
+  return true}
+function confirmerReprise(o){
+  var dt=o.date?new Date(o.date):null,quand=dt&&!isNaN(dt)?dt.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'date inconnue';
+  var deja=REV.profil();
+  var v=document.createElement('div');v.className='voile';v.innerHTML='<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="rep-t"><h3 id="rep-t">Reprendre cette sauvegarde ?</h3>'+
+   '<p>Sauvegarde de <b>'+esc(o.pseudo||'?')+'</b> du '+esc(quand)+(o.version?' (version '+esc(o.version)+')':'')+'.</p>'+
+   (deja?'<p><b>Attention :</b> la progression actuelle de cet ordinateur sera remplacée par celle du fichier.</p>':'')+
+   '<button class="btn" data-a="rep-ok">Reprendre ma progression</button><button class="btn alt" data-a="fermer">Annuler</button></div>';
+  document.body.appendChild(v);
+  v.addEventListener('click',function(e){if(e.target===v||e.target.closest('[data-a=fermer]'))return fermer();
+    if(e.target.closest('[data-a=rep-ok]')){fermer();if(appliquer(o)){try{sessionStorage.setItem('toast','Progression reprise. Bon retour, '+((REV.profil()||{}).nom||'')+' !')}catch(e2){}location.replace('index.html')}else toast('La reprise a échoué : ta progression n\'a pas changé.')}});
+  v.querySelector('[data-a=rep-ok]').focus()}
+window.XPSauve={
+  fin:function(ok){if(ok===true)toast('Sauvegarde enregistrée.');else if(ok===false)toast('La sauvegarde n\'a pas pu être enregistrée.')},
+  recu:function(txt){if(txt===null)return;var o=lireSauvegarde(txt);if(!o){toast('Ce fichier n\'est pas une sauvegarde de XPert Lycée.');return}confirmerReprise(o)}
+};
+
+var T=null;
+function raz(i){
+  var m=MAT[i],P=REV.profil();
+  var v=document.createElement('div');v.className='voile';v.innerHTML='<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="raz-t"><h3 id="raz-t">Réinitialiser '+esc(m.nom)+' ?</h3>'+
+   '<p>Toute la progression de <b>'+esc(P.nom)+'</b> en '+esc(m.nom)+' sera effacée :</p><ul><li>'+esc(resume(m))+'</li><li>badges, ligue et records de la matière</li></ul><p><b>C\'est définitif.</b> Les autres matières ne changent pas.</p>'+
+   '<button class="tenir" id="tenir"><i></i><span>Maintenir 2 secondes pour effacer</span></button><button class="btn alt" data-a="fermer">Annuler, je garde tout</button></div>';
+  document.body.appendChild(v);
+  var b=v.querySelector('#tenir');
+  function go(e){if(e&&e.preventDefault)e.preventDefault();if(T)return;b.classList.add('on');b.querySelector('span').textContent='Continue d\'appuyer…';
+    T=setTimeout(function(){T=null;var d=lire(m.cle);if(d&&d.pl){delete d.pl[P.nom.toLowerCase()];ecrire(m.cle,d)}XP.oublier(m.slug);fermer();toast(m.nom+' : progression remise à zéro.');vueParam()},2000)}
+  function stop(){if(T){clearTimeout(T);T=null}if(b.isConnected){b.classList.remove('on');b.querySelector('span').textContent='Maintenir 2 secondes pour effacer'}}
+  b.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(function(t){b.addEventListener(t,stop)});
+  b.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat)go(e)});b.addEventListener('keyup',stop);
+  b.addEventListener('contextmenu',function(e){e.preventDefault()});
+  v.addEventListener('click',function(e){if(e.target===v||e.target.closest('[data-a=fermer]'))fermer()});
+  v.querySelector('[data-a=fermer]').focus();
+}
+function fermer(){if(T){clearTimeout(T);T=null}var v=document.querySelector('.voile');if(v)v.remove()}
+
+function aller(h){if(location.hash.slice(1)===h)rendu();else location.hash=h}
+function rendu(){
+  fermer();var h=location.hash.slice(1);
+  var P0=REV.profil();
+  if(!P0)vueProfil(false);
+  else if(!P0.cl&&h!=='profil')vueProfil(true);
+  else if(h==='parametres')vueParam();
+  else if(h==='profil')vueProfil(true);
+  else vueAccueil();
+  window.scrollTo(0,0);
+}
+app.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a;
+  if(a==='param')aller('parametres');else if(a==='accueil')aller('');else if(a==='profil')aller('profil');
+  else if(a==='av')choisirAv(+t.dataset.i);
+  else if(a==='cl'){F.cl=t.dataset.l;majLv()}
+  else if(a==='sp'){if(!t.disabled){var l=F.sp[F.cl]=F.sp[F.cl]||[],i=l.indexOf(t.dataset.l);if(i>=0)l.splice(i,1);else l.push(t.dataset.l);majLv()}}
+  else if(a==='classe'){location.hash='parametres';setTimeout(function(){var e=document.getElementById('ma-classe');if(e)e.scrollIntoView({block:'start'})},60)}
+  else if(a==='cl-param'){var Pc=REV.profil();if(Pc.cl!==t.dataset.l){REV.setProfil(Pc.nom,Pc.av,Pc.lv1,Pc.lv2,t.dataset.l);try{sessionStorage.setItem('toast','Bienvenue en '+REV.nomClasse(t.dataset.l).toLowerCase()+' !')}catch(e){}location.replace('index.html')}}
+  else if(a==='lv1'){F.lv1=t.dataset.l;if(F.lv2===F.lv1)F.lv2='';majLv()}
+  else if(a==='lv2'){if(!t.disabled){F.lv2=t.dataset.l;majLv()}}else if(a==='valider')valider();
+  else if(a==='ancien'){var inp=document.getElementById('prenom');inp.value=t.dataset.n;inp.dispatchEvent(new Event('input'))}
+  else if(a==='raz')raz(+t.dataset.i);
+  else if(a==='sauver')sauverFichier();else if(a==='reprendre')choisirFichier();
+  else if(a==='rappel-oui'){XP.rappel(true,18);toast('Rappel activé à 18 h.');vueAccueil()}
+  else if(a==='rappel-non'){XP.etat().r.vu=true;XP.sauver();vueAccueil()}
+  else if(a==='rappel-bascule'){var r=XP.etat().r;XP.rappel(!r.on,r.h);toast(r.on?'Rappel activé à '+r.h+' h.':'Rappel coupé.');vueParam()}
+  else if(a==='heure'){XP.rappel(true,+t.dataset.h);vueParam()}
+});
+window.addEventListener('hashchange',rendu);
+window.addEventListener('pageshow',function(e){if(e.persisted){XP.recharger();rendu()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&XP.aNatif()){XP.recharger();if(!location.hash)vueAccueil()}});
+rendu();
+try{var tt=sessionStorage.getItem('toast');if(tt!==null){sessionStorage.removeItem('toast');if(tt)toast(tt)}}catch(e){}
+})();
+</script>
+<!-- Animation d'accueil « La diagonale » (ajoutée au build) : ~4,5 s, dont 3 s avec le texte affiché ; un appui la passe -->
+<style>
+#accueil{position:fixed;inset:0;z-index:100000;overflow:hidden;pointer-events:auto;font-family:"Unbounded","Archivo Black",system-ui,sans-serif}
+#accueil .p{position:absolute;inset:-30%}
+#accueil .p1{background:#e8501e;clip-path:polygon(0 0,100% 0,0 100%);animation:acc-in1 .6s cubic-bezier(.7,0,.2,1) both,acc-out1 .6s 3.9s cubic-bezier(.7,0,.2,1) forwards}
+#accueil .p2{background:#1e2054;clip-path:polygon(100% 0,100% 100%,0 100%);animation:acc-in2 .6s cubic-bezier(.7,0,.2,1) both,acc-out2 .6s 3.9s cubic-bezier(.7,0,.2,1) forwards}
+#accueil .lv{position:absolute;left:8vw;top:22%;font-weight:900;font-size:min(26vw,170px);line-height:1;color:#fff;animation:acc-tampon .38s .6s cubic-bezier(.2,1.4,.4,1) both,acc-fin .25s 3.75s forwards}
+#accueil .lv sup{font-size:.42em;vertical-align:.95em;color:#fff!important;font-family:inherit;margin:0;padding:0;background:none}
+#accueil div{color:#fff!important}
+#accueil .mat{position:absolute;right:7vw;bottom:24%;max-width:86vw;text-align:right;font-weight:900;font-size:min(14vw,96px);line-height:1;color:#fff;animation:acc-tampon2 .38s .85s cubic-bezier(.2,1.4,.4,1) both,acc-fin .25s 3.75s forwards}
+#accueil .pour{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:#fff;font:600 17px/1.3 system-ui,sans-serif;animation:acc-fondu .35s 1.25s both,acc-fin .25s 3.75s forwards}
+#accueil.passe{animation:acc-fin .25s forwards}
+@keyframes acc-in1{from{transform:translate(-100%,-100%)}}
+@keyframes acc-in2{from{transform:translate(100%,100%)}}
+@keyframes acc-out1{to{transform:translate(-100%,-100%)}}
+@keyframes acc-out2{to{transform:translate(100%,100%)}}
+@keyframes acc-tampon{from{opacity:0;transform:scale(2.2) rotate(-8deg)}}
+@keyframes acc-tampon2{from{opacity:0;transform:scale(2.2) rotate(6deg)}}
+@keyframes acc-fondu{from{opacity:0}}
+@keyframes acc-fin{to{opacity:0}}
+@media (prefers-reduced-motion: reduce){#accueil{display:none}}
+</style>
+<div id="accueil" aria-hidden="true"><div class="p p1"></div><div class="p p2"></div>
+<div class="lv"><sup></sup></div><div class="mat">LYCÉE</div><div class="pour" id="accueil-pour">Révise. Progresse. Monte en ligue.</div></div>
+<script>
+(function(){
+  var a=document.getElementById('accueil');
+  var deja=false;try{deja=sessionStorage.getItem('accueil-vu')==='1';sessionStorage.setItem('accueil-vu','1');}catch(e){}
+  if(deja){a.remove();return;}
+  try{var P=window.REV&&REV.profil();if(P)document.getElementById('accueil-pour').textContent='C\'est parti, '+P.nom+' !';
+    var lv=a.querySelector('.lv');if(P&&P.cl&&!lv.textContent.trim())lv.innerHTML=REV.puceCl(P.cl);}catch(e){}
+  function fin(){if(a.parentNode)a.remove();}
+  a.addEventListener('click',function(){a.classList.add('passe');setTimeout(fin,260);});
+  setTimeout(fin,4600);
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée</h2>
+<div>XPert Lycée</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('0'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

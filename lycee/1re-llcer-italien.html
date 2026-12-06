@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 1re · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Imaginaires`,`Dante, Petrarca e Boccaccio, fiabe, Ariosto, arte, poesia, cinema`,7],[`Pouvoirs et contre-pouvoirs`,`Machiavelli, Risorgimento, Resistenza, impegno, antimafia`,5]];
+const B=[
+{n:`Dante`,s:`La Divina Commedia`,h:`Dante Alighieri (Florence, 1265-1321) écrit la Commedia (dite « Divina » plus tard, par Boccace) en langue vulgaire toscane, ce qui fait de lui le « padre della lingua italiana ». Le voyage imaginaire se déroule en 1300, pendant la semaine sainte : Dante, perdu dans une forêt obscure (« Nel mezzo del cammin di nostra vita / mi ritrovai per una selva oscura »), traverse l'Enfer (Inferno), le Purgatoire (Purgatorio) et le Paradis (Paradiso). Il est guidé par le poète latin Virgile, puis par Béatrice, la femme aimée et idéalisée, et enfin par saint Bernard. L'œuvre compte 100 chants (canti) en tercets (terzine) d'hendécasyllabes à rimes enchaînées (terza rima). L'Enfer a la forme d'un entonnoir de neuf cercles ; la loi du contrappasso fait correspondre la peine à la faute. Rencontres célèbres : Paolo et Francesca (chant V, les amants), le comte Ugolino, Ulysse (chant XXVI). Dante est exilé de Florence en 1302 et meurt à Ravenne. Chaque cantique se termine par le mot « stelle ».`,
+ l:[[`L'opera`,`<ul><li><b>Inferno, Purgatorio, Paradiso</b>.</li><li><b>100 canti</b> en <b>terzine</b> d'endecasillabi.</li><li>Guides : <b>Virgilio</b>, <b>Beatrice</b>, <b>san Bernardo</b>.</li><li>Voyage en <b>1300</b>.</li></ul>`,`Chaque cantique finit par « stelle ».`],
+    [`Temi`,`<ul><li><b>Contrappasso</b> : peine liée à la faute.</li><li>Enfer : <b>9 cerchi</b>.</li><li><b>Paolo e Francesca</b> (canto V).</li><li>Dante, <b>padre della lingua italiana</b> ; exil en 1302.</li></ul>`,`Il meurt à Ravenne en 1321.`,1]],
+ p:[`Citazione`,`<p><i>«Nel mezzo del cammin di nostra vita / mi ritrovai per una selva oscura»</i></p>`,`Incipit de l'Inferno.`],
+ q:[[`Chi ha scritto la Divina Commedia?`,`Dante Alighieri`,[`Francesco Petrarca, l'autore del Canzoniere`,`Boccaccio`,`Ariosto`],`XIVe siècle.`],
+    [`In quali tre parti è divisa la Commedia?`,`Inferno, Purgatorio, Paradiso`,[`Prologo, Romanzo, Epilogo`,`Cielo, Terra, Mare`,`Amore, Morte, Vita`],`Trois cantiques.`],
+    [`Come comincia l'Inferno?`,`«Nel mezzo del cammin di nostra vita»`,[`«Quel ramo del lago di Como»`,`«Sempre caro mi fu quest'ermo colle»`,`«C'era una volta»`],`Incipit.`],
+    [`Chi guida Dante nell'Inferno?`,`Virgilio`,[`Beatrice, la donna amata dal poeta`,`Omero`,`Petrarca`],`Poète latin.`],
+    [`Chi guida Dante in Paradiso?`,`Beatrice`,[`Virgilio, il poeta dell'Eneide`,`Laura`,`Francesca`],`Femme idéalisée.`],
+    [`Quanti canti ha la Divina Commedia?`,`100`,[`33, come gli anni di Cristo`,`50`,`1 000`],`1 + 33 + 33 + 33.`],
+    [`Che cos'è una terzina?`,`una strofa di tre versi`,[`una strofa di quattordici versi`,`un capitolo`,`una nota`],`Terza rima.`],
+    [`In che anno si svolge il viaggio di Dante?`,`nel 1300`,[`nel 1492, l'anno di Colombo`,`nel 1000`,`nel 1861`],`Année du Jubilé.`],
+    [`Che forma ha l'Inferno di Dante?`,`un imbuto con nove cerchi`,[`una montagna con sette piani`,`un'isola`,`un castello`],`Vers le centre de la Terre.`],
+    [`Che cos'è il contrappasso?`,`una pena che corrisponde alla colpa`,[`un passo di danza medievale toscana`,`un premio`,`un errore`],`Loi.`],
+    [`Chi sono Paolo e Francesca?`,`due amanti incontrati nel canto V`,[`due amici che accompagnano Dante in Paradiso`,`due papi`,`due poeti`],`Luxurieux.`],
+    [`Perché Dante è chiamato «padre della lingua italiana»?`,`perché scrisse in volgare toscano`,[`perché inventò l'alfabeto latino`,`perché era re`,`perché aveva molti figli`],`Langue vulgaire.`],
+    [`In quale città nacque Dante?`,`a Firenze`,[`a Roma, la città dei papi`,`a Venezia`,`a Napoli`],`1265.`],
+    [`Dove morì Dante in esilio?`,`a Ravenna`,[`a Firenze, la sua città natale`,`a Parigi`,`a Milano`],`1321.`],
+    [`Chi ha aggiunto l'aggettivo «Divina»?`,`Boccaccio`,[`Dante stesso nel titolo originale`,`Petrarca`,`il Papa`],`Admiration.`],
+    [`Che cos'è un endecasillabo?`,`un verso di undici sillabe`,[`un verso di dieci sillabe come in francese`,`una strofa`,`un poema`],`Vers italien.`],
+    [`Con quale parola finisce ogni cantica?`,`«stelle»`,[`«amore», la parola più importante`,`«Dio»`,`«fine»`],`Symbole.`],
+    [`Quale eroe greco incontra Dante nel canto XXVI?`,`Ulisse`,[`Achille, l'eroe della guerra di Troia`,`Ercole`,`Enea`],`« fatti non foste a viver come bruti ».`],
+    [`Chi guida Dante alla fine del Paradiso?`,`san Bernardo`,[`san Francesco d'Assisi`,`Virgilio`,`Beatrice`],`Prière à la Vierge.`],
+    [`In quale anno fu esiliato Dante?`,`nel 1302`,[`nel 1265, l'anno della sua nascita`,`nel 1400`,`nel 1300`],`Guelfes noirs.`]]},
+{n:`Petrarca e Boccaccio`,s:`Canzoniere, Decameron`,h:`Avec Dante, Pétrarque et Boccace sont les « tre corone » de la littérature italienne du XIVe siècle. Francesco Petrarca (1304-1374), Canzoniere (Rerum vulgarium fragmenta) : 366 poèmes, surtout des sonnets, pour Laura, rencontrée en Avignon en 1327 ; amour inaccessible, introspection, mélancolie ; le pétrarquisme influence toute la poésie européenne (Ronsard, Shakespeare). Le sonnet : 14 vers (deux quatrains, deux tercets). Giovanni Boccaccio (1313-1375), Decameron (vers 1350) : pendant la peste de Florence de 1348, dix jeunes gens (sept femmes, trois hommes) se réfugient à la campagne et racontent chacun une nouvelle par jour pendant dix jours : 100 novelle ; thèmes : la fortune, l'amour, l'intelligence (ingegno) ; personnages comme Chichibio, Federigo degli Alberighi et son faucon, frate Cipolla. La cornice : le récit-cadre.`,
+ l:[[`Petrarca`,`<ul><li><b>Canzoniere</b> : 366 poèmes.</li><li><b>Laura</b> (Avignon, 1327).</li><li><b>Sonetto</b> : 14 vers.</li><li><b>Petrarchismo</b>.</li></ul>`,`Tre corone : Dante, Petrarca, Boccaccio.`],
+    [`Boccaccio`,`<ul><li><b>Decameron</b> (vers 1350).</li><li><b>Peste del 1348</b>.</li><li><b>10 giovani × 10 giorni = 100 novelle</b>.</li><li><b>Cornice</b> : récit-cadre.</li></ul>`,`Decameron : du grec « dix jours ».`,1]],
+ p:[`Citazione`,`<p><i>«Erano i capei d'oro a l'aura sparsi»</i> (Petrarca)</p>`,`Jeu de mots entre l'aura et Laura.`],
+ q:[[`Chi sono le «tre corone»?`,`Dante, Petrarca e Boccaccio`,[`Leonardo, Michelangelo e Raffaello`,`Verdi, Puccini e Rossini`,`tre re`],`XIVe siècle.`],
+    [`Per chi scrive Petrarca il Canzoniere?`,`per Laura`,[`per Beatrice, la donna di Dante`,`per Fiammetta`,`per Lucia`],`Amour idéal.`],
+    [`Dove incontrò Petrarca Laura?`,`ad Avignone`,[`a Firenze, nella chiesa di Santa Croce`,`a Roma`,`a Napoli`],`1327.`],
+    [`Quante poesie contiene il Canzoniere?`,`366`,[`100, come le novelle del Decameron`,`14`,`1 000`],`Une par jour + 1.`],
+    [`Quanti versi ha un sonetto?`,`14`,[`11, come le sillabe di un endecasillabo`,`3`,`20`],`Deux quatrains, deux tercets.`],
+    [`Che cos'è il petrarchismo?`,`l'imitazione del modello poetico di Petrarca`,[`una malattia diffusa nel Trecento`,`un partito`,`una città`],`Influence européenne.`],
+    [`Chi ha scritto il Decameron?`,`Giovanni Boccaccio`,[`Francesco Petrarca, amico di Boccaccio`,`Dante`,`Machiavelli`],`Vers 1350.`],
+    [`Quale evento fa da sfondo al Decameron?`,`la peste del 1348`,[`la scoperta dell'America nel 1492`,`una guerra`,`un terremoto`],`Florence.`],
+    [`Quanti giovani raccontano le novelle?`,`dieci`,[`tre, come le tre corone della letteratura`,`cento`,`due`],`7 femmes, 3 hommes.`],
+    [`Quante novelle contiene il Decameron?`,`100`,[`366, come le poesie del Canzoniere`,`10`,`1 000`],`10 × 10.`],
+    [`Che significa «Decameron»?`,`dieci giorni`,[`dieci uomini coraggiosi`,`cento storie`,`peste`],`Grec.`],
+    [`Che cos'è la cornice nel Decameron?`,`il racconto che inquadra le novelle`,[`la cornice dorata di un quadro`,`l'ultima novella`,`un personaggio`],`Récit-cadre.`],
+    [`Dove si rifugiano i giovani del Decameron?`,`in campagna, fuori Firenze`,[`in un monastero sulle Alpi svizzere`,`a Venezia`,`in mare`],`Fuir la peste.`],
+    [`Che cosa sacrifica Federigo degli Alberighi per la donna amata?`,`il suo falcone`,[`il suo castello in Toscana`,`la sua spada`,`il suo cavallo`],`Générosité.`],
+    [`Quale qualità celebra spesso il Decameron?`,`l'ingegno`,[`la forza fisica in battaglia`,`la ricchezza`,`la pigrizia`],`Intelligence.`],
+    [`In quale lingua scrive Petrarca il Canzoniere?`,`in volgare`,[`in latino, come le sue opere erudite`,`in francese`,`in greco`],`Rerum vulgarium fragmenta.`],
+    [`Che significa «a l'aura» nel verso di Petrarca?`,`al vento, con un gioco di parole su Laura`,[`all'alba di un giorno di primavera`,`all'oro`,`all'aula`],`Jeu de mots.`],
+    [`Quale poeta francese fu influenzato da Petrarca?`,`Ronsard`,[`Victor Hugo nel XIX secolo`,`Molière`,`Zola`],`Pléiade.`],
+    [`Chi è Chichibio?`,`un cuoco astuto del Decameron`,[`un poeta amico di Petrarca`,`un re`,`un santo`],`La gru.`],
+    [`In quale secolo vissero Petrarca e Boccaccio?`,`nel Trecento`,[`nel Cinquecento, nel Rinascimento`,`nell'Ottocento`,`nel Mille`],`XIVe siècle.`]]},
+{n:`Fiabe e fantastico`,s:`Collodi, Calvino, Buzzati`,h:`L'imaginaire italien est riche en fables et récits fantastiques. Carlo Collodi, Le avventure di Pinocchio (1883) : Geppetto taille un pantin dans du bois ; son nez s'allonge quand il ment ; le Grillo parlante, la Fata Turchina, le Gatto e la Volpe, le Paese dei Balocchi où les enfants deviennent des ânes, le ventre du Pescecane. Italo Calvino (1923-1985) : Fiabe italiane (1956), recueil de contes populaires ; la trilogie I nostri antenati : Il visconte dimezzato (1952, un vicomte coupé en deux par un boulet, une moitié bonne et une méchante), Il barone rampante (1957, Cosimo monte dans les arbres à douze ans et n'en redescend jamais), Il cavaliere inesistente (1959, une armure vide) ; Le città invisibili (1972) : Marco Polo décrit à Kublai Khan des villes imaginaires ; Se una notte d'inverno un viaggiatore (1979). Dino Buzzati, Il deserto dei Tartari (1940) : le lieutenant Giovanni Drogo attend toute sa vie, au fort Bastiani, une invasion qui ne vient pas. Gianni Rodari, Favole al telefono (1962), Grammatica della fantasia.`,
+ l:[[`Collodi e Rodari`,`<ul><li><b>Pinocchio</b> (1883) : Geppetto, il Grillo parlante, la Fata Turchina.</li><li>Il Gatto e la Volpe, il Paese dei Balocchi.</li><li><b>Rodari</b>, <i>Favole al telefono</i>.</li></ul>`,`Le nez de Pinocchio s'allonge quand il ment.`],
+    [`Calvino e Buzzati`,`<ul><li><b>Calvino</b> : <i>Il barone rampante</i>, <i>Il visconte dimezzato</i>, <i>Le città invisibili</i>.</li><li><b>Buzzati</b>, <i>Il deserto dei Tartari</i> (1940).</li></ul>`,`Fiabe italiane : 200 contes.`,1]],
+ p:[`Citazione`,`<p><i>«C'era una volta… — Un re! — diranno subito i miei piccoli lettori. No, ragazzi, avete sbagliato. C'era una volta un pezzo di legno.»</i></p>`,`Incipit de Pinocchio.`],
+ q:[[`Chi ha scritto Le avventure di Pinocchio?`,`Carlo Collodi`,[`Gianni Rodari, autore di Favole al telefono`,`Calvino`,`Buzzati`],`1883.`],
+    [`Chi costruisce Pinocchio?`,`Geppetto`,[`la Fata Turchina con la sua magia`,`il Grillo`,`Mangiafuoco`],`Menuisier.`],
+    [`Che cosa succede al naso di Pinocchio quando mente?`,`si allunga`,[`diventa rosso come un pomodoro`,`sparisce`,`si accorcia`],`Mensonge.`],
+    [`Come comincia Pinocchio?`,`«C'era una volta un pezzo di legno»`,[`«C'era una volta un re molto potente»`,`«Nel mezzo del cammin»`,`«Era una notte buia»`],`Incipit.`],
+    [`Chi dà buoni consigli a Pinocchio?`,`il Grillo parlante`,[`il Gatto e la Volpe, due imbroglioni`,`Lucignolo`,`Mangiafuoco`],`Conscience.`],
+    [`Che cosa succede nel Paese dei Balocchi?`,`i ragazzi diventano asini`,[`i ragazzi diventano re e principi`,`piove sempre`,`non si gioca mai`],`Punition.`],
+    [`Chi sono il Gatto e la Volpe?`,`due truffatori`,[`due amici fedeli che aiutano Pinocchio`,`due genitori`,`due fate`],`Escrocs.`],
+    [`Che cosa ha raccolto Calvino nel 1956?`,`le Fiabe italiane`,[`le poesie d'amore di Petrarca`,`ricette`,`canzoni`],`Contes populaires.`],
+    [`Che cosa fa Cosimo nel Barone rampante?`,`sale sugli alberi e non scende più`,[`diventa capitano di una nave pirata`,`si sposa`,`va in America`],`1957.`],
+    [`Che cosa succede al visconte dimezzato?`,`è diviso in due metà, una buona e una cattiva`,[`perde la memoria dopo una battaglia`,`diventa re`,`vola`],`1952.`],
+    [`Chi è il cavaliere inesistente?`,`un'armatura vuota`,[`un cavaliere senza cavallo e senza spada`,`un fantasma`,`un re`],`Agilulfo.`],
+    [`Chi racconta Le città invisibili a Kublai Khan?`,`Marco Polo`,[`Cristoforo Colombo, navigatore genovese`,`Dante`,`Calvino`],`1972.`],
+    [`Chi ha scritto Il deserto dei Tartari?`,`Dino Buzzati`,[`Italo Calvino, autore delle Città invisibili`,`Moravia`,`Pavese`],`1940.`],
+    [`Che cosa aspetta Giovanni Drogo per tutta la vita?`,`l'arrivo dei nemici dal deserto`,[`una lettera d'amore della sua fidanzata`,`una promozione`,`la pioggia`],`Fort Bastiani.`],
+    [`Come si chiama la fortezza di Drogo?`,`la Fortezza Bastiani`,[`il Castel Sant'Angelo a Roma`,`Forte Apache`,`Rocca`],`Il deserto dei Tartari.`],
+    [`Chi ha scritto Favole al telefono?`,`Gianni Rodari`,[`Carlo Collodi, autore di Pinocchio`,`Calvino`,`Buzzati`],`1962.`],
+    [`Chi è la Fata Turchina?`,`una fata che protegge Pinocchio`,[`una strega che vuole mangiare Pinocchio`,`la mamma di Geppetto`,`una pesca`],`Fée aux cheveux bleus.`],
+    [`Dove ritrova Pinocchio Geppetto?`,`nella pancia del Pescecane`,[`in un circo vicino a Firenze`,`in prigione`,`a scuola`],`Requin.`],
+    [`Che cos'è una fiaba?`,`un racconto meraviglioso popolare`,[`un articolo di giornale sulla politica`,`un saggio`,`una poesia d'amore`],`Conte.`],
+    [`Quale romanzo di Calvino si rivolge direttamente al lettore?`,`Se una notte d'inverno un viaggiatore`,[`Il visconte dimezzato`,`Il barone rampante`,`Marcovaldo`],`1979.`]]},
+{n:`Ariosto e la cavalleria`,s:`Orlando furioso, utopie`,h:`La Renaissance italienne réinvente l'épopée chevaleresque. Ludovico Ariosto (Ferrare), Orlando furioso (1516, version définitive 1532) : poème en octaves (ottave) ; le paladin Orlando (Roland) devient fou d'amour pour la princesse Angelica, qui épouse le soldat Medoro ; son ami Astolfo vole sur l'hippogriffe jusqu'à la Lune, où se trouvent toutes les choses perdues sur Terre, et en rapporte le bon sens (« il senno ») d'Orlando dans une fiole. Ironie, fantaisie, entrelacement des intrigues. Avant lui, Matteo Maria Boiardo, Orlando innamorato. Torquato Tasso, Gerusalemme liberata (1581) : la première croisade, les amours de Tancredi et Clorinda. Les utopies : Tommaso Campanella, La città del Sole (1602), cité idéale gouvernée par la sagesse. Vocabulaire : il cavaliere, il paladino, la dama, l'impresa, l'incantesimo, la follia, l'ottava (strophe de huit hendécasyllabes ABABABCC).`,
+ l:[[`Ariosto`,`<ul><li><b>Orlando furioso</b> (1516-1532).</li><li><b>Angelica</b> et <b>Medoro</b>.</li><li><b>Astolfo</b> sur la Lune, l'<b>ippogrifo</b>.</li><li><b>Ottava</b> : ABABABCC.</li></ul>`,`Furioso : fou furieux.`],
+    [`Altri`,`<ul><li><b>Boiardo</b>, <i>Orlando innamorato</i>.</li><li><b>Tasso</b>, <i>Gerusalemme liberata</i> (1581).</li><li><b>Campanella</b>, <i>La città del Sole</i> (1602).</li></ul>`,`Tancredi tue Clorinda sans la reconnaître.`,1]],
+ p:[`Citazione`,`<p><i>«Le donne, i cavallier, l'arme, gli amori, / le cortesie, l'audaci imprese io canto»</i></p>`,`Incipit de l'Orlando furioso.`],
+ q:[[`Chi ha scritto l'Orlando furioso?`,`Ludovico Ariosto`,[`Torquato Tasso, autore della Gerusalemme`,`Boiardo`,`Dante`],`Ferrare.`],
+    [`Perché Orlando diventa pazzo?`,`per amore di Angelica`,[`per aver perso una battaglia contro i Mori`,`per la fame`,`per il vino`],`Folie amoureuse.`],
+    [`Chi sposa Angelica?`,`Medoro, un semplice soldato`,[`Orlando, il paladino di Carlo Magno`,`Astolfo`,`Ruggiero`],`Jalousie.`],
+    [`Dove va Astolfo per recuperare il senno di Orlando?`,`sulla Luna`,[`in fondo al mare Mediterraneo`,`all'Inferno`,`in Africa`],`Choses perdues.`],
+    [`Su quale animale vola Astolfo?`,`sull'ippogrifo`,[`su un drago con tre teste`,`su un'aquila`,`su un cavallo bianco`],`Cheval ailé.`],
+    [`Dove si trova il senno di Orlando?`,`in un'ampolla`,[`in un libro di magia nera`,`in una spada`,`in un cuore`],`Fiole.`],
+    [`Come comincia l'Orlando furioso?`,`«Le donne, i cavallier, l'arme, gli amori»`,[`«Nel mezzo del cammin di nostra vita»`,`«Cantami, o diva»`,`«C'era una volta»`],`Incipit.`],
+    [`Che cos'è un'ottava?`,`una strofa di otto endecasillabi`,[`una strofa di tre versi come in Dante`,`una nota musicale`,`un giorno`],`ABABABCC.`],
+    [`Chi scrisse l'Orlando innamorato?`,`Matteo Maria Boiardo`,[`Ludovico Ariosto, suo continuatore`,`Tasso`,`Pulci`],`Avant Ariosto.`],
+    [`Chi ha scritto la Gerusalemme liberata?`,`Torquato Tasso`,[`Ludovico Ariosto, autore dell'Orlando`,`Petrarca`,`Dante`],`1581.`],
+    [`Di quale evento parla la Gerusalemme liberata?`,`della prima crociata`,[`della scoperta dell'America`,`della peste`,`di un viaggio sulla Luna`],`1099.`],
+    [`Chi uccide Clorinda senza riconoscerla?`,`Tancredi`,[`Orlando, accecato dalla follia`,`Rinaldo`,`Goffredo`],`Tragique.`],
+    [`Chi ha scritto La città del Sole?`,`Tommaso Campanella`,[`Niccolò Machiavelli, autore del Principe`,`Tasso`,`Bruno`],`1602.`],
+    [`Che cos'è La città del Sole?`,`un'utopia di città ideale`,[`un romanzo d'avventura nel deserto`,`una poesia`,`una città vera`],`Utopie.`],
+    [`Che cos'è un paladino?`,`un cavaliere della corte di Carlo Magno`,[`un piccolo palazzo di campagna`,`un giullare`,`un re`],`Paladin.`],
+    [`Che cosa si trova sulla Luna secondo Ariosto?`,`tutte le cose perdute sulla Terra`,[`le stelle cadute dal cielo d'estate`,`un re`,`niente`],`Ironie.`],
+    [`Qual è il tono dell'Orlando furioso?`,`ironico e fantasioso`,[`tragico e sempre molto serio`,`religioso`,`scientifico`],`Fantaisie.`],
+    [`Che cos'è un incantesimo?`,`una magia`,[`un canto in chiesa la domenica`,`un incontro`,`un errore`],`Sortilège.`],
+    [`In quale città lavorò Ariosto?`,`a Ferrara`,[`a Firenze, presso i Medici`,`a Napoli`,`a Venezia`],`Cour d'Este.`],
+    [`Che significa «furioso»?`,`pazzo di rabbia`,[`molto veloce nella corsa`,`molto felice`,`stanco`],`Fou furieux.`]]},
+{n:`Arte e immaginazione`,s:`Rinascimento, Futurismo, De Chirico`,h:`L'Italie a façonné l'imaginaire visuel européen. La Renaissance (Rinascimento, XVe-XVIe siècle) naît à Florence sous les Médicis. Sandro Botticelli, La nascita di Venere (vers 1485, Offices de Florence). Leonardo da Vinci (1452-1519) : la Gioconda (au Louvre), l'Ultima Cena (Milan), l'Uomo vitruviano, des machines volantes imaginées dans ses carnets. Michelangelo Buonarroti : le David (1504, Florence), la voûte de la chapelle Sixtine (1508-1512, la Création d'Adam). Raffaello : la Scuola di Atene. Au XXe siècle, le Futurisme : Filippo Tommaso Marinetti publie le Manifesto del Futurismo (1909, dans Le Figaro) : vitesse, machines, modernité ; Umberto Boccioni. Giorgio de Chirico et la peinture métaphysique : places vides, arcades, mannequins, ombres longues. Vocabulaire : il quadro, l'affresco, la prospettiva, la scultura, in primo piano, sullo sfondo, a sinistra, a destra, al centro.`,
+ l:[[`Rinascimento`,`<ul><li><b>Botticelli</b>, <i>La nascita di Venere</i>.</li><li><b>Leonardo</b> : <i>Gioconda</i>, <i>Ultima Cena</i>.</li><li><b>Michelangelo</b> : <i>David</i>, <b>Cappella Sistina</b>.</li><li><b>Raffaello</b>, <i>La scuola di Atene</i>.</li></ul>`,`Prospettiva : invention de la Renaissance.`],
+    [`Novecento`,`<ul><li><b>Marinetti</b>, <i>Manifesto del Futurismo</i> (1909).</li><li><b>Boccioni</b>.</li><li><b>De Chirico</b> : pittura metafisica.</li><li><i>in primo piano, sullo sfondo</i>.</li></ul>`,`Futurisme : culte de la vitesse.`,1]],
+ p:[`Esempio`,`<p><i>Al centro del quadro, Venere esce dal mare su una conchiglia.</i></p>`,`Botticelli.`],
+ q:[[`Chi ha dipinto La nascita di Venere?`,`Sandro Botticelli`,[`Leonardo da Vinci, autore della Gioconda`,`Giotto`,`Caravaggio`],`Vers 1485.`],
+    [`Su che cosa arriva Venere nel quadro di Botticelli?`,`su una conchiglia`,[`su un carro tirato da cavalli bianchi`,`su una barca`,`su una nuvola`],`Coquille.`],
+    [`Dove si trova oggi la Gioconda?`,`al Louvre di Parigi`,[`agli Uffizi di Firenze, in Toscana`,`a Roma`,`a Milano`],`Musée.`],
+    [`Chi ha dipinto l'Ultima Cena?`,`Leonardo da Vinci`,[`Michelangelo nella Cappella Sistina`,`Raffaello`,`Tiziano`],`Milan.`],
+    [`Che cos'è l'Uomo vitruviano?`,`un disegno di Leonardo sulle proporzioni del corpo`,[`una statua di Michelangelo a Firenze`,`un quadro di guerra`,`un libro`],`Proportions.`],
+    [`Chi ha scolpito il David?`,`Michelangelo`,[`Leonardo da Vinci, che dipingeva`,`Botticelli`,`Bernini`],`1504.`],
+    [`Chi ha affrescato la volta della Cappella Sistina?`,`Michelangelo`,[`Raffaello, che dipinse la Scuola di Atene`,`Giotto`,`Leonardo`],`1508-1512.`],
+    [`Quale scena famosa è sulla volta della Sistina?`,`la Creazione di Adamo`,[`la nascita di Venere dal mare`,`l'Ultima Cena`,`la Gioconda`],`Doigts.`],
+    [`Chi ha dipinto La scuola di Atene?`,`Raffaello`,[`Michelangelo nella stessa epoca`,`Caravaggio`,`Botticelli`],`Vatican.`],
+    [`In quale città nasce il Rinascimento?`,`a Firenze`,[`a Venezia, città dei dogi`,`a Napoli`,`a Torino`],`Médicis.`],
+    [`Quale famiglia protesse gli artisti a Firenze?`,`i Medici`,[`i Borgia, famiglia di papi`,`gli Sforza`,`i Savoia`],`Mécènes.`],
+    [`Chi scrisse il Manifesto del Futurismo?`,`Filippo Tommaso Marinetti`,[`Gabriele D'Annunzio, il poeta soldato`,`Boccioni`,`De Chirico`],`1909.`],
+    [`Che cosa celebra il Futurismo?`,`la velocità, le macchine e la modernità`,[`la natura tranquilla e il passato antico`,`la religione`,`il silenzio`],`Avant-garde.`],
+    [`In quale giornale fu pubblicato il Manifesto del Futurismo?`,`Le Figaro`,[`il Corriere della Sera di Milano`,`La Repubblica`,`The Times`],`Paris, 1909.`],
+    [`Che cosa caratterizza la pittura metafisica di De Chirico?`,`piazze vuote, ombre lunghe e manichini`,[`colori vivaci e folle in festa`,`paesaggi di montagna`,`ritratti di re`],`Mystère.`],
+    [`Che cos'è un affresco?`,`una pittura su un muro di intonaco fresco`,[`un quadro su tela da cavalletto`,`una scultura`,`un disegno a matita`],`Fresque.`],
+    [`Che significa «in primo piano»?`,`davanti, vicino a chi guarda`,[`in alto, al secondo piano del palazzo`,`lontano`,`fuori`],`Premier plan.`],
+    [`Che significa «sullo sfondo»?`,`dietro, lontano nel quadro`,[`davanti, vicino a chi guarda`,`sotto`,`nel titolo`],`Arrière-plan.`],
+    [`Che cos'è la prospettiva?`,`una tecnica per rappresentare la profondità`,[`un cannocchiale per guardare le stelle`,`un colore`,`un museo`],`Renaissance.`],
+    [`Chi è un pittore futurista?`,`Umberto Boccioni`,[`Sandro Botticelli, del Quattrocento`,`Giotto`,`Raffaello`],`Mouvement.`]]},
+{n:`Poesia moderna`,s:`Leopardi, Pascoli, Ungaretti, Montale`,h:`La poésie italienne moderne exprime l'infini, la douleur et la mémoire. Giacomo Leopardi (Recanati, 1798-1837), L'infinito (1819) : derrière une haie (la siepe), le poète imagine des espaces infinis ; « e il naufragar m'è dolce in questo mare » ; pessimisme cosmique, A Silvia. Giovanni Pascoli : la poétique du « fanciullino » (l'enfant intérieur du poète), X Agosto. Giuseppe Ungaretti, soldat de la Première Guerre mondiale : L'Allegria, poèmes très brefs comme Mattina (« M'illumino / d'immenso ») et Soldati (« Si sta come / d'autunno / sugli alberi / le foglie ») ; hermétisme. Eugenio Montale, Ossi di seppia (1925), prix Nobel 1975. Salvatore Quasimodo, prix Nobel 1959 (« Ed è subito sera »). Gabriele D'Annunzio, La pioggia nel pineto. Métrique : endecasillabo, settenario, sonetto, verso libero ; figures : metafora, similitudine, anafora, enjambement (inarcatura), ossimoro.`,
+ l:[[`Ottocento`,`<ul><li><b>Leopardi</b>, <i>L'infinito</i> (1819), <i>A Silvia</i>.</li><li><b>Pascoli</b> : il fanciullino.</li><li><b>D'Annunzio</b>, <i>La pioggia nel pineto</i>.</li></ul>`,`Recanati : ville natale de Leopardi.`],
+    [`Novecento`,`<ul><li><b>Ungaretti</b> : <i>Mattina</i>, <i>Soldati</i>.</li><li><b>Montale</b>, <i>Ossi di seppia</i> (Nobel 1975).</li><li><b>Quasimodo</b> (Nobel 1959).</li><li>Ermetismo.</li></ul>`,`Mattina : un poème de deux vers.`,1]],
+ p:[`Citazione`,`<p><i>«Sempre caro mi fu quest'ermo colle, / e questa siepe…»</i> (Leopardi)</p>`,`Incipit de L'infinito.`],
+ q:[[`Chi ha scritto L'infinito?`,`Giacomo Leopardi`,[`Giovanni Pascoli, il poeta del fanciullino`,`Montale`,`Ungaretti`],`1819.`],
+    [`Come comincia L'infinito?`,`«Sempre caro mi fu quest'ermo colle»`,[`«Nel mezzo del cammin di nostra vita»`,`«M'illumino d'immenso»`,`«C'era una volta»`],`Incipit.`],
+    [`Che cosa impedisce la vista al poeta nell'Infinito?`,`una siepe`,[`un alto muro di pietra della città`,`un albero`,`la nebbia`],`Haie.`],
+    [`Dove nacque Leopardi?`,`a Recanati`,[`a Firenze, come Dante Alighieri`,`a Roma`,`a Milano`],`Marches.`],
+    [`Quale filosofia è associata a Leopardi?`,`il pessimismo cosmico`,[`l'ottimismo totale sulla natura umana`,`il futurismo`,`il realismo`],`Nature marâtre.`],
+    [`Che cos'è il «fanciullino» di Pascoli?`,`il bambino che vive dentro il poeta`,[`un figlio vero del poeta nato a Bologna`,`un animale`,`un giocattolo`],`Poétique.`],
+    [`Chi ha scritto «M'illumino / d'immenso»?`,`Giuseppe Ungaretti`,[`Eugenio Montale, premio Nobel 1975`,`Leopardi`,`Quasimodo`],`Mattina.`],
+    [`Come si intitola la poesia «M'illumino d'immenso»?`,`Mattina`,[`L'infinito di Giacomo Leopardi`,`Soldati`,`Sera`],`1917.`],
+    [`In quale guerra combatté Ungaretti?`,`nella Prima guerra mondiale`,[`nella guerra d'indipendenza del 1848`,`in Vietnam`,`nessuna`],`Carso.`],
+    [`A che cosa paragona i soldati Ungaretti?`,`alle foglie sugli alberi d'autunno`,[`ai fiori di un giardino in primavera`,`alle stelle`,`ai pesci`],`Fragilité.`],
+    [`Chi ha scritto Ossi di seppia?`,`Eugenio Montale`,[`Salvatore Quasimodo, poeta siciliano`,`Ungaretti`,`Pascoli`],`1925.`],
+    [`In che anno Montale ricevette il premio Nobel?`,`nel 1975`,[`nel 1959, come Quasimodo`,`nel 1934`,`nel 1997`],`Littérature.`],
+    [`Chi scrisse «Ed è subito sera»?`,`Salvatore Quasimodo`,[`Giacomo Leopardi a Recanati`,`Montale`,`D'Annunzio`],`Nobel 1959.`],
+    [`Chi scrisse La pioggia nel pineto?`,`Gabriele D'Annunzio`,[`Giovanni Pascoli, il poeta del fanciullino`,`Leopardi`,`Montale`],`Musicalité.`],
+    [`Che cos'è un settenario?`,`un verso di sette sillabe`,[`una strofa di sette versi lunghi`,`un poeta`,`un mese`],`Vers court.`],
+    [`Che cos'è il verso libero?`,`un verso senza metro fisso`,[`un verso che si può leggere gratis`,`un verso rimato`,`un verso di undici sillabe`],`Vers libre.`],
+    [`Che cos'è l'ermetismo?`,`una poesia breve, essenziale e difficile`,[`una poesia lunga e molto narrativa`,`un romanzo`,`un teatro`],`Hermétisme.`],
+    [`Che cos'è una similitudine?`,`un paragone con «come»`,[`una metafora senza alcun paragone`,`una rima`,`un titolo`],`Comparaison.`],
+    [`Che cos'è un ossimoro?`,`l'unione di due parole contrarie`,[`una parola molto lunga e difficile`,`un verso`,`un poeta`],`Ex. : dolce naufragio.`],
+    [`A chi è dedicata la poesia A Silvia?`,`a una ragazza morta giovane`,[`alla madre del poeta ancora viva`,`a una città`,`alla luna`],`Leopardi.`]]},
+{n:`Cinema`,s:`Neorealismo, Fellini, Benigni`,h:`Le cinéma italien est un art majeur. Le néoréalisme (après 1945) filme la réalité de l'après-guerre avec des acteurs souvent non professionnels et des tournages dans la rue : Roberto Rossellini, Roma città aperta (1945) ; Vittorio De Sica, Ladri di biciclette (1948) : Antonio cherche avec son fils Bruno le vélo qu'on lui a volé et dont il a besoin pour travailler. Federico Fellini (Rimini) : La strada (1954), La dolce vita (1960, Anita Ekberg dans la fontaine de Trevi), 8½ (1963), Amarcord (1973). Sergio Leone invente le western spaghetti (musique d'Ennio Morricone). Roberto Benigni, La vita è bella (1997, Oscars 1999) : Guido fait croire à son fils, dans un camp de concentration, que tout est un jeu. Paolo Sorrentino, La grande bellezza (Oscar 2014). Cinecittà, studios de Rome. Vocabulaire : l'inquadratura, il primo piano, il campo lungo, la colonna sonora, il regista, la sceneggiatura, il fotogramma.`,
+ l:[[`Neorealismo`,`<ul><li><b>Rossellini</b>, <i>Roma città aperta</i> (1945).</li><li><b>De Sica</b>, <i>Ladri di biciclette</i> (1948).</li><li>Tournage dans la rue, acteurs non professionnels.</li></ul>`,`Cinecittà : studios de Rome.`],
+    [`Grandi registi`,`<ul><li><b>Fellini</b> : <i>La dolce vita</i>, <i>8½</i>.</li><li><b>Leone</b> et <b>Morricone</b>.</li><li><b>Benigni</b>, <i>La vita è bella</i>.</li><li><b>Sorrentino</b>, <i>La grande bellezza</i>.</li></ul>`,`Paparazzo : personnage de La dolce vita.`,1]],
+ p:[`Esempio`,`<p><i>In primo piano, Anita Ekberg entra nella fontana di Trevi.</i></p>`,`La dolce vita.`],
+ q:[[`Che cos'è il neorealismo?`,`un cinema che mostra la realtà del dopoguerra`,[`un cinema di fantascienza con effetti speciali`,`un cartone animato`,`un teatro`],`Après 1945.`],
+    [`Chi ha diretto Roma città aperta?`,`Roberto Rossellini`,[`Vittorio De Sica, regista di Ladri di biciclette`,`Fellini`,`Visconti`],`1945.`],
+    [`Chi ha diretto Ladri di biciclette?`,`Vittorio De Sica`,[`Roberto Rossellini, regista di Roma città aperta`,`Fellini`,`Leone`],`1948.`],
+    [`Che cosa cerca Antonio in Ladri di biciclette?`,`la sua bicicletta rubata`,[`il suo cane perduto nella città di Roma`,`un lavoro al cinema`,`sua moglie`],`Outil de travail.`],
+    [`Che tipo di attori usa spesso il neorealismo?`,`attori non professionisti`,[`solo grandi star di Hollywood`,`marionette`,`animali`],`Réalisme.`],
+    [`Di quale città era Federico Fellini?`,`di Rimini`,[`di Roma, la città di Cinecittà`,`di Napoli`,`di Milano`],`Amarcord.`],
+    [`In quale fontana entra Anita Ekberg nella Dolce vita?`,`nella fontana di Trevi`,[`nella fontana del Nettuno a Bologna`,`nel mare`,`in un lago`],`1960.`],
+    [`Quale parola viene da un personaggio della Dolce vita?`,`paparazzo`,[`ciao, il saluto informale`,`pizza`,`mamma`],`Photographe.`],
+    [`Chi ha inventato lo «spaghetti western»?`,`Sergio Leone`,[`Federico Fellini, regista della Strada`,`Benigni`,`De Sica`],`Années 1960.`],
+    [`Chi ha composto le musiche dei film di Leone?`,`Ennio Morricone`,[`Giuseppe Verdi, compositore dell'Aida`,`Puccini`,`Vivaldi`],`Bandes originales.`],
+    [`Chi ha diretto La vita è bella?`,`Roberto Benigni`,[`Paolo Sorrentino, regista napoletano`,`Fellini`,`Tornatore`],`1997.`],
+    [`Che cosa fa credere Guido a suo figlio nel campo?`,`che tutto è un gioco`,[`che sono in vacanza al mare in Toscana`,`niente`,`che sono soldati`],`Protection.`],
+    [`Quale film di Sorrentino ha vinto l'Oscar nel 2014?`,`La grande bellezza`,[`La vita è bella di Benigni`,`Nuovo Cinema Paradiso`,`Gomorra`],`Rome.`],
+    [`Che cos'è Cinecittà?`,`gli studi cinematografici di Roma`,[`un quartiere di cinema a Milano`,`un festival`,`un film`],`1937.`],
+    [`Che cos'è un primo piano?`,`un'inquadratura del volto`,[`il primo piano di un palazzo alto`,`un paesaggio`,`la musica`],`Gros plan.`],
+    [`Che cos'è un campo lungo?`,`un'inquadratura che mostra un ampio paesaggio`,[`un campo da calcio molto grande`,`un volto`,`un dettaglio`],`Plan général.`],
+    [`Che cos'è la colonna sonora?`,`la musica di un film`,[`una colonna di marmo in un teatro`,`il copione`,`il regista`],`Bande originale.`],
+    [`Che cos'è il regista?`,`chi dirige il film`,[`chi vende i biglietti del cinema`,`un attore`,`un musicista`],`Réalisateur.`],
+    [`Che cos'è la sceneggiatura?`,`il testo scritto del film`,[`il palcoscenico di un teatro`,`la musica`,`il cinema`],`Scénario.`],
+    [`Quanti Oscar vinse La vita è bella nel 1999?`,`tre`,[`undici, come Ben-Hur e Titanic`,`nessuno`,`uno`],`Dont meilleur acteur.`]]},
+{n:`Machiavelli e il potere`,s:`Il Principe, Rinascimento, Medici`,h:`À Florence, à la Renaissance, la réflexion politique devient moderne. Niccolò Machiavelli (1469-1527), secrétaire de la République florentine, est écarté du pouvoir au retour des Médicis en 1512. Exilé dans sa propriété de Sant'Andrea in Percussina, il écrit Il Principe (1513, publié en 1532), dédié à Laurent de Médicis, duc d'Urbino. Il y décrit le pouvoir tel qu'il est et non tel qu'il devrait être : le prince doit unir la virtù (énergie, habileté) pour dominer la fortuna (le hasard), et il vaut mieux être craint qu'aimé si l'on ne peut être les deux. Son modèle est César Borgia. On lui prête la formule « la fin justifie les moyens », qu'il n'a pas écrite telle quelle. Il est aussi l'auteur d'une comédie, La Mandragola. Autour de lui, la Florence de Laurent le Magnifique (mort en 1492), Botticelli, Léonard, Michel-Ange (David, 1504) ; Baldassare Castiglione décrit l'homme de cour idéal dans Il Cortegiano (1528).`,
+ l:[[`Machiavelli`,`<ul><li><b>Il Principe</b> : 1513 (pubblicato 1532).</li><li><b>virtù</b> contro <b>fortuna</b>.</li><li>Meglio essere <b>temuto</b> che amato.</li><li>Modello : <b>Cesare Borgia</b>.</li></ul>`,`Machiavélique vient de son nom.`],
+    [`Rinascimento`,`<ul><li><b>Lorenzo il Magnifico</b> (m. 1492).</li><li><b>Botticelli</b>, <i>La nascita di Venere</i>.</li><li><b>Michelangelo</b>, <i>David</i> (1504).</li><li><b>Castiglione</b>, <i>Il Cortegiano</i> (1528).</li></ul>`,`Mecenate : mécène.`,1]],
+ p:[`Citazione`,`<p><i>«È molto più sicuro essere temuto che amato, quando si abbia a mancare dell'uno de' dua.»</i></p>`,`Il Principe, chapitre XVII.`],
+ q:[[`In quale città lavorava Machiavelli?`,`a Firenze`,[`a Roma, alla corte del papa`,`a Venezia`,`a Napoli`],`Secrétaire de la République.`],
+    [`In che anno Machiavelli scrisse Il Principe?`,`nel 1513`,[`nel 1492, l'anno di Cristoforo Colombo`,`nel 1861`,`nel 1300`],`Publié en 1532.`],
+    [`Perché Machiavelli perse il suo incarico nel 1512?`,`per il ritorno dei Medici a Firenze`,[`perché scrisse una commedia contro il papa`,`per una malattia`,`perché partì in America`],`Écarté, puis exilé.`],
+    [`Dove scrisse Il Principe?`,`nell'esilio a Sant'Andrea in Percussina`,[`in prigione a Venezia`,`a Parigi`,`a Roma`],`Près de Florence.`],
+    [`A chi è dedicato Il Principe?`,`a Lorenzo de' Medici, duca di Urbino`,[`al re di Francia`,`al papa`,`al popolo`],`Pour regagner une place.`],
+    [`Che cos'è la «virtù» per Machiavelli?`,`l'energia e l'abilità del principe`,[`la bontà morale e la fede cristiana del sovrano`,`la ricchezza`,`la fortuna`],`Pas la vertu morale.`],
+    [`Che cos'è la «fortuna» per Machiavelli?`,`il caso, ciò che non si controlla`,[`la ricchezza accumulata dal principe nel suo regno`,`la felicità`,`la gloria`],`À dominer par la virtù.`],
+    [`Secondo Machiavelli, che cosa è più sicuro per il principe?`,`essere temuto`,[`essere amato da tutti i sudditi del suo regno`,`essere povero`,`essere invisibile`],`Si l'on ne peut être les deux.`],
+    [`Quale personaggio storico è un modello nel Principe?`,`Cesare Borgia`,[`Giulio Cesare, il generale romano`,`Napoleone`,`Garibaldi`],`Le duc de Valentinois.`],
+    [`Machiavelli scrisse davvero «il fine giustifica i mezzi»?`,`no, è una formula che gli viene attribuita`,[`sì, nella prima pagina`,`sì, nel titolo`,`sì, nella Mandragola`],`Résumé posthume.`],
+    [`Quale commedia scrisse Machiavelli?`,`La Mandragola`,[`La Divina Commedia, in cento canti`,`La locandiera`,`Il Decameron`],`Comédie satirique.`],
+    [`Che cosa significa «machiavellico» oggi?`,`astuto e senza scrupoli`,[`gentile e generoso verso i più deboli`,`molto antico`,`fiorentino`],`Sens péjoratif.`],
+    [`Chi era Lorenzo il Magnifico?`,`un signore di Firenze, mecenate`,[`un pittore che dipinse la Cappella Sistina`,`un papa`,`un re`],`Mort en 1492.`],
+    [`Che cos'è un mecenate?`,`chi protegge e finanzia gli artisti`,[`un artista che lavora gratis per la Chiesa`,`un mercante di stoffe`,`un soldato`],`Mécène.`],
+    [`Chi dipinse La nascita di Venere?`,`Botticelli`,[`Michelangelo, nella Cappella Sistina`,`Caravaggio`,`Giotto`],`Offices de Florence.`],
+    [`Chi scolpì il David di Firenze nel 1504?`,`Michelangelo`,[`Leonardo da Vinci, autore della Gioconda`,`Donatello`,`Bernini`],`Marbre.`],
+    [`Che cosa descrive Castiglione nel Cortegiano?`,`l'uomo di corte ideale`,[`la vita dei contadini toscani durante la peste`,`la guerra`,`il commercio`],`1528.`],
+    [`Che cos'è il Rinascimento?`,`il rinnovamento dell'arte e del pensiero nel Quattro e Cinquecento`,[`la nascita della Repubblica italiana`,`un movimento romantico`,`una guerra`],`Renaissance.`],
+    [`Che cos'è l'Umanesimo?`,`il ritorno ai testi antichi e la centralità dell'uomo`,[`una religione nuova`,`un partito politico`,`una scuola di pittura`],`Humanisme.`],
+    [`Che significa «il potere» in francese?`,`le pouvoir`,[`le pouvoir d'achat d'une famille modeste`,`la puissance d'un moteur`,`le peuple`],`Vocabulaire.`]]},
+{n:`Risorgimento e Unità`,s:`Garibaldi, Manzoni, Verdi`,h:`Au XIXe siècle, l'Italie est divisée en plusieurs États. Le Risorgimento (« résurgence ») est le mouvement qui mène à l'unité. Giuseppe Mazzini fonde la Giovine Italia (1831) et rêve d'une république. Le comte de Cavour, ministre du Piémont, joue la diplomatie. Giuseppe Garibaldi mène l'expédition des Mille (1860), débarque à Marsala et conquiert le royaume des Deux-Siciles. Le royaume d'Italie est proclamé le 17 mars 1861 avec Victor-Emmanuel II ; Rome devient capitale en 1871, après la brèche de Porta Pia (1870). La culture accompagne l'unité : Alessandro Manzoni écrit I promessi sposi (Les Fiancés ; version définitive en 1840), histoire de Renzo et Lucia au XVIIe siècle, et « rince ses habits dans l'Arno » pour écrire en florentin ; le chœur « Va, pensiero » du Nabucco de Verdi (1842) devient un hymne patriotique ; l'hymne national, Il Canto degli Italiani, date de 1847. On attribue à Massimo d'Azeglio la phrase « Fatta l'Italia, bisogna fare gli italiani ».`,
+ l:[[`Protagonisti`,`<ul><li><b>Mazzini</b> : Giovine Italia (1831).</li><li><b>Cavour</b> : diplomazia.</li><li><b>Garibaldi</b> : Spedizione dei Mille (1860).</li><li><b>Vittorio Emanuele II</b> : re nel 1861.</li></ul>`,`Unità : 17 marzo 1861 ; Roma capitale nel 1871.`],
+    [`Cultura`,`<ul><li><b>Manzoni</b>, <i>I promessi sposi</i>.</li><li><b>Verdi</b>, <i>Nabucco</i>, «Va, pensiero».</li><li><i>Il Canto degli Italiani</i> (Mameli).</li><li><b>Collodi</b>, <i>Pinocchio</i> (1883).</li></ul>`,`Camicie rosse : les Chemises rouges de Garibaldi.`,1]],
+ p:[`Citazione`,`<p><i>«Fatta l'Italia, bisogna fare gli italiani.»</i></p>`,`Attribuée à Massimo d'Azeglio.`],
+ q:[[`Che cosa significa «Risorgimento»?`,`rinascita, risveglio`,[`rivoluzione industriale del Nord`,`ricchezza`,`ritorno al passato`],`Résurgence.`],
+    [`Quando fu proclamato il Regno d'Italia?`,`il 17 marzo 1861`,[`il 25 aprile 1945, giorno della Liberazione`,`il 2 giugno 1946`,`il 14 luglio 1789`],`Unité.`],
+    [`Chi fu il primo re d'Italia?`,`Vittorio Emanuele II`,[`Umberto I, ucciso a Monza nel 1900`,`Napoleone`,`Carlo Alberto`],`Maison de Savoie.`],
+    [`Che cosa fondò Mazzini nel 1831?`,`la Giovine Italia`,[`il primo giornale sportivo di Milano`,`la Fiat`,`una banca`],`Rêve républicain.`],
+    [`Chi era Cavour?`,`un ministro del Piemonte, abile diplomatico`,[`un generale con la camicia rossa`,`un poeta`,`un papa`],`Comte de Cavour.`],
+    [`Che cos'è la Spedizione dei Mille?`,`l'impresa di Garibaldi verso il Sud nel 1860`,[`una crociata medievale verso Gerusalemme`,`un viaggio in America`,`una gara`],`Les Mille.`],
+    [`Dove sbarcarono i Mille?`,`a Marsala, in Sicilia`,[`a Genova, la città di Mazzini`,`a Venezia`,`a Roma`],`Mai 1860.`],
+    [`Che colore avevano le camicie dei garibaldini?`,`rosso`,[`nero, come quelle dei fascisti`,`blu`,`verde`],`Camicie rosse.`],
+    [`Quando Roma diventò capitale d'Italia?`,`nel 1871`,[`nel 1861, insieme alla proclamazione del Regno`,`nel 1946`,`nel 1500`],`Après Porta Pia (1870).`],
+    [`Che cosa fu la breccia di Porta Pia?`,`l'entrata delle truppe italiane a Roma nel 1870`,[`un terremoto`,`una battaglia contro l'Austria a Venezia`,`un ponte`],`Fin du pouvoir temporel du pape.`],
+    [`Chi scrisse I promessi sposi?`,`Alessandro Manzoni`,[`Giuseppe Verdi, il compositore`,`Dante`,`Leopardi`],`Version finale 1840.`],
+    [`Come si chiamano i due fidanzati dei Promessi sposi?`,`Renzo e Lucia`,[`Paolo e Francesca, nell'Inferno di Dante`,`Romeo e Giulietta`,`Lila e Lenù`],`Lombardie, XVIIe siècle.`],
+    [`Che cosa vuol dire «risciacquare i panni in Arno» per Manzoni?`,`riscrivere il romanzo in fiorentino`,[`lavare i vestiti`,`partire per Firenze in vacanza con la famiglia`,`pescare`],`Langue nationale.`],
+    [`Quale coro di Verdi divenne un simbolo patriottico?`,`«Va, pensiero» del Nabucco`,[`la «Marcia trionfale» dell'Aida`,`«Bella ciao»`,`«O sole mio»`],`1842.`],
+    [`Come si chiama l'inno nazionale italiano?`,`Il Canto degli Italiani`,[`Va, pensiero`,`Bella ciao`,`Volare`],`Inno di Mameli (1847).`],
+    [`Che cosa vuol dire «Fatta l'Italia, bisogna fare gli italiani»?`,`che l'unità politica non basta a creare un popolo`,[`che bisogna costruire case`,`che l'Italia è già unita`,`che bisogna fare figli`],`D'Azeglio.`],
+    [`Chi scrisse Le avventure di Pinocchio?`,`Carlo Collodi`,[`Edmondo De Amicis, autore di Cuore`,`Manzoni`,`Calvino`],`1883.`],
+    [`Che cosa succede a Pinocchio quando dice una bugia?`,`gli cresce il naso`,[`diventa un asino con le orecchie lunghe`,`piange`,`vola`],`Mensonge.`],
+    [`Prima dell'Unità, l'Italia era...`,`divisa in vari Stati`,[`una repubblica unita sotto il governo del papa`,`una colonia`,`un impero`],`Morcellement.`],
+    [`Che cosa significa «l'Unità» in francese?`,`l'unité`,[`l'union européenne des États`,`l'université`,`l'unique`],`Vocabulaire.`]]},
+{n:`Fascismo e Resistenza`,s:`Primo Levi, Calvino, 25 aprile`,h:`En 1922, Benito Mussolini prend le pouvoir après la marche sur Rome : le fascisme supprime les libertés et impose en 1938 des lois raciales contre les Juifs. Après l'armistice du 8 septembre 1943, l'Italie est occupée par l'Allemagne au nord ; des partisans entrent dans la Résistance. La Libération est fêtée le 25 aprile (1945) ; la chanson « Bella ciao » en est le symbole. Le référendum du 2 juin 1946 choisit la République, et la Constitution entre en vigueur le 1er janvier 1948. La littérature témoigne : Primo Levi, chimiste juif de Turin, déporté à Auschwitz, raconte le camp dans Se questo è un uomo (1947), puis le retour dans La tregua (1963). Italo Calvino, ancien partisan, écrit Il sentiero dei nidi di ragno (1947), vu par un enfant, Pin. Giorgio Bassani raconte les Juifs de Ferrare dans Il giardino dei Finzi-Contini (1962). Au cinéma, le néoréalisme naît avec Roma città aperta (Rossellini, 1945) ; La vita è bella de Roberto Benigni (1997) obtient trois Oscars.`,
+ l:[[`Storia`,`<ul><li><b>1922</b> : marcia su Roma.</li><li><b>1938</b> : leggi razziali.</li><li><b>25 aprile 1945</b> : Liberazione.</li><li><b>2 giugno 1946</b> : Repubblica.</li></ul>`,`Partigiano : résistant.`],
+    [`Testimoni`,`<ul><li><b>Primo Levi</b>, <i>Se questo è un uomo</i> (1947).</li><li><b>Calvino</b>, <i>Il sentiero dei nidi di ragno</i>.</li><li><b>Bassani</b>, <i>Il giardino dei Finzi-Contini</i>.</li><li><b>Rossellini</b>, <i>Roma città aperta</i>.</li></ul>`,`Testimonianza : témoignage.`,1]],
+ p:[`Citazione`,`<p><i>«Considerate se questo è un uomo / che lavora nel fango / che non conosce pace»</i></p>`,`Poème en ouverture de Se questo è un uomo.`],
+ q:[[`In che anno Mussolini prese il potere?`,`nel 1922`,[`nel 1945, alla fine della seconda guerra mondiale`,`nel 1861`,`nel 1900`],`Marche sur Rome.`],
+    [`Che cosa furono le leggi razziali del 1938?`,`leggi che discriminavano gli ebrei`,[`leggi sulle corse dei cavalli e le gare sportive`,`leggi sul lavoro`,`leggi sulla scuola`],`Antisémitisme d'État.`],
+    [`Che cosa successe l'8 settembre 1943?`,`fu annunciato l'armistizio`,[`fu proclamata la Repubblica con un referendum popolare`,`morì Mussolini`,`finì la guerra`],`Occupation allemande au nord.`],
+    [`Che cosa si festeggia il 25 aprile?`,`la Liberazione`,[`la nascita della Repubblica dopo il referendum`,`il Natale`,`l'Unità`],`1945.`],
+    [`Chi era un partigiano?`,`un combattente della Resistenza`,[`un sostenitore entusiasta di Mussolini`,`un soldato tedesco`,`un turista`],`Résistant.`],
+    [`Quale canzone è il simbolo della Resistenza?`,`Bella ciao`,[`Il Canto degli Italiani, l'inno di Mameli`,`Volare`,`O sole mio`],`Chant partisan.`],
+    [`Che cosa scelsero gli italiani il 2 giugno 1946?`,`la Repubblica`,[`la monarchia dei Savoia, con un nuovo re`,`il fascismo`,`l'Europa`],`Référendum.`],
+    [`Quando entrò in vigore la Costituzione italiana?`,`il 1° gennaio 1948`,[`il 17 marzo 1861, con il primo re`,`nel 1922`,`nel 2000`],`République.`],
+    [`Che lavoro faceva Primo Levi?`,`il chimico`,[`il giornalista per un quotidiano di Roma`,`il medico`,`il pittore`],`Turin.`],
+    [`In quale campo fu deportato Primo Levi?`,`ad Auschwitz`,[`in un campo di prigionieri in Russia`,`a Dachau`,`in Libia`],`1944.`],
+    [`Quale libro racconta la sua deportazione?`,`Se questo è un uomo`,[`Il sistema periodico`,`La tregua`,`Il nome della rosa`],`1947.`],
+    [`Che cosa racconta La tregua?`,`il lungo ritorno a casa dopo il campo`,[`l'infanzia a Torino`,`la guerra di Spagna`,`un amore`],`1963.`],
+    [`Chi è Pin nel Sentiero dei nidi di ragno?`,`un ragazzo che si unisce ai partigiani`,[`un ufficiale fascista`,`un cane`,`un vecchio contadino`],`Calvino, 1947.`],
+    [`Calvino fu partigiano?`,`sì, in Liguria`,[`no, era in Francia`,`no, era fascista`,`no, era troppo vecchio`],`Expérience vécue.`],
+    [`In quale città è ambientato Il giardino dei Finzi-Contini?`,`a Ferrara`,[`a Roma, nel quartiere del ghetto ebraico`,`a Milano`,`a Torino`],`Bassani, 1962.`],
+    [`Quale film di Rossellini racconta la Roma occupata?`,`Roma città aperta`,[`La dolce vita, girato a Cinecittà`,`Il Gattopardo`,`Nuovo Cinema Paradiso`],`1945.`],
+    [`Chi girò Roma città aperta?`,`Roberto Rossellini`,[`Federico Fellini, regista della Dolce vita`,`Sergio Leone`,`Nanni Moretti`],`1945.`],
+    [`Chi diresse e interpretò La vita è bella?`,`Roberto Benigni`,[`Marcello Mastroianni, attore della Dolce vita`,`Totò`,`Sordi`],`1997, Oscar.`],
+    [`Che cosa significa «testimoniare»?`,`raccontare ciò che si è vissuto o visto`,[`firmare un contratto davanti a un notaio`,`dimenticare`,`giudicare`],`Témoigner.`],
+    [`Che cosa significa «la memoria» in questo contesto?`,`il ricordo collettivo del passato`,[`la capacità del computer di salvare file`,`un compito`,`una data`],`Devoir de mémoire.`]]},
+{n:`Impegno e società`,s:`Pasolini, Sciascia, Eco, Fo`,h:`Après-guerre, les intellectuels italiens s'engagent. Pier Paolo Pasolini (1922-1975), poète, romancier (Ragazzi di vita, 1955) et cinéaste, critique la société de consommation dans ses Scritti corsari ; il est assassiné en 1975. Leonardo Sciascia, Sicilien, est l'un des premiers à nommer la mafia dans un roman : Il giorno della civetta (1961). Les juges Giovanni Falcone et Paolo Borsellino, assassinés en 1992, sont devenus des symboles de la lutte antimafia ; Roberto Saviano décrit la camorra napolitaine dans Gomorra (2006) et vit depuis sous protection. Umberto Eco, sémiologue, signe Il nome della rosa (1980), enquête de Guillaume de Baskerville et du novice Adso dans une abbaye au XIVe siècle, roman sur le savoir et la censure. Dario Fo, acteur et auteur de théâtre satirique (Mistero buffo), reçoit le prix Nobel en 1997. Italo Calvino imagine 55 villes dans Le città invisibili (1972).`,
+ l:[[`Scrittori`,`<ul><li><b>Pasolini</b> : <i>Ragazzi di vita</i>, <i>Scritti corsari</i>.</li><li><b>Sciascia</b> : <i>Il giorno della civetta</i> (1961).</li><li><b>Saviano</b> : <i>Gomorra</i> (2006).</li></ul>`,`Antimafia : lutte contre la mafia.`],
+    [`Idee`,`<ul><li><b>Eco</b>, <i>Il nome della rosa</i> (1980).</li><li><b>Dario Fo</b>, Nobel 1997.</li><li><b>Calvino</b>, <i>Le città invisibili</i>.</li><li><b>Falcone e Borsellino</b> (1992).</li></ul>`,`Impegno : engagement.`,1]],
+ p:[`Citazione`,`<p><i>«Gli uomini passano, le idee restano.»</i></p>`,`Phrase attribuée à Giovanni Falcone.`],
+ q:[[`Che cosa significa «impegno»?`,`engagement`,[`un impiego in una grande azienda`,`un pegno`,`un impegnativo`],`Engagement.`],
+    [`Che cosa fu Pasolini?`,`poeta, scrittore e regista`,[`solo un attore comico di teatro popolare`,`un politico`,`un papa`],`1922-1975.`],
+    [`Che cosa critica Pasolini negli Scritti corsari?`,`la società dei consumi`,[`la Chiesa del Medioevo e le crociate`,`lo sport`,`la musica`],`Années 1970.`],
+    [`Di quali giovani parla Ragazzi di vita?`,`dei ragazzi poveri delle borgate romane`,[`degli studenti ricchi di Milano`,`dei soldati`,`dei principi`],`1955.`],
+    [`Come morì Pasolini nel 1975?`,`fu assassinato`,[`di vecchiaia nella sua casa in campagna`,`in un incidente aereo`,`in guerra`],`Ostie.`],
+    [`Di quale regione era Leonardo Sciascia?`,`della Sicilia`,[`della Lombardia, vicino a Milano`,`del Veneto`,`della Toscana`],`Racalmuto.`],
+    [`Di che cosa parla Il giorno della civetta?`,`della mafia`,[`di un amore impossibile nell'Ottocento`,`di un viaggio`,`della guerra`],`1961.`],
+    [`Chi erano Falcone e Borsellino?`,`giudici antimafia`,[`due calciatori della Juventus`,`due cantanti`,`due papi`],`Tués en 1992.`],
+    [`Che cosa racconta Saviano in Gomorra?`,`la camorra napoletana`,[`la storia antica di una città della Bibbia`,`la moda`,`il calcio`],`2006.`],
+    [`Perché Saviano vive sotto scorta?`,`perché è minacciato dalla camorra`,[`perché è un politico famoso del governo`,`perché è ricco`,`per moda`],`Depuis 2006.`],
+    [`Che lavoro faceva Umberto Eco?`,`semiologo e professore`,[`giudice nel tribunale di Palermo`,`attore`,`cuoco`],`Bologne.`],
+    [`Dove si svolge Il nome della rosa?`,`in un'abbazia nel Trecento`,[`in una città moderna durante la guerra fredda`,`su una nave`,`a Parigi`],`1327.`],
+    [`Chi indaga nel Nome della rosa?`,`Guglielmo da Baskerville`,[`il commissario Montalbano`,`Sherlock Holmes`,`Pinocchio`],`Avec Adso.`],
+    [`Di che cosa parla in fondo Il nome della rosa?`,`del sapere e della censura`,[`della cucina tradizionale dei monaci`,`dello sport`,`del mare`],`Livre interdit.`],
+    [`Quale premio ricevette Dario Fo nel 1997?`,`il Nobel per la letteratura`,[`l'Oscar per il miglior film straniero`,`la Palma d'oro`,`lo Strega`],`Théâtre.`],
+    [`Che tipo di teatro faceva Dario Fo?`,`un teatro satirico e popolare`,[`un teatro classico in latino`,`solo opera lirica`,`balletto`],`Mistero buffo.`],
+    [`Chi scrisse Le città invisibili?`,`Italo Calvino`,[`Umberto Eco, autore del Nome della rosa`,`Pasolini`,`Levi`],`1972.`],
+    [`Che cos'è la satira?`,`una critica che usa il riso`,[`un discorso serio e noioso`,`una poesia d'amore`,`una preghiera`],`Satire.`],
+    [`Che cosa significa «denunciare»?`,`rendere pubblica un'ingiustizia`,[`annunciare una buona notizia alla radio`,`nascondere`,`cantare`],`Dénoncer.`],
+    [`Che cosa significa «omertà»?`,`la legge del silenzio`,[`la gentilezza verso gli stranieri`,`l'onore`,`la paura del buio`],`Mafia.`]]},
+{n:`Mafia e antimafia`,s:`Cosa nostra, Falcone e Borsellino, società civile`,h:`Les mafias sont des organisations criminelles qui exercent un contre-pouvoir illégal en s'appuyant sur la violence, le silence (l'omertà) et la complicité de certains responsables. Chaque région a la sienne : Cosa nostra en Sicile, la 'Ndrangheta en Calabre (aujourd'hui la plus puissante, très présente dans le trafic de drogue mondial), la Camorra en Campanie, la Sacra Corona Unita dans les Pouilles. Elles vivent de l'extorsion (il pizzo), des marchés publics, du trafic de drogue et du blanchiment. La lutte antimafia est devenue un combat civique majeur. En 1982, le général Carlo Alberto dalla Chiesa est assassiné à Palerme ; la loi Rognoni-La Torre crée le délit d'association mafieuse (article 416 bis) et permet de confisquer les biens des mafieux. Les juges Giovanni Falcone et Paolo Borsellino, membres du « pool antimafia », obtiennent grâce aux repentis (pentiti) comme Tommaso Buscetta le maxi-procès de Palerme (1986-1987), qui condamne des centaines de mafieux. Ils sont assassinés en 1992 (attentats de Capaci, le 23 mai, et de via D'Amelio, le 19 juillet), ce qui provoque une immense mobilisation. Depuis, des associations comme Libera (fondée par don Luigi Ciotti en 1995) font cultiver les terres confisquées aux mafias, et le mouvement Addiopizzo aide les commerçants à refuser l'extorsion. La culture a joué un rôle important : Leonardo Sciascia (Il giorno della civetta, 1961), le journaliste Peppino Impastato tué en 1978 (film I cento passi, 2000), Roberto Saviano (Gomorra, 2006), qui vit depuis sous protection policière.`,
+ l:[[`Le mafie`,`<ul><li><b>Cosa nostra</b> (Sicilia), <b>'Ndrangheta</b> (Calabria), <b>Camorra</b> (Campania).</li><li><b>Omertà</b> : la loi du silence.</li><li><b>Pizzo</b> : extorsion.</li><li>Art. <b>416 bis</b> (1982) : associazione mafiosa.</li></ul>`,`<i>il boss, il pentito, il racket, riciclare</i>.`],
+    [`L'antimafia`,`<ul><li><b>Falcone</b> e <b>Borsellino</b>, il maxiprocesso (1986).</li><li><b>Capaci</b> e <b>via D'Amelio</b> (1992).</li><li><b>Libera</b> (don Ciotti), <b>Addiopizzo</b>.</li><li><b>Sciascia</b>, <b>Impastato</b>, <b>Saviano</b>.</li></ul>`,`Les terres confisquées deviennent des coopératives.`,1]],
+ p:[`Citazione`,`<p><i>« Gli uomini passano, le idee restano »</i> : phrase attribuée à Giovanni Falcone.</p>`,`Le combat continue après la mort des juges.`],
+ q:[[`Che cos'è l'omertà?`,`la legge del silenzio`,[`una festa siciliana`,`un piatto tipico`,`una canzone`],`Ne rien dire.`],
+    [`Come si chiama la mafia siciliana?`,`Cosa nostra`,[`la Camorra`,`la 'Ndrangheta`,`la Sacra Corona Unita`],`Sicile.`],
+    [`In quale regione opera la 'Ndrangheta?`,`in Calabria`,[`in Piemonte`,`in Sardegna`,`in Toscana`],`Très puissante.`],
+    [`In quale regione opera la Camorra?`,`in Campania`,[`in Sicilia`,`in Puglia`,`in Liguria`],`Naples.`],
+    [`Che cos'è il pizzo?`,`il denaro estorto ai commercianti`,[`una pizza piccola`,`una tassa dello Stato`,`un dolce`],`Racket.`],
+    [`Che cosa punisce l'articolo 416 bis?`,`l'associazione mafiosa`,[`il furto di biciclette`,`l'evasione scolastica`,`il parcheggio vietato`],`Loi de 1982.`],
+    [`Chi era Giovanni Falcone?`,`un giudice antimafia`,[`un boss`,`un calciatore`,`un cantante`],`Pool antimafia.`],
+    [`Che cos'è un pentito?`,`un mafioso che collabora con la giustizia`,[`un prete`,`un poliziotto`,`un turista`],`Repenti.`],
+    [`Chi fu il pentito più famoso?`,`Tommaso Buscetta`,[`Totò Riina`,`Al Capone`,`Bernardo Provenzano`],`Témoin clé.`],
+    [`Quando iniziò il maxiprocesso di Palermo?`,`nel 1986`,[`nel 1946`,`nel 1968`,`nel 2006`],`Centaines d'accusés.`],
+    [`Dove fu ucciso Falcone?`,`a Capaci`,[`a Roma`,`a Milano`,`a Napoli`],`23 mai 1992.`],
+    [`Dove fu ucciso Borsellino?`,`in via D'Amelio`,[`in piazza San Marco`,`a Capaci`,`a Corleone`],`19 juillet 1992.`],
+    [`Chi ha fondato Libera?`,`don Luigi Ciotti`,[`Roberto Saviano`,`papa Francesco`,`Silvio Berlusconi`],`1995.`],
+    [`Che cosa fa Libera con i beni confiscati?`,`li affida a cooperative sociali`,[`li vende ai boss`,`li distrugge`,`li regala ai turisti`],`Terres cultivées.`],
+    [`Che cos'è Addiopizzo?`,`un movimento contro l'estorsione`,[`un ristorante`,`un partito`,`una squadra di calcio`],`Palerme, 2004.`],
+    [`Chi scrisse « Il giorno della civetta »?`,`Leonardo Sciascia`,[`Italo Calvino`,`Dante`,`Umberto Eco`],`1961.`],
+    [`Chi era Peppino Impastato?`,`un giornalista ucciso dalla mafia`,[`un boss di Palermo`,`un giudice romano`,`un attore comico`],`I cento passi.`],
+    [`Chi scrisse « Gomorra »?`,`Roberto Saviano`,[`Andrea Camilleri`,`Primo Levi`,`Elena Ferrante`],`2006.`],
+    [`Perché Saviano vive sotto scorta?`,`perché è minacciato dalla Camorra`,[`perché è un re`,`perché è un calciatore`,`per gioco`],`Protection policière.`],
+    [`Chi fu ucciso a Palermo nel 1982?`,`il generale dalla Chiesa`,[`Giuseppe Garibaldi`,`Aldo Moro`,`Enrico Fermi`],`Préfet de Palerme.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-1re-llcer-italien-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Toute la spécialité langues, littératures et cultures étrangères en italien de première en 12 modules, autour des deux thématiques du programme : Imaginaires, et Pouvoirs et contre-pouvoirs. Questions en italien, explications en français. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('1re-llcer-italien',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>La Divina Commedia</h2><div class=\"cours\"><p>Dante Alighieri (Florence, 1265-1321) écrit la Commedia (dite « Divina » plus tard, par Boccace) en langue vulgaire toscane, ce qui fait de lui le « <b>padre della lingua italiana</b> ». Le voyage imaginaire se déroule en <b>1300</b>, pendant la semaine sainte : Dante, perdu dans une forêt obscure (« Nel mezzo del cammin di nostra vita / mi ritrovai per una selva oscura »), traverse l'Enfer (Inferno), le Purgatoire (Purgatorio) et le Paradis (Paradiso). Il est guidé par le poète latin Virgile, puis par Béatrice, la femme aimée et idéalisée, et enfin par saint Bernard.</p><p>L'œuvre compte 100 chants (canti) en tercets (<b>terzine</b>) d'hendécasyllabes à rimes enchaînées (terza rima). L'Enfer a la forme d'un entonnoir de neuf cercles ; la loi du <b>contrappasso</b> fait correspondre la peine à la faute. Rencontres célèbres : Paolo et Francesca (chant V, les amants), le comte Ugolino, Ulysse (chant XXVI).</p><p>Dante est exilé de Florence en 1302 et meurt à Ravenne. Chaque cantique se termine par le mot « stelle ».</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Dante : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi ha scritto la Divina Commedia?</span> <b>Dante Alighieri</b> <span class=\"mx\">· XIVe siècle.</span></li><li><span class=\"mq\">In quali tre parti è divisa la Commedia?</span> <b>Inferno, Purgatorio, Paradiso</b> <span class=\"mx\">· Trois cantiques.</span></li><li><span class=\"mq\">Come comincia l'Inferno?</span> <b>«Nel mezzo del cammin di nostra vita»</b> <span class=\"mx\">· Incipit.</span></li><li><span class=\"mq\">Chi guida Dante nell'Inferno?</span> <b>Virgilio</b> <span class=\"mx\">· Poète latin.</span></li><li><span class=\"mq\">Chi guida Dante in Paradiso?</span> <b>Beatrice</b> <span class=\"mx\">· Femme idéalisée.</span></li><li><span class=\"mq\">Quanti canti ha la Divina Commedia?</span> <b>100</b> <span class=\"mx\">· 1 + 33 + 33 + 33.</span></li><li><span class=\"mq\">Che cos'è una terzina?</span> <b>una strofa di tre versi</b> <span class=\"mx\">· Terza rima.</span></li><li><span class=\"mq\">In che anno si svolge il viaggio di Dante?</span> <b>nel 1300</b> <span class=\"mx\">· Année du Jubilé.</span></li><li><span class=\"mq\">Che forma ha l'Inferno di Dante?</span> <b>un imbuto con nove cerchi</b> <span class=\"mx\">· Vers le centre de la Terre.</span></li><li><span class=\"mq\">Che cos'è il contrappasso?</span> <b>una pena che corrisponde alla colpa</b> <span class=\"mx\">· Loi.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Dante : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi sono Paolo e Francesca?</span> <b>due amanti incontrati nel canto V</b> <span class=\"mx\">· Luxurieux.</span></li><li><span class=\"mq\">Perché Dante è chiamato «padre della lingua italiana»?</span> <b>perché scrisse in volgare toscano</b> <span class=\"mx\">· Langue vulgaire.</span></li><li><span class=\"mq\">In quale città nacque Dante?</span> <b>a Firenze</b> <span class=\"mx\">· 1265.</span></li><li><span class=\"mq\">Dove morì Dante in esilio?</span> <b>a Ravenna</b> <span class=\"mx\">· 1321.</span></li><li><span class=\"mq\">Chi ha aggiunto l'aggettivo «Divina»?</span> <b>Boccaccio</b> <span class=\"mx\">· Admiration.</span></li><li><span class=\"mq\">Che cos'è un endecasillabo?</span> <b>un verso di undici sillabe</b> <span class=\"mx\">· Vers italien.</span></li><li><span class=\"mq\">Con quale parola finisce ogni cantica?</span> <b>«stelle»</b> <span class=\"mx\">· Symbole.</span></li><li><span class=\"mq\">Quale eroe greco incontra Dante nel canto XXVI?</span> <b>Ulisse</b> <span class=\"mx\">· « fatti non foste a viver come bruti ».</span></li><li><span class=\"mq\">Chi guida Dante alla fine del Paradiso?</span> <b>san Bernardo</b> <span class=\"mx\">· Prière à la Vierge.</span></li><li><span class=\"mq\">In quale anno fu esiliato Dante?</span> <b>nel 1302</b> <span class=\"mx\">· Guelfes noirs.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Canzoniere, Decameron</h2><div class=\"cours\"><p>Avec Dante, Pétrarque et Boccace sont les « tre corone » de la littérature italienne du XIVe siècle. Francesco Petrarca (1304-1374), <b>Canzoniere</b> (Rerum vulgarium fragmenta) : 366 poèmes, surtout des sonnets, pour <b>Laura</b>, rencontrée en Avignon en 1327 ; amour inaccessible, introspection, mélancolie ; le pétrarquisme influence toute la poésie européenne (Ronsard, Shakespeare). Le sonnet : 14 vers (deux quatrains, deux tercets).</p><p>Giovanni Boccaccio (1313-1375), <b>Decameron</b> (vers 1350) : pendant la peste de Florence de 1348, dix jeunes gens (sept femmes, trois hommes) se réfugient à la campagne et racontent chacun une nouvelle par jour pendant dix jours : 100 novelle ; thèmes : la fortune, l'amour, l'intelligence (ingegno) ; personnages comme Chichibio, Federigo degli Alberighi et son faucon, frate Cipolla. La <b>cornice</b> : le récit-cadre.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Petrarca e Boccaccio : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi sono le «tre corone»?</span> <b>Dante, Petrarca e Boccaccio</b> <span class=\"mx\">· XIVe siècle.</span></li><li><span class=\"mq\">Per chi scrive Petrarca il Canzoniere?</span> <b>per Laura</b> <span class=\"mx\">· Amour idéal.</span></li><li><span class=\"mq\">Dove incontrò Petrarca Laura?</span> <b>ad Avignone</b> <span class=\"mx\">· 1327.</span></li><li><span class=\"mq\">Quante poesie contiene il Canzoniere?</span> <b>366</b> <span class=\"mx\">· Une par jour + 1.</span></li><li><span class=\"mq\">Quanti versi ha un sonetto?</span> <b>14</b> <span class=\"mx\">· Deux quatrains, deux tercets.</span></li><li><span class=\"mq\">Che cos'è il petrarchismo?</span> <b>l'imitazione del modello poetico di Petrarca</b> <span class=\"mx\">· Influence européenne.</span></li><li><span class=\"mq\">Chi ha scritto il Decameron?</span> <b>Giovanni Boccaccio</b> <span class=\"mx\">· Vers 1350.</span></li><li><span class=\"mq\">Quale evento fa da sfondo al Decameron?</span> <b>la peste del 1348</b> <span class=\"mx\">· Florence.</span></li><li><span class=\"mq\">Quanti giovani raccontano le novelle?</span> <b>dieci</b> <span class=\"mx\">· 7 femmes, 3 hommes.</span></li><li><span class=\"mq\">Quante novelle contiene il Decameron?</span> <b>100</b> <span class=\"mx\">· 10 × 10.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Petrarca e Boccaccio : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Che significa «Decameron»?</span> <b>dieci giorni</b> <span class=\"mx\">· Grec.</span></li><li><span class=\"mq\">Che cos'è la cornice nel Decameron?</span> <b>il racconto che inquadra le novelle</b> <span class=\"mx\">· Récit-cadre.</span></li><li><span class=\"mq\">Dove si rifugiano i giovani del Decameron?</span> <b>in campagna, fuori Firenze</b> <span class=\"mx\">· Fuir la peste.</span></li><li><span class=\"mq\">Che cosa sacrifica Federigo degli Alberighi per la donna amata?</span> <b>il suo falcone</b> <span class=\"mx\">· Générosité.</span></li><li><span class=\"mq\">Quale qualità celebra spesso il Decameron?</span> <b>l'ingegno</b> <span class=\"mx\">· Intelligence.</span></li><li><span class=\"mq\">In quale lingua scrive Petrarca il Canzoniere?</span> <b>in volgare</b> <span class=\"mx\">· Rerum vulgarium fragmenta.</span></li><li><span class=\"mq\">Che significa «a l'aura» nel verso di Petrarca?</span> <b>al vento, con un gioco di parole su Laura</b> <span class=\"mx\">· Jeu de mots.</span></li><li><span class=\"mq\">Quale poeta francese fu influenzato da Petrarca?</span> <b>Ronsard</b> <span class=\"mx\">· Pléiade.</span></li><li><span class=\"mq\">Chi è Chichibio?</span> <b>un cuoco astuto del Decameron</b> <span class=\"mx\">· La gru.</span></li><li><span class=\"mq\">In quale secolo vissero Petrarca e Boccaccio?</span> <b>nel Trecento</b> <span class=\"mx\">· XIVe siècle.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Collodi, Calvino, Buzzati</h2><div class=\"cours\"><p>L'imaginaire italien est riche en fables et récits fantastiques. Carlo Collodi, Le avventure di <b>Pinocchio</b> (1883) : Geppetto taille un pantin dans du bois ; son nez s'allonge quand il ment ; le Grillo parlante, la Fata Turchina, le Gatto e la Volpe, le Paese dei Balocchi où les enfants deviennent des ânes, le ventre du Pescecane. Italo <b>Calvino</b> (1923-1985) : Fiabe italiane (1956), recueil de contes populaires ; la trilogie I nostri antenati : Il visconte dimezzato (1952, un vicomte coupé en deux par un boulet, une moitié bonne et une méchante), Il barone rampante (1957, Cosimo monte dans les arbres à douze ans et n'en redescend jamais), Il cavaliere inesistente (1959, une armure vide) ; Le città invisibili (1972) : Marco Polo décrit à Kublai Khan des villes imaginaires ; Se una notte d'inverno un viaggiatore (1979).</p><p>Dino <b>Buzzati</b>, Il deserto dei Tartari (1940) : le lieutenant Giovanni Drogo attend toute sa vie, au fort Bastiani, une invasion qui ne vient pas. Gianni <b>Rodari</b>, Favole al telefono (1962), Grammatica della fantasia.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Fiabe e fantastico : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi ha scritto Le avventure di Pinocchio?</span> <b>Carlo Collodi</b> <span class=\"mx\">· 1883.</span></li><li><span class=\"mq\">Chi costruisce Pinocchio?</span> <b>Geppetto</b> <span class=\"mx\">· Menuisier.</span></li><li><span class=\"mq\">Che cosa succede al naso di Pinocchio quando mente?</span> <b>si allunga</b> <span class=\"mx\">· Mensonge.</span></li><li><span class=\"mq\">Come comincia Pinocchio?</span> <b>«C'era una volta un pezzo di legno»</b> <span class=\"mx\">· Incipit.</span></li><li><span class=\"mq\">Chi dà buoni consigli a Pinocchio?</span> <b>il Grillo parlante</b> <span class=\"mx\">· Conscience.</span></li><li><span class=\"mq\">Che cosa succede nel Paese dei Balocchi?</span> <b>i ragazzi diventano asini</b> <span class=\"mx\">· Punition.</span></li><li><span class=\"mq\">Chi sono il Gatto e la Volpe?</span> <b>due truffatori</b> <span class=\"mx\">· Escrocs.</span></li><li><span class=\"mq\">Che cosa ha raccolto Calvino nel 1956?</span> <b>le Fiabe italiane</b> <span class=\"mx\">· Contes populaires.</span></li><li><span class=\"mq\">Che cosa fa Cosimo nel Barone rampante?</span> <b>sale sugli alberi e non scende più</b> <span class=\"mx\">· 1957.</span></li><li><span class=\"mq\">Che cosa succede al visconte dimezzato?</span> <b>è diviso in due metà, una buona e una cattiva</b> <span class=\"mx\">· 1952.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Fiabe e fantastico : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi è il cavaliere inesistente?</span> <b>un'armatura vuota</b> <span class=\"mx\">· Agilulfo.</span></li><li><span class=\"mq\">Chi racconta Le città invisibili a Kublai Khan?</span> <b>Marco Polo</b> <span class=\"mx\">· 1972.</span></li><li><span class=\"mq\">Chi ha scritto Il deserto dei Tartari?</span> <b>Dino Buzzati</b> <span class=\"mx\">· 1940.</span></li><li><span class=\"mq\">Che cosa aspetta Giovanni Drogo per tutta la vita?</span> <b>l'arrivo dei nemici dal deserto</b> <span class=\"mx\">· Fort Bastiani.</span></li><li><span class=\"mq\">Come si chiama la fortezza di Drogo?</span> <b>la Fortezza Bastiani</b> <span class=\"mx\">· Il deserto dei Tartari.</span></li><li><span class=\"mq\">Chi ha scritto Favole al telefono?</span> <b>Gianni Rodari</b> <span class=\"mx\">· 1962.</span></li><li><span class=\"mq\">Chi è la Fata Turchina?</span> <b>una fata che protegge Pinocchio</b> <span class=\"mx\">· Fée aux cheveux bleus.</span></li><li><span class=\"mq\">Dove ritrova Pinocchio Geppetto?</span> <b>nella pancia del Pescecane</b> <span class=\"mx\">· Requin.</span></li><li><span class=\"mq\">Che cos'è una fiaba?</span> <b>un racconto meraviglioso popolare</b> <span class=\"mx\">· Conte.</span></li><li><span class=\"mq\">Quale romanzo di Calvino si rivolge direttamente al lettore?</span> <b>Se una notte d'inverno un viaggiatore</b> <span class=\"mx\">· 1979.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Orlando furioso, utopie</h2><div class=\"cours\"><p>La Renaissance italienne réinvente l'épopée chevaleresque. Ludovico Ariosto (Ferrare), <b>Orlando furioso</b> (1516, version définitive 1532) : poème en octaves (ottave) ; le paladin Orlando (Roland) devient fou d'amour pour la princesse <b>Angelica</b>, qui épouse le soldat <b>Medoro</b> ; son ami <b>Astolfo</b> vole sur l'hippogriffe jusqu'à la Lune, où se trouvent toutes les choses perdues sur Terre, et en rapporte le bon sens (« il senno ») d'Orlando dans une fiole. Ironie, fantaisie, entrelacement des intrigues.</p><p>Avant lui, Matteo Maria <b>Boiardo</b>, Orlando innamorato. Torquato <b>Tasso</b>, Gerusalemme liberata (1581) : la première croisade, les amours de Tancredi et Clorinda. Les utopies : Tommaso <b>Campanella</b>, La città del Sole (1602), cité idéale gouvernée par la sagesse.</p><p>Vocabulaire : il cavaliere, il paladino, la dama, l'impresa, l'incantesimo, la follia, l'<b>ottava</b> (strophe de huit hendécasyllabes ABABABCC).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Ariosto e la cavalleria : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi ha scritto l'Orlando furioso?</span> <b>Ludovico Ariosto</b> <span class=\"mx\">· Ferrare.</span></li><li><span class=\"mq\">Perché Orlando diventa pazzo?</span> <b>per amore di Angelica</b> <span class=\"mx\">· Folie amoureuse.</span></li><li><span class=\"mq\">Chi sposa Angelica?</span> <b>Medoro, un semplice soldato</b> <span class=\"mx\">· Jalousie.</span></li><li><span class=\"mq\">Dove va Astolfo per recuperare il senno di Orlando?</span> <b>sulla Luna</b> <span class=\"mx\">· Choses perdues.</span></li><li><span class=\"mq\">Su quale animale vola Astolfo?</span> <b>sull'ippogrifo</b> <span class=\"mx\">· Cheval ailé.</span></li><li><span class=\"mq\">Dove si trova il senno di Orlando?</span> <b>in un'ampolla</b> <span class=\"mx\">· Fiole.</span></li><li><span class=\"mq\">Come comincia l'Orlando furioso?</span> <b>«Le donne, i cavallier, l'arme, gli amori»</b> <span class=\"mx\">· Incipit.</span></li><li><span class=\"mq\">Che cos'è un'ottava?</span> <b>una strofa di otto endecasillabi</b> <span class=\"mx\">· ABABABCC.</span></li><li><span class=\"mq\">Chi scrisse l'Orlando innamorato?</span> <b>Matteo Maria Boiardo</b> <span class=\"mx\">· Avant Ariosto.</span></li><li><span class=\"mq\">Chi ha scritto la Gerusalemme liberata?</span> <b>Torquato Tasso</b> <span class=\"mx\">· 1581.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Ariosto e la cavalleria : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Di quale evento parla la Gerusalemme liberata?</span> <b>della prima crociata</b> <span class=\"mx\">· 1099.</span></li><li><span class=\"mq\">Chi uccide Clorinda senza riconoscerla?</span> <b>Tancredi</b> <span class=\"mx\">· Tragique.</span></li><li><span class=\"mq\">Chi ha scritto La città del Sole?</span> <b>Tommaso Campanella</b> <span class=\"mx\">· 1602.</span></li><li><span class=\"mq\">Che cos'è La città del Sole?</span> <b>un'utopia di città ideale</b> <span class=\"mx\">· Utopie.</span></li><li><span class=\"mq\">Che cos'è un paladino?</span> <b>un cavaliere della corte di Carlo Magno</b></li><li><span class=\"mq\">Che cosa si trova sulla Luna secondo Ariosto?</span> <b>tutte le cose perdute sulla Terra</b> <span class=\"mx\">· Ironie.</span></li><li><span class=\"mq\">Qual è il tono dell'Orlando furioso?</span> <b>ironico e fantasioso</b> <span class=\"mx\">· Fantaisie.</span></li><li><span class=\"mq\">Che cos'è un incantesimo?</span> <b>una magia</b> <span class=\"mx\">· Sortilège.</span></li><li><span class=\"mq\">In quale città lavorò Ariosto?</span> <b>a Ferrara</b> <span class=\"mx\">· Cour d'Este.</span></li><li><span class=\"mq\">Che significa «furioso»?</span> <b>pazzo di rabbia</b> <span class=\"mx\">· Fou furieux.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Rinascimento, Futurismo, De Chirico</h2><div class=\"cours\"><p>L'Italie a façonné l'imaginaire visuel européen. La Renaissance (Rinascimento, XVe-XVIe siècle) naît à Florence sous les Médicis. Sandro <b>Botticelli</b>, La nascita di Venere (vers 1485, Offices de Florence).</p><p>Leonardo da Vinci (1452-1519) : la Gioconda (au Louvre), l'Ultima Cena (Milan), l'Uomo vitruviano, des machines volantes imaginées dans ses carnets. <b>Michelangelo</b> Buonarroti : le David (1504, Florence), la voûte de la chapelle Sixtine (1508-1512, la Création d'Adam). <b>Raffaello</b> : la Scuola di Atene.</p><p>Au XXe siècle, le Futurisme : Filippo Tommaso <b>Marinetti</b> publie le Manifesto del Futurismo (1909, dans Le Figaro) : vitesse, machines, modernité ; Umberto <b>Boccioni</b>. Giorgio <b>de Chirico</b> et la peinture métaphysique : places vides, arcades, mannequins, ombres longues. Vocabulaire : il quadro, l'affresco, la prospettiva, la scultura, in primo piano, sullo sfondo, a sinistra, a destra, al centro.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Arte e immaginazione : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi ha dipinto La nascita di Venere?</span> <b>Sandro Botticelli</b> <span class=\"mx\">· Vers 1485.</span></li><li><span class=\"mq\">Su che cosa arriva Venere nel quadro di Botticelli?</span> <b>su una conchiglia</b> <span class=\"mx\">· Coquille.</span></li><li><span class=\"mq\">Dove si trova oggi la Gioconda?</span> <b>al Louvre di Parigi</b> <span class=\"mx\">· Musée.</span></li><li><span class=\"mq\">Chi ha dipinto l'Ultima Cena?</span> <b>Leonardo da Vinci</b> <span class=\"mx\">· Milan.</span></li><li><span class=\"mq\">Che cos'è l'Uomo vitruviano?</span> <b>un disegno di Leonardo sulle proporzioni del corpo</b> <span class=\"mx\">· Proportions.</span></li><li><span class=\"mq\">Chi ha scolpito il David?</span> <b>Michelangelo</b> <span class=\"mx\">· 1504.</span></li><li><span class=\"mq\">Chi ha affrescato la volta della Cappella Sistina?</span> <b>Michelangelo</b> <span class=\"mx\">· 1508-1512.</span></li><li><span class=\"mq\">Quale scena famosa è sulla volta della Sistina?</span> <b>la Creazione di Adamo</b> <span class=\"mx\">· Doigts.</span></li><li><span class=\"mq\">Chi ha dipinto La scuola di Atene?</span> <b>Raffaello</b> <span class=\"mx\">· Vatican.</span></li><li><span class=\"mq\">In quale città nasce il Rinascimento?</span> <b>a Firenze</b> <span class=\"mx\">· Médicis.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Arte e immaginazione : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quale famiglia protesse gli artisti a Firenze?</span> <b>i Medici</b> <span class=\"mx\">· Mécènes.</span></li><li><span class=\"mq\">Chi scrisse il Manifesto del Futurismo?</span> <b>Filippo Tommaso Marinetti</b> <span class=\"mx\">· 1909.</span></li><li><span class=\"mq\">Che cosa celebra il Futurismo?</span> <b>la velocità, le macchine e la modernità</b> <span class=\"mx\">· Avant-garde.</span></li><li><span class=\"mq\">In quale giornale fu pubblicato il Manifesto del Futurismo?</span> <b>Le Figaro</b> <span class=\"mx\">· Paris, 1909.</span></li><li><span class=\"mq\">Che cosa caratterizza la pittura metafisica di De Chirico?</span> <b>piazze vuote, ombre lunghe e manichini</b> <span class=\"mx\">· Mystère.</span></li><li><span class=\"mq\">Che cos'è un affresco?</span> <b>una pittura su un muro di intonaco fresco</b> <span class=\"mx\">· Fresque.</span></li><li><span class=\"mq\">Che significa «in primo piano»?</span> <b>davanti, vicino a chi guarda</b> <span class=\"mx\">· Premier plan.</span></li><li><span class=\"mq\">Che significa «sullo sfondo»?</span> <b>dietro, lontano nel quadro</b> <span class=\"mx\">· Arrière-plan.</span></li><li><span class=\"mq\">Che cos'è la prospettiva?</span> <b>una tecnica per rappresentare la profondità</b> <span class=\"mx\">· Renaissance.</span></li><li><span class=\"mq\">Chi è un pittore futurista?</span> <b>Umberto Boccioni</b> <span class=\"mx\">· Mouvement.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Leopardi, Pascoli, Ungaretti, Montale</h2><div class=\"cours\"><p>La poésie italienne moderne exprime l'infini, la douleur et la mémoire. Giacomo <b>Leopardi</b> (Recanati, 1798-1837), L'infinito (1819) : derrière une haie (la siepe), le poète imagine des espaces infinis ; « e il naufragar m'è dolce in questo mare » ; pessimisme cosmique, A Silvia. Giovanni <b>Pascoli</b> : la poétique du « fanciullino » (l'enfant intérieur du poète), X Agosto.</p><p>Giuseppe <b>Ungaretti</b>, soldat de la Première Guerre mondiale : L'Allegria, poèmes très brefs comme Mattina (« M'illumino / d'immenso ») et Soldati (« Si sta come / d'autunno / sugli alberi / le foglie ») ; hermétisme. Eugenio <b>Montale</b>, Ossi di seppia (1925), prix Nobel 1975. Salvatore <b>Quasimodo</b>, prix Nobel 1959 (« Ed è subito sera »).</p><p>Gabriele <b>D'Annunzio</b>, La pioggia nel pineto. Métrique : endecasillabo, settenario, sonetto, verso libero ; figures : metafora, similitudine, anafora, enjambement (inarcatura), ossimoro.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Poesia moderna : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi ha scritto L'infinito?</span> <b>Giacomo Leopardi</b> <span class=\"mx\">· 1819.</span></li><li><span class=\"mq\">Come comincia L'infinito?</span> <b>«Sempre caro mi fu quest'ermo colle»</b> <span class=\"mx\">· Incipit.</span></li><li><span class=\"mq\">Che cosa impedisce la vista al poeta nell'Infinito?</span> <b>una siepe</b> <span class=\"mx\">· Haie.</span></li><li><span class=\"mq\">Dove nacque Leopardi?</span> <b>a Recanati</b> <span class=\"mx\">· Marches.</span></li><li><span class=\"mq\">Quale filosofia è associata a Leopardi?</span> <b>il pessimismo cosmico</b> <span class=\"mx\">· Nature marâtre.</span></li><li><span class=\"mq\">Che cos'è il «fanciullino» di Pascoli?</span> <b>il bambino che vive dentro il poeta</b> <span class=\"mx\">· Poétique.</span></li><li><span class=\"mq\">Chi ha scritto «M'illumino / d'immenso»?</span> <b>Giuseppe Ungaretti</b> <span class=\"mx\">· Mattina.</span></li><li><span class=\"mq\">Come si intitola la poesia «M'illumino d'immenso»?</span> <b>Mattina</b> <span class=\"mx\">· 1917.</span></li><li><span class=\"mq\">In quale guerra combatté Ungaretti?</span> <b>nella Prima guerra mondiale</b> <span class=\"mx\">· Carso.</span></li><li><span class=\"mq\">A che cosa paragona i soldati Ungaretti?</span> <b>alle foglie sugli alberi d'autunno</b> <span class=\"mx\">· Fragilité.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Poesia moderna : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi ha scritto Ossi di seppia?</span> <b>Eugenio Montale</b> <span class=\"mx\">· 1925.</span></li><li><span class=\"mq\">In che anno Montale ricevette il premio Nobel?</span> <b>nel 1975</b> <span class=\"mx\">· Littérature.</span></li><li><span class=\"mq\">Chi scrisse «Ed è subito sera»?</span> <b>Salvatore Quasimodo</b> <span class=\"mx\">· Nobel 1959.</span></li><li><span class=\"mq\">Chi scrisse La pioggia nel pineto?</span> <b>Gabriele D'Annunzio</b> <span class=\"mx\">· Musicalité.</span></li><li><span class=\"mq\">Che cos'è un settenario?</span> <b>un verso di sette sillabe</b> <span class=\"mx\">· Vers court.</span></li><li><span class=\"mq\">Che cos'è il verso libero?</span> <b>un verso senza metro fisso</b> <span class=\"mx\">· Vers libre.</span></li><li><span class=\"mq\">Che cos'è l'ermetismo?</span> <b>una poesia breve, essenziale e difficile</b> <span class=\"mx\">· Hermétisme.</span></li><li><span class=\"mq\">Che cos'è una similitudine?</span> <b>un paragone con «come»</b> <span class=\"mx\">· Comparaison.</span></li><li><span class=\"mq\">Che cos'è un ossimoro?</span> <b>l'unione di due parole contrarie</b> <span class=\"mx\">· Ex. : dolce naufragio.</span></li><li><span class=\"mq\">A chi è dedicata la poesia A Silvia?</span> <b>a una ragazza morta giovane</b> <span class=\"mx\">· Leopardi.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Neorealismo, Fellini, Benigni</h2><div class=\"cours\"><p>Le cinéma italien est un art majeur. Le néoréalisme (après 1945) filme la réalité de l'après-guerre avec des acteurs souvent non professionnels et des tournages dans la rue : Roberto <b>Rossellini</b>, Roma città aperta (1945) ; Vittorio <b>De Sica</b>, Ladri di biciclette (1948) : Antonio cherche avec son fils Bruno le vélo qu'on lui a volé et dont il a besoin pour travailler. Federico <b>Fellini</b> (Rimini) : La strada (1954), La dolce vita (1960, Anita Ekberg dans la fontaine de Trevi), 8½ (1963), Amarcord (1973).</p><p>Sergio <b>Leone</b> invente le western spaghetti (musique d'Ennio <b>Morricone</b>). Roberto <b>Benigni</b>, La vita è bella (1997, Oscars 1999) : Guido fait croire à son fils, dans un camp de concentration, que tout est un jeu. Paolo <b>Sorrentino</b>, La grande bellezza (Oscar 2014).</p><p>Cinecittà, studios de Rome. Vocabulaire : l'inquadratura, il primo piano, il campo lungo, la colonna sonora, il regista, la sceneggiatura, il fotogramma.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Cinema : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Che cos'è il neorealismo?</span> <b>un cinema che mostra la realtà del dopoguerra</b> <span class=\"mx\">· Après 1945.</span></li><li><span class=\"mq\">Chi ha diretto Roma città aperta?</span> <b>Roberto Rossellini</b> <span class=\"mx\">· 1945.</span></li><li><span class=\"mq\">Chi ha diretto Ladri di biciclette?</span> <b>Vittorio De Sica</b> <span class=\"mx\">· 1948.</span></li><li><span class=\"mq\">Che cosa cerca Antonio in Ladri di biciclette?</span> <b>la sua bicicletta rubata</b> <span class=\"mx\">· Outil de travail.</span></li><li><span class=\"mq\">Che tipo di attori usa spesso il neorealismo?</span> <b>attori non professionisti</b> <span class=\"mx\">· Réalisme.</span></li><li><span class=\"mq\">Di quale città era Federico Fellini?</span> <b>di Rimini</b> <span class=\"mx\">· Amarcord.</span></li><li><span class=\"mq\">In quale fontana entra Anita Ekberg nella Dolce vita?</span> <b>nella fontana di Trevi</b> <span class=\"mx\">· 1960.</span></li><li><span class=\"mq\">Quale parola viene da un personaggio della Dolce vita?</span> <b>paparazzo</b> <span class=\"mx\">· Photographe.</span></li><li><span class=\"mq\">Chi ha inventato lo «spaghetti western»?</span> <b>Sergio Leone</b> <span class=\"mx\">· Années 1960.</span></li><li><span class=\"mq\">Chi ha composto le musiche dei film di Leone?</span> <b>Ennio Morricone</b> <span class=\"mx\">· Bandes originales.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Cinema : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi ha diretto La vita è bella?</span> <b>Roberto Benigni</b> <span class=\"mx\">· 1997.</span></li><li><span class=\"mq\">Che cosa fa credere Guido a suo figlio nel campo?</span> <b>che tutto è un gioco</b> <span class=\"mx\">· Protection.</span></li><li><span class=\"mq\">Quale film di Sorrentino ha vinto l'Oscar nel 2014?</span> <b>La grande bellezza</b> <span class=\"mx\">· Rome.</span></li><li><span class=\"mq\">Che cos'è Cinecittà?</span> <b>gli studi cinematografici di Roma</b> <span class=\"mx\">· 1937.</span></li><li><span class=\"mq\">Che cos'è un primo piano?</span> <b>un'inquadratura del volto</b> <span class=\"mx\">· Gros plan.</span></li><li><span class=\"mq\">Che cos'è un campo lungo?</span> <b>un'inquadratura che mostra un ampio paesaggio</b> <span class=\"mx\">· Plan général.</span></li><li><span class=\"mq\">Che cos'è la colonna sonora?</span> <b>la musica di un film</b> <span class=\"mx\">· Bande originale.</span></li><li><span class=\"mq\">Che cos'è il regista?</span> <b>chi dirige il film</b> <span class=\"mx\">· Réalisateur.</span></li><li><span class=\"mq\">Che cos'è la sceneggiatura?</span> <b>il testo scritto del film</b> <span class=\"mx\">· Scénario.</span></li><li><span class=\"mq\">Quanti Oscar vinse La vita è bella nel 1999?</span> <b>tre</b> <span class=\"mx\">· Dont meilleur acteur.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Il Principe, Rinascimento, Medici</h2><div class=\"cours\"><p>À Florence, à la Renaissance, la réflexion politique devient moderne. Niccolò Machiavelli (1469-1527), secrétaire de la République florentine, est écarté du pouvoir au retour des Médicis en 1512. Exilé dans sa propriété de Sant'Andrea in Percussina, il écrit <b>Il Principe</b> (1513, publié en 1532), dédié à Laurent de Médicis, duc d'Urbino.</p><p>Il y décrit le pouvoir tel qu'il est et non tel qu'il devrait être : le prince doit unir la <b>virtù</b> (énergie, habileté) pour dominer la <b>fortuna</b> (le hasard), et il vaut mieux être craint qu'aimé si l'on ne peut être les deux. Son modèle est César Borgia. On lui prête la formule « la fin justifie les moyens », qu'il n'a pas écrite telle quelle.</p><p>Il est aussi l'auteur d'une comédie, La Mandragola. Autour de lui, la Florence de Laurent le Magnifique (mort en 1492), <b>Botticelli</b>, Léonard, Michel-Ange (David, 1504) ; Baldassare <b>Castiglione</b> décrit l'homme de cour idéal dans Il Cortegiano (1528).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Machiavelli e il potere : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">In quale città lavorava Machiavelli?</span> <b>a Firenze</b> <span class=\"mx\">· Secrétaire de la République.</span></li><li><span class=\"mq\">In che anno Machiavelli scrisse Il Principe?</span> <b>nel 1513</b> <span class=\"mx\">· Publié en 1532.</span></li><li><span class=\"mq\">Perché Machiavelli perse il suo incarico nel 1512?</span> <b>per il ritorno dei Medici a Firenze</b> <span class=\"mx\">· Écarté, puis exilé.</span></li><li><span class=\"mq\">Dove scrisse Il Principe?</span> <b>nell'esilio a Sant'Andrea in Percussina</b> <span class=\"mx\">· Près de Florence.</span></li><li><span class=\"mq\">A chi è dedicato Il Principe?</span> <b>a Lorenzo de' Medici, duca di Urbino</b> <span class=\"mx\">· Pour regagner une place.</span></li><li><span class=\"mq\">Che cos'è la «virtù» per Machiavelli?</span> <b>l'energia e l'abilità del principe</b> <span class=\"mx\">· Pas la vertu morale.</span></li><li><span class=\"mq\">Che cos'è la «fortuna» per Machiavelli?</span> <b>il caso, ciò che non si controlla</b> <span class=\"mx\">· À dominer par la virtù.</span></li><li><span class=\"mq\">Secondo Machiavelli, che cosa è più sicuro per il principe?</span> <b>essere temuto</b> <span class=\"mx\">· Si l'on ne peut être les deux.</span></li><li><span class=\"mq\">Quale personaggio storico è un modello nel Principe?</span> <b>Cesare Borgia</b> <span class=\"mx\">· Le duc de Valentinois.</span></li><li><span class=\"mq\">Machiavelli scrisse davvero «il fine giustifica i mezzi»?</span> <b>no, è una formula che gli viene attribuita</b> <span class=\"mx\">· Résumé posthume.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Machiavelli e il potere : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quale commedia scrisse Machiavelli?</span> <b>La Mandragola</b> <span class=\"mx\">· Comédie satirique.</span></li><li><span class=\"mq\">Che cosa significa «machiavellico» oggi?</span> <b>astuto e senza scrupoli</b> <span class=\"mx\">· Sens péjoratif.</span></li><li><span class=\"mq\">Chi era Lorenzo il Magnifico?</span> <b>un signore di Firenze, mecenate</b> <span class=\"mx\">· Mort en 1492.</span></li><li><span class=\"mq\">Che cos'è un mecenate?</span> <b>chi protegge e finanzia gli artisti</b> <span class=\"mx\">· Mécène.</span></li><li><span class=\"mq\">Chi dipinse La nascita di Venere?</span> <b>Botticelli</b> <span class=\"mx\">· Offices de Florence.</span></li><li><span class=\"mq\">Chi scolpì il David di Firenze nel 1504?</span> <b>Michelangelo</b> <span class=\"mx\">· Marbre.</span></li><li><span class=\"mq\">Che cosa descrive Castiglione nel Cortegiano?</span> <b>l'uomo di corte ideale</b> <span class=\"mx\">· 1528.</span></li><li><span class=\"mq\">Che cos'è il Rinascimento?</span> <b>il rinnovamento dell'arte e del pensiero nel Quattro e Cinquecento</b> <span class=\"mx\">· Renaissance.</span></li><li><span class=\"mq\">Che cos'è l'Umanesimo?</span> <b>il ritorno ai testi antichi e la centralità dell'uomo</b> <span class=\"mx\">· Humanisme.</span></li><li><span class=\"mq\">Che significa «il potere» in francese?</span> <b>le pouvoir</b> <span class=\"mx\">· Vocabulaire.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Garibaldi, Manzoni, Verdi</h2><div class=\"cours\"><p>Au XIXe siècle, l'Italie est divisée en plusieurs États. Le Risorgimento (« résurgence ») est le mouvement qui mène à l'unité. Giuseppe <b>Mazzini</b> fonde la Giovine Italia (1831) et rêve d'une république.</p><p>Le comte de <b>Cavour</b>, ministre du Piémont, joue la diplomatie. Giuseppe <b>Garibaldi</b> mène l'expédition des Mille (1860), débarque à Marsala et conquiert le royaume des Deux-Siciles. Le royaume d'Italie est proclamé le 17 mars 1861 avec Victor-Emmanuel II ; Rome devient capitale en 1871, après la brèche de Porta Pia (1870).</p><p>La culture accompagne l'unité : Alessandro <b>Manzoni</b> écrit I promessi sposi (Les Fiancés ; version définitive en 1840), histoire de Renzo et Lucia au XVIIe siècle, et « rince ses habits dans l'Arno » pour écrire en florentin ; le chœur « Va, pensiero » du Nabucco de <b>Verdi</b> (1842) devient un hymne patriotique ; l'hymne national, Il Canto degli Italiani, date de 1847. On attribue à Massimo d'Azeglio la phrase « Fatta l'Italia, bisogna fare gli italiani ».</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Risorgimento e Unità : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Che cosa significa «Risorgimento»?</span> <b>rinascita, risveglio</b> <span class=\"mx\">· Résurgence.</span></li><li><span class=\"mq\">Quando fu proclamato il Regno d'Italia?</span> <b>il 17 marzo 1861</b> <span class=\"mx\">· Unité.</span></li><li><span class=\"mq\">Chi fu il primo re d'Italia?</span> <b>Vittorio Emanuele II</b> <span class=\"mx\">· Maison de Savoie.</span></li><li><span class=\"mq\">Che cosa fondò Mazzini nel 1831?</span> <b>la Giovine Italia</b> <span class=\"mx\">· Rêve républicain.</span></li><li><span class=\"mq\">Chi era Cavour?</span> <b>un ministro del Piemonte, abile diplomatico</b> <span class=\"mx\">· Comte de Cavour.</span></li><li><span class=\"mq\">Che cos'è la Spedizione dei Mille?</span> <b>l'impresa di Garibaldi verso il Sud nel 1860</b> <span class=\"mx\">· Les Mille.</span></li><li><span class=\"mq\">Dove sbarcarono i Mille?</span> <b>a Marsala, in Sicilia</b> <span class=\"mx\">· Mai 1860.</span></li><li><span class=\"mq\">Che colore avevano le camicie dei garibaldini?</span> <b>rosso</b> <span class=\"mx\">· Camicie rosse.</span></li><li><span class=\"mq\">Quando Roma diventò capitale d'Italia?</span> <b>nel 1871</b> <span class=\"mx\">· Après Porta Pia (1870).</span></li><li><span class=\"mq\">Che cosa fu la breccia di Porta Pia?</span> <b>l'entrata delle truppe italiane a Roma nel 1870</b> <span class=\"mx\">· Fin du pouvoir temporel du pape.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Risorgimento e Unità : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chi scrisse I promessi sposi?</span> <b>Alessandro Manzoni</b> <span class=\"mx\">· Version finale 1840.</span></li><li><span class=\"mq\">Come si chiamano i due fidanzati dei Promessi sposi?</span> <b>Renzo e Lucia</b> <span class=\"mx\">· Lombardie, XVIIe siècle.</span></li><li><span class=\"mq\">Che cosa vuol dire «risciacquare i panni in Arno» per Manzoni?</span> <b>riscrivere il romanzo in fiorentino</b> <span class=\"mx\">· Langue nationale.</span></li><li><span class=\"mq\">Quale coro di Verdi divenne un simbolo patriottico?</span> <b>«Va, pensiero» del Nabucco</b> <span class=\"mx\">· 1842.</span></li><li><span class=\"mq\">Come si chiama l'inno nazionale italiano?</span> <b>Il Canto degli Italiani</b> <span class=\"mx\">· Inno di Mameli (1847).</span></li><li><span class=\"mq\">Che cosa vuol dire «Fatta l'Italia, bisogna fare gli italiani»?</span> <b>che l'unità politica non basta a creare un popolo</b> <span class=\"mx\">· D'Azeglio.</span></li><li><span class=\"mq\">Chi scrisse Le avventure di Pinocchio?</span> <b>Carlo Collodi</b> <span class=\"mx\">· 1883.</span></li><li><span class=\"mq\">Che cosa succede a Pinocchio quando dice una bugia?</span> <b>gli cresce il naso</b> <span class=\"mx\">· Mensonge.</span></li><li><span class=\"mq\">Prima dell'Unità, l'Italia era...</span> <b>divisa in vari Stati</b> <span class=\"mx\">· Morcellement.</span></li><li><span class=\"mq\">Che cosa significa «l'Unità» in francese?</span> <b>l'unité</b> <span class=\"mx\">· Vocabulaire.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Primo Levi, Calvino, 25 aprile</h2><div class=\"cours\"><p>En <b>1922</b>, Benito Mussolini prend le pouvoir après la marche sur Rome : le fascisme supprime les libertés et impose en <b>1938</b> des lois raciales contre les Juifs. Après l'armistice du 8 septembre 1943, l'Italie est occupée par l'Allemagne au nord ; des partisans entrent dans la Résistance. La Libération est fêtée le 25 aprile (1945) ; la chanson « Bella ciao » en est le symbole.</p><p>Le référendum du 2 juin 1946 choisit la République, et la Constitution entre en vigueur le 1er janvier 1948. La littérature témoigne : <b>Primo Levi</b>, chimiste juif de Turin, déporté à Auschwitz, raconte le camp dans Se questo è un uomo (1947), puis le retour dans La tregua (1963). Italo <b>Calvino</b>, ancien partisan, écrit Il sentiero dei nidi di ragno (1947), vu par un enfant, Pin.</p><p>Giorgio <b>Bassani</b> raconte les Juifs de Ferrare dans Il giardino dei Finzi-Contini (1962). Au cinéma, le néoréalisme naît avec Roma città aperta (<b>Rossellini</b>, 1945) ; La vita è bella de Roberto Benigni (1997) obtient trois Oscars.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Fascismo e Resistenza : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">In che anno Mussolini prese il potere?</span> <b>nel 1922</b> <span class=\"mx\">· Marche sur Rome.</span></li><li><span class=\"mq\">Che cosa furono le leggi razziali del 1938?</span> <b>leggi che discriminavano gli ebrei</b> <span class=\"mx\">· Antisémitisme d'État.</span></li><li><span class=\"mq\">Che cosa successe l'8 settembre 1943?</span> <b>fu annunciato l'armistizio</b> <span class=\"mx\">· Occupation allemande au nord.</span></li><li><span class=\"mq\">Che cosa si festeggia il 25 aprile?</span> <b>la Liberazione</b> <span class=\"mx\">· 1945.</span></li><li><span class=\"mq\">Chi era un partigiano?</span> <b>un combattente della Resistenza</b> <span class=\"mx\">· Résistant.</span></li><li><span class=\"mq\">Quale canzone è il simbolo della Resistenza?</span> <b>Bella ciao</b> <span class=\"mx\">· Chant partisan.</span></li><li><span class=\"mq\">Che cosa scelsero gli italiani il 2 giugno 1946?</span> <b>la Repubblica</b> <span class=\"mx\">· Référendum.</span></li><li><span class=\"mq\">Quando entrò in vigore la Costituzione italiana?</span> <b>il 1° gennaio 1948</b> <span class=\"mx\">· République.</span></li><li><span class=\"mq\">Che lavoro faceva Primo Levi?</span> <b>il chimico</b> <span class=\"mx\">· Turin.</span></li><li><span class=\"mq\">In quale campo fu deportato Primo Levi?</span> <b>ad Auschwitz</b> <span class=\"mx\">· 1944.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Fascismo e Resistenza : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quale libro racconta la sua deportazione?</span> <b>Se questo è un uomo</b> <span class=\"mx\">· 1947.</span></li><li><span class=\"mq\">Che cosa racconta La tregua?</span> <b>il lungo ritorno a casa dopo il campo</b> <span class=\"mx\">· 1963.</span></li><li><span class=\"mq\">Chi è Pin nel Sentiero dei nidi di ragno?</span> <b>un ragazzo che si unisce ai partigiani</b> <span class=\"mx\">· Calvino, 1947.</span></li><li><span class=\"mq\">Calvino fu partigiano?</span> <b>sì, in Liguria</b> <span class=\"mx\">· Expérience vécue.</span></li><li><span class=\"mq\">In quale città è ambientato Il giardino dei Finzi-Contini?</span> <b>a Ferrara</b> <span class=\"mx\">· Bassani, 1962.</span></li><li><span class=\"mq\">Quale film di Rossellini racconta la Roma occupata?</span> <b>Roma città aperta</b> <span class=\"mx\">· 1945.</span></li><li><span class=\"mq\">Chi girò Roma città aperta?</span> <b>Roberto Rossellini</b> <span class=\"mx\">· 1945.</span></li><li><span class=\"mq\">Chi diresse e interpretò La vita è bella?</span> <b>Roberto Benigni</b> <span class=\"mx\">· 1997, Oscar.</span></li><li><span class=\"mq\">Che cosa significa «testimoniare»?</span> <b>raccontare ciò che si è vissuto o visto</b> <span class=\"mx\">· Témoigner.</span></li><li><span class=\"mq\">Che cosa significa «la memoria» in questo contesto?</span> <b>il ricordo collettivo del passato</b> <span class=\"mx\">· Devoir de mémoire.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Pasolini, Sciascia, Eco, Fo</h2><div class=\"cours\"><p>Après-guerre, les intellectuels italiens s'engagent. Pier Paolo <b>Pasolini</b> (1922-1975), poète, romancier (Ragazzi di vita, 1955) et cinéaste, critique la société de consommation dans ses Scritti corsari ; il est assassiné en 1975. Leonardo <b>Sciascia</b>, Sicilien, est l'un des premiers à nommer la mafia dans un roman : Il giorno della civetta (1961).</p><p>Les juges Giovanni Falcone et Paolo Borsellino, assassinés en 1992, sont devenus des symboles de la lutte antimafia ; Roberto <b>Saviano</b> décrit la camorra napolitaine dans Gomorra (2006) et vit depuis sous protection. Umberto <b>Eco</b>, sémiologue, signe Il nome della rosa (1980), enquête de Guillaume de Baskerville et du novice Adso dans une abbaye au XIVe siècle, roman sur le savoir et la censure. <b>Dario Fo</b>, acteur et auteur de théâtre satirique (Mistero buffo), reçoit le prix Nobel en 1997.</p><p>Italo <b>Calvino</b> imagine 55 villes dans Le città invisibili (1972).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Impegno e società : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Che cosa significa «impegno»?</span> <b>engagement</b></li><li><span class=\"mq\">Che cosa fu Pasolini?</span> <b>poeta, scrittore e regista</b> <span class=\"mx\">· 1922-1975.</span></li><li><span class=\"mq\">Che cosa critica Pasolini negli Scritti corsari?</span> <b>la società dei consumi</b> <span class=\"mx\">· Années 1970.</span></li><li><span class=\"mq\">Di quali giovani parla Ragazzi di vita?</span> <b>dei ragazzi poveri delle borgate romane</b> <span class=\"mx\">· 1955.</span></li><li><span class=\"mq\">Come morì Pasolini nel 1975?</span> <b>fu assassinato</b> <span class=\"mx\">· Ostie.</span></li><li><span class=\"mq\">Di quale regione era Leonardo Sciascia?</span> <b>della Sicilia</b> <span class=\"mx\">· Racalmuto.</span></li><li><span class=\"mq\">Di che cosa parla Il giorno della civetta?</span> <b>della mafia</b> <span class=\"mx\">· 1961.</span></li><li><span class=\"mq\">Chi erano Falcone e Borsellino?</span> <b>giudici antimafia</b> <span class=\"mx\">· Tués en 1992.</span></li><li><span class=\"mq\">Che cosa racconta Saviano in Gomorra?</span> <b>la camorra napoletana</b> <span class=\"mx\">· 2006.</span></li><li><span class=\"mq\">Perché Saviano vive sotto scorta?</span> <b>perché è minacciato dalla camorra</b> <span class=\"mx\">· Depuis 2006.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Impegno e società : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Che lavoro faceva Umberto Eco?</span> <b>semiologo e professore</b> <span class=\"mx\">· Bologne.</span></li><li><span class=\"mq\">Dove si svolge Il nome della rosa?</span> <b>in un'abbazia nel Trecento</b> <span class=\"mx\">· 1327.</span></li><li><span class=\"mq\">Chi indaga nel Nome della rosa?</span> <b>Guglielmo da Baskerville</b> <span class=\"mx\">· Avec Adso.</span></li><li><span class=\"mq\">Di che cosa parla in fondo Il nome della rosa?</span> <b>del sapere e della censura</b> <span class=\"mx\">· Livre interdit.</span></li><li><span class=\"mq\">Quale premio ricevette Dario Fo nel 1997?</span> <b>il Nobel per la letteratura</b> <span class=\"mx\">· Théâtre.</span></li><li><span class=\"mq\">Che tipo di teatro faceva Dario Fo?</span> <b>un teatro satirico e popolare</b> <span class=\"mx\">· Mistero buffo.</span></li><li><span class=\"mq\">Chi scrisse Le città invisibili?</span> <b>Italo Calvino</b> <span class=\"mx\">· 1972.</span></li><li><span class=\"mq\">Che cos'è la satira?</span> <b>una critica che usa il riso</b> <span class=\"mx\">· Satire.</span></li><li><span class=\"mq\">Che cosa significa «denunciare»?</span> <b>rendere pubblica un'ingiustizia</b> <span class=\"mx\">· Dénoncer.</span></li><li><span class=\"mq\">Che cosa significa «omertà»?</span> <b>la legge del silenzio</b> <span class=\"mx\">· Mafia.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Cosa nostra, Falcone e Borsellino, società civile</h2><div class=\"cours\"><p>Les mafias sont des organisations criminelles qui exercent un contre-pouvoir illégal en s'appuyant sur la violence, le silence (l'<b>omertà</b>) et la complicité de certains responsables. Chaque région a la sienne : <b>Cosa nostra</b> en Sicile, la <b>'Ndrangheta</b> en Calabre (aujourd'hui la plus puissante, très présente dans le trafic de drogue mondial), la <b>Camorra</b> en Campanie, la Sacra Corona Unita dans les Pouilles. Elles vivent de l'extorsion (il <b>pizzo</b>), des marchés publics, du trafic de drogue et du blanchiment.</p><p>La lutte antimafia est devenue un combat civique majeur. En 1982, le général Carlo Alberto dalla Chiesa est assassiné à Palerme ; la loi Rognoni-La Torre crée le délit d'association mafieuse (article <b>416 bis</b>) et permet de confisquer les biens des mafieux. Les juges Giovanni <b>Falcone</b> et Paolo <b>Borsellino</b>, membres du « pool antimafia », obtiennent grâce aux repentis (pentiti) comme Tommaso Buscetta le maxi-procès de Palerme (1986-1987), qui condamne des centaines de mafieux.</p><p>Ils sont assassinés en 1992 (attentats de <b>Capaci</b>, le 23 mai, et de <b>via D'Amelio</b>, le 19 juillet), ce qui provoque une immense mobilisation. Depuis, des associations comme <b>Libera</b> (fondée par don Luigi Ciotti en 1995) font cultiver les terres confisquées aux mafias, et le mouvement <b>Addiopizzo</b> aide les commerçants à refuser l'extorsion. La culture a joué un rôle important : Leonardo <b>Sciascia</b> (Il giorno della civetta, 1961), le journaliste Peppino <b>Impastato</b> tué en 1978 (film I cento passi, 2000), Roberto <b>Saviano</b> (Gomorra, 2006), qui vit depuis sous protection policière.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Mafia e antimafia : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Che cos'è l'omertà?</span> <b>la legge del silenzio</b> <span class=\"mx\">· Ne rien dire.</span></li><li><span class=\"mq\">Come si chiama la mafia siciliana?</span> <b>Cosa nostra</b> <span class=\"mx\">· Sicile.</span></li><li><span class=\"mq\">In quale regione opera la 'Ndrangheta?</span> <b>in Calabria</b> <span class=\"mx\">· Très puissante.</span></li><li><span class=\"mq\">In quale regione opera la Camorra?</span> <b>in Campania</b> <span class=\"mx\">· Naples.</span></li><li><span class=\"mq\">Che cos'è il pizzo?</span> <b>il denaro estorto ai commercianti</b> <span class=\"mx\">· Racket.</span></li><li><span class=\"mq\">Che cosa punisce l'articolo 416 bis?</span> <b>l'associazione mafiosa</b> <span class=\"mx\">· Loi de 1982.</span></li><li><span class=\"mq\">Chi era Giovanni Falcone?</span> <b>un giudice antimafia</b> <span class=\"mx\">· Pool antimafia.</span></li><li><span class=\"mq\">Che cos'è un pentito?</span> <b>un mafioso che collabora con la giustizia</b> <span class=\"mx\">· Repenti.</span></li><li><span class=\"mq\">Chi fu il pentito più famoso?</span> <b>Tommaso Buscetta</b> <span class=\"mx\">· Témoin clé.</span></li><li><span class=\"mq\">Quando iniziò il maxiprocesso di Palermo?</span> <b>nel 1986</b> <span class=\"mx\">· Centaines d'accusés.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Mafia e antimafia : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Dove fu ucciso Falcone?</span> <b>a Capaci</b> <span class=\"mx\">· 23 mai 1992.</span></li><li><span class=\"mq\">Dove fu ucciso Borsellino?</span> <b>in via D'Amelio</b> <span class=\"mx\">· 19 juillet 1992.</span></li><li><span class=\"mq\">Chi ha fondato Libera?</span> <b>don Luigi Ciotti</b> <span class=\"mx\">· 1995.</span></li><li><span class=\"mq\">Che cosa fa Libera con i beni confiscati?</span> <b>li affida a cooperative sociali</b> <span class=\"mx\">· Terres cultivées.</span></li><li><span class=\"mq\">Che cos'è Addiopizzo?</span> <b>un movimento contro l'estorsione</b> <span class=\"mx\">· Palerme, 2004.</span></li><li><span class=\"mq\">Chi scrisse « Il giorno della civetta »?</span> <b>Leonardo Sciascia</b> <span class=\"mx\">· 1961.</span></li><li><span class=\"mq\">Chi era Peppino Impastato?</span> <b>un giornalista ucciso dalla mafia</b> <span class=\"mx\">· I cento passi.</span></li><li><span class=\"mq\">Chi scrisse « Gomorra »?</span> <b>Roberto Saviano</b> <span class=\"mx\">· 2006.</span></li><li><span class=\"mq\">Perché Saviano vive sotto scorta?</span> <b>perché è minacciato dalla Camorra</b> <span class=\"mx\">· Protection policière.</span></li><li><span class=\"mq\">Chi fu ucciso a Palermo nel 1982?</span> <b>il generale dalla Chiesa</b> <span class=\"mx\">· Préfet de Palerme.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · LLCER italien</h2>
+<div>XPert 1re · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

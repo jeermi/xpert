@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 2de · SVT</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const SECT=[['Le vivant','Cellules, ADN, métabolisme, biodiversité, évolution',5],['La planète','Érosion et paysages, sols et agrosystèmes',2],['Corps et santé','Procréation, hormones, micro-organismes',4]];
+const B=[
+{n:'Cellules spécialisées',s:'L\'organisme pluricellulaire',h:'Organe → tissu → cellule → organite → molécule. Chloroplaste : photosynthèse ; mitochondrie : respiration ; noyau : ADN. Toutes les cellules d\'un organisme ont le même ADN, mais n\'en expriment qu\'une partie.',
+ l:[['Des échelles emboîtées','<p>Organisme → organes → tissus → cellules → organites → molécules. Dans un tissu, les cellules sont reliées par une <b>matrice extracellulaire</b>. Chaque type de cellule a une forme et des organites adaptés à sa fonction.</p>'],
+    ['Même ADN, fonctions différentes','<p>Toutes les cellules d\'un individu proviennent de la cellule-œuf et possèdent la même information génétique. Elles se spécialisent parce qu\'elles n\'<b>expriment</b> pas les mêmes gènes.</p>']],
+ q:[['Quel est l\'ordre correct, du plus grand au plus petit ?','organe, tissu, cellule, organite, molécule',['cellule, organe, tissu, molécule, organite','tissu, organe, molécule, cellule, organite','molécule, cellule, tissu, organe, organite'],'Chaque niveau est constitué du suivant.'],
+    ['Qu\'est-ce qu\'un tissu ?','un ensemble de cellules de même type, assurant une même fonction',['un organe entier','une molécule','un organite'],'Exemple : le tissu musculaire.'],
+    ['Qu\'est-ce que la matrice extracellulaire ?','l\'ensemble des molécules qui entourent et relient les cellules d\'un tissu',['le noyau','la membrane','le cytoplasme'],'Chez les végétaux, c\'est la paroi.'],
+    ['Pourquoi un neurone et une cellule musculaire sont-ils différents ?','ils n\'expriment pas les mêmes gènes',['ils n\'ont pas le même ADN','ils n\'ont pas de noyau','ils viennent de parents différents'],'L\'information génétique est pourtant identique.'],
+    ['Quel organite réalise la photosynthèse ?','le chloroplaste',['la mitochondrie','le noyau','la vacuole'],'On le trouve dans les cellules chlorophylliennes.'],
+    ['Quel organite réalise la respiration cellulaire ?','la mitochondrie',['le chloroplaste','le noyau','la paroi'],'Elle est présente dans les cellules animales et végétales.'],
+    ['Où se trouve l\'ADN dans une cellule eucaryote ?','dans le noyau',['dans la membrane','dans la vacuole','à l\'extérieur'],'Une bactérie, elle, n\'a pas de noyau.'],
+    ['D\'où proviennent toutes les cellules d\'un organisme pluricellulaire ?','de la cellule-œuf, par divisions successives',['de l\'alimentation','de cellules différentes des deux parents','de l\'air'],'D\'où leur information génétique commune.'],
+    ['Qu\'est-ce qu\'une cellule spécialisée ?','une cellule dont la structure est adaptée à une fonction précise',['une cellule sans noyau','une cellule morte','une cellule de bactérie'],'Globule rouge, neurone, cellule de feuille…'],
+    ['Quelle structure trouve-t-on dans une cellule végétale mais pas dans une cellule animale ?','la paroi',['la membrane','le noyau','le cytoplasme'],'Ainsi que les chloroplastes et une grande vacuole.']]},
+{n:'L\'ADN',s:'Structure et information génétique',h:'A s\'associe toujours à T, et C à G.',
+ l:[['Une double hélice','<p>L\'ADN est formé de deux brins enroulés en <b>double hélice</b>. Chaque brin est une suite de <b>nucléotides</b> de quatre types : A, T, C, G. Les deux brins sont complémentaires : A en face de T, C en face de G.</p>'],
+    ['Un message codé','<p>L\'information génétique réside dans la <b>séquence</b>, c\'est-à-dire l\'ordre des nucléotides. Un <b>gène</b> est un fragment d\'ADN ; ses différentes versions, les <b>allèles</b>, diffèrent par leur séquence. Une <b>mutation</b> est une modification de la séquence.</p>','La molécule d\'ADN est la même chez tous les êtres vivants : c\'est un argument en faveur de leur origine commune.']],
+ g:[()=>{const s=Array.from({length:6},()=>pick(['A','T','C','G'])).join(''),c=s.split('').map(x=>({A:'T',T:'A',C:'G',G:'C'})[x]).join(''),sw=x=>x.split('').map(y=>({A:'C',T:'G',C:'A',G:'T'})[y]).join('');return mcq(`Un brin d'ADN a pour séquence ${s}.<small>Quelle est la séquence du brin complémentaire ?</small>`,c,[s,sw(s),c.split('').reverse().join('')+'A',sw(c)],`A en face de T, C en face de G : ${c}.`,`Remplace chaque lettre par sa complémentaire.`)},
+    ()=>{const a=pick([20,25,30,35,15]);return num(`Dans un ADN, ${a} % des nucléotides sont de type A.<small>Pourcentage de nucléotides de type G ?</small>`,50-a,`Il y a autant de T que de A (${a} %). Il reste ${100-2*a} % pour C et G, à parts égales : ${50-a} %.`,`A = T et C = G.`)}],
+ q:[['Quelle est la forme de la molécule d\'ADN ?','une double hélice',['une sphère','un anneau simple','une feuille plane'],'Deux brins enroulés l\'un autour de l\'autre.'],
+    ['Quels sont les quatre nucléotides de l\'ADN ?','A, T, C, G',['A, B, C, D','A, U, C, G','X, Y, Z, W'],'Adénine, thymine, cytosine, guanine.'],
+    ['Avec quel nucléotide A s\'associe-t-il ?','T',['C','G','A'],'Et C s\'associe avec G.'],
+    ['Où réside l\'information génétique ?','dans l\'ordre des nucléotides',['dans la longueur de la molécule','dans la couleur de l\'ADN','dans le nombre de cellules'],'On parle de séquence.'],
+    ['Qu\'est-ce qu\'un gène ?','un fragment d\'ADN porteur d\'une information',['une cellule','un chromosome entier','une protéine'],'Il occupe un emplacement précis sur un chromosome.'],
+    ['En quoi deux allèles d\'un même gène diffèrent-ils ?','par leur séquence de nucléotides',['par leur emplacement','par leur taille uniquement','par le chromosome qui les porte'],'Quelques nucléotides de différence suffisent.'],
+    ['Qu\'est-ce qu\'une mutation ?','une modification de la séquence de l\'ADN',['une division cellulaire','un changement d\'organe','une infection'],'Elle est à l\'origine de nouveaux allèles.'],
+    ['Que montre l\'universalité de l\'ADN ?','tous les êtres vivants ont une origine commune',['tous les êtres vivants sont identiques','l\'ADN ne sert à rien','les espèces ne changent pas'],'On peut même transférer un gène d\'une espèce à une autre.'],
+    ['Une mutation est-elle toujours néfaste ?','non, elle peut être sans effet, néfaste ou avantageuse',['oui, toujours','non, elle est toujours bénéfique','elle n\'a jamais d\'effet'],'Tout dépend de la séquence touchée et de l\'environnement.']]},
+{n:'Le métabolisme',s:'Respiration, fermentation, photosynthèse',h:'Photosynthèse : CO₂ + eau + lumière → matière organique + O₂. Respiration : glucose + O₂ → CO₂ + eau + énergie. Fermentation : sans O₂. Autotrophe : fabrique sa matière organique à partir de matière minérale ; hétérotrophe : a besoin de matière organique.',
+ l:[['Des réactions chimiques','<p>Le <b>métabolisme</b> est l\'ensemble des réactions chimiques d\'une cellule. Il dépend de son équipement en <b>enzymes</b>, lui-même déterminé par les gènes exprimés, et des conditions du milieu.</p>'],
+    ['Trois grands métabolismes','<table class="mini"><tr><td>Photosynthèse</td><td>CO<sub>2</sub> + eau + lumière → matière organique + O<sub>2</sub></td></tr><tr><td>Respiration</td><td>glucose + O<sub>2</sub> → CO<sub>2</sub> + eau + énergie</td></tr><tr><td>Fermentation</td><td>glucose → énergie, sans O<sub>2</sub></td></tr></table>','Les cellules chlorophylliennes sont autotrophes ; les cellules animales sont hétérotrophes.']],
+ q:[['Qu\'est-ce que le métabolisme ?','l\'ensemble des réactions chimiques d\'une cellule',['la division cellulaire','le déplacement d\'une cellule','la taille d\'une cellule'],'Il produit ou consomme de la matière et de l\'énergie.'],
+    ['Que produit la photosynthèse ?','de la matière organique et du dioxygène',['du dioxyde de carbone et de l\'eau','de l\'alcool','de la chaleur uniquement'],'À partir de CO₂, d\'eau et de lumière.'],
+    ['Que consomme la respiration cellulaire ?','du glucose et du dioxygène',['du dioxyde de carbone et de la lumière','de l\'eau et des sels minéraux','de l\'alcool'],'Elle libère de l\'énergie utilisable par la cellule.'],
+    ['Dans quelle condition une levure réalise-t-elle la fermentation ?','en absence de dioxygène',['en présence de beaucoup de dioxygène','à la lumière','dans le vide'],'Elle produit alors de l\'éthanol et du CO₂.'],
+    ['Qu\'est-ce qu\'un organisme autotrophe ?','un organisme qui fabrique sa matière organique à partir de matière minérale',['un organisme qui mange d\'autres organismes','un organisme sans cellule','un organisme sans ADN'],'Exemple : une plante verte.'],
+    ['Qu\'est-ce qu\'un organisme hétérotrophe ?','un organisme qui a besoin de matière organique déjà produite',['un organisme qui fait la photosynthèse','un organisme minéral','un organisme sans métabolisme'],'Exemples : les animaux, les champignons.'],
+    ['Quel est le rôle d\'une enzyme ?','accélérer une réaction chimique précise',['stocker l\'information génétique','transporter le dioxygène','former la membrane'],'Chaque enzyme est spécifique d\'une réaction.'],
+    ['De quoi dépend le métabolisme d\'une cellule ?','de ses gènes exprimés et des conditions du milieu',['du hasard uniquement','de sa taille uniquement','de sa couleur'],'Lumière, dioxygène, nutriments disponibles comptent aussi.'],
+    ['Les cellules végétales respirent-elles ?','oui, en permanence',['non, jamais','seulement la nuit','seulement les racines'],'Elles possèdent des mitochondries.'],
+    ['Quelle molécule est le principal carburant de la respiration cellulaire ?','le glucose',['l\'ADN','l\'eau','le dioxygène'],'Le dioxygène, lui, est le comburant.']]},
+{n:'La biodiversité',s:'Échelles et évolution dans le temps',h:'Trois échelles : écosystèmes, espèces, diversité génétique.',
+ l:[['Trois échelles','<p>La biodiversité se décrit à trois niveaux : diversité des <b>écosystèmes</b>, diversité des <b>espèces</b>, diversité <b>génétique</b> au sein d\'une espèce (les allèles). La notion d\'espèce est un concept commode, mais ses limites sont parfois floues.</p>'],
+    ['Une biodiversité qui change','<p>La biodiversité actuelle n\'est qu\'une infime partie de celle qui a existé. Elle a connu des <b>crises biologiques</b>, des extinctions massives et rapides, comme celle d\'il y a 66 millions d\'années.</p>','Les activités humaines provoquent aujourd\'hui une érosion très rapide de la biodiversité.',1]],
+ q:[['Quelles sont les trois échelles de la biodiversité ?','écosystèmes, espèces, gènes',['atomes, molécules, cellules','eau, air, sol','passé, présent, futur'],'Elles sont emboîtées.'],
+    ['À quoi correspond la diversité génétique ?','à la diversité des allèles au sein d\'une espèce',['au nombre d\'espèces','au nombre d\'écosystèmes','à la taille des individus'],'Elle explique les différences entre individus.'],
+    ['Quel critère classique définit une espèce ?','les individus peuvent se reproduire entre eux et leur descendance est fertile',['ils ont la même couleur','ils vivent au même endroit','ils ont la même taille'],'Ce critère a des limites, par exemple pour les fossiles.'],
+    ['Qu\'est-ce qu\'une crise biologique ?','une extinction massive et rapide d\'espèces',['une épidémie','une naissance d\'espèce','un changement de saison'],'Elle est suivie d\'une diversification des groupes survivants.'],
+    ['Quand a eu lieu la crise marquée par la disparition des dinosaures non aviens ?','il y a 66 millions d\'années',['il y a 10 000 ans','il y a 4,5 milliards d\'années','il y a 1 million d\'années'],'Elle marque la limite Crétacé-Paléogène.'],
+    ['Quelle part de la biodiversité passée la biodiversité actuelle représente-t-elle ?','une infime partie',['la totalité','la moitié','le double'],'L\'immense majorité des espèces ayant existé a disparu.'],
+    ['Laquelle de ces activités humaines réduit la biodiversité ?','la destruction des habitats',['la création de réserves','la restauration de zones humides','les corridors écologiques'],'Avec la surexploitation, les pollutions, les espèces invasives et le changement climatique.'],
+    ['Pourquoi la diversité génétique est-elle importante pour une population ?','elle augmente ses chances de s\'adapter à un changement du milieu',['elle la rend plus nombreuse','elle empêche les mutations','elle n\'a aucun rôle'],'Une population uniforme est plus vulnérable.'],
+    ['Comment estime-t-on la biodiversité d\'un milieu ?','par des inventaires et des échantillonnages',['en comptant tous les individus de la planète','par satellite uniquement','on ne peut pas'],'Les sciences participatives y contribuent.'],
+    ['Que se passe-t-il généralement après une crise biologique ?','les groupes survivants se diversifient',['la vie disparaît','rien ne change','les espèces éteintes reviennent'],'Les mammifères se sont ainsi diversifiés après la disparition des dinosaures.']]},
+{n:'Mécanismes de l\'évolution',s:'Sélection naturelle, dérive génétique',h:'Sélection naturelle : l\'environnement trie. Dérive génétique : le hasard, surtout dans les petites populations.',
+ l:[['Deux mécanismes','<p>Les mutations créent au hasard de nouveaux allèles. La <b>sélection naturelle</b> favorise ceux qui procurent un avantage dans un milieu donné : leur fréquence augmente. La <b>dérive génétique</b> modifie les fréquences des allèles au hasard, d\'autant plus vite que la population est petite.</p>'],
+    ['Communiquer et choisir','<p>Les individus d\'une espèce communiquent par des signaux (chants, couleurs, odeurs). Le choix du partenaire exerce une <b>sélection sexuelle</b> : certains caractères se répandent parce qu\'ils favorisent la reproduction, même s\'ils gênent la survie.</p>','Avec le temps et l\'isolement, deux populations peuvent diverger jusqu\'à former deux espèces.']],
+ q:[['Quelle est l\'origine des nouveaux allèles ?','les mutations',['la sélection naturelle','la dérive génétique','l\'alimentation'],'Elles se produisent au hasard.'],
+    ['Que fait la sélection naturelle ?','elle augmente la fréquence des allèles avantageux dans un milieu donné',['elle crée des mutations utiles','elle agit au hasard','elle supprime la reproduction'],'Les individus porteurs ont plus de descendants.'],
+    ['Qu\'est-ce que la dérive génétique ?','une variation aléatoire de la fréquence des allèles',['une mutation dirigée','un choix du partenaire','une migration'],'Elle ne dépend pas de l\'avantage procuré.'],
+    ['Dans quel type de population la dérive génétique est-elle la plus forte ?','une petite population',['une très grande population','une population sans reproduction','toutes de la même façon'],'Le hasard y pèse davantage.'],
+    ['Des moustiques deviennent résistants à un insecticide. Quel mécanisme est en jeu ?','la sélection naturelle',['la dérive génétique','l\'apprentissage','la fermentation'],'Les individus résistants survivent et transmettent leurs allèles.'],
+    ['Qu\'est-ce que la sélection sexuelle ?','la sélection de caractères qui favorisent l\'accès à la reproduction',['le choix du sexe de l\'enfant','la reproduction asexuée','une mutation des chromosomes sexuels'],'Exemple : la queue du paon.'],
+    ['Un caractère avantageux l\'est-il dans tous les environnements ?','non, cela dépend du milieu',['oui, toujours','oui, chez les animaux','non, jamais'],'Un changement de milieu peut inverser l\'avantage.'],
+    ['Comment une nouvelle espèce peut-elle apparaître ?','deux populations isolées divergent jusqu\'à ne plus pouvoir se reproduire entre elles',['un individu change d\'espèce au cours de sa vie','par croisement de deux espèces quelconques','par la volonté des individus'],'On parle de spéciation.'],
+    ['À quoi sert la communication entre individus d\'une même espèce ?','à échanger des informations, par exemple pour la reproduction ou l\'alerte',['à rien','à changer d\'espèce','à muter'],'Signaux sonores, visuels, chimiques.'],
+    ['L\'évolution a-t-elle un but ?','non, elle résulte du hasard des mutations et du tri par l\'environnement',['oui, la perfection','oui, la complexité','oui, l\'être humain'],'Elle n\'est ni dirigée ni terminée.']]},
+{n:'Érosion et paysages',s:'Géosciences et dynamique des paysages',h:'Altération → érosion → transport → sédimentation.',
+ l:[['Le relief s\'use','<p>Sous l\'action de l\'eau surtout, les roches sont <b>altérées</b> (transformées chimiquement) et <b>érodées</b> (désagrégées). Les produits sont <b>transportés</b>, en solution ou sous forme de particules, puis déposés : c\'est la <b>sédimentation</b>, à l\'origine des roches sédimentaires.</p>'],
+    ['L\'être humain et les paysages','<p>L\'érosion dépend de la nature des roches, du climat, du relief et de la végétation. Les sociétés humaines exploitent ses produits (sable, graviers) et doivent se protéger des risques : glissements de terrain, recul du trait de côte.</p>']],
+ q:[['Quel est le principal agent d\'érosion ?','l\'eau',['le feu','la Lune','le magnétisme'],'Pluie, rivières, glaciers, vagues.'],
+    ['Qu\'est-ce que l\'altération d\'une roche ?','sa transformation chimique, notamment par l\'eau',['son déplacement','sa fusion','son enfouissement'],'Certains minéraux se dissolvent ou se transforment en argiles.'],
+    ['Quel est l\'ordre des étapes ?','altération et érosion, transport, sédimentation',['sédimentation, transport, érosion','transport, altération, sédimentation','érosion, sédimentation, transport'],'Des reliefs vers les bassins.'],
+    ['Qu\'est-ce que la sédimentation ?','le dépôt des particules transportées',['la fusion des roches','le soulèvement des montagnes','l\'évaporation de l\'eau'],'Elle a lieu quand le courant ralentit.'],
+    ['Comment se forme une roche sédimentaire ?','par accumulation et compaction de sédiments',['par refroidissement d\'un magma','par une éruption','par un séisme'],'Grès, calcaire, argile.'],
+    ['Sous quelles formes l\'eau transporte-t-elle les produits de l\'érosion ?','en solution et sous forme de particules',['uniquement sous forme de blocs','uniquement en solution','sous forme de gaz'],'Les ions dissous sont invisibles.'],
+    ['Quel facteur limite l\'érosion d\'un versant ?','la couverture végétale',['une pente forte','des pluies violentes','un sol nu'],'Les racines retiennent le sol.'],
+    ['Quel matériau issu de l\'érosion est massivement exploité pour le béton ?','le sable',['le charbon','le pétrole','l\'uranium'],'C\'est une ressource limitée.'],
+    ['Quel risque est directement lié à l\'érosion ?','le glissement de terrain',['le séisme','l\'éruption volcanique','la foudre'],'Le recul des côtes en est un autre.'],
+    ['Dans une rivière, où se déposent les particules les plus grosses ?','là où le courant ralentit en premier, vers l\'amont',['toujours dans l\'océan','nulle part','au sommet des montagnes'],'Les particules fines sont transportées plus loin.']]},
+{n:'Sols et agrosystèmes',s:'Agriculture et développement durable',h:'Un agrosystème est un écosystème cultivé, dont on exporte la récolte : il faut compenser par des intrants.',
+ l:[['Le sol','<p>Le sol résulte de l\'altération de la roche-mère et de la décomposition de la matière organique par les êtres vivants. Il se forme très lentement, sur des siècles, et se détruit vite : c\'est une ressource fragile.</p>'],
+    ['L\'agrosystème','<p>Dans un champ, l\'être humain favorise une espèce pour produire de la <b>biomasse</b>. La récolte exporte de la matière : pour maintenir le rendement, on apporte des <b>intrants</b> (engrais, eau, pesticides), qui peuvent polluer et réduire la biodiversité.</p>','L\'agroécologie cherche à produire en s\'appuyant sur le fonctionnement des écosystèmes : rotations, haies, couverts végétaux.']],
+ g:[()=>{const s=pick([2,5,10,20]),r=pick([6,7,8,9]);return num(`Un champ de ${s} hectares produit ${s*r} tonnes de blé.<small>Rendement, en tonnes par hectare ?</small>`,r,`${s*r} ÷ ${s} = ${r} t/ha.`,`Rendement = production ÷ surface.`)}],
+ q:[['De quoi un sol est-il constitué ?','de matière minérale issue de la roche et de matière organique',['uniquement de sable','uniquement de roche','uniquement d\'eau'],'Avec de l\'air, de l\'eau et de nombreux êtres vivants.'],
+    ['Combien de temps faut-il pour former un sol ?','des siècles à des millénaires',['quelques jours','quelques mois','une année'],'D\'où la nécessité de le protéger.'],
+    ['Qu\'est-ce qu\'un agrosystème ?','un écosystème modifié et géré par l\'être humain pour produire',['une forêt naturelle','un océan','un désert'],'Champ cultivé, prairie pâturée, verger.'],
+    ['Que sont les intrants ?','ce qu\'on apporte aux cultures : engrais, eau, pesticides, énergie',['les récoltes','les insectes','les roches du sous-sol'],'Ils compensent ce que la récolte exporte.'],
+    ['Pourquoi faut-il apporter des engrais ?','la récolte exporte des éléments minéraux que le sol ne récupère pas',['les plantes ne font pas de photosynthèse','le sol est toujours stérile','pour colorer les plantes'],'Dans un écosystème naturel, la matière est recyclée sur place.'],
+    ['Quel problème pose l\'usage excessif de pesticides ?','la pollution et la perte de biodiversité',['l\'augmentation des insectes utiles','la formation de sol','aucun'],'Ils touchent aussi les pollinisateurs.'],
+    ['Qu\'est-ce que la biomasse ?','la masse de matière organique des êtres vivants',['la masse des roches','le volume d\'eau','la quantité d\'engrais'],'Les végétaux la produisent par photosynthèse.'],
+    ['Quelle pratique relève de l\'agroécologie ?','la rotation des cultures',['la monoculture intensive','le labour profond répété','l\'arrachage des haies'],'Elle limite les maladies et entretient la fertilité.'],
+    ['Quel rôle les vers de terre jouent-ils dans le sol ?','ils l\'aèrent et participent au recyclage de la matière organique',['ils détruisent les racines','ils le polluent','aucun'],'Ils sont des indicateurs de la bonne santé du sol.'],
+    ['Pourquoi produire de la viande demande-t-il plus de surface que produire des végétaux ?','une grande partie de l\'énergie est perdue entre les végétaux et l\'animal',['les animaux sont plus grands','les végétaux poussent plus lentement','ce n\'est pas le cas'],'Seule une petite fraction de la biomasse consommée devient de la biomasse animale.']]},
+{n:'Devenir femme ou homme',s:'Du sexe génétique au sexe phénotypique',h:'Présence du gène SRY (chromosome Y) → testicules → testostérone → phénotype masculin.',
+ l:[['Du sexe génétique au sexe gonadique','<p>Le sexe génétique est fixé à la fécondation : XX ou XY. Au début, l\'embryon possède des gonades indifférenciées. La présence du gène <b>SRY</b>, porté par le chromosome Y, déclenche leur transformation en <b>testicules</b> ; en son absence, elles deviennent des ovaires.</p>'],
+    ['Du sexe gonadique au sexe phénotypique','<p>Les testicules produisent la <b>testostérone</b>, qui maintient et développe les voies génitales masculines, et l\'<b>AMH</b>, qui fait régresser les voies féminines. À la <b>puberté</b>, les hormones sexuelles rendent les organes reproducteurs fonctionnels et font apparaître les caractères sexuels secondaires.</p>']],
+ q:[['Quand le sexe génétique est-il déterminé ?','à la fécondation',['à la naissance','à la puberté','au 3e mois de grossesse'],'Il dépend du chromosome sexuel apporté par le spermatozoïde.'],
+    ['Quel gène déclenche la formation des testicules ?','le gène SRY',['le gène AMH','le gène XX','le gène de l\'insuline'],'Il est porté par le chromosome Y.'],
+    ['Que deviennent les gonades en l\'absence du gène SRY ?','des ovaires',['des testicules','elles disparaissent','des reins'],'C\'est le cas chez un embryon XX.'],
+    ['Quelle hormone est responsable de la masculinisation des voies génitales ?','la testostérone',['les œstrogènes','la progestérone','l\'insuline'],'Elle est produite par les testicules.'],
+    ['Quel est le rôle de l\'AMH ?','faire régresser les voies génitales féminines chez l\'embryon mâle',['déclencher l\'ovulation','produire les spermatozoïdes','déclencher les règles'],'Hormone antimüllérienne.'],
+    ['Au tout début, l\'appareil génital de l\'embryon est…','indifférencié, identique chez les deux sexes',['déjà masculin','déjà féminin','absent'],'La différenciation débute vers la 7e semaine.'],
+    ['Que se passe-t-il à la puberté ?','les organes reproducteurs deviennent fonctionnels',['le sexe génétique change','les gonades se forment','les chromosomes se modifient'],'Les caractères sexuels secondaires apparaissent.'],
+    ['Qu\'est-ce qu\'un caractère sexuel secondaire ?','un caractère apparaissant à la puberté, comme la pilosité ou la mue de la voix',['les chromosomes sexuels','les gonades','le gène SRY'],'Ils sont sous le contrôle des hormones sexuelles.'],
+    ['Quelles gonades produisent les œstrogènes ?','les ovaires',['les testicules','l\'hypophyse','l\'utérus'],'Ils produisent aussi la progestérone.'],
+    ['Dans quel ordre le sexe se met-il en place ?','génétique, puis gonadique, puis phénotypique',['phénotypique, gonadique, génétique','gonadique, génétique, phénotypique','au hasard'],'Chaque étape commande la suivante.']]},
+{n:'Hormones et procréation',s:'Régulation, contraception, aide à la procréation',h:'Hypothalamus (GnRH) → hypophyse (FSH, LH) → gonades (hormones sexuelles).',
+ l:[['Un contrôle hormonal','<p>L\'<b>hypothalamus</b> sécrète la GnRH, qui stimule l\'<b>hypophyse</b>. Celle-ci libère la FSH et la LH, qui stimulent les gonades : production des gamètes et des hormones sexuelles. Chez la femme, un pic de LH déclenche l\'<b>ovulation</b>.</p>'],
+    ['Maîtriser sa procréation','<p>La pilule contient des hormones de synthèse qui bloquent ce système et empêchent l\'ovulation. La <b>PMA</b> aide les couples infertiles : insémination, fécondation in vitro.</p>','Le plaisir sexuel met en jeu le système de récompense du cerveau. Le préservatif reste la seule contraception qui protège des IST.']],
+ q:[['Quelle glande du cerveau libère la FSH et la LH ?','l\'hypophyse',['l\'hypothalamus','la thyroïde','le pancréas'],'Elle est elle-même stimulée par l\'hypothalamus.'],
+    ['Quelle hormone l\'hypothalamus sécrète-t-il ?','la GnRH',['la testostérone','la progestérone','l\'insuline'],'Elle agit sur l\'hypophyse.'],
+    ['Quel événement hormonal déclenche l\'ovulation ?','un pic de LH',['une chute de testostérone','un pic d\'insuline','l\'arrêt de la GnRH'],'Il survient vers le milieu du cycle.'],
+    ['Comment agit la pilule contraceptive combinée ?','elle bloque la sécrétion de FSH et de LH, donc l\'ovulation',['elle détruit les spermatozoïdes','elle bloque les trompes','elle augmente la LH'],'Elle contient des hormones de synthèse.'],
+    ['Quelle contraception protège aussi des infections sexuellement transmissibles ?','le préservatif',['la pilule','l\'implant','le stérilet'],'Il empêche le contact entre les muqueuses.'],
+    ['Que signifie PMA ?','procréation médicalement assistée',['pilule du matin d\'après','programme de maîtrise de l\'adolescence','production de matériel anticorps'],'Elle aide les personnes qui ne peuvent pas concevoir naturellement.'],
+    ['En quoi consiste une fécondation in vitro ?','la rencontre des gamètes est réalisée en laboratoire',['on injecte des hormones au père','on greffe un utérus','on clone un embryon'],'L\'embryon est ensuite transféré dans l\'utérus.'],
+    ['Quel système cérébral est activé par le plaisir ?','le système de récompense',['le cervelet','la moelle épinière','le nerf optique'],'Il met en jeu la dopamine.'],
+    ['Comment agit la contraception d\'urgence ?','elle retarde ou bloque l\'ovulation',['elle interrompt une grossesse','elle protège des IST','elle agit pendant un mois'],'Elle doit être prise le plus tôt possible après un rapport non protégé.'],
+    ['Chez l\'homme, que stimulent la FSH et la LH ?','la production de spermatozoïdes et de testostérone',['la production de lait','l\'ovulation','la digestion'],'Elles agissent sur les testicules.']]},
+{n:'Agents pathogènes',s:'Maladies vectorielles, VIH',h:'Un vecteur transmet l\'agent pathogène d\'un hôte à l\'autre sans être lui-même la cause de la maladie.',
+ l:[['Pathogène, hôte, vecteur','<p>Un <b>agent pathogène</b> (virus, bactérie, parasite) provoque une maladie chez son hôte. Certaines maladies sont transmises par un <b>vecteur</b> : le paludisme est dû à un parasite, le <i>Plasmodium</i>, transmis par la piqûre d\'un moustique anophèle femelle.</p>'],
+    ['Limiter la propagation','<p>Le <b>VIH</b>, virus du sida, se transmet par voie sexuelle, sanguine, ou de la mère à l\'enfant. Il détruit des cellules du système immunitaire.</p>','On lutte par la prévention (moustiquaires, préservatif, dépistage), la vaccination quand elle existe, et les traitements. Le changement climatique étend l\'aire de certains vecteurs.']],
+ q:[['Qu\'est-ce qu\'un agent pathogène ?','un organisme ou un virus qui provoque une maladie',['un médicament','un vaccin','une cellule immunitaire'],'Virus, bactéries, champignons, parasites.'],
+    ['Quel est l\'agent pathogène du paludisme ?','un parasite du genre Plasmodium',['un virus','une bactérie','un moustique'],'Le moustique n\'en est que le vecteur.'],
+    ['Quel est le vecteur du paludisme ?','un moustique anophèle',['une tique','une mouche','un rat'],'Seule la femelle pique.'],
+    ['Qu\'est-ce qu\'un vecteur ?','un organisme qui transmet l\'agent pathogène d\'un hôte à un autre',['la cause de la maladie','un médicament','un symptôme'],'Moustiques et tiques sont les plus connus.'],
+    ['Comment le VIH se transmet-il ?','par voie sexuelle, sanguine ou de la mère à l\'enfant',['par la salive','par une poignée de main','par les moustiques'],'Il ne se transmet pas par les contacts de la vie courante.'],
+    ['Quelles cellules le VIH détruit-il ?','des cellules du système immunitaire',['les globules rouges','les neurones','les cellules de la peau'],'L\'organisme devient vulnérable à d\'autres infections.'],
+    ['Quel moyen simple protège du paludisme ?','la moustiquaire imprégnée d\'insecticide',['le lavage des mains','le masque','les antibiotiques'],'Elle empêche les piqûres nocturnes.'],
+    ['Pourquoi certaines maladies vectorielles progressent-elles vers de nouvelles régions ?','le réchauffement climatique étend l\'aire de vie des vecteurs',['les agents pathogènes volent','les vaccins les propagent','par hasard'],'Le moustique tigre s\'est ainsi installé en France métropolitaine.'],
+    ['Qu\'est-ce qu\'une personne porteuse saine ?','une personne infectée sans symptômes, qui peut transmettre l\'agent pathogène',['une personne vaccinée','une personne guérie','une personne jamais infectée'],'D\'où l\'intérêt du dépistage.'],
+    ['Qu\'appelle-t-on une épidémie ?','la propagation rapide d\'une maladie dans une population',['une maladie génétique','une maladie rare','un symptôme'],'Elle devient pandémie quand elle touche le monde entier.']]},
+{n:'Le microbiote',s:'Micro-organismes et santé',h:'Le microbiote est l\'ensemble des micro-organismes qui vivent sur et dans notre corps, le plus souvent à notre bénéfice.',
+ l:[['Des milliards d\'alliés','<p>Peau, bouche, intestin abritent des milliards de micro-organismes : le <b>microbiote</b>. Il se met en place à la naissance, au contact de la mère et de l\'environnement, puis évolue avec l\'alimentation et le mode de vie.</p>'],
+    ['Un rôle dans la santé','<p>Le microbiote intestinal aide à digérer, fabrique des vitamines, fait barrière aux micro-organismes pathogènes et éduque le système immunitaire.</p>','Les antibiotiques détruisent aussi les bactéries utiles : il faut les réserver aux infections bactériennes qui le nécessitent.',1]],
+ q:[['Qu\'est-ce que le microbiote ?','l\'ensemble des micro-organismes vivant sur et dans notre corps',['une maladie','un organe','un médicament'],'Bactéries surtout, mais aussi levures et virus.'],
+    ['Où se trouve la majeure partie du microbiote humain ?','dans l\'intestin',['dans le sang','dans les os','dans le cerveau'],'On parle de microbiote intestinal.'],
+    ['Quand le microbiote se met-il en place ?','à la naissance',['à la puberté','à l\'âge adulte','avant la fécondation'],'Au contact de la mère, puis de l\'environnement.'],
+    ['Quel rôle le microbiote intestinal joue-t-il ?','il aide à la digestion et protège contre les micro-organismes pathogènes',['il fabrique le sang','il transmet les messages nerveux','il produit les gamètes'],'Il contribue aussi à la maturation du système immunitaire.'],
+    ['Quelle relation unit l\'être humain et son microbiote ?','une symbiose, bénéfique aux deux',['du parasitisme','de la prédation','aucune relation'],'Nous lui offrons le gîte et le couvert.'],
+    ['Quel effet un traitement antibiotique a-t-il sur le microbiote ?','il le déséquilibre en détruisant aussi des bactéries utiles',['il le renforce','aucun','il le remplace'],'Il se reconstitue ensuite plus ou moins bien.'],
+    ['Qu\'est-ce qui favorise un microbiote diversifié ?','une alimentation variée, riche en fibres',['une alimentation uniquement sucrée','le manque de sommeil','les antibiotiques répétés'],'Les fibres nourrissent les bactéries intestinales.'],
+    ['Le microbiote est-il le même chez tous les individus ?','non, il est propre à chacun',['oui, identique','oui, dans une même famille','oui, dans un même pays'],'Il dépend de l\'histoire et du mode de vie de chacun.'],
+    ['Contre quoi les antibiotiques sont-ils efficaces ?','les bactéries',['les virus','les allergies','les parasites comme le Plasmodium'],'Ils sont inutiles contre la grippe ou un rhume.'],
+    ['Que peut-on proposer pour restaurer un microbiote très altéré ?','une transplantation de microbiote',['une transfusion sanguine','une greffe de peau','un vaccin'],'Elle est utilisée contre certaines infections intestinales graves.']]},
+];
+
+/*QX v2.5*/
+// v2.5 (22/11/2026) : réponses rééquilibrées, environ deux fois plus de questions.
+const QX={fix:[
+[`Qu'est-ce qu'un tissu ?`,{plus:[`un ensemble d'organes différents qui travaillent ensemble pour une grande fonction`]}],
+[`Qu'est-ce que la matrice extracellulaire ?`,{plus:[`le liquide contenu à l'intérieur de chaque cellule, autour du noyau et des organites`]}],
+[`Pourquoi un neurone et une cellule musculaire sont-ils différents ?`,{plus:[`ils ne contiennent pas les mêmes chromosomes ni le même ADN`]}],
+[`D'où proviennent toutes les cellules d'un organisme pluricellulaire ?`,{plus:[`de cellules apportées par l'alimentation tout au long de la vie`]}],
+[`Qu'est-ce qu'une cellule spécialisée ?`,{plus:[`une cellule capable de remplir toutes les fonctions de l'organisme à la fois`]}],
+[`Qu'est-ce qu'un gène ?`,{plus:[`l'ensemble des chromosomes présents dans le noyau d'une cellule`]}],
+[`En quoi deux allèles d'un même gène diffèrent-ils ?`,{plus:[`par le chromosome sur lequel ils se trouvent et leur nombre de copies`]}],
+[`Qu'est-ce qu'une mutation ?`,{plus:[`l'échange de chromosomes entre deux cellules voisines d'un même tissu`]}],
+[`Que montre l'universalité de l'ADN ?`,{plus:[`chaque espèce possède sa propre molécule d'information, différente de celle des autres`]}],
+[`Une mutation est-elle toujours néfaste ?`,{plus:[`oui, toute mutation provoque une maladie grave chez l'individu porteur`]}],
+[`Qu'est-ce que le métabolisme ?`,{plus:[`la vitesse à laquelle un organisme grandit pendant son développement`]}],
+[`Que produit la photosynthèse ?`,{plus:[`du dioxyde de carbone et de l'eau, à partir du glucose et du dioxygène`]}],
+[`Qu'est-ce qu'un organisme autotrophe ?`,{plus:[`un organisme qui se nourrit exclusivement de matière organique produite par d'autres êtres vivants`]}],
+[`Qu'est-ce qu'un organisme hétérotrophe ?`,{plus:[`un organisme qui fabrique toute sa matière organique à partir de la lumière et du CO₂`]}],
+[`Quel est le rôle d'une enzyme ?`,{plus:[`stocker l'information génétique dans le noyau de la cellule`]}],
+[`De quoi dépend le métabolisme d'une cellule ?`,{plus:[`uniquement de la taille de la cellule et de sa forme`]}],
+[`À quoi correspond la diversité génétique ?`,{plus:[`à la diversité des espèces vivant dans un même écosystème`]}],
+[`Quel critère classique définit une espèce ?`,{plus:[`les individus se ressemblent physiquement et vivent dans la même région, même sans pouvoir se reproduire entre eux`]}],
+[`Qu'est-ce qu'une crise biologique ?`,{plus:[`l'apparition soudaine de très nombreuses espèces nouvelles en quelques années`]}],
+[`Quelle part de la biodiversité passée la biodiversité actuelle représente-t-elle ?`,{plus:[`la totalité, car aucune espèce n'a jamais disparu`]}],
+[`Que se passe-t-il généralement après une crise biologique ?`,{plus:[`la vie disparaît pendant plusieurs centaines de millions d'années`]}],
+[`Qu'est-ce que la dérive génétique ?`,{plus:[`le déplacement des continents, qui sépare les populations d'une même espèce`]}],
+[`Des moustiques deviennent résistants à un insecticide. Quel mécanisme est en jeu ?`,{plus:[`une adaptation volontaire des moustiques au produit`]}],
+[`Un caractère avantageux l'est-il dans tous les environnements ?`,{plus:[`oui, un caractère avantageux l'est partout et toujours`]}],
+[`Comment une nouvelle espèce peut-elle apparaître ?`,{plus:[`un individu décide de changer d'alimentation et transmet ce choix à tous ses descendants`]}],
+[`L'évolution a-t-elle un but ?`,{plus:[`oui, elle conduit toutes les espèces vers une forme parfaite, l'être humain`]}],
+[`Qu'est-ce que l'altération d'une roche ?`,{plus:[`le transport des fragments de roche par les rivières jusqu'à la mer`]}],
+[`Quel est l'ordre des étapes ?`,{plus:[`sédimentation, puis transport, puis altération et érosion`]}],
+[`Qu'est-ce que la sédimentation ?`,{plus:[`la fragmentation des roches par le gel et la chaleur`]}],
+[`Comment se forme une roche sédimentaire ?`,{plus:[`par le refroidissement d'un magma à la surface`]}],
+[`Sous quelles formes l'eau transporte-t-elle les produits de l'érosion ?`,{plus:[`uniquement sous forme de gros blocs roulés au fond du lit`]}],
+[`Quel facteur limite l'érosion d'un versant ?`,{plus:[`l'absence totale de végétation et de racines`]}],
+[`Quel risque est directement lié à l'érosion ?`,{plus:[`l'éruption volcanique`]}],
+[`Dans une rivière, où se déposent les particules les plus grosses ?`,{plus:[`tout au bout, à l'embouchure, là où l'eau est la plus calme`]}],
+[`Qu'est-ce qu'un agrosystème ?`,{plus:[`un écosystème naturel où toute intervention humaine est interdite`]}],
+[`Qu'est-ce que la biomasse ?`,{plus:[`le nombre total d'espèces différentes vivant dans un milieu`]}],
+[`Quel est le rôle de l'AMH ?`,{plus:[`provoquer le développement des seins et des ovaires chez l'embryon femelle pendant la grossesse`]}],
+[`Qu'est-ce qu'un caractère sexuel secondaire ?`,{plus:[`un caractère présent dès la naissance, comme la forme des organes génitaux externes`]}],
+[`Dans quel ordre le sexe se met-il en place ?`,{plus:[`phénotypique, puis gonadique, puis génétique`]}],
+[`Comment agit la pilule contraceptive combinée ?`,{plus:[`elle détruit les spermatozoïdes dans l'utérus et empêche toute infection`]}],
+[`Quelle contraception protège aussi des infections sexuellement transmissibles ?`,{plus:[`l'implant contraceptif`]}],
+[`En quoi consiste une fécondation in vitro ?`,{plus:[`un traitement hormonal qui provoque l'ovulation sans intervention en laboratoire`]}],
+[`Quel système cérébral est activé par le plaisir ?`,{plus:[`le système nerveux périphérique`]}],
+[`Comment agit la contraception d'urgence ?`,{plus:[`elle protège contre les IST pendant un mois`]}],
+[`Qu'est-ce qu'un agent pathogène ?`,{plus:[`une cellule du système immunitaire qui détruit les microbes`]}],
+[`Quel est l'agent pathogène du paludisme ?`,{plus:[`une bactérie transmise par l'eau`]}],
+[`Comment le VIH se transmet-il ?`,{plus:[`par la salive, les baisers, les poignées de main et les piqûres de moustique`]}],
+[`Quelles cellules le VIH détruit-il ?`,{plus:[`les globules rouges qui transportent le dioxygène`]}],
+[`Qu'appelle-t-on une épidémie ?`,{plus:[`une maladie présente en permanence dans une région, avec un nombre de cas stable`]}],
+[`Quelle relation unit l'être humain et son microbiote ?`,{plus:[`un parasitisme, nuisible à l'être humain`]}],
+[`Qu'est-ce qui favorise un microbiote diversifié ?`,{plus:[`la prise régulière d'antibiotiques, même sans infection`]}],
+[`Le microbiote est-il le même chez tous les individus ?`,{plus:[`oui, il est identique chez tous les êtres humains`]}],
+[`Que peut-on proposer pour restaurer un microbiote très altéré ?`,{plus:[`un traitement antibiotique plus puissant`]}],
+],
+plus:{
+0:[ // Cellules
+[`Qu'est-ce qu'une cellule eucaryote ?`,`une cellule qui possède un noyau`,[`une cellule sans noyau`,`un virus`,`une cellule qui ne possède ni membrane ni cytoplasme`],`Les bactéries, elles, sont procaryotes : elles n'ont pas de noyau.`],
+[`Quel organisme est formé d'une seule cellule ?`,`une bactérie`,[`un chêne`,`une souris`,`un champignon de Paris, qui pousse dans les caves`],`Les organismes unicellulaires sont très nombreux.`],
+[`Quelle structure entoure toutes les cellules ?`,`la membrane plasmique`,[`la paroi en cellulose`,`le noyau`,`la chlorophylle des chloroplastes`],`Seules les cellules végétales (et certaines autres) ont en plus une paroi.`],
+[`Quel instrument permet d'observer l'intérieur d'une cellule en détail ?`,`le microscope électronique`,[`la loupe`,`le télescope`,`l'œil nu, avec une bonne lumière`],`Le microscope optique grossit jusqu'à environ 1 000 fois.`],
+[`Quelle est la taille approximative d'une cellule animale ?`,`quelques dizaines de micromètres`,[`quelques centimètres`,`quelques mètres`,`quelques nanomètres, comme une molécule d'eau`],`1 micromètre = 1 millième de millimètre.`],
+[`Comment s'appelle l'organisation en cellules, tissus, organes ?`,`les niveaux d'organisation du vivant`,[`la classification`,`la chaîne alimentaire`,`la sélection naturelle des espèces les plus adaptées`],`Cellule, tissu, organe, organisme.`],
+[`Quelle cellule humaine transporte le dioxygène ?`,`le globule rouge`,[`le neurone`,`le globule blanc`,`la cellule musculaire du cœur`],`Il contient de l'hémoglobine et n'a pas de noyau.`],
+[`Qu'est-ce que la différenciation cellulaire ?`,`l'acquisition par une cellule de caractéristiques propres à sa fonction`,[`la division de la cellule`,`la mort de la cellule`,`la fusion de deux cellules`],`Elle dépend des gènes exprimés.`],
+[`Qu'est-ce qu'un organe ?`,`un ensemble de tissus qui assurent une fonction`,[`une cellule`,`une molécule`,`un ensemble d'êtres vivants de la même espèce`],`Exemples : le cœur, l'estomac, la feuille.`],
+[`Quel est le rôle de la membrane plasmique ?`,`contrôler les échanges entre la cellule et son milieu`,[`stocker l'ADN`,`produire de l'énergie`,`rigidifier la cellule végétale`],`Elle laisse passer certaines substances et pas d'autres.`],
+],
+1:[ // ADN
+[`Qui a découvert la structure en double hélice de l'ADN en 1953 ?`,`Watson et Crick, grâce aux travaux de Rosalind Franklin`,[`Pasteur`,`Darwin`,`Mendel`],`Les clichés de diffraction de Rosalind Franklin ont été décisifs.`],
+[`Avec quel nucléotide C s'associe-t-il ?`,`G`,[`A`,`T`,`C`],`A s'associe avec T, et C avec G : c'est la complémentarité.`],
+[`Qu'est-ce qu'une séquence d'ADN ?`,`l'ordre des nucléotides le long de la molécule`,[`la forme de l'hélice`,`la taille du noyau`,`le nombre de chromosomes d'une espèce donnée`],`C'est cet ordre qui porte l'information.`],
+[`Qu'est-ce qu'un organisme génétiquement modifié (OGM) ?`,`un organisme dont on a modifié l'ADN en laboratoire`,[`un organisme malade`,`un hybride naturel`,`un organisme cloné par bouturage`],`On peut par exemple faire produire de l'insuline humaine à des bactéries.`],
+[`Pourquoi peut-on faire produire une protéine humaine par une bactérie ?`,`parce que le langage de l'ADN est le même chez tous les êtres vivants`,[`parce que la bactérie est humaine`,`c'est impossible`,`parce que les bactéries n'ont pas d'ADN`],`C'est l'universalité de l'ADN.`],
+[`Qu'est-ce qui peut provoquer des mutations ?`,`les UV, certains produits chimiques ou des erreurs de copie de l'ADN`,[`le sport`,`l'alimentation équilibrée`,`la photosynthèse`],`On parle d'agents mutagènes.`],
+[`Où se trouve l'ADN d'une bactérie ?`,`dans le cytoplasme, sans noyau`,[`dans un noyau`,`dans la paroi`,`elle n'a pas d'ADN`],`Les bactéries sont des procaryotes.`],
+[`Qu'appelle-t-on le génome ?`,`l'ensemble de l'ADN d'un organisme`,[`un seul gène`,`une protéine`,`un organe`],`Le génome humain contient environ 20 000 gènes.`],
+[`Toutes les cellules d'un individu ont-elles le même ADN ?`,`oui, mais elles n'utilisent pas toutes les mêmes gènes`,[`non, chaque organe a son ADN`,`non, seul le cerveau a de l'ADN`,`oui, et elles expriment toutes exactement les mêmes gènes`],`C'est l'expression des gènes qui fait la spécialisation.`],
+[`Combien de brins comporte une molécule d'ADN ?`,`deux`,[`un`,`trois`,`quatre, un par type de nucléotide`],`Les deux brins sont complémentaires.`],
+],
+2:[ // Métabolisme
+[`Dans quel organite a lieu la photosynthèse ?`,`le chloroplaste`,[`la mitochondrie`,`le noyau`,`la vacuole, qui stocke l'eau`],`Il contient la chlorophylle.`],
+[`Que produit la fermentation alcoolique d'une levure ?`,`de l'éthanol et du dioxyde de carbone`,[`du dioxygène`,`de l'amidon`,`de l'eau et du glucose`],`C'est le principe de la fabrication du pain et du vin.`],
+[`Laquelle produit le plus d'énergie à partir d'une même quantité de glucose ?`,`la respiration`,[`la fermentation`,`elles en produisent autant`,`la photosynthèse`],`La respiration dégrade complètement le glucose.`],
+[`Quel gaz la respiration cellulaire rejette-t-elle ?`,`le dioxyde de carbone`,[`le dioxygène`,`l'azote`,`le méthane des marais`],`Elle consomme du dioxygène et du glucose.`],
+[`Une plante verte placée à l'obscurité…`,`continue de respirer mais ne fait plus de photosynthèse`,[`ne respire plus`,`fait plus de photosynthèse`,`produit plus de dioxygène`],`Elle rejette alors du CO₂.`],
+[`Qu'est-ce que l'amidon ?`,`une réserve de glucose chez les végétaux`,[`une protéine`,`un gaz`,`une enzyme digestive des animaux`],`On le met en évidence avec l'eau iodée.`],
+[`Quel réactif colore l'amidon en bleu-noir ?`,`l'eau iodée`,[`la liqueur de Fehling`,`l'eau de chaux`,`le bleu de bromothymol`],`L'eau de chaux, elle, se trouble avec le CO₂.`],
+[`Qu'est-ce qui met en évidence le dioxyde de carbone ?`,`l'eau de chaux qui se trouble`,[`l'eau iodée`,`une allumette`,`le papier pH`],`Une buchette incandescente se rallume au contact du dioxygène.`],
+[`Quel est le substrat d'une enzyme ?`,`la molécule qu'elle transforme`,[`la molécule qu'elle produit`,`le noyau`,`la cellule entière`],`Chaque enzyme est spécifique de son substrat.`],
+[`Dans quel organite a lieu la respiration cellulaire ?`,`la mitochondrie`,[`le chloroplaste`,`le noyau`,`la membrane plasmique`],`Les cellules végétales en possèdent aussi.`],
+],
+3:[ // Biodiversité
+[`Combien d'espèces vivantes ont été décrites environ ?`,`environ 2 millions`,[`environ 2 000`,`environ 200 millions`,`environ 20 000`],`On estime qu'il en existe beaucoup plus.`],
+[`Combien de grandes crises biologiques a connu la Terre depuis 540 millions d'années ?`,`cinq`,[`une`,`deux`,`une centaine`],`La plus grave est la crise Permien-Trias, il y a 252 millions d'années.`],
+[`Comment appelle-t-on la diversité des écosystèmes ?`,`la diversité écosystémique`,[`la diversité génétique`,`la diversité spécifique`,`la diversité culturelle des sociétés humaines`],`C'est la première échelle de la biodiversité.`],
+[`Qu'est-ce qu'une méthode de capture-marquage-recapture ?`,`une méthode pour estimer la taille d'une population`,[`une technique de chasse`,`un élevage`,`une façon de classer les espèces en groupes emboîtés`],`On marque des individus, on les relâche, puis on refait une capture.`],
+[`Laquelle est une cause de déclin de la biodiversité ?`,`la fragmentation des habitats`,[`la création de corridors écologiques`,`les réserves naturelles`,`la plantation de haies entre les champs`],`Routes, urbanisation et cultures coupent les habitats.`],
+[`Qu'est-ce qu'un corridor écologique ?`,`un passage qui relie deux habitats pour la circulation des espèces`,[`une route`,`un zoo`,`une barrière`],`Exemples : haies, passages à faune.`],
+[`Qu'est-ce qu'un fossile stratigraphique ?`,`un fossile qui permet de dater les roches`,[`un fossile vivant`,`une roche volcanique`,`un fossile qui n'a vécu qu'une seule journée`],`Il a vécu peu de temps mais sur une vaste étendue.`],
+[`La biodiversité change-t-elle au cours du temps ?`,`oui, en permanence`,[`non, elle est fixe`,`seulement depuis l'arrivée de l'être humain`,`seulement lors des crises`],`Des espèces apparaissent et disparaissent sans cesse.`],
+[`Qu'est-ce que la diversité spécifique ?`,`la diversité des espèces`,[`la diversité des allèles`,`la diversité des milieux`,`la diversité des roches et des paysages`],`C'est le nombre et l'abondance des espèces d'un milieu.`],
+[`Quelle activité humaine contribue le plus au déclin de la biodiversité ?`,`la destruction et la transformation des habitats`,[`la photographie`,`la randonnée`,`le recyclage`],`Viennent ensuite la surexploitation, la pollution, le climat et les espèces invasives.`],
+],
+4:[ // Évolution
+[`Qui a proposé la théorie de l'évolution par sélection naturelle ?`,`Charles Darwin`,[`Lamarck`,`Mendel`,`Pasteur, inventeur de la vaccination contre la rage`],`Son livre « L'Origine des espèces » paraît en 1859.`],
+[`Qu'est-ce qu'une population ?`,`un groupe d'individus d'une même espèce vivant au même endroit`,[`toutes les espèces d'un milieu`,`un seul individu`,`une espèce entière sur toute la planète`],`C'est l'échelle où agit l'évolution.`],
+[`Qu'est-ce qu'un allèle fixé dans une population ?`,`un allèle porté par tous les individus`,[`un allèle disparu`,`un allèle mutant`,`un allèle porté par un seul individu`],`Sa fréquence est alors de 100 %.`],
+[`Qu'est-ce qu'une barrière géographique ?`,`un obstacle qui isole des populations`,[`une haie de jardin`,`une frontière politique entre deux pays`,`une maladie`],`Montagne, fleuve, bras de mer…`],
+[`Pourquoi la queue du paon est-elle un exemple de sélection sexuelle ?`,`elle attire les femelles même si elle gêne la survie`,[`elle protège des prédateurs`,`elle aide à voler`,`elle sert à se nourrir`],`Les mâles aux plus belles queues ont plus de descendants.`],
+[`Qu'est-ce qu'un effet fondateur ?`,`une petite population fondée par quelques individus dont les allèles ne représentent pas la population d'origine`,[`la naissance d'une nouvelle espèce par hybridation`,`un séisme`,`la création d'une réserve`],`C'est une forme de dérive génétique.`],
+[`Les phalènes du bouleau sombres se sont multipliées en Angleterre au XIXe siècle. Pourquoi ?`,`les troncs noircis par la pollution les cachaient des oiseaux`,[`elles ont choisi de changer de couleur`,`elles mangeaient du charbon`,`la suie les teignait`],`C'est un exemple célèbre de sélection naturelle.`],
+[`La sélection naturelle agit-elle sur les individus ou sur les gènes directement ?`,`sur les individus, selon leurs caractères`,[`sur les gènes directement`,`sur les espèces entières`,`sur les écosystèmes`],`Les allèles des individus favorisés deviennent plus fréquents.`],
+[`Qu'est-ce que la spéciation ?`,`l'apparition d'une nouvelle espèce`,[`la disparition d'une espèce`,`une mutation`,`la classification des espèces`],`Elle suppose souvent un isolement reproducteur.`],
+[`Pourquoi des bactéries résistantes aux antibiotiques se répandent-elles ?`,`l'usage d'antibiotiques élimine les bactéries sensibles et favorise les résistantes`,[`elles deviennent plus grosses`,`elles mangent les antibiotiques`,`elles changent volontairement`],`D'où l'importance de ne pas abuser des antibiotiques.`],
+],
+5:[ // Érosion, paysages
+[`Qu'est-ce que l'érosion ?`,`l'usure et l'enlèvement des matériaux de surface`,[`le dépôt de sédiments`,`la formation des montagnes`,`le refroidissement du magma`],`Eau, vent, glace et gravité en sont les agents.`],
+[`Quel est le principal agent qui sculpte les paysages ?`,`l'eau`,[`la lumière`,`les animaux`,`la Lune et les marées terrestres`],`Pluie, rivières, glaciers, mer.`],
+[`Qu'est-ce qu'un glacier peut transporter ?`,`des blocs de toutes tailles, même très gros`,[`seulement du sable fin`,`rien`,`seulement de l'eau`],`Il dépose des moraines.`],
+[`Quelle roche sédimentaire est formée de grains de sable cimentés ?`,`le grès`,[`le granite`,`le basalte`,`le marbre`],`Le calcaire, lui, est souvent formé de débris d'organismes.`],
+[`Qu'est-ce qu'un delta ?`,`une zone de dépôt de sédiments à l'embouchure d'un fleuve`,[`une montagne`,`un volcan`,`une grotte`],`Exemple : le delta du Rhône (Camargue).`],
+[`Comment l'être humain accélère-t-il l'érosion ?`,`en déboisant et en laissant les sols à nu`,[`en plantant des haies`,`en couvrant les sols`,`en construisant des terrasses`],`Les racines retiennent le sol.`],
+[`Pourquoi extrait-on du sable et des graviers dans les rivières ?`,`pour fabriquer du béton`,[`pour fabriquer du verre uniquement`,`pour nourrir les animaux`,`pour produire de l'électricité`],`C'est la ressource la plus exploitée après l'eau.`],
+[`Qu'est-ce qu'une roche détritique ?`,`une roche formée de débris d'autres roches`,[`une roche volcanique`,`une roche fondue`,`une roche formée uniquement de coquilles`],`Exemples : sable, grès, argile.`],
+[`Le granite s'altère en…`,`une arène sableuse`,[`du basalte`,`de la lave`,`du calcaire`],`Le feldspath s'altère en argile, le quartz reste sous forme de sable.`],
+[`Pourquoi les paysages de montagne s'abaissent-ils peu à peu ?`,`l'érosion use les reliefs au cours du temps`,[`la Terre rétrécit`,`les montagnes s'enfoncent dans la mer`,`ils ne changent jamais`],`L'érosion est lente à l'échelle humaine.`],
+],
+6:[ // Sols, agrosystèmes
+[`Qu'est-ce que l'humus ?`,`la matière organique décomposée du sol`,[`la roche mère`,`un engrais chimique`,`une couche d'argile`],`Il donne au sol sa couleur sombre.`],
+[`Quels êtres vivants décomposent la matière organique du sol ?`,`les champignons, les bactéries et les petits animaux du sol`,[`les plantes vertes`,`les oiseaux`,`les poissons`],`Ils recyclent la matière en éléments minéraux.`],
+[`Qu'est-ce qu'un horizon de sol ?`,`une couche du sol aux caractéristiques homogènes`,[`la ligne entre ciel et terre`,`un champ`,`une racine`],`On les observe sur un profil de sol.`],
+[`Qu'est-ce que la rotation des cultures ?`,`changer de culture d'une année à l'autre sur une même parcelle`,[`labourer en rond`,`cultiver une seule plante`,`arroser plus`],`Elle limite les parasites et préserve le sol.`],
+[`Pourquoi plante-t-on des légumineuses comme le trèfle ?`,`elles enrichissent le sol en azote`,[`elles le rendent acide`,`elles retirent l'eau`,`elles attirent les parasites`],`Grâce à des bactéries symbiotiques dans leurs racines.`],
+[`Qu'est-ce que l'agriculture biologique ?`,`une agriculture sans pesticides ni engrais chimiques de synthèse`,[`une agriculture intensive`,`la culture en laboratoire`,`l'élevage hors-sol`],`Elle s'appuie sur des méthodes naturelles.`],
+[`Qu'est-ce que l'érosion des sols agricoles ?`,`la perte de la couche fertile emportée par l'eau ou le vent`,[`un enrichissement du sol`,`une maladie des plantes`,`la récolte`],`Elle est aggravée quand le sol est laissé nu.`],
+[`Qu'est-ce que la lutte biologique ?`,`l'utilisation d'êtres vivants pour combattre les ravageurs`,[`l'utilisation de pesticides`,`l'arrachage des cultures`,`la vaccination des plantes`],`Exemple : les coccinelles contre les pucerons.`],
+[`Qu'est-ce qu'un engrais azoté peut provoquer en excès dans les rivières ?`,`une prolifération d'algues`,[`une baisse de température`,`la disparition de l'eau`,`un séisme`],`C'est l'eutrophisation.`],
+[`Pourquoi le sol est-il considéré comme une ressource non renouvelable à l'échelle humaine ?`,`il se forme extrêmement lentement`,[`il est infini`,`il se reforme en une saison`,`on peut l'acheter en magasin`],`Il faut des siècles pour former quelques centimètres de sol.`],
+],
+7:[ // Devenir femme ou homme
+[`Quels chromosomes sexuels possède un embryon de sexe génétique féminin ?`,`XX`,[`XY`,`YY`,`un seul X, sans autre chromosome sexuel`],`Le sexe génétique est déterminé dès la fécondation.`],
+[`Où se trouve le gène SRY ?`,`sur le chromosome Y`,[`sur le chromosome X`,`sur le chromosome 21`,`dans les mitochondries`],`Il déclenche la formation des testicules.`],
+[`Quelle hormone produite par les testicules masculinise l'embryon ?`,`la testostérone`,[`les œstrogènes`,`la progestérone`,`l'insuline`],`Elle fait se développer les canaux de Wolff.`],
+[`Quelles voies génitales deviennent les trompes et l'utérus ?`,`les canaux de Müller`,[`les canaux de Wolff`,`les testicules`,`les reins`],`Elles régressent chez le mâle sous l'effet de l'AMH.`],
+[`Qu'est-ce qui déclenche la puberté ?`,`la sécrétion d'hormones par l'hypothalamus et l'hypophyse`,[`la croissance des os`,`l'alimentation`,`l'école`],`Elles stimulent les gonades.`],
+[`Qu'est-ce que l'identité de genre ?`,`le sentiment intime d'être une femme, un homme, ou autre`,[`le sexe génétique`,`les organes génitaux`,`le prénom`],`Elle ne dépend pas seulement de la biologie.`],
+[`Qu'est-ce que l'orientation sexuelle ?`,`l'attirance pour des personnes du même sexe, de l'autre sexe ou des deux`,[`le sexe génétique`,`la puberté`,`une maladie`],`Elle relève de la vie privée de chacun.`],
+[`Chez un embryon XY, que deviennent les gonades indifférenciées ?`,`des testicules`,[`des ovaires`,`elles disparaissent`,`des glandes surrénales`],`Grâce au gène SRY.`],
+[`À quel âge les ovaires commencent-ils à libérer des ovules ?`,`à la puberté`,[`à la naissance`,`vers 30 ans`,`à la ménopause`],`Le stock de cellules à l'origine des ovules est constitué avant la naissance.`],
+[`Que produisent les ovaires à partir de la puberté ?`,`des ovules et des hormones`,[`des spermatozoïdes`,`de la testostérone uniquement`,`des globules rouges`],`Œstrogènes et progestérone.`],
+],
+8:[ // Hormones, procréation
+[`Qu'est-ce que la ménopause ?`,`l'arrêt du fonctionnement cyclique des ovaires`,[`le début des règles`,`une grossesse`,`une infection`],`Elle survient vers 50 ans.`],
+[`Quelle hormone le placenta produit-il au début de la grossesse, détectée par les tests ?`,`l'hormone hCG`,[`la testostérone`,`l'insuline`,`l'adrénaline`],`Elle maintient le corps jaune actif.`],
+[`Qu'est-ce que le rétrocontrôle hormonal ?`,`l'action d'une hormone sur les glandes qui commandent sa propre sécrétion`,[`une vaccination`,`un médicament`,`une contraction musculaire`],`C'est le principe de la pilule contraceptive.`],
+[`Qu'est-ce que l'insémination artificielle ?`,`le dépôt de spermatozoïdes dans l'utérus par un médecin`,[`une fécondation en laboratoire`,`une greffe d'ovaire`,`un clonage`],`C'est une technique de PMA.`],
+[`Combien de temps vit un ovule après l'ovulation ?`,`environ 24 heures`,[`un mois`,`une semaine`,`un an`],`Les spermatozoïdes peuvent survivre quelques jours.`],
+[`Quelle hormone est sécrétée par le corps jaune après l'ovulation ?`,`la progestérone`,[`la testostérone`,`la FSH`,`l'hCG`],`Elle prépare l'utérus à la nidation.`],
+[`Qu'est-ce qu'un perturbateur endocrinien ?`,`une substance qui perturbe le fonctionnement des hormones`,[`un médicament`,`un virus`,`une hormone naturelle`],`Certains plastiques et pesticides en contiennent.`],
+[`Qu'est-ce qu'une IST ?`,`une infection sexuellement transmissible`,[`une maladie héréditaire`,`une hormone`,`un moyen de contraception`],`Le dépistage et le préservatif permettent de s'en protéger.`],
+[`Le stérilet hormonal agit notamment en…`,`épaississant la glaire du col de l'utérus`,[`bloquant les trompes à vie`,`détruisant les ovaires`,`provoquant les règles chaque semaine`],`Il libère de la progestérone en continu.`],
+[`À quoi sert le dépistage des IST ?`,`à détecter tôt une infection pour la soigner et éviter de la transmettre`,[`à prévenir la grossesse`,`à vacciner`,`à rien`],`Il est gratuit dans les CeGIDD.`],
+],
+9:[ // Agents pathogènes
+[`Quel est l'agent de la maladie de Lyme ?`,`une bactérie transmise par les tiques`,[`un virus transmis par les moustiques`,`un champignon`,`un parasite de l'eau`],`Elle se soigne par antibiotiques.`],
+[`Quel moustique transmet la dengue et le chikungunya ?`,`le moustique tigre (Aedes)`,[`l'anophèle`,`la mouche tsé-tsé`,`la tique`],`Il est désormais présent dans une grande partie de la France.`],
+[`Qu'est-ce que la trithérapie ?`,`un traitement associant plusieurs médicaments contre le VIH`,[`un vaccin`,`une chirurgie`,`un antibiotique`],`Elle empêche le virus de se multiplier mais ne l'élimine pas.`],
+[`Qu'est-ce qu'une zoonose ?`,`une maladie transmise de l'animal à l'être humain`,[`une maladie des plantes`,`une maladie héréditaire`,`une maladie du zoo uniquement`],`Exemples : la rage, la grippe aviaire.`],
+[`Qu'est-ce qu'une pandémie ?`,`une épidémie qui s'étend à plusieurs continents`,[`une maladie locale`,`une maladie non contagieuse`,`un vaccin`],`Exemple : la Covid-19.`],
+[`Pourquoi lutte-t-on contre les eaux stagnantes ?`,`elles servent de lieu de ponte aux moustiques`,[`elles polluent l'air`,`elles font baisser la température`,`elles attirent les tiques`],`Vider les soucoupes et récipients limite les moustiques.`],
+[`Qu'est-ce qu'un réservoir d'agents pathogènes ?`,`un être vivant chez qui l'agent pathogène survit et se multiplie`,[`un médicament`,`un hôpital`,`un vaccin`],`Exemple : certains animaux sauvages.`],
+[`Qu'est-ce que la séropositivité au VIH ?`,`la présence d'anticorps contre le VIH dans le sang`,[`l'absence de virus`,`la guérison`,`la vaccination`],`Elle signe une infection par le virus.`],
+[`Le paludisme tue surtout…`,`des enfants en Afrique subsaharienne`,[`des adultes en Europe`,`des personnes âgées en Amérique`,`personne`],`Il fait encore plus de 600 000 morts par an.`],
+[`Quelle mesure collective freine une épidémie ?`,`la vaccination d'une grande partie de la population`,[`la suppression des hôpitaux`,`l'arrêt des traitements`,`la multiplication des voyages`],`On parle d'immunité collective.`],
+],
+10:[ // Microbiote
+[`Combien de bactéries héberge environ le corps humain ?`,`autant que de cellules humaines, soit des dizaines de milliers de milliards`,[`quelques centaines`,`aucune`,`quelques millions`],`La plupart vivent dans le gros intestin.`],
+[`Qu'est-ce qu'un probiotique ?`,`un micro-organisme vivant bénéfique pour la santé`,[`un antibiotique`,`un virus`,`un vaccin`],`On en trouve dans certains yaourts.`],
+[`Comment le nouveau-né acquiert-il son premier microbiote ?`,`à la naissance et par l'allaitement, au contact de sa mère et du milieu`,[`il est stérile toute sa vie`,`par la vaccination`,`par ses gènes`],`Le mode d'accouchement l'influence.`],
+[`Quel est le rôle du microbiote de la peau ?`,`protéger contre la colonisation par des microbes pathogènes`,[`fabriquer des poils`,`produire de la sueur`,`bronzer`],`Il occupe la place avant les microbes dangereux.`],
+[`Qu'est-ce qu'une dysbiose ?`,`un déséquilibre du microbiote`,[`une bonne santé`,`une vaccination`,`une maladie génétique`],`Elle peut être liée à certaines maladies.`],
+[`Quels aliments nourrissent les bonnes bactéries de l'intestin ?`,`les fibres des fruits, légumes et céréales complètes`,[`les sucres rapides uniquement`,`les produits ultra-transformés`,`l'alcool`],`Les fibres sont fermentées par le microbiote.`],
+[`Le microbiote peut-il varier au cours de la vie ?`,`oui, selon l'âge, l'alimentation, les médicaments`,[`non, il est fixé dès la naissance`,`non, il est génétique`,`seulement chez les animaux`],`Il est assez stable chez l'adulte en bonne santé.`],
+[`Le microbiote intestinal participe à la production de…`,`certaines vitamines, comme la vitamine K`,[`l'insuline`,`l'ADN`,`les globules rouges`],`Il participe aussi à la digestion des fibres.`],
+[`Pourquoi les antibiotiques ne sont-ils pas automatiques contre un rhume ?`,`le rhume est dû à un virus, sur lequel ils sont inefficaces`,[`le rhume est mortel`,`ils sont trop chers`,`le rhume est une bactérie résistante`],`Leur usage inutile favorise les résistances.`],
+[`Qu'est-ce que l'antibiorésistance ?`,`la capacité de bactéries à survivre aux antibiotiques`,[`l'efficacité totale des antibiotiques`,`une vaccination`,`une maladie virale`],`C'est un enjeu majeur de santé publique.`],
+],
+}};
+
+// v2.5, 2e passe : une fausse réponse plus longue que la bonne
+QX.fix.push(...[
+[`Qu'est-ce que la différenciation cellulaire ?`,{plus:[`la division d'une cellule en deux cellules filles parfaitement identiques à elle`]}],
+[`Qu'est-ce qu'un organe ?`,{plus:[`un ensemble de cellules toutes identiques qui flottent librement dans le sang`]}],
+[`Quel est le rôle de la membrane plasmique ?`,{plus:[`fabriquer toutes les protéines de la cellule à partir des informations de l'ADN`]}],
+[`Qui a découvert la structure en double hélice de l'ADN en 1953 ?`,{plus:[`Louis Pasteur, en observant des levures au microscope dans son laboratoire`]}],
+[`Qu'est-ce qu'une séquence d'ADN ?`,{plus:[`le nombre total de chromosomes présents dans le noyau d'une cellule humaine`]}],
+[`Qu'est-ce qu'un organisme génétiquement modifié (OGM) ?`,{plus:[`un organisme dont les caractères ont changé uniquement à cause de son alimentation`]}],
+[`Pourquoi peut-on faire produire une protéine humaine par une bactérie ?`,{plus:[`parce que les bactéries possèdent naturellement tous les gènes humains dans leur cytoplasme`]}],
+[`Qu'est-ce qui peut provoquer des mutations ?`,{plus:[`la pratique régulière d'un sport intense, qui modifie l'ADN des muscles sollicités`]}],
+[`Où se trouve l'ADN d'une bactérie ?`,{plus:[`dans un noyau entouré d'une double membrane, comme chez nous`]}],
+[`Qu'appelle-t-on le génome ?`,{plus:[`l'ensemble des protéines fabriquées par une cellule au cours de sa vie`]}],
+[`Que produit la fermentation alcoolique d'une levure ?`,{plus:[`du dioxygène et du glucose, comme lors de la photosynthèse`]}],
+[`Une plante verte placée à l'obscurité…`,{plus:[`continue sa photosynthèse grâce à l'énergie lumineuse stockée pendant la journée`]}],
+[`Qu'est-ce que l'amidon ?`,{plus:[`une protéine de structure qui rigidifie la paroi des cellules végétales`]}],
+[`Qu'est-ce qui met en évidence le dioxyde de carbone ?`,{plus:[`l'eau iodée, qui devient bleu-noir à son contact`]}],
+[`Quel est le substrat d'une enzyme ?`,{plus:[`la molécule produite par l'enzyme à la fin de la réaction`]}],
+[`Pourquoi la diversité génétique est-elle importante pour une population ?`,{plus:[`elle garantit que tous les individus de la population auront exactement les mêmes caractères`]}],
+[`Qu'est-ce qu'un corridor écologique ?`,{plus:[`une zone protégée où toute circulation d'animaux et de plantes est interdite`]}],
+[`Quelle activité humaine contribue le plus au déclin de la biodiversité ?`,{plus:[`l'observation des oiseaux et la photographie de la faune sauvage`]}],
+[`Que fait la sélection naturelle ?`,{plus:[`elle fait apparaître chez chaque individu les mutations dont il a besoin pour survivre dans son milieu`]}],
+[`Qu'est-ce que la sélection sexuelle ?`,{plus:[`le choix réalisé par un éleveur des mâles et des femelles qui pourront se reproduire`]}],
+[`À quoi sert la communication entre individus d'une même espèce ?`,{plus:[`à transmettre directement ses gènes à un autre individu sans passer par la reproduction`]}],
+[`Qu'est-ce qu'une population ?`,{plus:[`l'ensemble de toutes les espèces animales et végétales qui vivent dans un même milieu`]}],
+[`Qu'est-ce qu'un allèle fixé dans une population ?`,{plus:[`un allèle qui ne peut plus jamais muter, quelles que soient les conditions`]}],
+[`Pourquoi la queue du paon est-elle un exemple de sélection sexuelle ?`,{plus:[`elle permet au paon de voler plus loin et d'échapper ainsi facilement à ses prédateurs`]}],
+[`Qu'est-ce qu'un effet fondateur ?`,{plus:[`la création, par l'être humain, d'une grande réserve naturelle destinée à protéger les espèces menacées d'une région`]}],
+[`Les phalènes du bouleau sombres se sont multipliées en Angleterre au XIXe siècle. Pourquoi ?`,{plus:[`la suie déposée sur leurs ailes a modifié leurs gènes, qu'elles ont transmis à leurs descendants`]}],
+[`La sélection naturelle agit-elle sur les individus ou sur les gènes directement ?`,{plus:[`sur les gènes directement, en choisissant ceux qui doivent muter`]}],
+[`Qu'est-ce que la spéciation ?`,{plus:[`la disparition définitive d'une espèce de la surface de la Terre`]}],
+[`Pourquoi des bactéries résistantes aux antibiotiques se répandent-elles ?`,{plus:[`chaque bactérie décide de devenir résistante dès qu'elle rencontre un antibiotique pour la première fois`]}],
+[`Quel risque est directement lié à l'érosion ?`,{plus:[`l'éruption volcanique provoquée par l'usure des roches`]}],
+[`Qu'est-ce que l'érosion ?`,{plus:[`la remontée du magma vers la surface qui fait grandir les montagnes`]}],
+[`Qu'est-ce qu'un glacier peut transporter ?`,{plus:[`uniquement de l'eau liquide, jamais de débris rocheux`]}],
+[`Qu'est-ce qu'un delta ?`,{plus:[`une montagne formée par l'accumulation de laves au sommet d'un volcan`]}],
+[`Comment l'être humain accélère-t-il l'érosion ?`,{plus:[`en plantant des haies et en construisant des terrasses sur les pentes`]}],
+[`Qu'est-ce qu'une roche détritique ?`,{plus:[`une roche formée par le refroidissement lent d'un magma en profondeur`]}],
+[`Le granite s'altère en…`,{plus:[`une lave très fluide qui s'écoule le long des pentes`]}],
+[`Pourquoi les paysages de montagne s'abaissent-ils peu à peu ?`,{plus:[`les montagnes s'enfoncent lentement dans la mer sous l'effet de leur poids`]}],
+[`De quoi un sol est-il constitué ?`,{plus:[`uniquement de sable et d'eau, sans aucune matière organique ni être vivant`]}],
+[`Combien de temps faut-il pour former un sol ?`,{plus:[`quelques semaines seulement, après chaque pluie`]}],
+[`Que sont les intrants ?`,{plus:[`les récoltes exportées hors du champ et vendues sur les marchés, comme les céréales et les fruits`]}],
+[`Pourquoi faut-il apporter des engrais ?`,{plus:[`les engrais remplacent l'eau dont les plantes ont besoin pendant les périodes de sécheresse prolongée`]}],
+[`Quel problème pose l'usage excessif de pesticides ?`,{plus:[`l'augmentation du nombre d'insectes utiles comme les abeilles`]}],
+[`Quel rôle les vers de terre jouent-ils dans le sol ?`,{plus:[`ils dévorent les racines des plantes cultivées et ruinent ainsi les récoltes des agriculteurs`]}],
+[`Pourquoi produire de la viande demande-t-il plus de surface que produire des végétaux ?`,{plus:[`les animaux d'élevage ont besoin de très grands espaces pour courir et rester en bonne santé`]}],
+[`Qu'est-ce que l'humus ?`,{plus:[`la couche de roche dure située tout au fond du sol, sous les racines`]}],
+[`Quels êtres vivants décomposent la matière organique du sol ?`,{plus:[`les plantes vertes, grâce à leurs racines qui digèrent les feuilles mortes`]}],
+[`Qu'est-ce qu'un horizon de sol ?`,{plus:[`la ligne qui sépare le ciel et la terre quand on regarde au loin`]}],
+[`Qu'est-ce que la rotation des cultures ?`,{plus:[`cultiver toujours la même plante sur une parcelle pour mieux la connaître`]}],
+[`Pourquoi plante-t-on des légumineuses comme le trèfle ?`,{plus:[`elles absorbent toute l'eau du sol et l'assèchent`]}],
+[`Qu'est-ce que l'agriculture biologique ?`,{plus:[`une agriculture intensive qui utilise beaucoup d'engrais chimiques pour produire plus`]}],
+[`Qu'est-ce que l'érosion des sols agricoles ?`,{plus:[`un enrichissement du sol grâce aux dépôts apportés chaque année par les rivières`]}],
+[`Qu'est-ce que la lutte biologique ?`,{plus:[`l'utilisation de pesticides chimiques de synthèse pulvérisés sur toutes les cultures`]}],
+[`Qu'est-ce qu'un engrais azoté peut provoquer en excès dans les rivières ?`,{plus:[`une forte baisse de la température de l'eau pendant l'été`]}],
+[`Pourquoi le sol est-il considéré comme une ressource non renouvelable à l'échelle humaine ?`,{plus:[`il se reforme entièrement après chaque saison des pluies`]}],
+[`Au tout début, l'appareil génital de l'embryon est…`,{plus:[`déjà entièrement masculin ou féminin, dès la fécondation`]}],
+[`Que se passe-t-il à la puberté ?`,{plus:[`le sexe génétique de l'individu change sous l'effet des hormones`]}],
+[`Quelles voies génitales deviennent les trompes et l'utérus ?`,{plus:[`les canaux de Wolff, qui se développent sous l'effet de la testostérone`]}],
+[`Qu'est-ce qui déclenche la puberté ?`,{plus:[`la croissance des os longs, qui envoie un signal direct aux organes reproducteurs`]}],
+[`Qu'est-ce que l'identité de genre ?`,{plus:[`le sexe génétique déterminé par la paire de chromosomes XX ou XY`]}],
+[`Qu'est-ce que l'orientation sexuelle ?`,{plus:[`le sexe génétique de la personne, déterminé à la fécondation par ses chromosomes`]}],
+[`Chez l'homme, que stimulent la FSH et la LH ?`,{plus:[`la production d'ovules et de progestérone par les testicules`]}],
+[`Qu'est-ce que la ménopause ?`,{plus:[`le tout début des règles, qui marque l'entrée dans la puberté`]}],
+[`Qu'est-ce que le rétrocontrôle hormonal ?`,{plus:[`une contraction musculaire réflexe provoquée par une hormone dans tout le corps`]}],
+[`Qu'est-ce que l'insémination artificielle ?`,{plus:[`la fécondation d'un ovule par un spermatozoïde dans un tube, au laboratoire`]}],
+[`Combien de temps vit un ovule après l'ovulation ?`,{plus:[`environ un mois, jusqu'aux règles suivantes`]}],
+[`Qu'est-ce qu'un perturbateur endocrinien ?`,{plus:[`une hormone naturelle produite par l'hypophyse pour réguler la croissance`]}],
+[`Qu'est-ce qu'une IST ?`,{plus:[`une maladie héréditaire transmise par les parents à la naissance`]}],
+[`Le stérilet hormonal agit notamment en…`,{plus:[`bloquant définitivement les trompes, ce qui rend la femme stérile à vie`]}],
+[`À quoi sert le dépistage des IST ?`,{plus:[`à vacciner automatiquement contre toutes les infections sexuellement transmissibles connues`]}],
+[`Quel est le vecteur du paludisme ?`,{plus:[`une tique des forêts tempérées`]}],
+[`Qu'est-ce qu'un vecteur ?`,{plus:[`un médicament qui détruit l'agent pathogène dans le sang de la personne malade`]}],
+[`Quel moyen simple protège du paludisme ?`,{plus:[`un traitement antibiotique pris chaque matin`]}],
+[`Pourquoi certaines maladies vectorielles progressent-elles vers de nouvelles régions ?`,{plus:[`les vaccins transportent les agents pathogènes vers les pays où ils n'existaient pas encore`]}],
+[`Qu'est-ce qu'une personne porteuse saine ?`,{plus:[`une personne vaccinée qui ne pourra plus jamais être infectée ni transmettre aucun agent pathogène`]}],
+[`Quel est l'agent de la maladie de Lyme ?`,{plus:[`un virus transmis par la piqûre des moustiques tigres`]}],
+[`Quel moustique transmet la dengue et le chikungunya ?`,{plus:[`l'anophèle, qui transmet aussi le paludisme`]}],
+[`Qu'est-ce que la trithérapie ?`,{plus:[`un vaccin en trois injections qui protège définitivement contre le VIH`]}],
+[`Qu'est-ce qu'une zoonose ?`,{plus:[`une maladie qui touche uniquement les animaux enfermés dans les zoos`]}],
+[`Qu'est-ce qu'une pandémie ?`,{plus:[`une maladie non contagieuse qui reste limitée à une seule ville`]}],
+[`Qu'est-ce qu'un réservoir d'agents pathogènes ?`,{plus:[`un médicament stocké à l'hôpital pour soigner les malades en cas d'épidémie`]}],
+[`Qu'est-ce que la séropositivité au VIH ?`,{plus:[`la guérison complète après un traitement, le virus ayant disparu`]}],
+[`Le paludisme tue surtout…`,{plus:[`des personnes âgées dans les grandes villes d'Amérique du Nord`]}],
+[`Quelle mesure collective freine une épidémie ?`,{plus:[`la multiplication des voyages et des rassemblements de grande taille`]}],
+[`Qu'est-ce que le microbiote ?`,{plus:[`l'ensemble des cellules immunitaires qui patrouillent dans le sang et la lymphe`]}],
+[`Quel rôle le microbiote intestinal joue-t-il ?`,{plus:[`il provoque une maladie chaque fois que l'on mange, car toutes les bactéries sont dangereuses`]}],
+[`Quel effet un traitement antibiotique a-t-il sur le microbiote ?`,{plus:[`il l'enrichit en nouvelles espèces de bactéries utiles venues des médicaments`]}],
+[`Combien de bactéries héberge environ le corps humain ?`,{plus:[`quelques centaines seulement, toutes situées sur la peau des mains et du visage`]}],
+[`Qu'est-ce qu'un probiotique ?`,{plus:[`un antibiotique puissant qui détruit toutes les bactéries de l'intestin`]}],
+[`Comment le nouveau-né acquiert-il son premier microbiote ?`,{plus:[`il le reçoit entièrement par ses gènes, transmis par ses deux parents à la fécondation`]}],
+[`Quel est le rôle du microbiote de la peau ?`,{plus:[`fabriquer les poils et produire la sueur lorsqu'il fait chaud`]}],
+[`Qu'est-ce qu'une dysbiose ?`,{plus:[`une maladie génétique transmise par les parents`]}],
+[`Quels aliments nourrissent les bonnes bactéries de l'intestin ?`,{plus:[`les sucres rapides des sodas et des bonbons, qui les font se multiplier`]}],
+[`Le microbiote peut-il varier au cours de la vie ?`,{plus:[`non, il est fixé définitivement dès la naissance par les gènes`]}],
+[`Le microbiote intestinal participe à la production de…`,{plus:[`l'insuline, l'hormone fabriquée par le pancréas`]}],
+[`Pourquoi les antibiotiques ne sont-ils pas automatiques contre un rhume ?`,{plus:[`le rhume est dû à une bactérie si résistante qu'aucun antibiotique ne peut jamais l'atteindre`]}],
+[`Qu'est-ce que l'antibiorésistance ?`,{plus:[`l'efficacité totale et définitive des antibiotiques contre toutes les bactéries`]}],
+[`Pourquoi lutte-t-on contre les eaux stagnantes ?`,{plus:[`elles rafraîchissent l'air et font baisser la température des villes en été`]}],
+]);
+(function(){const F=new Map();(QX.fix||[]).forEach(([k,f])=>{const o=F.get(k)||{};F.set(k,Object.assign({},o,f,{plus:(o.plus||[]).concat(f.plus||[])}))});B.forEach((b,i)=>{const p=(QX.plus||{})[i];if(p)b.q.push(...p);b.q=b.q.map(it=>{const f=F.get(it[0]);if(!f)return it;F.delete(it[0]);return [f.q||it[0],f.ok||it[1],(f.d||it[2]).concat(f.plus||[]),f.ex||it[3]]})});if(F.size){window.QX_RESTE=[...F.keys()];console.error('QX non appliqué : '+[...F.keys()].join(' | '))}})();
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 11 modules'],['six','Trois sur trois','Gagner les 3 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpert2-svt-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(11).fill(0),badges:{},cert:[0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,11);while(s.m.length<11)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==3)s.cert=[0,0,0];s.g=s.g>=0&&s.g<3?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>SVT</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 11</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Tout le programme de SVT de seconde en 11 modules. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/11</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('2nde-svt',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=[
+[`En détail : l'organisme pluricellulaire`,`<ul><li>Cellule : membrane plasmique, cytoplasme, noyau (eucaryote) ; organites : mitochondries (respiration), chloroplastes (photosynthèse, chez les végétaux), vacuole, paroi végétale.</li><li>Échelles : organisme, organe, tissu, cellule, organite, molécule.</li><li>Toutes les cellules issues de la cellule-œuf par mitoses ont le même ADN.</li><li>Spécialisation : chaque type cellulaire exprime une partie des gènes, ce qui lui donne forme et fonction propres.</li><li>Ordres de grandeur : cellule ≈ 10 à 100 µm ; bactérie ≈ 1 µm.</li></ul>`,`Le globule rouge a perdu son noyau et est rempli d'hémoglobine : il est spécialisé dans le transport du dioxygène.`,`Une bactérie (procaryote) n'a pas de noyau, mais elle a bien de l'ADN.`],
+[`En détail : l'ADN`,`<ul><li>Double hélice de deux brins complémentaires ; nucléotides A, T, C, G ; A face à T, C face à G.</li><li>Dans une molécule d'ADN : %A = %T et %C = %G.</li><li>Gène : portion d'ADN ; allèles : versions différant par leur séquence.</li><li>Mutation : modification de la séquence (substitution, ajout, perte) ; spontanée ou favorisée par des agents mutagènes (UV, tabac).</li><li>L'universalité de l'ADN permet la transgenèse.</li></ul>`,`Brin ATGCCA → brin complémentaire TACGGT.`,`Une mutation dans une cellule de la peau ne se transmet pas aux enfants ; seule une mutation dans les cellules reproductrices le peut.`],
+[`En détail : le métabolisme`,`<ul><li>Métabolisme : ensemble des réactions chimiques d'une cellule, catalysées par des enzymes spécifiques.</li><li>Photosynthèse (chloroplastes) : 6 CO₂ + 6 H₂O + lumière → C₆H₁₂O₆ + 6 O₂.</li><li>Respiration (mitochondries) : C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + beaucoup d'énergie.</li><li>Fermentation (cytoplasme, sans O₂) : peu d'énergie ; fermentation alcoolique (levures : éthanol + CO₂) ou lactique.</li><li>Autotrophes (producteurs) et hétérotrophes (consommateurs).</li></ul>`,`Le pain lève grâce au CO₂ produit par la fermentation des levures.`,`Une plante fait aussi la respiration, jour et nuit ; le jour, la photosynthèse masque cet échange.`],
+[`En détail : la biodiversité`,`<ul><li>Trois niveaux : écosystèmes, espèces, gènes (allèles).</li><li>Espèce : ensemble d'individus interféconds dont la descendance est fertile ; ce critère a des limites (fossiles, bactéries, hybrides).</li><li>Mesure : inventaires, échantillonnage, méthode capture-marquage-recapture.</li><li>Crises biologiques : cinq grandes extinctions, dont celle de la fin du Crétacé (−66 Ma) ; elles sont suivies de diversifications.</li><li>Érosion actuelle : destruction des habitats, surexploitation, pollutions, espèces invasives, climat.</li></ul>`,`Capture-recapture : 50 poissons marqués ; plus tard, 6 marqués sur 60 capturés → population ≈ 50 × 60 ÷ 6 = 500.`,`La biodiversité, ce n'est pas seulement le nombre d'espèces : la diversité génétique compte aussi.`],
+[`En détail : les mécanismes de l'évolution`,`<ul><li>Mutations : source de nouveaux allèles, au hasard.</li><li>Sélection naturelle : les porteurs d'allèles avantageux dans un milieu ont plus de descendants ; la fréquence de ces allèles augmente.</li><li>Dérive génétique : variation aléatoire des fréquences, forte dans les petites populations.</li><li>Sélection sexuelle : caractères favorisant l'accès à la reproduction.</li><li>Spéciation : isolement de populations, puis divergence génétique jusqu'à l'impossibilité de se reproduire.</li></ul>`,`Phalène du bouleau : pendant la révolution industrielle, les formes sombres, moins visibles sur les troncs noircis, deviennent majoritaires.`,`L'individu n'évolue pas ; ce sont les fréquences des allèles dans la population qui changent.`],
+[`En détail : érosion et paysages`,`<ul><li>Altération : transformation chimique des minéraux (le feldspath devient argile, le calcaire se dissout).</li><li>Érosion : arrachement des particules par l'eau, le vent, la glace.</li><li>Transport : en solution (ions) ou sous forme de particules ; les plus grosses se déposent les premières.</li><li>Sédimentation dans les bassins, puis diagenèse (compaction, cimentation) → roches sédimentaires.</li><li>Les activités humaines accélèrent ou ralentissent ces processus (barrages, extraction de sable, déforestation).</li></ul>`,`Le granite s'altère en arène granitique : du sable de quartz et des argiles.`,`Les barrages piègent les sédiments : en aval, les plages et deltas reçoivent moins de sable.`],
+[`En détail : sols et agrosystèmes`,`<ul><li>Sol : fraction minérale (roche altérée) + matière organique (humus) + eau, air, êtres vivants ; il se forme en siècles ou millénaires.</li><li>Agrosystème : écosystème géré pour produire ; la récolte exporte de la matière, compensée par des intrants.</li><li>Rendement = production ÷ surface.</li><li>Impacts : pollution des eaux (nitrates), perte de biodiversité, érosion des sols, émissions de gaz à effet de serre.</li><li>Agroécologie : rotations, couverts végétaux, haies, lutte biologique.</li><li>Seule une petite part (environ 10 %) de l'énergie passe d'un niveau trophique au suivant.</li></ul>`,`Il faut environ 10 kg de végétaux pour produire 1 kg de bœuf (ordre de grandeur).`,`Plus d'engrais ne donne pas toujours plus de rendement : l'excès est lessivé et pollue.`],
+[`En détail : du sexe génétique au phénotype`,`<ul><li>Sexe génétique : XX ou XY, fixé à la fécondation.</li><li>Jusqu'à la 6e-7e semaine : gonades indifférenciées et deux paires de canaux (de Müller, de Wolff).</li><li>Gène SRY (sur Y) → testicules → testostérone (maintien des canaux de Wolff, organes masculins) et AMH (régression des canaux de Müller).</li><li>Sans SRY → ovaires ; sans testostérone ni AMH, les canaux de Müller se développent (trompes, utérus).</li><li>Puberté : hormones sexuelles, organes fonctionnels et caractères sexuels secondaires.</li></ul>`,`Une mutation du gène SRY peut donner un individu XY au phénotype féminin.`,`Sexe génétique, gonadique, phénotypique et identité de genre sont des notions distinctes.`],
+[`En détail : hormones et procréation`,`<ul><li>Axe hypothalamus → hypophyse → gonades : GnRH, puis FSH et LH, puis hormones sexuelles.</li><li>Rétrocontrôle : les hormones sexuelles freinent en général la sécrétion de GnRH, FSH et LH.</li><li>Femme : cycle ovarien d'environ 28 jours, ovulation déclenchée par un pic de LH ; homme : production continue.</li><li>Contraception hormonale : hormones de synthèse qui exercent un rétrocontrôle et bloquent l'ovulation.</li><li>PMA : stimulation ovarienne, insémination, FIV ; préservatif : seul moyen de se protéger des IST.</li></ul>`,`La pilule combinée maintient un taux d'hormones qui empêche le pic de LH.`,`La contraception d'urgence n'est pas une méthode régulière : elle est moins efficace.`],
+[`En détail : agents pathogènes`,`<ul><li>Agents pathogènes : virus, bactéries, champignons, parasites.</li><li>Transmission : directe (contact, air, sang, voie sexuelle) ou par un vecteur (moustique, tique).</li><li>Paludisme : Plasmodium, transmis par l'anophèle femelle ; prévention par moustiquaires, répulsifs, assèchement des eaux stagnantes, traitements.</li><li>VIH : virus qui détruit des lymphocytes ; dépistage, préservatif, traitements antirétroviraux qui empêchent la transmission quand la charge virale est indétectable.</li><li>Épidémiologie : suivre les cas, identifier les facteurs de risque.</li></ul>`,`Le moustique tigre, vecteur de la dengue, est présent dans une grande partie de la France métropolitaine.`,`Le moustique n'est pas l'agent pathogène du paludisme : c'est le Plasmodium.`],
+[`En détail : le microbiote`,`<ul><li>Microbiote : micro-organismes (surtout bactéries) vivant sur et dans le corps ; l'intestin en abrite des dizaines de milliers de milliards.</li><li>Mise en place dès la naissance (accouchement, allaitement, environnement), puis évolution avec l'alimentation.</li><li>Rôles : digestion des fibres, production de vitamines, protection contre les pathogènes, maturation du système immunitaire.</li><li>Symbiose : relation durable bénéfique aux deux partenaires.</li><li>Dysbiose (déséquilibre) : liée à des antibiotiques, une alimentation pauvre en fibres ; associée à certaines maladies.</li></ul>`,`Après un traitement antibiotique, une diarrhée peut apparaître : le microbiote est perturbé.`,`Les antibiotiques n'agissent pas sur les virus : les prendre pour un rhume abîme le microbiote pour rien.`],
+];
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+/*XTRA2DE v1.4 : fiches « Le cours » (texte h, mots clés en gras) et « L'essentiel 1/2, 2/2 » (toutes les questions du module, y compris celles ajoutées) pour les jeux de 2de. Même rendu que les fiches de 1re et Tle (outils/mk.js, extras).*/
+(function(){try{
+if(typeof B==='undefined'||!Array.isArray(B)||B.length!==M.length)return;
+const txt=h=>String(h).replace(/<[^>]+>/g,'').replace(/&[a-z]+;/g,' ').trim();
+const nrm=t=>txt(t).toLowerCase().replace(/[^a-zà-ÿ0-9]+/g,' ').trim();
+const redite=(x,q)=>{const e=nrm(x);return !e||nrm(q[1]).includes(e)||nrm(q[0]).includes(e)};
+B.forEach((b,i)=>{const m=M[i];if(!m||!Array.isArray(m.lesson))return;
+  if(b.h&&String(b.h).length>80){
+    const cles=[...new Set((b.l||[]).flatMap(l=>[...String(l[1]).matchAll(/<b>([^<]{3,40})<\/b>/g)].map(x=>txt(x[1]))))].sort((x,y)=>y.length-x.length);
+    const ph=[];for(const x of String(b.h).split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Þ«])/)){
+      if(ph.length&&/(\b[A-Z]|\bav|\bapr|\bs|\benv|\bex|\bcf|\bp|\bM|\bJ\.-C|\bdr|\bSt)\.$/.test(ph[ph.length-1]))ph[ph.length-1]+=' '+x;else ph.push(x)}
+    const par=[];for(let k=0;k<ph.length;k+=3)par.push(ph.slice(k,k+3).join(' '));
+    let html=par.map(x=>'<p>'+x+'</p>').join('');const fait=new Set();
+    for(const k of cles){const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(fait.has(k.toLowerCase()))continue;
+      const mm=html.match(new RegExp('(^|[\\s(«’\'])('+e+')(?=[\\s,.;:!?)»]|$)','i'));if(!mm)continue;const at=mm.index+mm[1].length;
+      const av=html.slice(0,at);if((av.match(/<b>/g)||[]).length!==(av.match(/<\/b>/g)||[]).length)continue;
+      html=av+'<b>'+mm[2]+'</b>'+html.slice(at+mm[2].length);fait.add(k.toLowerCase())}
+    m.lesson.unshift(`<span class="plus-tag">Le cours</span><h2>${b.s||b.n}</h2><div class="cours">${html}</div>`)}
+  const qs=(b.q||[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[1]!=null&&typeof q[1]!=='function');
+  if(qs.length<4)return;
+  const pts=qs.map(q=>{const qq=String(q[0]).trim().replace(/\s*:\s*$/,' :');const x=String(q[3]||'').trim();
+    return `<li><span class="mq">${qq}</span> <b>${q[1]}</b>${x&&x.length>3&&!redite(x,q)?` <span class="mx">· ${x}</span>`:''}</li>`});
+  const n=Math.ceil(pts.length/2);
+  const memo=(k,a)=>`<span class="plus-tag">L'essentiel ${k}/2</span><h2>${b.n} : à savoir</h2><ul class="memo">${a.join('')}</ul>`;
+  m.lesson.push(memo(1,pts.slice(0,n)),memo(2,pts.slice(n)))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}</style>');
+}catch(e){console.error('XTRA2DE',e)}})();
+
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · SVT</h2>
+<div>XPert 2de · SVT</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert Tle · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Écouter et analyser`,`Méthode, tonalité, orchestration, opéra`,4],[`Le XXe siècle et aujourd'hui`,`Impressionnisme, ruptures, électro, minimalisme, film`,5],[`Musique et société`,`Monde, technologie, pouvoir`,3]];
+const B=[
+{n:`Analyser une œuvre`,s:`Méthode du commentaire d'écoute`,h:`Analyser une œuvre musicale, c'est décrire ce que l'on entend avec un vocabulaire précis, puis interpréter. On commence par l'identification : formation (soliste, ensemble, orchestre, voix), genre (symphonie, chanson, opéra…), époque probable. On observe ensuite les paramètres : mélodie (conjointe, disjointe, ambitus), rythme (pulsation, tempo, mesure, ostinato), harmonie (consonante, dissonante, tonale ou non), timbres (instruments, modes de jeu), dynamique (nuances, crescendo), texture (monodie, homophonie : une mélodie accompagnée d'accords, polyphonie). On repère la forme : couplet-refrain, ABA, thème et variations, rondo. Une écoute active se fait en plusieurs passages, avec une prise de notes organisée, éventuellement sur une ligne du temps (minutage). L'interprétation relie enfin ces éléments au contexte, à l'intention du compositeur et à l'effet produit sur l'auditeur. On évite le simple « j'aime » : on justifie toujours par un élément entendu.`,
+ l:[[`Grille d'écoute`,`<ul><li><b>Formation</b>, <b>genre</b>, <b>époque</b>.</li><li><b>Mélodie</b>, <b>rythme</b>, <b>harmonie</b>.</li><li><b>Timbre</b>, <b>dynamique</b>, <b>texture</b>.</li><li><b>Forme</b>.</li></ul>`,`Décrire puis interpréter.`],
+    [`Textures`,`<ul><li><b>Monodie</b> : une ligne.</li><li><b>Homophonie</b> : mélodie + accords.</li><li><b>Polyphonie</b> : lignes indépendantes.</li></ul>`,`Minutage.`,1]],
+ p:[`La ligne du temps`,`<p>Pour analyser une œuvre longue, on note les minutes et secondes où un événement se produit : entrée d'un instrument, retour d'un thème, changement de tempo. Ce minutage rend le commentaire précis et vérifiable par le lecteur.</p>`,`Exemple : 1'12 retour du thème A.`],
+ q:[[`Analyser une œuvre commence par :`,`l'identifier`,[`la juger`,`la chanter`,`l'acheter sur une plateforme de streaming`],`Formation, genre.`],
+    [`Une mélodie conjointe avance :`,`par notes voisines`,[`par grands sauts`,`sans notes`,`toujours en descendant d'une octave`],`Degrés proches.`],
+    [`Une mélodie disjointe procède :`,`par sauts`,[`par notes voisines`,`sur une seule note`,`uniquement avec des silences entre chaque note`],`Intervalles larges.`],
+    [`L'ambitus est :`,`l'écart entre la note la plus grave et la plus aiguë`,[`le tempo`,`le titre`,`le volume`],`Étendue.`],
+    [`Un ostinato est :`,`un motif répété`,[`un silence`,`un instrument ancien`,`une nuance très forte jouée à la fin`],`Obstiné.`],
+    [`L'homophonie, c'est :`,`une mélodie accompagnée d'accords`,[`une seule ligne`,`un bruit`,`deux orchestres`],`Texture.`],
+    [`La monodie, c'est :`,`une seule ligne`,[`plusieurs voix indépendantes`,`un accord`,`un orchestre complet avec chœur et solistes`],`Grégorien.`],
+    [`Le minutage sert à :`,`situer les événements`,[`accorder un instrument`,`compter les spectateurs`,`calculer le prix des places de concert`],`Précision.`],
+    [`La dynamique concerne :`,`les nuances`,[`la hauteur`,`le texte`,`la forme générale de l'œuvre et ses parties`],`Piano, forte.`],
+    [`Un tempo allegro est :`,`rapide`,[`lent`,`silencieux`,`très lent et solennel comme une marche funèbre`],`Italien.`],
+    [`Un tempo adagio est :`,`lent`,[`rapide`,`fort`,`très vif, presque précipité`],`Calme.`],
+    [`Une harmonie dissonante paraît :`,`tendue`,[`reposante`,`muette`,`toujours parfaitement stable et consonante`],`Tension.`],
+    [`La forme ABA signifie :`,`retour de la première partie`,[`trois parties identiques`,`aucune répétition`,`seulement deux parties`],`Ternaire.`],
+    [`Dans un commentaire, on justifie par :`,`un élément entendu`,[`son goût personnel seul`,`le prix du disque`,`la popularité de l'artiste sur les réseaux`],`Preuve.`],
+    [`Un mode de jeu est :`,`une manière de jouer`,[`un genre musical`,`un compositeur`,`une salle de concert équipée`],`Pizzicato.`],
+    [`Le pizzicato consiste à :`,`pincer les cordes`,[`frotter avec l'archet`,`souffler`,`frapper la caisse avec le pied`],`Violon.`],
+    [`L'écoute active demande :`,`plusieurs passages`,[`une seule écoute distraite`,`aucune note`,`un casque très cher`],`Prise de notes.`],
+    [`La pulsation est :`,`le battement régulier`,[`la mélodie`,`le timbre`,`le texte chanté par le soliste`],`Taper du pied.`],
+    [`La polyphonie superpose :`,`des lignes indépendantes`,[`une seule ligne`,`des silences`,`des accords sans mélodie`],`Contrepoint.`],
+    [`Interpréter, c'est relier l'analyse :`,`au contexte et à l'effet produit`,[`au prix`,`à la météo`,`au nombre d'écoutes`],`Sens.`]]},
+{n:`Tonalité et modulation`,s:`Le système tonal`,h:`La musique tonale, dominante en Europe du XVIIe au début du XXe siècle et encore dans la plupart des musiques populaires, s'organise autour d'une note principale, la tonique, qui donne son nom à la tonalité (do majeur, la mineur…). Le mode majeur sonne souvent lumineux, le mode mineur plus sombre, mais ce n'est qu'une tendance. L'armure, placée au début de la portée, indique les dièses ou bémols de la tonalité. Chaque tonalité majeure a une relative mineure qui partage la même armure, une tierce mineure plus bas (do majeur / la mineur). Les degrés les plus importants sont la tonique (I), la sous-dominante (IV) et la dominante (V). Une cadence termine une phrase : la cadence parfaite (V-I) conclut, la demi-cadence (arrêt sur V) suspend. La modulation est le passage d'une tonalité à une autre au cours d'une œuvre ; elle crée un sentiment de voyage. Le cycle des quintes classe les tonalités selon le nombre d'altérations. Au XXe siècle, certains compositeurs quittent ce système (atonalité).`,
+ l:[[`Repères`,`<ul><li><b>Tonique</b> : note principale.</li><li><b>Armure</b> : altérations.</li><li><b>Relative</b> : do M / la m.</li><li><b>Degrés</b> : I, IV, V.</li></ul>`,`Majeur / mineur.`],
+    [`Cadences`,`<ul><li><b>Parfaite</b> : V-I, conclut.</li><li><b>Demi-cadence</b> : arrêt sur V.</li><li><b>Modulation</b> : changement de tonalité.</li></ul>`,`Cycle des quintes.`,1]],
+ p:[`Le cycle des quintes`,`<p>En partant de do majeur (aucune altération) et en montant de quinte en quinte (sol, ré, la…), on ajoute un dièse à chaque étape. En descendant (fa, si bémol…), on ajoute un bémol. Ce cercle aide à trouver les tonalités voisines, vers lesquelles on module facilement.</p>`,`Sol majeur : un dièse.`],
+ q:[[`La note principale d'une tonalité est :`,`la tonique`,[`la dominante`,`la sensible`,`la dernière note de la partition, quelle qu'elle soit`],`Degré I.`],
+    [`L'armure indique :`,`les altérations`,[`le tempo`,`les nuances`,`le nom du compositeur et la date de l'œuvre`],`Dièses, bémols.`],
+    [`La relative mineure de do majeur est :`,`la mineur`,[`do mineur`,`sol majeur`,`fa dièse mineur, très éloigné`],`Même armure.`],
+    [`La dominante est le degré :`,`V`,[`I`,`IV`,`VII, juste sous la tonique`],`Quinte.`],
+    [`La sous-dominante est le degré :`,`IV`,[`V`,`II`,`I, la note principale`],`Quarte.`],
+    [`La cadence parfaite enchaîne :`,`V puis I`,[`I puis V`,`IV puis II`,`aucun accord, juste un silence`],`Conclut.`],
+    [`La demi-cadence s'arrête sur :`,`la dominante`,[`la tonique`,`le silence`,`la sous-dominante, degré IV`],`Suspension.`],
+    [`Une modulation est :`,`un changement de tonalité`,[`un changement d'instrument`,`une nuance`,`un silence`],`Voyage.`],
+    [`Do majeur a :`,`aucune altération`,[`un dièse`,`deux bémols`,`sept dièses`],`Touches blanches.`],
+    [`Sol majeur a :`,`un dièse`,[`aucune altération`,`un bémol`,`trois bémols à l'armure`],`Fa dièse.`],
+    [`Fa majeur a :`,`un bémol`,[`un dièse`,`aucune altération`,`quatre dièses à l'armure`],`Si bémol.`],
+    [`Le mode mineur sonne souvent :`,`plus sombre`,[`plus lumineux`,`plus fort`,`toujours plus rapide que le majeur`],`Tendance.`],
+    [`La musique tonale domine en Europe à partir du :`,`XVIIe siècle`,[`IXe siècle`,`XXIe siècle`,`Ier siècle`],`Baroque.`],
+    [`L'atonalité consiste à :`,`abandonner la tonique`,[`jouer sans rythme`,`jouer très fort`,`supprimer tous les instruments à vent de l'orchestre`],`XXe s.`],
+    [`Le cycle des quintes classe les tonalités selon :`,`leurs altérations`,[`leur popularité`,`leur date`,`le nombre de musiciens nécessaires`],`Dièses, bémols.`],
+    [`Moduler vers la dominante, c'est aller de do majeur à :`,`sol majeur`,[`fa majeur`,`la mineur`,`si bémol majeur, deux bémols`],`Quinte.`],
+    [`La sensible est le degré :`,`VII`,[`I`,`III`,`V, la dominante`],`Attire vers I.`],
+    [`Une cadence sert à :`,`ponctuer une phrase`,[`accorder`,`changer d'instrument`,`annoncer l'entracte au public`],`Ponctuation.`],
+    [`La plupart des chansons actuelles sont :`,`tonales`,[`atonales`,`sans rythme`,`dodécaphoniques`],`Accords.`],
+    [`Majeur et mineur sont des :`,`modes`,[`tempos`,`nuances`,`instruments`],`Couleur.`]]},
+{n:`Timbre et orchestration`,s:`L'art de l'orchestre`,h:`L'orchestration est l'art de répartir une musique entre les instruments d'un ensemble pour obtenir des couleurs sonores. Le compositeur choisit les timbres, combine ou oppose les pupitres, double une mélodie à l'octave, confie un thème à un soliste. Les modes de jeu enrichissent la palette : pizzicato (cordes pincées), sourdine (son voilé), trémolo (répétition rapide), glissando (glissement), col legno (frapper la corde avec le bois de l'archet), flatterzunge (roulement de langue pour les vents). Berlioz écrit un Grand traité d'instrumentation (1844). Ravel est réputé pour son orchestration : le Boléro (1928) répète la même mélodie en changeant à chaque fois l'instrumentation, avec un immense crescendo. Rimski-Korsakov et Moussorgski sont aussi des maîtres de la couleur ; Ravel orchestre les Tableaux d'une exposition de Moussorgski, écrits pour piano. La Klangfarbenmelodie (« mélodie de timbres ») de Schoenberg fait passer une même ligne d'un instrument à l'autre. La spatialisation place les musiciens à différents endroits de la salle.`,
+ l:[[`Modes de jeu`,`<ul><li><b>Pizzicato</b>, <b>sourdine</b>.</li><li><b>Trémolo</b>, <b>glissando</b>.</li><li><b>Col legno</b>.</li></ul>`,`Palette de couleurs.`],
+    [`Maîtres`,`<ul><li><b>Berlioz</b> : traité (1844).</li><li><b>Ravel</b> : Boléro (1928).</li><li><b>Rimski-Korsakov</b>.</li></ul>`,`Klangfarbenmelodie.`,1]],
+ p:[`Le Boléro`,`<p>Dans le Boléro, Ravel fait entendre un rythme de caisse claire immuable et deux mélodies répétées de nombreuses fois. Seule l'orchestration change : flûte, clarinette, basson, saxophones, puis des combinaisons de plus en plus riches, jusqu'à l'orchestre entier et une modulation finale.</p>`,`Un crescendo de près de 15 minutes.`],
+ q:[[`L'orchestration consiste à :`,`répartir la musique entre les instruments`,[`accorder le piano`,`vendre les places`,`écrire les paroles`],`Couleurs.`],
+    [`La sourdine donne un son :`,`voilé`,[`plus fort`,`électronique`,`plus aigu d'une octave entière`],`Atténué.`],
+    [`Le trémolo est :`,`une répétition rapide`,[`un silence`,`une note tenue sans bouger`,`un glissement lent d'une note à l'autre`],`Tension.`],
+    [`Le glissando est :`,`un glissement entre deux notes`,[`un coup d'archet`,`un silence`,`une note piquée`],`Harpe, trombone.`],
+    [`Col legno signifie jouer avec :`,`le bois de l'archet`,[`les crins`,`les doigts`,`un marteau de piano posé sur la corde`],`Bois.`],
+    [`Le Grand traité d'instrumentation est de :`,`Berlioz`,[`Bach`,`Ravel`,`Mozart, écrit à Salzbourg pendant sa jeunesse`],`1844.`],
+    [`Le Boléro de Ravel date de :`,`1928`,[`1750`,`1830`,`1990, à l'époque du CD`],`Paris.`],
+    [`Dans le Boléro, ce qui change surtout, c'est :`,`l'orchestration`,[`la mélodie`,`le rythme de caisse claire`,`le tempo, qui accélère sans cesse`],`Couleurs.`],
+    [`Le Boléro repose sur un grand :`,`crescendo`,[`decrescendo`,`silence`,`changement de tempo à chaque reprise`],`Montée.`],
+    [`Les Tableaux d'une exposition ont été écrits pour :`,`piano`,[`orgue`,`chœur`,`orchestre de jazz`],`Moussorgski.`],
+    [`Qui a orchestré les Tableaux d'une exposition ?`,`Ravel`,[`Bach`,`Verdi`,`Vivaldi, à Venise`],`1922.`],
+    [`Doubler une mélodie à l'octave :`,`renforce sa couleur`,[`la supprime`,`la rend fausse`,`la transforme toujours en accord dissonant`],`Épaisseur.`],
+    [`La Klangfarbenmelodie fait passer une ligne :`,`d'un instrument à l'autre`,[`du grave à l'aigu`,`du fort au doux`,`de la partition au public`],`Schoenberg.`],
+    [`La spatialisation concerne :`,`la place des sons dans l'espace`,[`le prix`,`la langue`,`le tempo`],`Salle.`],
+    [`Rimski-Korsakov est réputé pour :`,`son orchestration`,[`ses chansons`,`le jazz`,`ses fugues pour clavecin seul`],`Russie.`],
+    [`Le flatterzunge est un mode de jeu des :`,`vents`,[`cordes`,`percussions`,`claviers électroniques uniquement`],`Roulement.`],
+    [`Un pupitre désigne :`,`un groupe d'instruments identiques`,[`le chef`,`la scène`,`le public`],`Violons I.`],
+    [`Pour un son doux et rond, on peut choisir :`,`le cor`,[`la caisse claire`,`les cymbales frappées`,`la trompette avec un fortissimo`],`Timbre.`],
+    [`Le timbre d'un orchestre dépend :`,`des instruments choisis`,[`du prix des billets`,`de la météo`,`de la couleur des costumes`],`Orchestration.`],
+    [`Confier un thème à un soliste :`,`le met en valeur`,[`le cache`,`l'efface`,`l'empêche d'être entendu`],`Relief.`]]},
+{n:`L'opéra`,s:`Du XVIIe siècle à aujourd'hui`,h:`L'opéra est un drame entièrement ou en grande partie chanté, avec orchestre, mise en scène, décors et costumes. Né en Italie vers 1600 (Monteverdi), il réunit plusieurs arts. Le livret est le texte, écrit par un librettiste. On distingue le récitatif, chant proche de la parole qui fait avancer l'action, et l'air (aria), moment lyrique où un personnage exprime ses sentiments. Il y a aussi des duos, des ensembles, des chœurs et l'ouverture instrumentale. Les genres varient : opera seria (sérieux), opera buffa (comique), opéra-comique français (avec dialogues parlés), grand opéra, opérette (Offenbach). Mozart, Rossini, Verdi, Wagner, Bizet (Carmen, 1875), Puccini (la Bohème, Tosca) en sont des maîtres. Wagner vise l'« œuvre d'art totale » (Gesamtkunstwerk). Au XXe siècle : Debussy (Pelléas et Mélisande), Berg (Wozzeck), Britten. La comédie musicale, née à Broadway, mêle chant, danse et dialogues parlés. Les voix d'opéra sont classées (soprano, ténor…) et souvent associées à des rôles types.`,
+ l:[[`Vocabulaire`,`<ul><li><b>Livret</b> : texte.</li><li><b>Récitatif</b> : fait avancer l'action.</li><li><b>Air</b> : sentiments.</li><li><b>Ouverture</b> : orchestre seul.</li></ul>`,`Né vers 1600.`],
+    [`Genres`,`<ul><li><b>Seria</b>, <b>buffa</b>.</li><li><b>Opéra-comique</b> : dialogues parlés.</li><li><b>Opérette</b> : Offenbach.</li><li><b>Comédie musicale</b>.</li></ul>`,`Œuvre d'art totale : Wagner.`,1]],
+ p:[`Carmen`,`<p>Créé en 1875 à l'Opéra-Comique de Paris, Carmen de Bizet choque d'abord : l'héroïne est une femme libre, ouvrière, et l'opéra se termine par sa mort sur scène. Il est devenu l'un des opéras les plus joués au monde, et plusieurs de ses airs sont connus de tous.</p>`,`Opéra-comique avec dialogues parlés.`],
+ q:[[`Le texte d'un opéra s'appelle :`,`le livret`,[`la partition`,`le programme`,`le scénario de film tiré de l'œuvre`],`Librettiste.`],
+    [`Le récitatif sert à :`,`faire avancer l'action`,[`exprimer un sentiment longuement`,`accorder l'orchestre`,`saluer le public`],`Proche de la parole.`],
+    [`L'air (aria) exprime surtout :`,`les sentiments d'un personnage`,[`l'action rapide`,`le décor`,`le prix`],`Lyrique.`],
+    [`L'ouverture est jouée par :`,`l'orchestre seul`,[`le chœur seul`,`un soliste`,`le public qui chante avec les artistes`],`Début.`],
+    [`L'opéra est né en :`,`Italie`,[`France`,`Allemagne`,`Angleterre, à Londres`],`Vers 1600.`],
+    [`L'opera buffa est :`,`comique`,[`tragique`,`religieux`,`sans musique, seulement parlé`],`Rossini.`],
+    [`L'opera seria est :`,`sérieux`,[`comique`,`dansé`,`improvisé à chaque représentation`],`Héros.`],
+    [`L'opéra-comique français comporte :`,`des dialogues parlés`,[`aucun chant`,`aucun orchestre`,`seulement des danses`],`Carmen.`],
+    [`Carmen est un opéra de :`,`Bizet`,[`Verdi`,`Wagner`,`Puccini, auteur de Tosca`],`1875.`],
+    [`L'opérette est associée à :`,`Offenbach`,[`Bach`,`Pérotin`,`Schoenberg et l'atonalité`],`Léger.`],
+    [`L'« œuvre d'art totale » est un idéal de :`,`Wagner`,[`Mozart`,`Bizet`,`Vivaldi, prêtre vénitien`],`Gesamtkunstwerk.`],
+    [`La Bohème est un opéra de :`,`Puccini`,[`Wagner`,`Berlioz`,`Lully, à Versailles`],`Italie.`],
+    [`Pelléas et Mélisande est de :`,`Debussy`,[`Bizet`,`Mozart`,`Verdi, auteur d'Aida`],`1902.`],
+    [`Wozzeck est un opéra de :`,`Berg`,[`Rossini`,`Haendel`,`Offenbach, roi de l'opérette`],`XXe s.`],
+    [`La comédie musicale est née à :`,`Broadway`,[`Vienne`,`Bayreuth`,`la Scala de Milan`],`New York.`],
+    [`La comédie musicale mêle :`,`chant, danse et dialogues`,[`seulement de l'orgue`,`du chant grégorien`,`aucune musique`],`Spectacle.`],
+    [`Le librettiste écrit :`,`le texte`,[`la musique`,`les décors`,`la critique publiée dans le journal le lendemain`],`Livret.`],
+    [`Un chœur à l'opéra représente souvent :`,`un groupe ou la foule`,[`un seul héros`,`l'orchestre`,`le chef`],`Ensemble.`],
+    [`L'opéra réunit :`,`plusieurs arts`,[`seulement la musique`,`seulement la danse`,`seulement le texte lu à voix haute`],`Spectacle total.`],
+    [`Un duo réunit :`,`deux chanteurs`,[`deux orchestres`,`deux chœurs`,`deux chefs d'orchestre qui dirigent ensemble`],`Dialogue chanté.`]]},
+{n:`L'impressionnisme musical`,s:`Debussy, Ravel, Satie`,h:`Vers 1890-1920, en France, des compositeurs cherchent à suggérer des atmosphères plutôt qu'à raconter ou à développer des thèmes : on parle d'impressionnisme musical, par analogie avec la peinture de Monet, même si Debussy n'aimait pas le terme. Claude Debussy (1862-1918) utilise des gammes nouvelles : la gamme par tons (six notes séparées par des tons entiers), la gamme pentatonique, les modes anciens. Ses accords sont choisis pour leur couleur, enchaînés librement sans les règles classiques. Le Prélude à l'après-midi d'un faune (1894), inspiré d'un poème de Mallarmé, s'ouvre sur un solo de flûte célèbre. La Mer (1905) évoque l'eau et la lumière. Debussy a été marqué par le gamelan javanais entendu à l'Exposition universelle de 1889. Maurice Ravel (1875-1937) partage ce goût des couleurs avec plus de netteté formelle (Jeux d'eau, Daphnis et Chloé). Érik Satie, avec ses Gymnopédies (1888), propose une musique dépouillée et pleine d'humour, qui influencera les minimalistes.`,
+ l:[[`Debussy`,`<ul><li><b>Prélude à l'après-midi d'un faune</b> (1894).</li><li><b>La Mer</b> (1905).</li><li><b>Gamme par tons</b>, pentatonique.</li></ul>`,`Atmosphères, couleurs.`],
+    [`Autour`,`<ul><li><b>Ravel</b> : Jeux d'eau, Daphnis.</li><li><b>Satie</b> : Gymnopédies (1888).</li><li><b>Gamelan</b> : 1889.</li></ul>`,`Lien avec Monet.`,1]],
+ p:[`La gamme par tons`,`<p>Cette gamme de six notes, séparées uniquement par des tons (do, ré, mi, fa dièse, sol dièse, la dièse), n'a pas de demi-ton ni de note qui attire vers une tonique. Elle donne une impression de flottement, de rêve, très utilisée par Debussy.</p>`,`Pas de tonique claire.`],
+ q:[[`L'impressionnisme musical cherche à :`,`suggérer des atmosphères`,[`raconter une bataille`,`imiter Bach`,`supprimer toute couleur sonore`],`Couleurs.`],
+    [`Le terme vient de la :`,`peinture`,[`danse`,`sculpture`,`littérature russe du XIXe siècle`],`Monet.`],
+    [`Debussy est né en :`,`1862`,[`1685`,`1756`,`1950, après la guerre`],`Saint-Germain-en-Laye.`],
+    [`Le Prélude à l'après-midi d'un faune s'ouvre sur :`,`un solo de flûte`,[`un coup de timbale`,`un chœur`,`un solo de trompette très fort`],`1894.`],
+    [`Le Prélude s'inspire d'un poème de :`,`Mallarmé`,[`Hugo`,`Molière`,`Shakespeare, en anglais`],`Symbolisme.`],
+    [`La Mer est de :`,`Debussy`,[`Ravel`,`Satie`,`Wagner`],`1905.`],
+    [`La gamme par tons compte :`,`six notes`,[`sept notes`,`douze notes`,`trois notes seulement`],`Tons entiers.`],
+    [`La gamme pentatonique compte :`,`cinq notes`,[`six notes`,`huit notes`,`douze notes chromatiques`],`Penta.`],
+    [`Debussy a été marqué par :`,`le gamelan javanais`,[`le rock`,`le rap`,`la techno de Detroit`],`1889.`],
+    [`Il a découvert le gamelan à :`,`l'Exposition universelle de 1889`,[`Bayreuth`,`Vienne`,`Broadway`],`Paris.`],
+    [`Chez Debussy, les accords sont choisis pour :`,`leur couleur`,[`les règles strictes`,`leur prix`,`leur facilité à jouer pour les débutants`],`Libre.`],
+    [`Jeux d'eau est une œuvre de :`,`Ravel`,[`Satie`,`Bizet`,`Berlioz, auteur de la Fantastique`],`Piano.`],
+    [`Les Gymnopédies sont de :`,`Satie`,[`Debussy`,`Ravel`,`Chopin, à Paris`],`1888.`],
+    [`La musique de Satie est souvent :`,`dépouillée`,[`très chargée`,`bruyante`,`écrite pour mille musiciens`],`Simplicité.`],
+    [`Satie influencera plus tard :`,`les minimalistes`,[`le grégorien`,`le baroque`,`Bach`],`Répétition.`],
+    [`Debussy aimait le mot « impressionniste » :`,`non`,[`oui, beaucoup`,`il l'a inventé`,`il l'a fait imprimer sur ses partitions`],`Il le rejetait.`],
+    [`Daphnis et Chloé est un ballet de :`,`Ravel`,[`Satie`,`Bizet`,`Lully, pour la cour`],`1912.`],
+    [`L'impressionnisme musical se situe vers :`,`1890-1920`,[`1600-1650`,`1750-1800`,`1960-2000, avec le rock`],`France.`],
+    [`La gamme par tons donne une impression de :`,`flottement`,[`marche militaire`,`conclusion nette`,`colère violente`],`Pas de tonique.`],
+    [`Les modes anciens viennent notamment :`,`du chant médiéval`,[`du rock`,`de l'électro`,`du rap américain des années 1990`],`Modal.`]]},
+{n:`Les ruptures du XXe siècle`,s:`Stravinsky, Schoenberg et après`,h:`Au début du XXe siècle, plusieurs compositeurs remettent en cause le système tonal et les habitudes du public. Le 29 mai 1913, au Théâtre des Champs-Élysées, la création du Sacre du printemps d'Igor Stravinsky, ballet des Ballets russes chorégraphié par Nijinski, provoque un scandale : rythmes asymétriques, accents violents, dissonances, polyrythmie. À Vienne, Arnold Schoenberg abandonne la tonalité (atonalité, vers 1908), puis invente le dodécaphonisme (vers 1923) : les douze sons de la gamme chromatique sont ordonnés en une série, chacun devant apparaître avant qu'on ne répète un son. Ses élèves Alban Berg et Anton Webern forment avec lui la seconde école de Vienne. Le Pierrot lunaire (1912) utilise le Sprechgesang, entre parole et chant. Après 1945, le sérialisme intégral (Boulez, Stockhausen) étend la série à tous les paramètres. D'autres choisissent le néoclassicisme (Stravinsky après 1920, Prokofiev) ou les sources populaires (Bartók, collecteur de chants hongrois). John Cage introduit le hasard ; sa pièce 4'33 (1952) fait entendre le silence et les bruits de la salle.`,
+ l:[[`Repères`,`<ul><li><b>1913</b> : le Sacre du printemps, scandale.</li><li><b>Atonalité</b> (1908).</li><li><b>Dodécaphonisme</b> (1923) : série de 12 sons.</li></ul>`,`Seconde école de Vienne.`],
+    [`Après`,`<ul><li><b>Sérialisme intégral</b> : Boulez.</li><li><b>Néoclassicisme</b>.</li><li><b>Bartók</b> : chants populaires.</li><li><b>Cage</b> : 4'33 (1952).</li></ul>`,`Sprechgesang.`,1]],
+ p:[`4'33`,`<p>Dans cette pièce de John Cage, l'interprète reste sans jouer pendant quatre minutes et trente-trois secondes, réparties en trois mouvements. Ce que l'on entend, ce sont les bruits de la salle : toux, chaises, respirations. Cage invite ainsi à écouter tous les sons comme de la musique.</p>`,`Le silence n'existe pas.`],
+ q:[[`Le Sacre du printemps est de :`,`Stravinsky`,[`Debussy`,`Schoenberg`,`Tchaïkovski, auteur de ballets`],`1913.`],
+    [`La création du Sacre en 1913 provoque :`,`un scandale`,[`l'indifférence`,`un triomphe immédiat et calme`,`l'interdiction de toute danse à Paris`],`Champs-Élysées.`],
+    [`Le Sacre est créé par les :`,`Ballets russes`,[`Beatles`,`moines de Notre-Dame`,`musiciens de jazz de La Nouvelle-Orléans`],`Diaghilev.`],
+    [`Le Sacre est marqué par :`,`des rythmes asymétriques`,[`une seule nuance`,`l'absence de percussions`,`des mélodies très douces sans accent`],`Accents.`],
+    [`L'atonalité abandonne :`,`la tonique`,[`le rythme`,`les instruments`,`les partitions et la notation écrite`],`Vers 1908.`],
+    [`Le dodécaphonisme utilise une série de :`,`12 sons`,[`5 sons`,`7 sons`,`100 sons différents`],`Chromatique.`],
+    [`Le dodécaphonisme a été inventé par :`,`Schoenberg`,[`Stravinsky`,`Ravel`,`Bizet, auteur de Carmen`],`Vers 1923.`],
+    [`La seconde école de Vienne comprend Schoenberg, Berg et :`,`Webern`,[`Mozart`,`Haydn`,`Beethoven, de la première école`],`Élèves.`],
+    [`Le Sprechgesang est :`,`entre parole et chant`,[`un instrument`,`une danse`,`un chant grégorien à plusieurs voix`],`Pierrot lunaire.`],
+    [`Le Pierrot lunaire date de :`,`1912`,[`1607`,`1830`,`1990, à l'IRCAM`],`Schoenberg.`],
+    [`Le sérialisme intégral est associé à :`,`Boulez`,[`Satie`,`Puccini`,`Elvis Presley, roi du rock`],`Après 1945.`],
+    [`Le néoclassicisme s'inspire :`,`des formes anciennes`,[`du rap`,`du bruit des machines`,`uniquement des musiques électroniques`],`Retour.`],
+    [`Bartók a collecté des chants :`,`populaires hongrois`,[`de jazz`,`grégoriens`,`d'opéra italien du XIXe siècle`],`Ethnomusicologie.`],
+    [`4'33 de John Cage fait entendre :`,`les bruits de la salle`,[`un orchestre complet`,`un solo de piano très rapide`,`une chanson connue`],`1952.`],
+    [`John Cage a introduit en musique :`,`le hasard`,[`la fugue`,`la basse continue`,`l'opéra comique avec dialogues`],`Aléatoire.`],
+    [`La polyrythmie superpose :`,`plusieurs rythmes`,[`plusieurs tonalités`,`plusieurs salles`,`plusieurs chefs d'orchestre`],`Sacre.`],
+    [`Le Sacre a été chorégraphié par :`,`Nijinski`,[`Lully`,`Petipa`,`Pina Bausch, à Wuppertal`],`1913.`],
+    [`Dans une série dodécaphonique, on évite de répéter un son :`,`avant d'avoir joué les 12`,[`jamais`,`toujours`,`seulement à la fin`],`Égalité.`],
+    [`Après 1920, Stravinsky se tourne vers le :`,`néoclassicisme`,[`rap`,`grégorien`,`jazz de La Nouvelle-Orléans uniquement`],`Pulcinella.`],
+    [`Le XXe siècle remet en cause :`,`le système tonal`,[`l'existence des instruments`,`le solfège entier`,`la notion même de son`],`Ruptures.`]]},
+{n:`Musique concrète et électroacoustique`,s:`Composer avec les sons enregistrés`,h:`Après 1945, la technologie ouvre de nouvelles voies. En 1948, Pierre Schaeffer, ingénieur à la radio française, invente la musique concrète : il enregistre des sons du réel (trains, objets, voix) et les transforme (découpage, lecture à l'envers, changement de vitesse, boucles) ; son Étude aux chemins de fer en est un exemple. Avec Pierre Henry, il crée la Symphonie pour un homme seul (1950) ; Pierre Henry composera plus tard Messe pour le temps présent. Le Groupe de recherches musicales (GRM) poursuit ces travaux. En Allemagne, à Cologne, Karlheinz Stockhausen compose la musique électronique à partir de sons synthétiques (générateurs). La musique électroacoustique réunit les deux approches. Edgard Varèse imagine la musique comme du « son organisé » (Poème électronique, 1958, pour le pavillon Philips). Le haut-parleur devient instrument : on parle d'acousmatique (son entendu sans voir sa source) et d'acousmonium (orchestre de haut-parleurs). En 1977, Pierre Boulez fonde l'IRCAM à Paris, consacré à la recherche musique-informatique. Ces techniques préparent le sampling et l'électro.`,
+ l:[[`Repères`,`<ul><li><b>1948</b> : musique concrète, Schaeffer.</li><li><b>Pierre Henry</b>.</li><li><b>GRM</b>.</li><li><b>Stockhausen</b> : électronique.</li></ul>`,`Sons enregistrés.`],
+    [`Suite`,`<ul><li><b>Varèse</b> : son organisé.</li><li><b>Acousmatique</b>.</li><li><b>IRCAM</b> (1977), Boulez.</li></ul>`,`Ancêtre de l'électro.`,1]],
+ p:[`L'écoute acousmatique`,`<p>Le mot vient des disciples de Pythagore qui l'écoutaient derrière un rideau. Schaeffer l'utilise pour une écoute du son sans en voir la cause : on s'intéresse au son lui-même, à sa texture et à son évolution, plutôt qu'à l'objet qui l'a produit.</p>`,`Objet sonore.`],
+ q:[[`La musique concrète a été inventée par :`,`Pierre Schaeffer`,[`Pierre Boulez`,`Claude Debussy`,`Maurice Ravel, auteur du Boléro`],`1948.`],
+    [`La musique concrète utilise :`,`des sons enregistrés du réel`,[`uniquement des violons`,`le chant grégorien`,`des partitions sans sons`],`Objets.`],
+    [`L'Étude aux chemins de fer utilise des sons de :`,`trains`,[`violons`,`oiseaux uniquement`,`chœurs d'église enregistrés à Rome`],`Concret.`],
+    [`La Symphonie pour un homme seul est de Schaeffer et :`,`Pierre Henry`,[`Stravinsky`,`Wagner`,`Mozart, enfant prodige`],`1950.`],
+    [`Le GRM est un :`,`groupe de recherches musicales`,[`groupe de rock`,`grand restaurant`,`genre de musique baroque`],`Radio.`],
+    [`La musique électronique à Cologne est associée à :`,`Stockhausen`,[`Satie`,`Verdi`,`Bizet, auteur de Carmen`],`Synthèse.`],
+    [`La musique électronique utilise des sons :`,`synthétiques`,[`de trains`,`de voix seules`,`d'instruments anciens uniquement`],`Générateurs.`],
+    [`Pour Varèse, la musique est du :`,`son organisé`,[`bruit interdit`,`silence pur`,`texte récité sans aucune note`],`Définition.`],
+    [`Le Poème électronique date de :`,`1958`,[`1607`,`1830`,`2010, avec le streaming`],`Pavillon Philips.`],
+    [`L'écoute acousmatique, c'est entendre un son :`,`sans voir sa source`,[`très fort`,`en dansant`,`seulement en direct, au concert`],`Haut-parleur.`],
+    [`L'acousmonium est :`,`un orchestre de haut-parleurs`,[`un instrument à vent`,`une salle de danse`,`un chœur de chanteurs placés autour du public`],`Diffusion.`],
+    [`L'IRCAM a été fondé par :`,`Pierre Boulez`,[`Pierre Schaeffer`,`Érik Satie`,`John Cage, aux États-Unis`],`1977.`],
+    [`L'IRCAM se trouve à :`,`Paris`,[`Cologne`,`Vienne`,`New York, près de Broadway`],`Centre Pompidou.`],
+    [`Lire une bande à l'envers :`,`transforme le son`,[`efface tout`,`le rend identique`,`le rend toujours plus aigu d'une octave`],`Manipulation.`],
+    [`Changer la vitesse d'une bande modifie :`,`la hauteur et la durée`,[`le titre de l'œuvre et le nom de son auteur`,`le compositeur`,`la langue`],`Plus vite = plus aigu.`],
+    [`La musique électroacoustique réunit :`,`sons concrets et électroniques`,[`jazz et blues`,`opéra et ballet`,`chant et danse`],`Synthèse.`],
+    [`Pierre Schaeffer travaillait à :`,`la radio`,[`l'opéra`,`une usine de pianos`,`la cour de Louis XIV`],`Studio.`],
+    [`Ces techniques annoncent :`,`le sampling et l'électro`,[`le grégorien`,`la fugue`,`le menuet classique`],`Héritage.`],
+    [`Messe pour le temps présent est de :`,`Pierre Henry`,[`Bach`,`Palestrina`,`Machaut, au XIVe siècle`],`1967.`],
+    [`Une boucle répète :`,`un fragment sonore`,[`une symphonie entière`,`un silence`,`le titre de l'œuvre`],`Loop.`]]},
+{n:`Minimalisme et musiques d'aujourd'hui`,s:`Répétition et création contemporaine`,h:`Dans les années 1960, aux États-Unis, la musique minimaliste (ou répétitive) réagit à la complexité du sérialisme. Elle repose sur des motifs courts répétés qui évoluent très lentement, une pulsation régulière et une harmonie souvent tonale ou modale. La Monte Young et Terry Riley (In C, 1964, 53 motifs que chaque musicien répète à son rythme) en sont les pionniers. Steve Reich invente le déphasage (phasing) : deux musiciens jouent le même motif, l'un accélérant imperceptiblement, ce qui crée des décalages (Piano Phase, Clapping Music). Philip Glass compose des opéras (Einstein on the Beach, 1976) et des musiques de film. En Europe, Arvo Pärt (Estonie) développe le style « tintinnabuli », dépouillé et spirituel. La musique contemporaine actuelle est très diverse : musique spectrale française (Grisey, Murail), qui part de l'analyse du son ; Kaija Saariaho (Finlande), qui mêle instruments et électronique ; néo-tonalité ; croisements avec le jazz, l'électro et les musiques du monde. Le minimalisme a influencé la pop, l'électro et la musique de film.`,
+ l:[[`Minimalisme`,`<ul><li><b>Riley</b> : In C (1964).</li><li><b>Reich</b> : phasing.</li><li><b>Glass</b> : Einstein on the Beach.</li></ul>`,`Motifs répétés.`],
+    [`Aujourd'hui`,`<ul><li><b>Pärt</b> : tintinnabuli.</li><li><b>Spectralisme</b> : Grisey, Murail.</li><li><b>Saariaho</b>.</li></ul>`,`Diversité.`,1]],
+ p:[`Clapping Music`,`<p>Dans cette pièce de Steve Reich (1972), deux personnes frappent dans leurs mains le même motif rythmique. L'une le garde, l'autre le décale d'une croche à intervalles réguliers. Après douze décalages, les deux se retrouvent alignés. Aucun instrument n'est nécessaire.</p>`,`Pièce faisable en classe.`],
+ q:[[`La musique minimaliste naît dans les années :`,`1960`,[`1800`,`1910`,`2010, avec les plateformes`],`États-Unis.`],
+    [`Le minimalisme repose sur :`,`des motifs répétés`,[`des séries de 12 sons`,`le silence total`,`des improvisations sans pulsation régulière`],`Répétitif.`],
+    [`In C est de :`,`Terry Riley`,[`Steve Reich`,`Philip Glass`,`Arvo Pärt, compositeur estonien`],`1964.`],
+    [`In C comprend :`,`53 motifs`,[`3 motifs`,`12 sons`,`une seule note tenue pendant une heure`],`Libre.`],
+    [`Le phasing a été développé par :`,`Steve Reich`,[`Schoenberg`,`Satie`,`Pierre Schaeffer, à la radio`],`Déphasage.`],
+    [`Clapping Music se joue avec :`,`les mains`,[`un piano`,`un orchestre`,`des haut-parleurs et une bande magnétique`],`Deux personnes.`],
+    [`Einstein on the Beach est un opéra de :`,`Philip Glass`,[`Verdi`,`Debussy`,`Bizet, en 1875`],`1976.`],
+    [`Arvo Pärt est :`,`estonien`,[`américain`,`français`,`italien, comme Verdi`],`Tintinnabuli.`],
+    [`Le style tintinnabuli est :`,`dépouillé`,[`très bruyant`,`dodécaphonique`,`fondé sur des sons de trains enregistrés`],`Clochettes.`],
+    [`Le minimalisme réagit contre :`,`la complexité du sérialisme`,[`le chant grégorien`,`la musique baroque`,`le jazz`],`Simplicité.`],
+    [`La musique spectrale part :`,`de l'analyse du son`,[`d'une chanson populaire`,`du hasard seul`,`d'un texte de théâtre`],`Spectre.`],
+    [`Grisey et Murail sont des compositeurs :`,`spectraux`,[`baroques`,`romantiques`,`de rock`],`France.`],
+    [`Kaija Saariaho est :`,`finlandaise`,[`brésilienne`,`japonaise`,`américaine, née à Broadway`],`Électronique.`],
+    [`Dans le minimalisme, les motifs évoluent :`,`lentement`,[`brutalement`,`jamais`,`à chaque note, sans aucun retour`],`Progressif.`],
+    [`L'harmonie minimaliste est souvent :`,`tonale ou modale`,[`atonale`,`dodécaphonique`,`absente`],`Consonante.`],
+    [`Le minimalisme a influencé :`,`la pop et l'électro`,[`le grégorien`,`Bach`,`les troubadours`],`Boucles.`],
+    [`Dans Piano Phase, l'un des pianistes :`,`accélère imperceptiblement`,[`s'arrête`,`chante`,`joue une autre œuvre`],`Décalage.`],
+    [`La musique contemporaine actuelle est :`,`très diverse`,[`uniforme`,`interdite`,`uniquement dodécaphonique`],`Croisements.`],
+    [`Philip Glass a aussi écrit pour :`,`le cinéma`,[`les troubadours`,`Louis XIV`,`le chant grégorien`],`Films.`],
+    [`La pulsation dans le minimalisme est :`,`régulière`,[`absente`,`toujours changeante`,`interdite par le compositeur`],`Hypnotique.`]]},
+{n:`La musique de film`,s:`Le son au service de l'image`,h:`Dès le cinéma muet, la musique accompagne les films : un pianiste ou un orchestre joue dans la salle. Avec le parlant (1927), la musique est enregistrée sur la bande-son. Max Steiner (King Kong, 1933) installe le style symphonique hollywoodien, inspiré de Wagner : leitmotivs associés aux personnages, musique qui souligne l'émotion. Bernard Herrmann collabore avec Hitchcock (Psychose, 1960, violons stridents). Ennio Morricone renouvelle le western italien avec des timbres inattendus (sifflement, guimbarde, voix). John Williams réinvente le grand orchestre dans les années 1970-1980 pour de nombreux films d'aventure. Il faut distinguer la musique diégétique (entendue par les personnages, par exemple une radio dans la scène) et la musique extradiégétique (entendue seulement par le spectateur). La musique peut renforcer l'image (redondance), la contredire (contrepoint, pour créer l'ironie ou le malaise), créer de la tension, situer une époque ou un lieu. Le compositeur travaille souvent à partir du montage, et le « spotting » détermine où placer la musique.`,
+ l:[[`Histoire`,`<ul><li><b>Muet</b> : musique en direct.</li><li><b>Steiner</b> : style hollywoodien.</li><li><b>Herrmann</b> : Hitchcock.</li><li><b>Morricone</b>, <b>Williams</b>.</li></ul>`,`Leitmotiv.`],
+    [`Fonctions`,`<ul><li><b>Diégétique</b> : entendue par les personnages.</li><li><b>Extradiégétique</b> : pour le spectateur.</li><li><b>Contrepoint</b> : contredit l'image.</li></ul>`,`Spotting.`,1]],
+ p:[`L'effet Koulechov sonore`,`<p>Une même image de paysage paraît paisible avec une musique douce et inquiétante avec des cordes graves et dissonantes. La musique oriente la lecture de l'image : c'est pourquoi les réalisateurs choisissent avec soin chaque entrée et chaque silence.</p>`,`Le silence aussi est un choix.`],
+ q:[[`Au temps du muet, la musique était :`,`jouée en direct dans la salle`,[`absente`,`enregistrée sur CD`,`interdite`],`Pianiste.`],
+    [`Le cinéma parlant apparaît en :`,`1927`,[`1895`,`1960`,`1990, avec le numérique`],`Bande-son.`],
+    [`Max Steiner a composé la musique de :`,`King Kong`,[`Psychose`,`Carmen`,`un opéra de Verdi`],`1933.`],
+    [`Le style hollywoodien s'inspire de :`,`Wagner`,[`Pérotin`,`Satie`,`Cage, avec 4'33`],`Leitmotiv.`],
+    [`Bernard Herrmann a travaillé avec :`,`Hitchcock`,[`Méliès`,`Bizet`,`les frères Lumière en 1895`],`Psychose.`],
+    [`Ennio Morricone est associé au :`,`western italien`,[`film muet`,`dessin animé japonais`,`cinéma d'horreur suédois`],`Sifflement.`],
+    [`John Williams a réinventé :`,`le grand orchestre de film`,[`le grégorien`,`la musique concrète`,`le rap`],`Aventure.`],
+    [`Une musique diégétique est entendue :`,`par les personnages`,[`seulement par le spectateur`,`par personne`,`uniquement pendant le générique de fin`],`Radio dans la scène.`],
+    [`Une musique extradiégétique est entendue :`,`seulement par le spectateur`,[`par les personnages`,`par l'acteur`,`dans la rue`],`Hors-champ.`],
+    [`Une musique qui contredit l'image crée :`,`un contrepoint`,[`une redondance`,`un silence`,`une simple illustration de ce qu'on voit`],`Ironie.`],
+    [`Une musique qui renforce l'image est :`,`redondante`,[`en contrepoint`,`diégétique`,`toujours absente du film`],`Souligne.`],
+    [`Le spotting détermine :`,`où placer la musique`,[`le prix du film`,`les costumes`,`le casting`],`Montage.`],
+    [`Dans Psychose, la scène célèbre utilise des :`,`violons stridents`,[`guitares électriques`,`orgues`,`chœurs d'enfants`],`Herrmann.`],
+    [`Le leitmotiv au cinéma est associé :`,`à un personnage`,[`au générique`,`au prix du billet`,`à la durée totale du film`],`Wagner.`],
+    [`Morricone utilise des timbres :`,`inattendus`,[`toujours classiques`,`seulement le piano`,`uniquement électroniques`],`Guimbarde.`],
+    [`La musique peut situer :`,`une époque ou un lieu`,[`la taille de l'écran`,`la date de sortie`,`le nombre de spectateurs`],`Couleur locale.`],
+    [`La bande-son comprend :`,`musique, dialogues et bruitages`,[`seulement les images`,`les costumes`,`le scénario`],`Son.`],
+    [`Le silence dans un film :`,`peut être un choix expressif`,[`est toujours une erreur`,`est interdit`,`signifie une panne de projecteur`],`Tension.`],
+    [`Le compositeur de film travaille souvent à partir :`,`du montage`,[`du titre seul`,`de l'affiche`,`des critiques`],`Images.`],
+    [`La musique de film peut créer :`,`de la tension`,[`des images`,`des acteurs`,`des décors en carton`],`Suspense.`]]},
+{n:`Les musiques du monde`,s:`Traditions d'ailleurs`,h:`Chaque culture a ses musiques, ses instruments et ses manières de les transmettre, souvent par l'oral. En Indonésie, le gamelan est un ensemble de métallophones, gongs et tambours joué collectivement. En Inde, la musique classique repose sur le raga (cadre mélodique associé à un moment ou une humeur) et le tala (cycle rythmique) ; le sitar et les tablas en sont des instruments emblématiques, et l'improvisation y est essentielle. En Afrique de l'Ouest, les griots transmettent l'histoire et les généalogies en chantant avec la kora (harpe-luth à 21 cordes) ou le balafon. Les polyrythmies sont fréquentes dans les musiques africaines. En Espagne, le flamenco andalou mêle chant (cante), guitare et danse, avec les palmas. Au Brésil, la samba est liée au carnaval, et la bossa nova naît à la fin des années 1950. Au Japon, le koto est une cithare. L'ethnomusicologie étudie ces musiques dans leur contexte. Certaines pratiques sont inscrites au patrimoine culturel immatériel de l'UNESCO.`,
+ l:[[`Asie`,`<ul><li><b>Gamelan</b> : Indonésie.</li><li><b>Raga</b>, <b>tala</b> : Inde.</li><li><b>Koto</b> : Japon.</li></ul>`,`Transmission orale.`],
+    [`Afrique, Europe, Amériques`,`<ul><li><b>Griots</b>, <b>kora</b>.</li><li><b>Flamenco</b> : Andalousie.</li><li><b>Samba</b>, <b>bossa nova</b> : Brésil.</li></ul>`,`Ethnomusicologie.`,1]],
+ p:[`Le griot`,`<p>En Afrique de l'Ouest, le griot est à la fois musicien, conteur, historien et médiateur. Il connaît les généalogies des familles et les grands récits, comme l'épopée de Soundiata, fondateur de l'empire du Mali. Son savoir se transmet de génération en génération.</p>`,`Mémoire vivante.`],
+ q:[[`Le gamelan vient :`,`d'Indonésie`,[`d'Inde`,`du Brésil`,`d'Espagne, en Andalousie`],`Java, Bali.`],
+    [`Le gamelan est surtout composé de :`,`métallophones et gongs`,[`violons`,`guitares électriques`,`flûtes à bec en plastique`],`Collectif.`],
+    [`Le raga est :`,`un cadre mélodique`,[`un tambour`,`une danse`,`un genre de rock indien`],`Inde.`],
+    [`Le tala est :`,`un cycle rythmique`,[`une gamme`,`un chanteur`,`une flûte`],`Inde.`],
+    [`Le sitar est un instrument :`,`indien`,[`japonais`,`brésilien`,`africain de l'Ouest`],`Cordes.`],
+    [`Les tablas sont :`,`des percussions`,[`des cordes`,`des cuivres`,`des flûtes en bambou`],`Inde.`],
+    [`Les griots sont :`,`des musiciens conteurs`,[`des instruments`,`des danses de cour pratiquées par les rois`,`des moines`],`Afrique de l'Ouest.`],
+    [`La kora compte environ :`,`21 cordes`,[`4 cordes`,`6 cordes`,`100 cordes`],`Harpe-luth.`],
+    [`Le balafon est :`,`un xylophone africain`,[`une flûte`,`une guitare`,`un tambour japonais`],`Lames.`],
+    [`Le flamenco vient :`,`d'Andalousie`,[`du Brésil`,`de Bretagne`,`d'Inde du Nord`],`Espagne.`],
+    [`Les palmas sont :`,`des frappes de mains`,[`des guitares`,`des chanteurs`,`des costumes de danse`],`Flamenco.`],
+    [`La samba est liée au :`,`carnaval`,[`mariage royal`,`chant grégorien`,`théâtre nô japonais`],`Brésil.`],
+    [`La bossa nova naît à la fin des années :`,`1950`,[`1850`,`1700`,`2000, avec Internet`],`Rio.`],
+    [`Le koto est :`,`une cithare japonaise`,[`un tambour`,`une danse lente pratiquée lors des fêtes`,`une flûte indienne`],`Japon.`],
+    [`L'ethnomusicologie étudie :`,`les musiques dans leur contexte`,[`les instruments cassés`,`le prix des disques`,`les salles de concert`],`Culture.`],
+    [`La transmission orale se fait :`,`par l'écoute et l'imitation`,[`par partition seulement`,`par Internet uniquement`,`par la radio nationale et les disques vinyles`],`Mémoire.`],
+    [`Dans la musique indienne, l'improvisation est :`,`essentielle`,[`interdite`,`rare`,`réservée aux débutants qui ne savent pas lire`],`Raga.`],
+    [`Les musiques africaines utilisent souvent :`,`la polyrythmie`,[`le dodécaphonisme`,`la basse continue`,`la forme sonate`],`Rythmes superposés.`],
+    [`Le griot raconte notamment :`,`les généalogies`,[`les recettes`,`la météo`,`les résultats sportifs`],`Histoire.`],
+    [`L'UNESCO protège :`,`le patrimoine culturel immatériel`,[`les droits d'auteur`,`les salles`,`les instruments neufs`],`Traditions.`]]},
+{n:`Technologie et diffusion`,s:`De l'enregistrement au streaming`,h:`Pendant des siècles, la musique ne s'entend qu'en direct ou se diffuse par la partition. En 1877, Thomas Edison invente le phonographe à cylindre ; Émile Berliner met au point le disque plat (gramophone). La radio se développe dans les années 1920. Le disque microsillon vinyle (33 et 45 tours) s'impose après 1948. La bande magnétique permet le montage et le multipiste (enregistrer chaque instrument séparément). La guitare électrique et l'amplification transforment les concerts. Le CD, numérique, arrive en 1982. Le format MP3, compressé, facilite les échanges sur Internet à la fin des années 1990, puis le streaming devient le principal mode d'écoute dans les années 2010. La MAO (musique assistée par ordinateur) permet de composer chez soi avec un séquenceur, des instruments virtuels et la norme MIDI (1983). Le droit d'auteur protège les créateurs ; en France, la SACEM, fondée en 1851, collecte et redistribue leurs droits. Les plateformes posent la question de la rémunération des artistes et des algorithmes de recommandation.`,
+ l:[[`Repères`,`<ul><li><b>1877</b> : phonographe, Edison.</li><li><b>Vinyle</b> : après 1948.</li><li><b>CD</b> : 1982.</li><li><b>MP3</b>, <b>streaming</b>.</li></ul>`,`Du direct au numérique.`],
+    [`Création et droits`,`<ul><li><b>Multipiste</b>.</li><li><b>MAO</b>, <b>MIDI</b> (1983).</li><li><b>SACEM</b> (1851).</li></ul>`,`Rémunération des artistes.`,1]],
+ p:[`Le multipiste`,`<p>Grâce au multipiste, chaque instrument ou voix est enregistré sur une piste séparée. On peut ensuite régler leur volume, les corriger, ajouter des effets lors du mixage. Un seul musicien peut même jouer toutes les parties d'un morceau, l'une après l'autre.</p>`,`Mixage.`],
+ q:[[`Le phonographe a été inventé par :`,`Edison`,[`Berliner`,`Schaeffer`,`Beethoven, malgré sa surdité`],`1877.`],
+    [`Le phonographe date de :`,`1877`,[`1750`,`1950`,`1982, comme le CD`],`Cylindre.`],
+    [`Le disque plat est dû à :`,`Berliner`,[`Edison`,`Varèse`,`Debussy, en 1894`],`Gramophone.`],
+    [`La radio se développe dans les années :`,`1920`,[`1820`,`1980`,`2010, avec le streaming`],`Ondes.`],
+    [`Le CD apparaît en :`,`1982`,[`1877`,`1948`,`2015, avec les plateformes`],`Numérique.`],
+    [`Le MP3 est un format :`,`compressé`,[`analogique`,`en vinyle`,`sur cylindre de cire`],`Internet.`],
+    [`Le streaming permet d'écouter :`,`sans télécharger le fichier`,[`seulement en direct`,`seulement sur vinyle`,`uniquement à la radio`],`Plateformes.`],
+    [`Le multipiste enregistre :`,`chaque instrument séparément`,[`tout en une fois sans réglage`,`seulement la voix`,`uniquement le silence`],`Mixage.`],
+    [`MAO signifie musique :`,`assistée par ordinateur`,[`ancienne et orale`,`africaine et orientale`,`acoustique et orchestrale`],`Séquenceur.`],
+    [`La norme MIDI date de :`,`1983`,[`1877`,`1920`,`2005, avec les smartphones`],`Communication.`],
+    [`Le MIDI transmet :`,`des informations de jeu`,[`des sons enregistrés`,`des images`,`des partitions imprimées`],`Notes, vitesse.`],
+    [`La SACEM a été fondée en :`,`1851`,[`1789`,`1950`,`1999, avec Internet`],`Droits.`],
+    [`La SACEM :`,`collecte les droits d'auteur`,[`vend des instruments`,`organise des concerts gratuits`,`fabrique des disques`],`Redistribue.`],
+    [`Le vinyle microsillon s'impose après :`,`1948`,[`1877`,`1990`,`1700`],`33 et 45 tours.`],
+    [`Le mixage consiste à :`,`équilibrer les pistes`,[`écrire les paroles`,`accorder le piano`,`vendre l'album`],`Volume, effets.`],
+    [`La guitare électrique a besoin :`,`d'un amplificateur`,[`d'un archet`,`d'une anche`,`d'un pédalier d'orgue`],`Son amplifié.`],
+    [`Les algorithmes des plateformes servent à :`,`recommander des titres`,[`accorder les instruments`,`écrire des partitions`,`fabriquer des CD`],`Écoute.`],
+    [`Le droit d'auteur protège :`,`les créateurs`,[`les acheteurs`,`les salles`,`les instruments`],`Œuvres.`],
+    [`Avant l'enregistrement, la musique se diffusait par :`,`la partition et le direct`,[`le CD`,`la radio`,`Internet`],`Concert.`],
+    [`Le streaming domine dans les années :`,`2010`,[`1930`,`1960`,`1980`],`Plateformes.`]]},
+{n:`Musique, pouvoir et société`,s:`Fonctions sociales de la musique`,h:`La musique accompagne la vie collective : fêtes, cérémonies, rites religieux, travail, sport. Elle peut affirmer un pouvoir : Lully glorifie Louis XIV, les hymnes nationaux symbolisent la nation. La Marseillaise, écrite par Rouget de Lisle en 1792 pour l'armée du Rhin, devient l'hymne national français en 1795, puis de nouveau en 1879. L'hymne européen reprend un thème de la Neuvième symphonie de Beethoven. Les régimes autoritaires contrôlent la musique : le régime nazi qualifie de « dégénérées » des œuvres de compositeurs juifs ou modernes et le jazz ; en URSS, Chostakovitch subit la censure. À l'inverse, la musique peut contester : chansons contre la guerre du Vietnam, protest songs, musique engagée contre le racisme ou pour les droits civiques. Elle rassemble lors de grands concerts solidaires. En France, la Fête de la musique, créée en 1982 par Jack Lang, invite chacun à jouer dans la rue le 21 juin. La musique est aussi une industrie, et un enjeu de santé (protection auditive) et d'inclusion (pratique pour tous).`,
+ l:[[`Pouvoir`,`<ul><li><b>Lully</b> et Louis XIV.</li><li><b>La Marseillaise</b> (1792).</li><li><b>Hymne européen</b> : Beethoven.</li><li><b>Censure</b> : nazisme, URSS.</li></ul>`,`Musique officielle.`],
+    [`Société`,`<ul><li><b>Musique engagée</b>, protest songs.</li><li><b>Fête de la musique</b> : 21 juin, 1982.</li><li><b>Industrie</b>, santé auditive.</li></ul>`,`Rassembler.`,1]],
+ p:[`La Fête de la musique`,`<p>Créée en 1982 à l'initiative du ministre de la Culture Jack Lang, la Fête de la musique a lieu chaque 21 juin, jour du solstice d'été. Amateurs et professionnels jouent gratuitement dans la rue. Elle est aujourd'hui célébrée dans plus de cent pays.</p>`,`Faites de la musique.`],
+ q:[[`La Marseillaise a été écrite par :`,`Rouget de Lisle`,[`Berlioz`,`Lully`,`Beethoven, pour la Neuvième symphonie`],`1792.`],
+    [`La Marseillaise date de :`,`1792`,[`1607`,`1830`,`1914, au début de la guerre`],`Armée du Rhin.`],
+    [`L'hymne européen reprend un thème de :`,`Beethoven`,[`Mozart`,`Bach`,`Verdi, compositeur italien`],`Neuvième.`],
+    [`Lully a mis sa musique au service de :`,`Louis XIV`,[`Napoléon`,`la République`,`l'empereur de Chine`],`Versailles.`],
+    [`Le régime nazi a qualifié de « dégénérées » :`,`des œuvres modernes et le jazz`,[`les hymnes`,`Wagner`,`les marches militaires`],`Censure.`],
+    [`Chostakovitch a subi la censure en :`,`URSS`,[`France`,`Angleterre`,`Italie, sous Verdi`],`Staline.`],
+    [`Une protest song est une chanson :`,`engagée`,[`religieuse`,`instrumentale`,`pour enfants uniquement`],`Contestation.`],
+    [`Les chansons contre la guerre du Vietnam datent des années :`,`1960-1970`,[`1900`,`1930`,`2010`],`Folk.`],
+    [`La Fête de la musique a été créée en :`,`1982`,[`1789`,`1945`,`2000, pour le nouveau millénaire`],`Jack Lang.`],
+    [`La Fête de la musique a lieu le :`,`21 juin`,[`14 juillet`,`1er janvier`,`25 décembre, à Noël`],`Solstice.`],
+    [`La Fête de la musique a été lancée par :`,`Jack Lang`,[`Pierre Boulez`,`Napoléon`,`Pierre Schaeffer`],`Ministre de la Culture.`],
+    [`Un hymne national symbolise :`,`la nation`,[`un compositeur`,`une saison`,`un instrument`],`Cérémonies.`],
+    [`La musique peut servir à :`,`rassembler`,[`seulement à vendre`,`seulement à se taire`,`uniquement à danser seul`],`Collectif.`],
+    [`Les chants de travail rythment :`,`l'effort collectif`,[`le sommeil`,`la lecture`,`les examens`],`Blues.`],
+    [`La Marseillaise devient hymne national en :`,`1795`,[`1607`,`1900`,`1958, avec la Ve République`],`Puis 1879.`],
+    [`Un concert solidaire sert à :`,`récolter des fonds pour une cause`,[`interdire la musique`,`tester les instruments`,`vendre des billets d'avion`],`Engagement.`],
+    [`La musique engagée a soutenu :`,`les droits civiques`,[`la censure`,`la ségrégation`,`la guerre`],`États-Unis.`],
+    [`Protéger son audition, c'est un enjeu de :`,`santé`,[`mode`,`vitesse`,`prix des billets`],`Bouchons.`],
+    [`La musique est aussi :`,`une industrie`,[`toujours gratuite`,`interdite au public`,`réservée aux rois`],`Économie.`],
+    [`Les régimes autoritaires ont souvent cherché à :`,`contrôler la musique`,[`l'ignorer`,`la rendre libre`,`supprimer les hymnes`],`Censure.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-tle-musique-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>La spécialité musique de terminale en 12 modules : analyser une œuvre, tonalité, orchestration, opéra, puis les grandes ruptures du XXe siècle, la musique électroacoustique, le minimalisme, la musique de film, les musiques du monde, la technologie et la place de la musique dans la société. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('tle-musique',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Méthode du commentaire d'écoute</h2><div class=\"cours\"><p>Analyser une œuvre musicale, c'est décrire ce que l'on entend avec un vocabulaire précis, puis interpréter. On commence par l'identification : <b>formation</b> (soliste, ensemble, orchestre, voix), <b>genre</b> (symphonie, chanson, opéra…), <b>époque</b> probable. On observe ensuite les paramètres : <b>mélodie</b> (conjointe, disjointe, ambitus), <b>rythme</b> (pulsation, tempo, mesure, ostinato), <b>harmonie</b> (consonante, dissonante, tonale ou non), timbres (instruments, modes de jeu), <b>dynamique</b> (nuances, crescendo), <b>texture</b> (<b>monodie</b>, <b>homophonie</b> : une mélodie accompagnée d'accords, <b>polyphonie</b>).</p><p>On repère la <b>forme</b> : couplet-refrain, ABA, thème et variations, rondo. Une écoute active se fait en plusieurs passages, avec une prise de notes organisée, éventuellement sur une ligne du temps (minutage). L'interprétation relie enfin ces éléments au contexte, à l'intention du compositeur et à l'effet produit sur l'auditeur.</p><p>On évite le simple « j'aime » : on justifie toujours par un élément entendu.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Analyser une œuvre : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Analyser une œuvre commence par :</span> <b>l'identifier</b> <span class=\"mx\">· Formation, genre.</span></li><li><span class=\"mq\">Une mélodie conjointe avance :</span> <b>par notes voisines</b> <span class=\"mx\">· Degrés proches.</span></li><li><span class=\"mq\">Une mélodie disjointe procède :</span> <b>par sauts</b> <span class=\"mx\">· Intervalles larges.</span></li><li><span class=\"mq\">L'ambitus est :</span> <b>l'écart entre la note la plus grave et la plus aiguë</b> <span class=\"mx\">· Étendue.</span></li><li><span class=\"mq\">Un ostinato est :</span> <b>un motif répété</b> <span class=\"mx\">· Obstiné.</span></li><li><span class=\"mq\">L'homophonie, c'est :</span> <b>une mélodie accompagnée d'accords</b> <span class=\"mx\">· Texture.</span></li><li><span class=\"mq\">La monodie, c'est :</span> <b>une seule ligne</b> <span class=\"mx\">· Grégorien.</span></li><li><span class=\"mq\">Le minutage sert à :</span> <b>situer les événements</b> <span class=\"mx\">· Précision.</span></li><li><span class=\"mq\">La dynamique concerne :</span> <b>les nuances</b> <span class=\"mx\">· Piano, forte.</span></li><li><span class=\"mq\">Un tempo allegro est :</span> <b>rapide</b> <span class=\"mx\">· Italien.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Analyser une œuvre : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Un tempo adagio est :</span> <b>lent</b> <span class=\"mx\">· Calme.</span></li><li><span class=\"mq\">Une harmonie dissonante paraît :</span> <b>tendue</b> <span class=\"mx\">· Tension.</span></li><li><span class=\"mq\">La forme ABA signifie :</span> <b>retour de la première partie</b> <span class=\"mx\">· Ternaire.</span></li><li><span class=\"mq\">Dans un commentaire, on justifie par :</span> <b>un élément entendu</b> <span class=\"mx\">· Preuve.</span></li><li><span class=\"mq\">Un mode de jeu est :</span> <b>une manière de jouer</b> <span class=\"mx\">· Pizzicato.</span></li><li><span class=\"mq\">Le pizzicato consiste à :</span> <b>pincer les cordes</b> <span class=\"mx\">· Violon.</span></li><li><span class=\"mq\">L'écoute active demande :</span> <b>plusieurs passages</b> <span class=\"mx\">· Prise de notes.</span></li><li><span class=\"mq\">La pulsation est :</span> <b>le battement régulier</b> <span class=\"mx\">· Taper du pied.</span></li><li><span class=\"mq\">La polyphonie superpose :</span> <b>des lignes indépendantes</b> <span class=\"mx\">· Contrepoint.</span></li><li><span class=\"mq\">Interpréter, c'est relier l'analyse :</span> <b>au contexte et à l'effet produit</b> <span class=\"mx\">· Sens.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Le système tonal</h2><div class=\"cours\"><p>La musique tonale, dominante en Europe du XVIIe au début du XXe siècle et encore dans la plupart des musiques populaires, s'organise autour d'une note principale, la <b>tonique</b>, qui donne son nom à la tonalité (do majeur, la mineur…). Le mode majeur sonne souvent lumineux, le mode mineur plus sombre, mais ce n'est qu'une tendance. L'<b>armure</b>, placée au début de la portée, indique les dièses ou bémols de la tonalité.</p><p>Chaque tonalité majeure a une <b>relative</b> mineure qui partage la même armure, une tierce mineure plus bas (do majeur / la mineur). Les <b>degrés</b> les plus importants sont la tonique (I), la sous-dominante (IV) et la dominante (V). Une cadence termine une phrase : la cadence <b>parfaite</b> (V-I) conclut, la <b>demi-cadence</b> (arrêt sur V) suspend.</p><p>La <b>modulation</b> est le passage d'une tonalité à une autre au cours d'une œuvre ; elle crée un sentiment de voyage. Le cycle des quintes classe les tonalités selon le nombre d'altérations. Au XXe siècle, certains compositeurs quittent ce système (atonalité).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Tonalité et modulation : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La note principale d'une tonalité est :</span> <b>la tonique</b> <span class=\"mx\">· Degré I.</span></li><li><span class=\"mq\">L'armure indique :</span> <b>les altérations</b> <span class=\"mx\">· Dièses, bémols.</span></li><li><span class=\"mq\">La relative mineure de do majeur est :</span> <b>la mineur</b> <span class=\"mx\">· Même armure.</span></li><li><span class=\"mq\">La dominante est le degré :</span> <b>V</b> <span class=\"mx\">· Quinte.</span></li><li><span class=\"mq\">La sous-dominante est le degré :</span> <b>IV</b> <span class=\"mx\">· Quarte.</span></li><li><span class=\"mq\">La cadence parfaite enchaîne :</span> <b>V puis I</b> <span class=\"mx\">· Conclut.</span></li><li><span class=\"mq\">La demi-cadence s'arrête sur :</span> <b>la dominante</b> <span class=\"mx\">· Suspension.</span></li><li><span class=\"mq\">Une modulation est :</span> <b>un changement de tonalité</b> <span class=\"mx\">· Voyage.</span></li><li><span class=\"mq\">Do majeur a :</span> <b>aucune altération</b> <span class=\"mx\">· Touches blanches.</span></li><li><span class=\"mq\">Sol majeur a :</span> <b>un dièse</b> <span class=\"mx\">· Fa dièse.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Tonalité et modulation : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Fa majeur a :</span> <b>un bémol</b> <span class=\"mx\">· Si bémol.</span></li><li><span class=\"mq\">Le mode mineur sonne souvent :</span> <b>plus sombre</b> <span class=\"mx\">· Tendance.</span></li><li><span class=\"mq\">La musique tonale domine en Europe à partir du :</span> <b>XVIIe siècle</b> <span class=\"mx\">· Baroque.</span></li><li><span class=\"mq\">L'atonalité consiste à :</span> <b>abandonner la tonique</b> <span class=\"mx\">· XXe s.</span></li><li><span class=\"mq\">Le cycle des quintes classe les tonalités selon :</span> <b>leurs altérations</b> <span class=\"mx\">· Dièses, bémols.</span></li><li><span class=\"mq\">Moduler vers la dominante, c'est aller de do majeur à :</span> <b>sol majeur</b> <span class=\"mx\">· Quinte.</span></li><li><span class=\"mq\">La sensible est le degré :</span> <b>VII</b> <span class=\"mx\">· Attire vers I.</span></li><li><span class=\"mq\">Une cadence sert à :</span> <b>ponctuer une phrase</b> <span class=\"mx\">· Ponctuation.</span></li><li><span class=\"mq\">La plupart des chansons actuelles sont :</span> <b>tonales</b> <span class=\"mx\">· Accords.</span></li><li><span class=\"mq\">Majeur et mineur sont des :</span> <b>modes</b> <span class=\"mx\">· Couleur.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>L'art de l'orchestre</h2><div class=\"cours\"><p>L'orchestration est l'art de répartir une musique entre les instruments d'un ensemble pour obtenir des couleurs sonores. Le compositeur choisit les timbres, combine ou oppose les pupitres, double une mélodie à l'octave, confie un thème à un soliste. Les modes de jeu enrichissent la palette : <b>pizzicato</b> (cordes pincées), <b>sourdine</b> (son voilé), <b>trémolo</b> (répétition rapide), <b>glissando</b> (glissement), <b>col legno</b> (frapper la corde avec le bois de l'archet), flatterzunge (roulement de langue pour les vents).</p><p>Berlioz écrit un Grand traité d'instrumentation (1844). <b>Ravel</b> est réputé pour son orchestration : le Boléro (1928) répète la même mélodie en changeant à chaque fois l'instrumentation, avec un immense crescendo. <b>Rimski-Korsakov</b> et Moussorgski sont aussi des maîtres de la couleur ; Ravel orchestre les Tableaux d'une exposition de Moussorgski, écrits pour piano.</p><p>La Klangfarbenmelodie (« mélodie de timbres ») de Schoenberg fait passer une même ligne d'un instrument à l'autre. La spatialisation place les musiciens à différents endroits de la salle.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Timbre et orchestration : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'orchestration consiste à :</span> <b>répartir la musique entre les instruments</b> <span class=\"mx\">· Couleurs.</span></li><li><span class=\"mq\">La sourdine donne un son :</span> <b>voilé</b> <span class=\"mx\">· Atténué.</span></li><li><span class=\"mq\">Le trémolo est :</span> <b>une répétition rapide</b> <span class=\"mx\">· Tension.</span></li><li><span class=\"mq\">Le glissando est :</span> <b>un glissement entre deux notes</b> <span class=\"mx\">· Harpe, trombone.</span></li><li><span class=\"mq\">Col legno signifie jouer avec :</span> <b>le bois de l'archet</b></li><li><span class=\"mq\">Le Grand traité d'instrumentation est de :</span> <b>Berlioz</b> <span class=\"mx\">· 1844.</span></li><li><span class=\"mq\">Le Boléro de Ravel date de :</span> <b>1928</b> <span class=\"mx\">· Paris.</span></li><li><span class=\"mq\">Dans le Boléro, ce qui change surtout, c'est :</span> <b>l'orchestration</b> <span class=\"mx\">· Couleurs.</span></li><li><span class=\"mq\">Le Boléro repose sur un grand :</span> <b>crescendo</b> <span class=\"mx\">· Montée.</span></li><li><span class=\"mq\">Les Tableaux d'une exposition ont été écrits pour :</span> <b>piano</b> <span class=\"mx\">· Moussorgski.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Timbre et orchestration : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui a orchestré les Tableaux d'une exposition ?</span> <b>Ravel</b> <span class=\"mx\">· 1922.</span></li><li><span class=\"mq\">Doubler une mélodie à l'octave :</span> <b>renforce sa couleur</b> <span class=\"mx\">· Épaisseur.</span></li><li><span class=\"mq\">La Klangfarbenmelodie fait passer une ligne :</span> <b>d'un instrument à l'autre</b> <span class=\"mx\">· Schoenberg.</span></li><li><span class=\"mq\">La spatialisation concerne :</span> <b>la place des sons dans l'espace</b> <span class=\"mx\">· Salle.</span></li><li><span class=\"mq\">Rimski-Korsakov est réputé pour :</span> <b>son orchestration</b> <span class=\"mx\">· Russie.</span></li><li><span class=\"mq\">Le flatterzunge est un mode de jeu des :</span> <b>vents</b> <span class=\"mx\">· Roulement.</span></li><li><span class=\"mq\">Un pupitre désigne :</span> <b>un groupe d'instruments identiques</b> <span class=\"mx\">· Violons I.</span></li><li><span class=\"mq\">Pour un son doux et rond, on peut choisir :</span> <b>le cor</b> <span class=\"mx\">· Timbre.</span></li><li><span class=\"mq\">Le timbre d'un orchestre dépend :</span> <b>des instruments choisis</b> <span class=\"mx\">· Orchestration.</span></li><li><span class=\"mq\">Confier un thème à un soliste :</span> <b>le met en valeur</b> <span class=\"mx\">· Relief.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Du XVIIe siècle à aujourd'hui</h2><div class=\"cours\"><p>L'opéra est un drame entièrement ou en grande partie chanté, avec orchestre, mise en scène, décors et costumes. Né en Italie vers 1600 (Monteverdi), il réunit plusieurs arts. Le <b>livret</b> est le texte, écrit par un librettiste.</p><p>On distingue le <b>récitatif</b>, chant proche de la parole qui fait avancer l'action, et l'<b>air</b> (aria), moment lyrique où un personnage exprime ses sentiments. Il y a aussi des duos, des ensembles, des chœurs et l'<b>ouverture</b> instrumentale. Les genres varient : opera <b>seria</b> (sérieux), opera <b>buffa</b> (comique), <b>opéra-comique</b> français (avec dialogues parlés), grand opéra, <b>opérette</b> (Offenbach).</p><p>Mozart, Rossini, Verdi, Wagner, Bizet (Carmen, 1875), Puccini (la Bohème, Tosca) en sont des maîtres. Wagner vise l'« œuvre d'art totale » (Gesamtkunstwerk). Au XXe siècle : Debussy (Pelléas et Mélisande), Berg (Wozzeck), Britten.</p><p>La <b>comédie musicale</b>, née à Broadway, mêle chant, danse et dialogues parlés. Les voix d'opéra sont classées (soprano, ténor…) et souvent associées à des rôles types.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'opéra : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le texte d'un opéra s'appelle :</span> <b>le livret</b> <span class=\"mx\">· Librettiste.</span></li><li><span class=\"mq\">Le récitatif sert à :</span> <b>faire avancer l'action</b> <span class=\"mx\">· Proche de la parole.</span></li><li><span class=\"mq\">L'air (aria) exprime surtout :</span> <b>les sentiments d'un personnage</b> <span class=\"mx\">· Lyrique.</span></li><li><span class=\"mq\">L'ouverture est jouée par :</span> <b>l'orchestre seul</b> <span class=\"mx\">· Début.</span></li><li><span class=\"mq\">L'opéra est né en :</span> <b>Italie</b> <span class=\"mx\">· Vers 1600.</span></li><li><span class=\"mq\">L'opera buffa est :</span> <b>comique</b> <span class=\"mx\">· Rossini.</span></li><li><span class=\"mq\">L'opera seria est :</span> <b>sérieux</b> <span class=\"mx\">· Héros.</span></li><li><span class=\"mq\">L'opéra-comique français comporte :</span> <b>des dialogues parlés</b> <span class=\"mx\">· Carmen.</span></li><li><span class=\"mq\">Carmen est un opéra de :</span> <b>Bizet</b> <span class=\"mx\">· 1875.</span></li><li><span class=\"mq\">L'opérette est associée à :</span> <b>Offenbach</b> <span class=\"mx\">· Léger.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'opéra : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'« œuvre d'art totale » est un idéal de :</span> <b>Wagner</b> <span class=\"mx\">· Gesamtkunstwerk.</span></li><li><span class=\"mq\">La Bohème est un opéra de :</span> <b>Puccini</b> <span class=\"mx\">· Italie.</span></li><li><span class=\"mq\">Pelléas et Mélisande est de :</span> <b>Debussy</b> <span class=\"mx\">· 1902.</span></li><li><span class=\"mq\">Wozzeck est un opéra de :</span> <b>Berg</b> <span class=\"mx\">· XXe s.</span></li><li><span class=\"mq\">La comédie musicale est née à :</span> <b>Broadway</b> <span class=\"mx\">· New York.</span></li><li><span class=\"mq\">La comédie musicale mêle :</span> <b>chant, danse et dialogues</b> <span class=\"mx\">· Spectacle.</span></li><li><span class=\"mq\">Le librettiste écrit :</span> <b>le texte</b> <span class=\"mx\">· Livret.</span></li><li><span class=\"mq\">Un chœur à l'opéra représente souvent :</span> <b>un groupe ou la foule</b> <span class=\"mx\">· Ensemble.</span></li><li><span class=\"mq\">L'opéra réunit :</span> <b>plusieurs arts</b> <span class=\"mx\">· Spectacle total.</span></li><li><span class=\"mq\">Un duo réunit :</span> <b>deux chanteurs</b> <span class=\"mx\">· Dialogue chanté.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Debussy, Ravel, Satie</h2><div class=\"cours\"><p>Vers 1890-1920, en France, des compositeurs cherchent à suggérer des atmosphères plutôt qu'à raconter ou à développer des thèmes : on parle d'impressionnisme musical, par analogie avec la peinture de Monet, même si Debussy n'aimait pas le terme. Claude Debussy (1862-1918) utilise des gammes nouvelles : la <b>gamme par tons</b> (six notes séparées par des tons entiers), la gamme pentatonique, les modes anciens. Ses accords sont choisis pour leur couleur, enchaînés librement sans les règles classiques.</p><p>Le <b>Prélude à l'après-midi d'un faune</b> (1894), inspiré d'un poème de Mallarmé, s'ouvre sur un solo de flûte célèbre. <b>La Mer</b> (1905) évoque l'eau et la lumière. Debussy a été marqué par le <b>gamelan</b> javanais entendu à l'Exposition universelle de 1889.</p><p>Maurice <b>Ravel</b> (1875-1937) partage ce goût des couleurs avec plus de netteté formelle (Jeux d'eau, Daphnis et Chloé). Érik <b>Satie</b>, avec ses Gymnopédies (1888), propose une musique dépouillée et pleine d'humour, qui influencera les minimalistes.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'impressionnisme musical : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'impressionnisme musical cherche à :</span> <b>suggérer des atmosphères</b> <span class=\"mx\">· Couleurs.</span></li><li><span class=\"mq\">Le terme vient de la :</span> <b>peinture</b> <span class=\"mx\">· Monet.</span></li><li><span class=\"mq\">Debussy est né en :</span> <b>1862</b> <span class=\"mx\">· Saint-Germain-en-Laye.</span></li><li><span class=\"mq\">Le Prélude à l'après-midi d'un faune s'ouvre sur :</span> <b>un solo de flûte</b> <span class=\"mx\">· 1894.</span></li><li><span class=\"mq\">Le Prélude s'inspire d'un poème de :</span> <b>Mallarmé</b> <span class=\"mx\">· Symbolisme.</span></li><li><span class=\"mq\">La Mer est de :</span> <b>Debussy</b> <span class=\"mx\">· 1905.</span></li><li><span class=\"mq\">La gamme par tons compte :</span> <b>six notes</b> <span class=\"mx\">· Tons entiers.</span></li><li><span class=\"mq\">La gamme pentatonique compte :</span> <b>cinq notes</b></li><li><span class=\"mq\">Debussy a été marqué par :</span> <b>le gamelan javanais</b> <span class=\"mx\">· 1889.</span></li><li><span class=\"mq\">Il a découvert le gamelan à :</span> <b>l'Exposition universelle de 1889</b> <span class=\"mx\">· Paris.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'impressionnisme musical : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Chez Debussy, les accords sont choisis pour :</span> <b>leur couleur</b> <span class=\"mx\">· Libre.</span></li><li><span class=\"mq\">Jeux d'eau est une œuvre de :</span> <b>Ravel</b> <span class=\"mx\">· Piano.</span></li><li><span class=\"mq\">Les Gymnopédies sont de :</span> <b>Satie</b> <span class=\"mx\">· 1888.</span></li><li><span class=\"mq\">La musique de Satie est souvent :</span> <b>dépouillée</b> <span class=\"mx\">· Simplicité.</span></li><li><span class=\"mq\">Satie influencera plus tard :</span> <b>les minimalistes</b> <span class=\"mx\">· Répétition.</span></li><li><span class=\"mq\">Debussy aimait le mot « impressionniste » :</span> <b>non</b> <span class=\"mx\">· Il le rejetait.</span></li><li><span class=\"mq\">Daphnis et Chloé est un ballet de :</span> <b>Ravel</b> <span class=\"mx\">· 1912.</span></li><li><span class=\"mq\">L'impressionnisme musical se situe vers :</span> <b>1890-1920</b> <span class=\"mx\">· France.</span></li><li><span class=\"mq\">La gamme par tons donne une impression de :</span> <b>flottement</b> <span class=\"mx\">· Pas de tonique.</span></li><li><span class=\"mq\">Les modes anciens viennent notamment :</span> <b>du chant médiéval</b> <span class=\"mx\">· Modal.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Stravinsky, Schoenberg et après</h2><div class=\"cours\"><p>Au début du XXe siècle, plusieurs compositeurs remettent en cause le système tonal et les habitudes du public. Le 29 mai <b>1913</b>, au Théâtre des Champs-Élysées, la création du Sacre du printemps d'Igor Stravinsky, ballet des Ballets russes chorégraphié par Nijinski, provoque un scandale : rythmes asymétriques, accents violents, dissonances, polyrythmie. À Vienne, Arnold Schoenberg abandonne la tonalité (<b>atonalité</b>, vers 1908), puis invente le <b>dodécaphonisme</b> (vers 1923) : les douze sons de la gamme chromatique sont ordonnés en une série, chacun devant apparaître avant qu'on ne répète un son.</p><p>Ses élèves Alban Berg et Anton Webern forment avec lui la seconde école de Vienne. Le Pierrot lunaire (1912) utilise le Sprechgesang, entre parole et chant. Après 1945, le <b>sérialisme intégral</b> (Boulez, Stockhausen) étend la série à tous les paramètres.</p><p>D'autres choisissent le <b>néoclassicisme</b> (Stravinsky après 1920, Prokofiev) ou les sources populaires (<b>Bartók</b>, collecteur de chants hongrois). John <b>Cage</b> introduit le hasard ; sa pièce 4'33 (1952) fait entendre le silence et les bruits de la salle.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Les ruptures du XXe siècle : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le Sacre du printemps est de :</span> <b>Stravinsky</b> <span class=\"mx\">· 1913.</span></li><li><span class=\"mq\">La création du Sacre en 1913 provoque :</span> <b>un scandale</b> <span class=\"mx\">· Champs-Élysées.</span></li><li><span class=\"mq\">Le Sacre est créé par les :</span> <b>Ballets russes</b> <span class=\"mx\">· Diaghilev.</span></li><li><span class=\"mq\">Le Sacre est marqué par :</span> <b>des rythmes asymétriques</b> <span class=\"mx\">· Accents.</span></li><li><span class=\"mq\">L'atonalité abandonne :</span> <b>la tonique</b> <span class=\"mx\">· Vers 1908.</span></li><li><span class=\"mq\">Le dodécaphonisme utilise une série de :</span> <b>12 sons</b> <span class=\"mx\">· Chromatique.</span></li><li><span class=\"mq\">Le dodécaphonisme a été inventé par :</span> <b>Schoenberg</b> <span class=\"mx\">· Vers 1923.</span></li><li><span class=\"mq\">La seconde école de Vienne comprend Schoenberg, Berg et :</span> <b>Webern</b> <span class=\"mx\">· Élèves.</span></li><li><span class=\"mq\">Le Sprechgesang est :</span> <b>entre parole et chant</b> <span class=\"mx\">· Pierrot lunaire.</span></li><li><span class=\"mq\">Le Pierrot lunaire date de :</span> <b>1912</b> <span class=\"mx\">· Schoenberg.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Les ruptures du XXe siècle : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le sérialisme intégral est associé à :</span> <b>Boulez</b> <span class=\"mx\">· Après 1945.</span></li><li><span class=\"mq\">Le néoclassicisme s'inspire :</span> <b>des formes anciennes</b> <span class=\"mx\">· Retour.</span></li><li><span class=\"mq\">Bartók a collecté des chants :</span> <b>populaires hongrois</b> <span class=\"mx\">· Ethnomusicologie.</span></li><li><span class=\"mq\">4'33 de John Cage fait entendre :</span> <b>les bruits de la salle</b> <span class=\"mx\">· 1952.</span></li><li><span class=\"mq\">John Cage a introduit en musique :</span> <b>le hasard</b> <span class=\"mx\">· Aléatoire.</span></li><li><span class=\"mq\">La polyrythmie superpose :</span> <b>plusieurs rythmes</b> <span class=\"mx\">· Sacre.</span></li><li><span class=\"mq\">Le Sacre a été chorégraphié par :</span> <b>Nijinski</b> <span class=\"mx\">· 1913.</span></li><li><span class=\"mq\">Dans une série dodécaphonique, on évite de répéter un son :</span> <b>avant d'avoir joué les 12</b> <span class=\"mx\">· Égalité.</span></li><li><span class=\"mq\">Après 1920, Stravinsky se tourne vers le :</span> <b>néoclassicisme</b> <span class=\"mx\">· Pulcinella.</span></li><li><span class=\"mq\">Le XXe siècle remet en cause :</span> <b>le système tonal</b> <span class=\"mx\">· Ruptures.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Composer avec les sons enregistrés</h2><div class=\"cours\"><p>Après 1945, la technologie ouvre de nouvelles voies. En <b>1948</b>, Pierre Schaeffer, ingénieur à la radio française, invente la musique concrète : il enregistre des sons du réel (trains, objets, voix) et les transforme (découpage, lecture à l'envers, changement de vitesse, boucles) ; son Étude aux chemins de fer en est un exemple. Avec <b>Pierre Henry</b>, il crée la Symphonie pour un homme seul (1950) ; Pierre Henry composera plus tard Messe pour le temps présent.</p><p>Le Groupe de recherches musicales (<b>GRM</b>) poursuit ces travaux. En Allemagne, à Cologne, Karlheinz <b>Stockhausen</b> compose la musique électronique à partir de sons synthétiques (générateurs). La musique électroacoustique réunit les deux approches.</p><p>Edgard <b>Varèse</b> imagine la musique comme du « son organisé » (Poème électronique, 1958, pour le pavillon Philips). Le haut-parleur devient instrument : on parle d'<b>acousmatique</b> (son entendu sans voir sa source) et d'acousmonium (orchestre de haut-parleurs). En 1977, Pierre Boulez fonde l'<b>IRCAM</b> à Paris, consacré à la recherche musique-informatique.</p><p>Ces techniques préparent le sampling et l'électro.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Musique concrète et électroacoustique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La musique concrète a été inventée par :</span> <b>Pierre Schaeffer</b> <span class=\"mx\">· 1948.</span></li><li><span class=\"mq\">La musique concrète utilise :</span> <b>des sons enregistrés du réel</b> <span class=\"mx\">· Objets.</span></li><li><span class=\"mq\">L'Étude aux chemins de fer utilise des sons de :</span> <b>trains</b> <span class=\"mx\">· Concret.</span></li><li><span class=\"mq\">La Symphonie pour un homme seul est de Schaeffer et :</span> <b>Pierre Henry</b> <span class=\"mx\">· 1950.</span></li><li><span class=\"mq\">Le GRM est un :</span> <b>groupe de recherches musicales</b> <span class=\"mx\">· Radio.</span></li><li><span class=\"mq\">La musique électronique à Cologne est associée à :</span> <b>Stockhausen</b> <span class=\"mx\">· Synthèse.</span></li><li><span class=\"mq\">La musique électronique utilise des sons :</span> <b>synthétiques</b> <span class=\"mx\">· Générateurs.</span></li><li><span class=\"mq\">Pour Varèse, la musique est du :</span> <b>son organisé</b> <span class=\"mx\">· Définition.</span></li><li><span class=\"mq\">Le Poème électronique date de :</span> <b>1958</b> <span class=\"mx\">· Pavillon Philips.</span></li><li><span class=\"mq\">L'écoute acousmatique, c'est entendre un son :</span> <b>sans voir sa source</b> <span class=\"mx\">· Haut-parleur.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Musique concrète et électroacoustique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'acousmonium est :</span> <b>un orchestre de haut-parleurs</b> <span class=\"mx\">· Diffusion.</span></li><li><span class=\"mq\">L'IRCAM a été fondé par :</span> <b>Pierre Boulez</b> <span class=\"mx\">· 1977.</span></li><li><span class=\"mq\">L'IRCAM se trouve à :</span> <b>Paris</b> <span class=\"mx\">· Centre Pompidou.</span></li><li><span class=\"mq\">Lire une bande à l'envers :</span> <b>transforme le son</b> <span class=\"mx\">· Manipulation.</span></li><li><span class=\"mq\">Changer la vitesse d'une bande modifie :</span> <b>la hauteur et la durée</b> <span class=\"mx\">· Plus vite = plus aigu.</span></li><li><span class=\"mq\">La musique électroacoustique réunit :</span> <b>sons concrets et électroniques</b> <span class=\"mx\">· Synthèse.</span></li><li><span class=\"mq\">Pierre Schaeffer travaillait à :</span> <b>la radio</b> <span class=\"mx\">· Studio.</span></li><li><span class=\"mq\">Ces techniques annoncent :</span> <b>le sampling et l'électro</b> <span class=\"mx\">· Héritage.</span></li><li><span class=\"mq\">Messe pour le temps présent est de :</span> <b>Pierre Henry</b> <span class=\"mx\">· 1967.</span></li><li><span class=\"mq\">Une boucle répète :</span> <b>un fragment sonore</b> <span class=\"mx\">· Loop.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Répétition et création contemporaine</h2><div class=\"cours\"><p>Dans les années 1960, aux États-Unis, la musique minimaliste (ou répétitive) réagit à la complexité du sérialisme. Elle repose sur des motifs courts répétés qui évoluent très lentement, une pulsation régulière et une harmonie souvent tonale ou modale. La Monte Young et Terry <b>Riley</b> (In C, 1964, 53 motifs que chaque musicien répète à son rythme) en sont les pionniers.</p><p>Steve <b>Reich</b> invente le déphasage (phasing) : deux musiciens jouent le même motif, l'un accélérant imperceptiblement, ce qui crée des décalages (Piano Phase, Clapping Music). Philip <b>Glass</b> compose des opéras (Einstein on the Beach, 1976) et des musiques de film. En Europe, Arvo <b>Pärt</b> (Estonie) développe le style « tintinnabuli », dépouillé et spirituel.</p><p>La musique contemporaine actuelle est très diverse : musique spectrale française (Grisey, Murail), qui part de l'analyse du son ; Kaija <b>Saariaho</b> (Finlande), qui mêle instruments et électronique ; néo-tonalité ; croisements avec le jazz, l'électro et les musiques du monde. Le minimalisme a influencé la pop, l'électro et la musique de film.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Minimalisme et musiques d'aujourd'hui : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La musique minimaliste naît dans les années :</span> <b>1960</b> <span class=\"mx\">· États-Unis.</span></li><li><span class=\"mq\">Le minimalisme repose sur :</span> <b>des motifs répétés</b> <span class=\"mx\">· Répétitif.</span></li><li><span class=\"mq\">In C est de :</span> <b>Terry Riley</b> <span class=\"mx\">· 1964.</span></li><li><span class=\"mq\">In C comprend :</span> <b>53 motifs</b> <span class=\"mx\">· Libre.</span></li><li><span class=\"mq\">Le phasing a été développé par :</span> <b>Steve Reich</b> <span class=\"mx\">· Déphasage.</span></li><li><span class=\"mq\">Clapping Music se joue avec :</span> <b>les mains</b> <span class=\"mx\">· Deux personnes.</span></li><li><span class=\"mq\">Einstein on the Beach est un opéra de :</span> <b>Philip Glass</b> <span class=\"mx\">· 1976.</span></li><li><span class=\"mq\">Arvo Pärt est :</span> <b>estonien</b> <span class=\"mx\">· Tintinnabuli.</span></li><li><span class=\"mq\">Le style tintinnabuli est :</span> <b>dépouillé</b> <span class=\"mx\">· Clochettes.</span></li><li><span class=\"mq\">Le minimalisme réagit contre :</span> <b>la complexité du sérialisme</b> <span class=\"mx\">· Simplicité.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Minimalisme et musiques d'aujourd'hui : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La musique spectrale part :</span> <b>de l'analyse du son</b> <span class=\"mx\">· Spectre.</span></li><li><span class=\"mq\">Grisey et Murail sont des compositeurs :</span> <b>spectraux</b> <span class=\"mx\">· France.</span></li><li><span class=\"mq\">Kaija Saariaho est :</span> <b>finlandaise</b> <span class=\"mx\">· Électronique.</span></li><li><span class=\"mq\">Dans le minimalisme, les motifs évoluent :</span> <b>lentement</b> <span class=\"mx\">· Progressif.</span></li><li><span class=\"mq\">L'harmonie minimaliste est souvent :</span> <b>tonale ou modale</b> <span class=\"mx\">· Consonante.</span></li><li><span class=\"mq\">Le minimalisme a influencé :</span> <b>la pop et l'électro</b> <span class=\"mx\">· Boucles.</span></li><li><span class=\"mq\">Dans Piano Phase, l'un des pianistes :</span> <b>accélère imperceptiblement</b> <span class=\"mx\">· Décalage.</span></li><li><span class=\"mq\">La musique contemporaine actuelle est :</span> <b>très diverse</b> <span class=\"mx\">· Croisements.</span></li><li><span class=\"mq\">Philip Glass a aussi écrit pour :</span> <b>le cinéma</b> <span class=\"mx\">· Films.</span></li><li><span class=\"mq\">La pulsation dans le minimalisme est :</span> <b>régulière</b> <span class=\"mx\">· Hypnotique.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Le son au service de l'image</h2><div class=\"cours\"><p>Dès le cinéma <b>muet</b>, la musique accompagne les films : un pianiste ou un orchestre joue dans la salle. Avec le parlant (1927), la musique est enregistrée sur la bande-son. Max <b>Steiner</b> (King Kong, 1933) installe le style symphonique hollywoodien, inspiré de Wagner : leitmotivs associés aux personnages, musique qui souligne l'émotion.</p><p>Bernard <b>Herrmann</b> collabore avec Hitchcock (Psychose, 1960, violons stridents). Ennio <b>Morricone</b> renouvelle le western italien avec des timbres inattendus (sifflement, guimbarde, voix). John <b>Williams</b> réinvente le grand orchestre dans les années 1970-1980 pour de nombreux films d'aventure.</p><p>Il faut distinguer la musique <b>diégétique</b> (entendue par les personnages, par exemple une radio dans la scène) et la musique <b>extradiégétique</b> (entendue seulement par le spectateur). La musique peut renforcer l'image (redondance), la contredire (<b>contrepoint</b>, pour créer l'ironie ou le malaise), créer de la tension, situer une époque ou un lieu. Le compositeur travaille souvent à partir du montage, et le « spotting » détermine où placer la musique.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La musique de film : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Au temps du muet, la musique était :</span> <b>jouée en direct dans la salle</b> <span class=\"mx\">· Pianiste.</span></li><li><span class=\"mq\">Le cinéma parlant apparaît en :</span> <b>1927</b> <span class=\"mx\">· Bande-son.</span></li><li><span class=\"mq\">Max Steiner a composé la musique de :</span> <b>King Kong</b> <span class=\"mx\">· 1933.</span></li><li><span class=\"mq\">Le style hollywoodien s'inspire de :</span> <b>Wagner</b> <span class=\"mx\">· Leitmotiv.</span></li><li><span class=\"mq\">Bernard Herrmann a travaillé avec :</span> <b>Hitchcock</b> <span class=\"mx\">· Psychose.</span></li><li><span class=\"mq\">Ennio Morricone est associé au :</span> <b>western italien</b> <span class=\"mx\">· Sifflement.</span></li><li><span class=\"mq\">John Williams a réinventé :</span> <b>le grand orchestre de film</b> <span class=\"mx\">· Aventure.</span></li><li><span class=\"mq\">Une musique diégétique est entendue :</span> <b>par les personnages</b> <span class=\"mx\">· Radio dans la scène.</span></li><li><span class=\"mq\">Une musique extradiégétique est entendue :</span> <b>seulement par le spectateur</b> <span class=\"mx\">· Hors-champ.</span></li><li><span class=\"mq\">Une musique qui contredit l'image crée :</span> <b>un contrepoint</b> <span class=\"mx\">· Ironie.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La musique de film : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Une musique qui renforce l'image est :</span> <b>redondante</b> <span class=\"mx\">· Souligne.</span></li><li><span class=\"mq\">Le spotting détermine :</span> <b>où placer la musique</b> <span class=\"mx\">· Montage.</span></li><li><span class=\"mq\">Dans Psychose, la scène célèbre utilise des :</span> <b>violons stridents</b> <span class=\"mx\">· Herrmann.</span></li><li><span class=\"mq\">Le leitmotiv au cinéma est associé :</span> <b>à un personnage</b> <span class=\"mx\">· Wagner.</span></li><li><span class=\"mq\">Morricone utilise des timbres :</span> <b>inattendus</b> <span class=\"mx\">· Guimbarde.</span></li><li><span class=\"mq\">La musique peut situer :</span> <b>une époque ou un lieu</b> <span class=\"mx\">· Couleur locale.</span></li><li><span class=\"mq\">La bande-son comprend :</span> <b>musique, dialogues et bruitages</b></li><li><span class=\"mq\">Le silence dans un film :</span> <b>peut être un choix expressif</b> <span class=\"mx\">· Tension.</span></li><li><span class=\"mq\">Le compositeur de film travaille souvent à partir :</span> <b>du montage</b> <span class=\"mx\">· Images.</span></li><li><span class=\"mq\">La musique de film peut créer :</span> <b>de la tension</b> <span class=\"mx\">· Suspense.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Traditions d'ailleurs</h2><div class=\"cours\"><p>Chaque culture a ses musiques, ses instruments et ses manières de les transmettre, souvent par l'oral. En Indonésie, le <b>gamelan</b> est un ensemble de métallophones, gongs et tambours joué collectivement. En Inde, la musique classique repose sur le <b>raga</b> (cadre mélodique associé à un moment ou une humeur) et le <b>tala</b> (cycle rythmique) ; le sitar et les tablas en sont des instruments emblématiques, et l'improvisation y est essentielle.</p><p>En Afrique de l'Ouest, les <b>griots</b> transmettent l'histoire et les généalogies en chantant avec la <b>kora</b> (harpe-luth à 21 cordes) ou le balafon. Les polyrythmies sont fréquentes dans les musiques africaines. En Espagne, le <b>flamenco</b> andalou mêle chant (cante), guitare et danse, avec les palmas.</p><p>Au Brésil, la <b>samba</b> est liée au carnaval, et la <b>bossa nova</b> naît à la fin des années 1950. Au Japon, le <b>koto</b> est une cithare. L'ethnomusicologie étudie ces musiques dans leur contexte.</p><p>Certaines pratiques sont inscrites au patrimoine culturel immatériel de l'UNESCO.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Les musiques du monde : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le gamelan vient :</span> <b>d'Indonésie</b> <span class=\"mx\">· Java, Bali.</span></li><li><span class=\"mq\">Le gamelan est surtout composé de :</span> <b>métallophones et gongs</b> <span class=\"mx\">· Collectif.</span></li><li><span class=\"mq\">Le raga est :</span> <b>un cadre mélodique</b> <span class=\"mx\">· Inde.</span></li><li><span class=\"mq\">Le tala est :</span> <b>un cycle rythmique</b> <span class=\"mx\">· Inde.</span></li><li><span class=\"mq\">Le sitar est un instrument :</span> <b>indien</b> <span class=\"mx\">· Cordes.</span></li><li><span class=\"mq\">Les tablas sont :</span> <b>des percussions</b> <span class=\"mx\">· Inde.</span></li><li><span class=\"mq\">Les griots sont :</span> <b>des musiciens conteurs</b> <span class=\"mx\">· Afrique de l'Ouest.</span></li><li><span class=\"mq\">La kora compte environ :</span> <b>21 cordes</b> <span class=\"mx\">· Harpe-luth.</span></li><li><span class=\"mq\">Le balafon est :</span> <b>un xylophone africain</b> <span class=\"mx\">· Lames.</span></li><li><span class=\"mq\">Le flamenco vient :</span> <b>d'Andalousie</b> <span class=\"mx\">· Espagne.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Les musiques du monde : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Les palmas sont :</span> <b>des frappes de mains</b> <span class=\"mx\">· Flamenco.</span></li><li><span class=\"mq\">La samba est liée au :</span> <b>carnaval</b> <span class=\"mx\">· Brésil.</span></li><li><span class=\"mq\">La bossa nova naît à la fin des années :</span> <b>1950</b> <span class=\"mx\">· Rio.</span></li><li><span class=\"mq\">Le koto est :</span> <b>une cithare japonaise</b></li><li><span class=\"mq\">L'ethnomusicologie étudie :</span> <b>les musiques dans leur contexte</b> <span class=\"mx\">· Culture.</span></li><li><span class=\"mq\">La transmission orale se fait :</span> <b>par l'écoute et l'imitation</b> <span class=\"mx\">· Mémoire.</span></li><li><span class=\"mq\">Dans la musique indienne, l'improvisation est :</span> <b>essentielle</b> <span class=\"mx\">· Raga.</span></li><li><span class=\"mq\">Les musiques africaines utilisent souvent :</span> <b>la polyrythmie</b> <span class=\"mx\">· Rythmes superposés.</span></li><li><span class=\"mq\">Le griot raconte notamment :</span> <b>les généalogies</b> <span class=\"mx\">· Histoire.</span></li><li><span class=\"mq\">L'UNESCO protège :</span> <b>le patrimoine culturel immatériel</b> <span class=\"mx\">· Traditions.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>De l'enregistrement au streaming</h2><div class=\"cours\"><p>Pendant des siècles, la musique ne s'entend qu'en direct ou se diffuse par la partition. En <b>1877</b>, Thomas Edison invente le phonographe à cylindre ; Émile Berliner met au point le disque plat (gramophone). La radio se développe dans les années 1920.</p><p>Le disque microsillon <b>vinyle</b> (33 et 45 tours) s'impose après 1948. La bande magnétique permet le montage et le <b>multipiste</b> (enregistrer chaque instrument séparément). La guitare électrique et l'amplification transforment les concerts.</p><p>Le CD, numérique, arrive en 1982. Le format <b>MP3</b>, compressé, facilite les échanges sur Internet à la fin des années 1990, puis le <b>streaming</b> devient le principal mode d'écoute dans les années 2010. La <b>MAO</b> (musique assistée par ordinateur) permet de composer chez soi avec un séquenceur, des instruments virtuels et la norme <b>MIDI</b> (1983).</p><p>Le droit d'auteur protège les créateurs ; en France, la <b>SACEM</b>, fondée en 1851, collecte et redistribue leurs droits. Les plateformes posent la question de la rémunération des artistes et des algorithmes de recommandation.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Technologie et diffusion : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le phonographe a été inventé par :</span> <b>Edison</b> <span class=\"mx\">· 1877.</span></li><li><span class=\"mq\">Le phonographe date de :</span> <b>1877</b> <span class=\"mx\">· Cylindre.</span></li><li><span class=\"mq\">Le disque plat est dû à :</span> <b>Berliner</b> <span class=\"mx\">· Gramophone.</span></li><li><span class=\"mq\">La radio se développe dans les années :</span> <b>1920</b> <span class=\"mx\">· Ondes.</span></li><li><span class=\"mq\">Le CD apparaît en :</span> <b>1982</b> <span class=\"mx\">· Numérique.</span></li><li><span class=\"mq\">Le MP3 est un format :</span> <b>compressé</b> <span class=\"mx\">· Internet.</span></li><li><span class=\"mq\">Le streaming permet d'écouter :</span> <b>sans télécharger le fichier</b> <span class=\"mx\">· Plateformes.</span></li><li><span class=\"mq\">Le multipiste enregistre :</span> <b>chaque instrument séparément</b> <span class=\"mx\">· Mixage.</span></li><li><span class=\"mq\">MAO signifie musique :</span> <b>assistée par ordinateur</b> <span class=\"mx\">· Séquenceur.</span></li><li><span class=\"mq\">La norme MIDI date de :</span> <b>1983</b> <span class=\"mx\">· Communication.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Technologie et diffusion : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le MIDI transmet :</span> <b>des informations de jeu</b> <span class=\"mx\">· Notes, vitesse.</span></li><li><span class=\"mq\">La SACEM a été fondée en :</span> <b>1851</b> <span class=\"mx\">· Droits.</span></li><li><span class=\"mq\">La SACEM :</span> <b>collecte les droits d'auteur</b> <span class=\"mx\">· Redistribue.</span></li><li><span class=\"mq\">Le vinyle microsillon s'impose après :</span> <b>1948</b> <span class=\"mx\">· 33 et 45 tours.</span></li><li><span class=\"mq\">Le mixage consiste à :</span> <b>équilibrer les pistes</b> <span class=\"mx\">· Volume, effets.</span></li><li><span class=\"mq\">La guitare électrique a besoin :</span> <b>d'un amplificateur</b> <span class=\"mx\">· Son amplifié.</span></li><li><span class=\"mq\">Les algorithmes des plateformes servent à :</span> <b>recommander des titres</b> <span class=\"mx\">· Écoute.</span></li><li><span class=\"mq\">Le droit d'auteur protège :</span> <b>les créateurs</b> <span class=\"mx\">· Œuvres.</span></li><li><span class=\"mq\">Avant l'enregistrement, la musique se diffusait par :</span> <b>la partition et le direct</b> <span class=\"mx\">· Concert.</span></li><li><span class=\"mq\">Le streaming domine dans les années :</span> <b>2010</b> <span class=\"mx\">· Plateformes.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Fonctions sociales de la musique</h2><div class=\"cours\"><p>La musique accompagne la vie collective : fêtes, cérémonies, rites religieux, travail, sport. Elle peut affirmer un pouvoir : <b>Lully</b> glorifie Louis XIV, les hymnes nationaux symbolisent la nation. <b>La Marseillaise</b>, écrite par Rouget de Lisle en 1792 pour l'armée du Rhin, devient l'hymne national français en 1795, puis de nouveau en 1879.</p><p>L'<b>hymne européen</b> reprend un thème de la Neuvième symphonie de Beethoven. Les régimes autoritaires contrôlent la musique : le régime nazi qualifie de « dégénérées » des œuvres de compositeurs juifs ou modernes et le jazz ; en URSS, Chostakovitch subit la <b>censure</b>. À l'inverse, la musique peut contester : chansons contre la guerre du Vietnam, protest songs, <b>musique engagée</b> contre le racisme ou pour les droits civiques.</p><p>Elle rassemble lors de grands concerts solidaires. En France, la <b>Fête de la musique</b>, créée en 1982 par Jack Lang, invite chacun à jouer dans la rue le 21 juin. La musique est aussi une <b>industrie</b>, et un enjeu de santé (protection auditive) et d'inclusion (pratique pour tous).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Musique, pouvoir et société : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La Marseillaise a été écrite par :</span> <b>Rouget de Lisle</b> <span class=\"mx\">· 1792.</span></li><li><span class=\"mq\">La Marseillaise date de :</span> <b>1792</b> <span class=\"mx\">· Armée du Rhin.</span></li><li><span class=\"mq\">L'hymne européen reprend un thème de :</span> <b>Beethoven</b> <span class=\"mx\">· Neuvième.</span></li><li><span class=\"mq\">Lully a mis sa musique au service de :</span> <b>Louis XIV</b> <span class=\"mx\">· Versailles.</span></li><li><span class=\"mq\">Le régime nazi a qualifié de « dégénérées » :</span> <b>des œuvres modernes et le jazz</b> <span class=\"mx\">· Censure.</span></li><li><span class=\"mq\">Chostakovitch a subi la censure en :</span> <b>URSS</b> <span class=\"mx\">· Staline.</span></li><li><span class=\"mq\">Une protest song est une chanson :</span> <b>engagée</b> <span class=\"mx\">· Contestation.</span></li><li><span class=\"mq\">Les chansons contre la guerre du Vietnam datent des années :</span> <b>1960-1970</b> <span class=\"mx\">· Folk.</span></li><li><span class=\"mq\">La Fête de la musique a été créée en :</span> <b>1982</b> <span class=\"mx\">· Jack Lang.</span></li><li><span class=\"mq\">La Fête de la musique a lieu le :</span> <b>21 juin</b> <span class=\"mx\">· Solstice.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Musique, pouvoir et société : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La Fête de la musique a été lancée par :</span> <b>Jack Lang</b> <span class=\"mx\">· Ministre de la Culture.</span></li><li><span class=\"mq\">Un hymne national symbolise :</span> <b>la nation</b> <span class=\"mx\">· Cérémonies.</span></li><li><span class=\"mq\">La musique peut servir à :</span> <b>rassembler</b> <span class=\"mx\">· Collectif.</span></li><li><span class=\"mq\">Les chants de travail rythment :</span> <b>l'effort collectif</b> <span class=\"mx\">· Blues.</span></li><li><span class=\"mq\">La Marseillaise devient hymne national en :</span> <b>1795</b> <span class=\"mx\">· Puis 1879.</span></li><li><span class=\"mq\">Un concert solidaire sert à :</span> <b>récolter des fonds pour une cause</b> <span class=\"mx\">· Engagement.</span></li><li><span class=\"mq\">La musique engagée a soutenu :</span> <b>les droits civiques</b> <span class=\"mx\">· États-Unis.</span></li><li><span class=\"mq\">Protéger son audition, c'est un enjeu de :</span> <b>santé</b> <span class=\"mx\">· Bouchons.</span></li><li><span class=\"mq\">La musique est aussi :</span> <b>une industrie</b> <span class=\"mx\">· Économie.</span></li><li><span class=\"mq\">Les régimes autoritaires ont souvent cherché à :</span> <b>contrôler la musique</b> <span class=\"mx\">· Censure.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · Musique</h2>
+<div>XPert Tle · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

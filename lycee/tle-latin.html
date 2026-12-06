@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert Tle · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Langue et traduction`,`Subjonctif, participes, infinitive, méthode`,4],[`Thèmes et textes`,`Animal, Méditerranée, croire, savoir, pouvoir`,6],[`Auteurs et héritages`,`Grands auteurs, réception`,2]];
+const B=[
+{n:`Le subjonctif et les subordonnées`,s:`Ut, ne, cum, concordance`,h:`Le subjonctif latin sert dans la principale (souhait, ordre, délibération : « Eamus ! », allons !) et surtout dans les subordonnées. Formation : présent ame-m (1re), mone-a-m, leg-a-m, audi-a-m ; imparfait = infinitif + -m (amare-m, esse-m) ; parfait amav-eri-m ; plus-que-parfait amav-isse-m. Ut + subjonctif exprime le but (« pour que ») ou la conséquence (« si bien que », annoncée par ita, tam, tantus) ; ne + subjonctif exprime le but négatif ou la crainte (timeo ne veniat : je crains qu'il ne vienne). Cum + subjonctif (cum historicum) introduit une circonstance passée : « comme, alors que ». La concordance des temps règle le temps du subjonctif selon celui de la principale (présent → subj. présent ou parfait ; passé → subj. imparfait ou plus-que-parfait).`,
+ l:[[`Formation`,`<ul><li><b>Présent</b> : amem, moneam, legam, audiam.</li><li><b>Imparfait</b> : infinitif + m (amarem, essem).</li><li><b>Parfait</b> : amaverim.</li><li><b>Plus-que-parfait</b> : amavissem.</li></ul>`,`Sum : sim, sis, sit… ; imparfait essem.`],
+    [`Les subordonnées`,`<ul><li><b>Ut</b> + subj. : but (pour que) ou conséquence (si bien que).</li><li><b>Ne</b> + subj. : but négatif, crainte.</li><li><b>Cum</b> + subj. : comme, alors que (circonstance).</li><li><b>Interrogative indirecte</b> : subjonctif.</li></ul>`,`Timeo ne : je crains que… (ne explétif en français).`,1]],
+ p:[`La concordance des temps`,`<p>Principale au présent ou au futur → subjonctif présent (simultanéité) ou parfait (antériorité). Principale au passé → subjonctif imparfait (simultanéité) ou plus-que-parfait (antériorité).</p>`,`Rogat quid facias / rogavit quid faceres.`],
+ q:[[`Que signifie « eamus ! » ?`,`allons !`,[`nous allions`,`ils vont`,`nous sommes allés ensemble`],`Subjonctif d'exhortation.`],
+    [`Comment se forme le subjonctif imparfait ?`,`infinitif présent + terminaisons`,[`radical du parfait + -eri-`,`radical + -ba-`,`radical du présent + -a- à toutes les conjugaisons`],`Amarem.`],
+    [`Quel est le subjonctif présent de « sum » à la 3e personne ?`,`sit`,[`est`,`esset`,`erit`],`Sim, sis, sit.`],
+    [`Quel est le subjonctif présent de « amo » à la 1re personne ?`,`amem`,[`amam`,`amabo`,`amarem`],`1re conjugaison : -e-.`],
+    [`Que marque « ut » + subjonctif après « ita » ?`,`la conséquence`,[`le but`,`la cause`,`le temps, comme « quand »`],`Ita… ut : tellement… que.`],
+    [`Que marque « ut » + subjonctif seul, après un verbe d'action ?`,`le but`,[`la comparaison`,`la concession`,`la cause`],`Pour que.`],
+    [`Que marque « ne » + subjonctif ?`,`le but négatif ou la crainte`,[`la négation simple`,`l'interrogation`,`la cause, comme « parce que »`],`Pour que… ne… pas.`],
+    [`Comment traduire « timeo ne veniat » ?`,`je crains qu'il ne vienne`,[`je crains qu'il ne vienne pas`,`je ne crains pas sa venue`,`il vient sans crainte`],`Ne explétif.`],
+    [`Comment traduire « cum » + subjonctif dans un récit ?`,`comme, alors que`,[`avec`,`parce que toujours`,`dès que`],`Cum historicum.`],
+    [`À quel mode est le verbe d'une interrogative indirecte ?`,`au subjonctif`,[`à l'indicatif`,`à l'infinitif`,`à l'impératif`],`Rogo quid facias.`],
+    [`Principale au passé, simultanéité : quel subjonctif ?`,`l'imparfait`,[`le présent`,`le parfait`,`le futur`],`Concordance.`],
+    [`Principale au présent, antériorité : quel subjonctif ?`,`le parfait`,[`l'imparfait`,`le plus-que-parfait`,`le présent`],`Concordance.`],
+    [`Comment se forme le subjonctif plus-que-parfait ?`,`radical du parfait + -isse-`,[`infinitif + m`,`radical + -eri-`,`radical du présent + -isse-`],`Amavissem.`],
+    [`Que signifie « tam… ut » ?`,`si… que`,[`aussi… comme`,`pour que`,`tant que`],`Conséquence.`],
+    [`Que signifie « utinam » + subjonctif ?`,`pourvu que, si seulement`,[`afin que`,`bien que`,`parce que`],`Souhait.`],
+    [`Que signifie « quamvis » + subjonctif ?`,`bien que`,[`parce que`,`afin que`,`après que`],`Concession.`],
+    [`Que signifie « si » en latin ?`,`si`,[`oui`,`ainsi`,`soi`],`Système hypothétique.`],
+    [`« Si veniret, gauderem » exprime :`,`l'irréel du présent`,[`le potentiel`,`le réel`,`l'irréel du passé`],`S'il venait, je me réjouirais.`],
+    [`« Si venisset, gavisus essem » exprime :`,`l'irréel du passé`,[`l'irréel du présent`,`le potentiel`,`le réel au futur`],`Subj. plus-que-parfait.`],
+    [`Que signifie « nescio quid faciat » ?`,`je ne sais pas ce qu'il fait`,[`il ne sait rien faire`,`je fais ce que je ne sais pas`,`personne ne fait rien`],`Interrogative indirecte.`]]},
+{n:`Participes, gérondif, adjectif verbal`,s:`Formes nominales du verbe`,h:`Le latin a des formes nominales du verbe. Le participe présent (amans, -ntis) et le participe parfait passif (amatus, a, um) s'accordent avec un nom et se traduisent souvent par une relative ou une subordonnée. Les verbes déponents (sequor, suivre ; loquor, parler ; hortor, exhorter ; morior, mourir) ont une forme passive mais un sens actif : leur participe parfait a un sens actif (secutus : ayant suivi). Le gérondif est le nom verbal décliné (amandi, de l'amour ; amando, en aimant ; ad amandum, pour aimer). L'adjectif verbal en -ndus (amandus, a, um) exprime l'obligation au passif : « Carthago delenda est » (Carthage doit être détruite). Le supin en -um exprime le but après un verbe de mouvement (venit spectatum : il vient pour regarder).`,
+ l:[[`Participes et déponents`,`<ul><li><b>Participe présent</b> : amans (aimant).</li><li><b>Participe parfait passif</b> : amatus (ayant été aimé).</li><li><b>Déponents</b> : forme passive, sens actif (loquor : je parle).</li><li><b>Secutus</b> : ayant suivi.</li></ul>`,`Hortatus milites : ayant exhorté les soldats.`],
+    [`Gérondif et adjectif verbal`,`<ul><li><b>Gérondif</b> : amandi, amando, ad amandum.</li><li><b>Adjectif verbal</b> : amandus, a, um (qui doit être aimé).</li><li><b>Est + adj. verbal</b> : obligation.</li><li><b>Datif d'agent</b> : mihi legendum est (je dois lire).</li></ul>`,`Ars scribendi : l'art d'écrire.`,1]],
+ p:[`Carthago delenda est`,`<p>Caton l'Ancien terminait, dit-on, chacun de ses discours au Sénat par l'idée que Carthage devait être détruite. L'adjectif verbal <b>delenda</b> exprime l'obligation.</p>`,`Rome détruit Carthage en 146 av. J.-C.`],
+ q:[[`Qu'est-ce qu'un verbe déponent ?`,`un verbe de forme passive et de sens actif`,[`un verbe sans passé`,`un verbe irrégulier comme sum`,`un verbe qui n'a pas de forme passive`],`Loquor, sequor.`],
+    [`Que signifie « loquor » ?`,`je parle`,[`je suis parlé`,`je loue`,`je lis`],`Déponent.`],
+    [`Que signifie « sequor » ?`,`je suis (suivre)`,[`je sais`,`je suis suivi`,`je sèche`],`Déponent.`],
+    [`Que signifie « secutus » ?`,`ayant suivi`,[`ayant été suivi`,`suivant`,`sûr`],`Participe de déponent : sens actif.`],
+    [`Que signifie « mortuus » ?`,`mort`,[`mortel`,`devant mourir`,`meurtrier`],`Morior : mourir.`],
+    [`Qu'est-ce que le gérondif ?`,`le nom verbal décliné`,[`un participe présent`,`un temps du passé`,`un adjectif qui exprime l'obligation`],`Amandi, amando.`],
+    [`Que signifie « ars scribendi » ?`,`l'art d'écrire`,[`l'art écrit`,`les arts du scribe`,`l'écriture des arts`],`Gérondif au génitif.`],
+    [`Que signifie « ad legendum » ?`,`pour lire`,[`en lisant`,`à lire plus tard`,`la légende`],`Ad + gérondif : but.`],
+    [`Que signifie « discendo » ?`,`en apprenant`,[`pour apprendre`,`appris`,`le disciple`],`Ablatif du gérondif.`],
+    [`Qu'exprime l'adjectif verbal avec « esse » ?`,`l'obligation`,[`le passé`,`la possibilité`,`le souhait`],`Delenda est.`],
+    [`Que signifie « Carthago delenda est » ?`,`Carthage doit être détruite`,[`Carthage est détruite`,`Carthage détruira Rome`,`Carthage a été détruite`],`Caton.`],
+    [`Que signifie « mihi legendum est » ?`,`je dois lire`,[`j'ai lu`,`la légende est à moi`,`il me lit`],`Datif d'agent.`],
+    [`Que signifie « liber legendus » ?`,`un livre à lire`,[`un livre lu`,`un livre légendaire`,`un lecteur`],`Qui doit être lu.`],
+    [`Qu'exprime le supin en -um après un verbe de mouvement ?`,`le but`,[`la cause`,`le temps`,`la manière`],`Venit spectatum.`],
+    [`Que signifie « venit spectatum » ?`,`il vient pour regarder`,[`il vient du spectacle`,`il est venu regarder hier`,`le spectateur vient`],`Supin.`],
+    [`Que signifie « hortatus milites » ?`,`ayant exhorté les soldats`,[`ayant été exhorté`,`les soldats exhortés`,`le jardin des soldats`],`Hortor, déponent.`],
+    [`Que signifie « amans » ?`,`aimant`,[`aimé`,`devant être aimé`,`amant`],`Participe présent.`],
+    [`Quel mot français vient de l'adjectif verbal « agenda » ?`,`agenda : choses à faire`,[`agence`,`agile`,`agent`],`Neutre pluriel.`],
+    [`Que signifie « memorandum » ?`,`ce dont il faut se souvenir`,[`la mémoire`,`le souvenir passé`,`la mémorisation rapide`],`Adjectif verbal.`],
+    [`Quel verbe est déponent ?`,`hortor`,[`amo`,`sum`,`video`],`J'exhorte.`]]},
+{n:`Proposition infinitive et discours indirect`,s:`Dicere + accusatif + infinitif`,h:`Après un verbe de déclaration (dico, nego), de pensée (puto, credo) ou de perception (video, audio), le latin emploie la proposition infinitive : sujet à l'accusatif + verbe à l'infinitif. « Dico te venire » : je dis que tu viens. L'infinitif présent marque la simultanéité (venire), l'infinitif parfait l'antériorité (venisse), l'infinitif futur la postériorité (venturum esse). Le pronom réfléchi se renvoie au sujet de la principale : « Caesar dicit se venturum esse » (César dit qu'il viendra, lui-même). Le discours indirect (oratio obliqua), très employé par César et Tite-Live, met les affirmations à l'infinitif et les subordonnées au subjonctif.`,
+ l:[[`L'infinitive`,`<ul><li>Verbe introducteur : dire, penser, savoir, voir.</li><li><b>Sujet</b> à l'accusatif.</li><li><b>Verbe</b> à l'infinitif.</li><li>Traduction : « que » + indicatif.</li></ul>`,`Puto eum esse sapientem : je pense qu'il est sage.`],
+    [`Les infinitifs`,`<ul><li><b>Présent</b> : amare (simultanéité).</li><li><b>Parfait</b> : amavisse (antériorité).</li><li><b>Futur</b> : amaturum esse (postériorité).</li><li><b>Passif</b> : amari, amatum esse.</li></ul>`,`Se : sujet de l'infinitive = sujet de la principale.`,1]],
+ p:[`L'oratio obliqua`,`<p>César rapporte les discours de ses adversaires au discours indirect : les affirmations passent à l'infinitive, les ordres et les subordonnées au subjonctif. Cela donne une distance et une impression d'objectivité.</p>`,`Les Commentaires de César sont écrits à la 3e personne.`],
+ q:[[`Quel cas prend le sujet d'une proposition infinitive ?`,`l'accusatif`,[`le nominatif`,`le datif`,`l'ablatif, comme dans l'ablatif absolu`],`Dico te venire.`],
+    [`À quel mode est le verbe d'une infinitive ?`,`à l'infinitif`,[`au subjonctif`,`à l'indicatif`,`au participe`],`D'où son nom.`],
+    [`Comment traduire « dico te venire » ?`,`je dis que tu viens`,[`je te dis de venir`,`tu dis que je viens`,`je dis que tu es venu hier`],`Infinitive.`],
+    [`Que marque l'infinitif parfait dans une infinitive ?`,`l'antériorité`,[`la simultanéité`,`la postériorité`,`l'ordre`],`Venisse.`],
+    [`Que marque l'infinitif futur ?`,`la postériorité`,[`l'antériorité`,`la simultanéité`,`le souhait`],`Venturum esse.`],
+    [`Quel est l'infinitif parfait de « amo » ?`,`amavisse`,[`amare`,`amaturum esse`,`amari`],`Radical du parfait + -isse.`],
+    [`Quel est l'infinitif présent passif de « amo » ?`,`amari`,[`amare`,`amatum esse`,`amavisse`],`Être aimé.`],
+    [`Que signifie « Caesar dicit se venturum esse » ?`,`César dit qu'il viendra`,[`César dit qu'il est venu`,`César dit que quelqu'un d'autre viendra`,`César vient et parle`],`Se réfléchi.`],
+    [`À qui renvoie « se » dans une infinitive ?`,`au sujet de la principale`,[`à une autre personne`,`au COD`,`au lecteur`],`Réfléchi indirect.`],
+    [`Quels verbes introduisent l'infinitive ?`,`les verbes de déclaration, pensée, perception`,[`les verbes de mouvement`,`seulement le verbe sum`,`les verbes de crainte uniquement`],`Dico, puto, video.`],
+    [`Que signifie « puto eum esse sapientem » ?`,`je pense qu'il est sage`,[`je le pense sage depuis toujours`,`il pense que je suis sage`,`je suis sage, je pense`],`Eum : accusatif.`],
+    [`Que signifie « nego » ?`,`je dis que… ne… pas`,[`je nage`,`je négocie`,`j'ignore`],`Nego eum venire : je dis qu'il ne vient pas.`],
+    [`Que signifie « oratio obliqua » ?`,`le discours indirect`,[`un discours oblique, de travers`,`une prière`,`un discours direct`],`Style indirect.`],
+    [`Dans le discours indirect, à quel mode passent les ordres ?`,`au subjonctif`,[`à l'impératif`,`à l'infinitif`,`à l'indicatif`],`Oratio obliqua.`],
+    [`Quel auteur utilise beaucoup le discours indirect ?`,`César`,[`Catulle`,`Ovide`,`Martial, auteur d'épigrammes`],`Commentaires.`],
+    [`À quelle personne César parle-t-il de lui-même ?`,`à la 3e personne`,[`à la 1re personne`,`à la 2e personne`,`il ne parle jamais de lui`],`Effet d'objectivité.`],
+    [`Que signifie « video eum currere » ?`,`je le vois courir`,[`je vois qu'il a couru`,`il me voit courir`,`je cours pour le voir`],`Perception.`],
+    [`Quel est l'infinitif de « sum » ?`,`esse`,[`fuisse`,`sum`,`ens`],`Être.`],
+    [`Que signifie « fuisse » ?`,`avoir été`,[`fuir`,`être`,`devoir être`],`Infinitif parfait.`],
+    [`Que signifie « scio te errare » ?`,`je sais que tu te trompes`,[`je sais errer`,`tu sais que je me trompe`,`je ne sais pas où tu erres`],`Infinitive.`]]},
+{n:`Méthode de traduction`,s:`Analyser, traduire, faux amis`,h:`Traduire un texte latin demande méthode. On lit d'abord le titre et le chapeau (l'introduction en français) ; on repère les verbes conjugués pour délimiter les propositions ; on cherche le sujet (nominatif) accordé au verbe, puis les compléments ; on identifie les mots subordonnants (ut, cum, quod, qui, si). L'ordre des mots est libre en latin : le verbe est souvent à la fin. Les faux amis piègent : « virtus » (courage, mérite), « fortuna » (le sort), « honos » (une magistrature), « res publica » (l'État), « imperium » (le commandement), « miser » (malheureux), « villa » (domaine rural). Le dictionnaire (Gaffiot) donne plusieurs sens : choisir selon le contexte. On rend un français correct, fidèle sans être mot à mot.`,
+ l:[[`Les étapes`,`<ul><li>Lire le titre et le <b>chapeau</b>.</li><li>Repérer les <b>verbes conjugués</b>.</li><li>Trouver le <b>sujet</b> (nominatif) accordé.</li><li>Repérer les <b>subordonnants</b>.</li><li>Écrire un français correct.</li></ul>`,`Le verbe est souvent en fin de proposition.`],
+    [`Les faux amis`,`<ul><li><b>virtus</b> : courage, valeur.</li><li><b>honos</b> : charge publique.</li><li><b>imperium</b> : pouvoir de commander.</li><li><b>miser</b> : malheureux.</li><li><b>villa</b> : domaine à la campagne.</li></ul>`,`Fortuna : le sort, la chance, pas la richesse.`,1]],
+ p:[`Le Gaffiot`,`<p>Le dictionnaire latin-français de Félix Gaffiot (1934) est la référence des lycéens. Chaque article donne l'énoncé du mot, ses sens et des exemples d'auteurs.</p>`,`Lire tout l'article, pas seulement le premier sens.`],
+ q:[[`Par quoi commencer une traduction ?`,`lire le titre et le chapeau`,[`chercher le premier mot`,`traduire mot à mot dès le début`,`lire la fin du texte en premier`],`Contexte.`],
+    [`Pourquoi repérer les verbes conjugués ?`,`pour délimiter les propositions`,[`pour connaître l'auteur`,`pour compter les mots`,`pour trouver le titre du texte`],`Un verbe = une proposition.`],
+    [`Où se trouve souvent le verbe en latin ?`,`à la fin de la proposition`,[`au début`,`au milieu, toujours`,`en dehors de la phrase`],`Ordre libre.`],
+    [`Que signifie le plus souvent « virtus » ?`,`le courage, la valeur`,[`la vertu chrétienne`,`le virus`,`la virilité seulement`],`Vir : l'homme.`],
+    [`Que signifie « honos » ?`,`une magistrature, une charge`,[`l'honnêteté`,`un hôte`,`la honte`],`Cursus honorum.`],
+    [`Que signifie « imperium » ?`,`le pouvoir de commander`,[`l'impératrice`,`un empire, au sens de territoire, uniquement`,`une impression`],`Pouvoir militaire.`],
+    [`Que signifie « miser » ?`,`malheureux`,[`pauvre en argent`,`avare`,`misérable au sens de méchant`],`Faux ami.`],
+    [`Que désigne « villa » ?`,`un domaine à la campagne`,[`une ville`,`une maison de bord de mer`,`un village`],`Exploitation rurale.`],
+    [`Que signifie « fortuna » ?`,`le sort, la chance`,[`la fortune en argent`,`la force`,`le fort`],`Déesse Fortune.`],
+    [`Comment s'appelle le dictionnaire latin de référence ?`,`le Gaffiot`,[`le Bailly`,`le Larousse`,`le Robert historique`],`1934.`],
+    [`Quel dictionnaire sert pour le grec ancien ?`,`le Bailly`,[`le Gaffiot`,`le Littré`,`le Robert`],`Anatole Bailly.`],
+    [`Que faire face à plusieurs sens dans le dictionnaire ?`,`choisir selon le contexte`,[`prendre le premier`,`prendre le plus long`,`les mettre tous dans la traduction`],`Lire tout l'article.`],
+    [`Que signifie « hostis » ?`,`l'ennemi`,[`l'hôte`,`l'hostie`,`l'hôtel`],`Hostis publicus.`],
+    [`Que signifie « hospes » ?`,`l'hôte`,[`l'hôpital`,`l'ennemi`,`l'espoir`],`Hospitalité.`],
+    [`Que signifie « liberi » (pluriel) ?`,`les enfants`,[`les livres`,`les libertés`,`les esclaves libérés`],`Faux ami avec liber, libri (livre).`],
+    [`Que signifie « pecunia » ?`,`l'argent`,[`le péché`,`le bétail`,`la pêche`],`De pecus, le bétail.`],
+    [`Que signifie « sacer » ?`,`sacré ou maudit`,[`sucré`,`un sac`,`le prêtre`],`Ambivalent.`],
+    [`Que signifie « templum » ?`,`un espace consacré, un temple`,[`le temps`,`la tempe`,`la tempête`],`Délimité par l'augure.`],
+    [`Que signifie « negotium » ?`,`les affaires, l'activité`,[`le loisir`,`la négation`,`le négociant`],`Nec + otium.`],
+    [`Que signifie « otium » ?`,`le loisir studieux`,[`la paresse seulement`,`l'occupation`,`le travail aux champs`],`Opposé à negotium.`]]},
+{n:`L'homme et l'animal`,s:`Fables, sciences, arène`,h:`Les Romains ont pensé la frontière entre l'homme et l'animal. Phèdre (Ier siècle) écrit des fables en vers latins, à la suite d'Ésope : le loup et l'agneau, la grenouille et le bœuf ; La Fontaine s'en inspirera. Pline l'Ancien, dans son Histoire naturelle (37 livres), décrit les animaux, réels ou fabuleux (le phénix, la licorne), avant de mourir lors de l'éruption du Vésuve en 79. Lucrèce et les philosophes s'interrogent sur l'âme des bêtes ; Pythagore, chez Ovide, prône le végétarisme. Les animaux sont sacrifiés aux dieux, et massacrés lors des venationes (chasses) dans l'arène. Des animaux symboliques marquent Rome : la louve, les oies du Capitole qui sauvent la ville des Gaulois (390), l'aigle des légions.`,
+ l:[[`Fables et savoirs`,`<ul><li><b>Phèdre</b> : fables en vers (Ier siècle).</li><li><b>Ésope</b> : son modèle grec.</li><li><b>Pline l'Ancien</b> : <i>Histoire naturelle</i>.</li><li><b>Pythagore</b> (Ovide, <i>Métamorphoses</i> XV) : contre la viande.</li></ul>`,`La Fontaine reprend Phèdre et Ésope.`],
+    [`Animaux de Rome`,`<ul><li><b>La louve</b> : Romulus et Rémus.</li><li><b>Les oies du Capitole</b> : 390 av. J.-C.</li><li><b>L'aigle</b> : enseigne des légions.</li><li><b>Venationes</b> : chasses dans l'arène.</li></ul>`,`Homo homini lupus : l'homme est un loup pour l'homme (Plaute).`,1]],
+ p:[`Le loup et l'agneau`,`<p>Chez Phèdre comme chez La Fontaine, un loup accuse un agneau de troubler son eau, alors que l'agneau boit en aval. L'agneau réfute chaque accusation, mais le loup le dévore : la force l'emporte sur le droit.</p>`,`Moralité : le plus fort invente des prétextes.`],
+ q:[[`Quel auteur latin a écrit des fables en vers ?`,`Phèdre`,[`Ésope`,`La Fontaine`,`Pline l'Ancien, le naturaliste`],`Ier siècle.`],
+    [`Quel fabuliste grec Phèdre imite-t-il ?`,`Ésope`,[`Homère`,`Platon`,`Hésiode`],`VIe siècle av. J.-C.`],
+    [`Quel fabuliste français s'inspire de Phèdre ?`,`La Fontaine`,[`Perrault`,`Molière`,`Rabelais`],`XVIIe siècle.`],
+    [`Quelle est la morale du loup et l'agneau ?`,`la force l'emporte sur le droit`,[`la ruse gagne toujours`,`il faut boire en aval`,`les petits finissent toujours par triompher`],`« La raison du plus fort… ».`],
+    [`Quelle œuvre a écrite Pline l'Ancien ?`,`l'Histoire naturelle`,[`les Lettres`,`les Annales`,`la Guerre des Gaules`],`37 livres.`],
+    [`Comment meurt Pline l'Ancien ?`,`lors de l'éruption du Vésuve`,[`au combat`,`assassiné`,`dans un naufrage en Égypte`],`79 apr. J.-C.`],
+    [`Quel oiseau fabuleux renaît de ses cendres ?`,`le phénix`,[`l'aigle`,`le griffon`,`le cygne`],`Décrit par Pline.`],
+    [`Qui, chez Ovide, prône le végétarisme ?`,`Pythagore`,[`Jupiter`,`Narcisse`,`Orphée`],`Métamorphoses XV.`],
+    [`Quels animaux sauvent le Capitole des Gaulois ?`,`les oies`,[`les chiens`,`les poules sacrées`,`les loups`],`390 av. J.-C.`],
+    [`Quel animal figure sur les enseignes des légions ?`,`l'aigle`,[`le lion`,`le loup`,`le taureau de Mithra`],`Aquila.`],
+    [`Que sont les « venationes » ?`,`des chasses d'animaux dans l'arène`,[`des fêtes en l'honneur de Vénus au printemps`,`des ventes de bétail`,`des sacrifices de taureaux`],`Spectacles du matin.`],
+    [`Que signifie « homo homini lupus » ?`,`l'homme est un loup pour l'homme`,[`l'homme aime le loup`,`le loup est humain`,`l'homme chasse le loup`],`Plaute, repris par Hobbes.`],
+    [`Que signifie « lupus » ?`,`le loup`,[`la loupe`,`le lapin`,`le lion`],`Lupa : la louve.`],
+    [`Pourquoi sacrifie-t-on des animaux ?`,`pour honorer les dieux`,[`pour les soigner`,`pour nourrir les gladiateurs`,`pour des expériences scientifiques`],`Suovetaurilia : porc, mouton, taureau.`],
+    [`Quel animal symbolise Rome ?`,`la louve`,[`le coq`,`l'ours`,`la chouette d'Athéna`],`Lupa Capitolina.`],
+    [`Quelle fable oppose une grenouille et un bœuf ?`,`la grenouille qui veut se faire aussi grosse que le bœuf`,[`le loup et l'agneau`,`le corbeau et le renard`,`le lion et le rat qui le délivre de ses filets`],`Phèdre et La Fontaine.`],
+    [`Qu'est-ce qu'une fable ?`,`un court récit à visée morale`,[`un poème d'amour`,`une épopée qui raconte les exploits d'un héros`,`un discours au Sénat`],`Souvent avec des animaux.`],
+    [`Que signifie « animal » en latin ?`,`l'être vivant qui respire`,[`la bête sauvage`,`l'âme`,`le monstre`],`Anima : le souffle.`],
+    [`Quel philosophe latin explique le monde par les atomes ?`,`Lucrèce`,[`Sénèque`,`Cicéron`,`Marc Aurèle`],`De rerum natura.`],
+    [`Que signifie « bestia » ?`,`la bête`,[`le meilleur`,`le bestiaire`,`la bêtise`],`D'où « bestiaire ».`]]},
+{n:`Méditerranée : conflits`,s:`Guerres puniques, conquêtes`,h:`Rome conquiert la Méditerranée par les armes. Les guerres puniques opposent Rome à Carthage : la première (264-241) pour la Sicile ; la deuxième (218-202), où Hannibal franchit les Alpes et écrase les Romains à Cannes (216), avant d'être battu par Scipion l'Africain à Zama (202) ; la troisième (149-146) se termine par la destruction de Carthage. La même année, Rome détruit Corinthe et domine la Grèce. César conquiert la Gaule (58-51) et raconte sa campagne dans les Commentaires sur la guerre des Gaules. Les légions (environ 5 000 hommes, divisées en cohortes et centuries) sont une armée professionnelle depuis Marius. Tite-Live, dans son Histoire romaine, raconte ces guerres et forge des héros.`,
+ l:[[`Les guerres puniques`,`<ul><li><b>1re</b> (264-241) : la Sicile.</li><li><b>2e</b> (218-202) : Hannibal, Cannes (216), Zama (202).</li><li><b>3e</b> (149-146) : destruction de Carthage.</li><li>146 : Corinthe détruite aussi.</li></ul>`,`Punicus : carthaginois (les Phéniciens).`],
+    [`L'armée romaine`,`<ul><li><b>Légion</b> : environ 5 000 hommes.</li><li><b>Cohorte</b>, <b>centurie</b> (commandée par un centurion).</li><li><b>Marius</b> : armée professionnelle (107).</li><li><b>Castra</b> : le camp fortifié.</li></ul>`,`D'où les villes en -caster, -chester en Angleterre.`,1]],
+ p:[`Hannibal`,`<p>Général carthaginois, Hannibal jure enfant une haine éternelle à Rome. Il passe les Alpes avec des éléphants (218), remporte Cannes, mais ne prend pas Rome. Vaincu à Zama, il s'exile et se suicide vers 183.</p>`,`Hannibal ad portas : Hannibal est aux portes (panique).`],
+ q:[[`Pourquoi parle-t-on de guerres « puniques » ?`,`Punicus signifie carthaginois`,[`elles punissaient Carthage`,`elles ont eu lieu en Pune`,`elles ont été déclarées par le dieu Punus`],`Les Carthaginois sont d'origine phénicienne.`],
+    [`Quel était l'enjeu de la première guerre punique ?`,`la Sicile`,[`l'Espagne`,`la Gaule`,`l'Égypte`],`264-241.`],
+    [`Quelle bataille fut un désastre romain en 216 ?`,`Cannes`,[`Zama`,`Alésia`,`Actium, en Grèce`],`Victoire d'Hannibal.`],
+    [`Où Scipion bat-il Hannibal ?`,`à Zama`,[`à Cannes`,`à Trasimène`,`à Carthage même`],`202 av. J.-C.`],
+    [`Quand Carthage est-elle détruite ?`,`en 146 av. J.-C.`,[`en 216 av. J.-C.`,`en 44 av. J.-C.`,`en 476 apr. J.-C.`],`Troisième guerre punique.`],
+    [`Quelle ville grecque Rome détruit-elle en 146 ?`,`Corinthe`,[`Athènes`,`Sparte`,`Delphes, avec son oracle`],`Domination de la Grèce.`],
+    [`Avec quels animaux Hannibal franchit-il les Alpes ?`,`des éléphants`,[`des chameaux`,`des chevaux seulement`,`des ours`],`218 av. J.-C.`],
+    [`Que signifie « Hannibal ad portas » ?`,`Hannibal est aux portes`,[`Hannibal part`,`Hannibal porte des armes`,`Hannibal a les portes de Carthage`],`Expression de panique.`],
+    [`Combien d'hommes compte environ une légion ?`,`5 000`,[`100`,`500`,`50 000`],`Divisée en cohortes.`],
+    [`Qui commande une centurie ?`,`un centurion`,[`un consul`,`un légat`,`un tribun de la plèbe`],`Officier.`],
+    [`Qui rend l'armée professionnelle en 107 av. J.-C. ?`,`Marius`,[`César`,`Auguste`,`Sylla`],`Réforme marianne.`],
+    [`Que signifie « castra » ?`,`le camp fortifié`,[`le château fort médiéval`,`la caste`,`la cuisine`],`D'où Chester, Lancaster.`],
+    [`Quel livre César a-t-il écrit sur ses campagnes ?`,`les Commentaires sur la guerre des Gaules`,[`l'Énéide`,`les Annales`,`l'Histoire romaine`],`De bello Gallico.`],
+    [`Comment commence la Guerre des Gaules ?`,`la Gaule est divisée en trois parties`,[`César naît`,`Rome est fondée`,`Vercingétorix se rend`],`Gallia est omnis divisa in partes tres.`],
+    [`Quel historien raconte toute l'histoire de Rome depuis sa fondation ?`,`Tite-Live`,[`Tacite`,`Salluste`,`Suétone, auteur des Vies des douze Césars`],`Ab Urbe condita.`],
+    [`Quel peuple fonde Carthage ?`,`les Phéniciens`,[`les Grecs`,`les Romains`,`les Égyptiens`],`Tyr, IXe siècle av. J.-C.`],
+    [`Que signifie « bellum » ?`,`la guerre`,[`la beauté`,`le bel homme`,`la cloche`],`Belliqueux.`],
+    [`Que signifie « si vis pacem, para bellum » ?`,`si tu veux la paix, prépare la guerre`,[`la paix est préparée par la guerre perdue`,`tu veux la guerre`,`fais la paix et la guerre`],`Végèce.`],
+    [`Quel Romain est surnommé « l'Africain » ?`,`Scipion`,[`César`,`Caton`,`Pompée le Grand`],`Vainqueur de Zama.`],
+    [`Que signifie « vae victis » ?`,`malheur aux vaincus`,[`vive la victoire`,`la voie des vainqueurs`,`victoire aux vaincus`],`Mot du Gaulois Brennus (390).`]]},
+{n:`Méditerranée : échanges`,s:`Commerce, routes, hellénisation`,h:`La Méditerranée, « mare nostrum », est aussi un espace d'échanges. Rome importe le blé d'Égypte et d'Afrique (l'annone nourrit la plèbe), l'huile d'Espagne, le vin de Gaule et d'Italie, transportés dans des amphores. Le port d'Ostie dessert Rome. Les voies romaines (via Appia, 312 av. J.-C.) relient l'Empire ; « tous les chemins mènent à Rome ». La culture grecque conquiert Rome : Horace écrit que « la Grèce conquise a conquis son farouche vainqueur ». Les Romains apprennent le grec, copient les statues, adoptent la philosophie et le théâtre grecs. Le latin se diffuse en Occident (romanisation), le grec reste la langue de l'Orient. Des cultes orientaux (Isis, Mithra, Cybèle) se répandent.`,
+ l:[[`Commerce et routes`,`<ul><li><b>Annone</b> : distribution de blé.</li><li><b>Amphores</b> : vin, huile, garum.</li><li><b>Ostie</b> : port de Rome.</li><li><b>Via Appia</b> (312 av. J.-C.).</li></ul>`,`Le Monte Testaccio à Rome est fait de débris d'amphores.`],
+    [`Hellénisation et romanisation`,`<ul><li><b>Graecia capta ferum victorem cepit</b> (Horace).</li><li>Les élites parlent grec.</li><li><b>Romanisation</b> : latin, villes, droit en Occident.</li><li>Cultes d'<b>Isis</b>, de <b>Mithra</b>, de <b>Cybèle</b>.</li></ul>`,`Le grec reste la langue commune (koinè) de l'Orient.`,1]],
+ p:[`Les voyages`,`<p>On voyage par mer (rapide mais dangereux, interrompu l'hiver : mare clausum) ou par la route, avec relais et bornes milliaires. Le Grand Tour des jeunes Romains passe par Athènes et Rhodes pour étudier.</p>`,`Navigare necesse est : naviguer est nécessaire (Pompée).`],
+ q:[[`Que signifie « mare nostrum » ?`,`notre mer`,[`la mer morte`,`la mer de notre mère`,`l'océan au-delà des colonnes d'Hercule`],`La Méditerranée.`],
+    [`D'où vient surtout le blé de Rome ?`,`d'Égypte et d'Afrique`,[`de Gaule`,`de Bretagne`,`de Germanie, au-delà du Rhin`],`Greniers de Rome.`],
+    [`Qu'est-ce que l'annone ?`,`la distribution de blé à la plèbe`,[`une année de récolte particulièrement abondante`,`une annonce`,`un impôt sur le vin`],`Annona.`],
+    [`Dans quoi transporte-t-on le vin et l'huile ?`,`des amphores`,[`des tonneaux uniquement`,`des sacs`,`des bouteilles de verre`],`Récipients en terre cuite.`],
+    [`Quel est le port de Rome ?`,`Ostie`,[`Marseille`,`Carthage`,`Brindisi, vers la Grèce`],`À l'embouchure du Tibre.`],
+    [`Quelle est la plus ancienne grande voie romaine ?`,`la via Appia`,[`la via Domitia`,`la via Egnatia`,`la via Aurelia`],`312 av. J.-C.`],
+    [`Que dit Horace de la Grèce conquise ?`,`elle a conquis son vainqueur`,[`elle est détruite`,`elle a perdu sa culture`,`elle est devenue latine`],`Par sa culture.`],
+    [`Quelle langue parlent les élites romaines cultivées ?`,`le grec`,[`l'étrusque`,`le gaulois`,`l'hébreu`],`Bilinguisme.`],
+    [`Qu'est-ce que la romanisation ?`,`la diffusion de la culture romaine`,[`l'écriture de romans d'aventures en latin populaire`,`la fondation de Rome`,`l'apprentissage du grec`],`Latin, villes, droit.`],
+    [`Quelle déesse égyptienne a un culte à Rome ?`,`Isis`,[`Vénus`,`Athéna`,`Freyja, venue du Nord`],`Cultes orientaux.`],
+    [`Quel dieu d'origine perse est vénéré par les soldats ?`,`Mithra`,[`Mars`,`Osiris`,`Apollon`],`Mithraea souterrains.`],
+    [`Que signifie « mare clausum » ?`,`la mer fermée en hiver`,[`la mer close par des murs`,`un lac`,`un port militaire`],`Navigation suspendue.`],
+    [`Que sont les bornes milliaires ?`,`des bornes indiquant les distances`,[`des tombes`,`des pièces de monnaie`,`des colonnes de temple`],`Mille pas.`],
+    [`Que signifie « navigare necesse est » ?`,`naviguer est nécessaire`,[`la navigation est interdite`,`nécessité fait loi`,`il faut nager`],`Attribué à Pompée.`],
+    [`Quelle langue reste celle de l'Orient romain ?`,`le grec`,[`le latin`,`l'araméen seul`,`le copte`],`Koinè.`],
+    [`D'où vient l'expression « tous les chemins mènent à Rome » ?`,`du réseau des voies romaines`,[`d'un poème d'Ovide`,`d'une loi`,`des pèlerinages chrétiens uniquement`],`Milliaire d'or au forum.`],
+    [`Qu'exportait l'Espagne romaine ?`,`l'huile d'olive`,[`le blé`,`la soie`,`le papyrus`],`Bétique.`],
+    [`D'où vient la soie importée par Rome ?`,`de Chine`,[`de Gaule`,`d'Égypte`,`de Bretagne`],`Route de la soie.`],
+    [`Qu'est-ce que le Monte Testaccio ?`,`une colline de débris d'amphores`,[`un volcan éteint au sud de la ville de Rome`,`un temple`,`une colline sacrée`],`À Rome.`],
+    [`Qu'est-ce qu'un « negotiator » ?`,`un commerçant`,[`un diplomate`,`un paresseux`,`un sénateur`],`Negotium.`]]},
+{n:`Croire`,s:`Religion romaine, christianisme`,h:`La religion romaine est civique : les rites, accomplis exactement, assurent la pax deorum (la paix avec les dieux). Les prêtres sont des citoyens : pontifes, augures, vestales, flamines. La superstitio désigne une crainte excessive des dieux. Les empereurs sont divinisés après leur mort (culte impérial). Au Ier siècle, le christianisme se répand ; les chrétiens refusent de sacrifier à l'empereur et sont persécutés par intermittence (Néron en 64, Dèce, Dioclétien). Constantin se convertit et publie l'édit de Milan (313) qui accorde la liberté de culte ; Théodose fait du christianisme la religion officielle (380). Le latin devient la langue de l'Église : saint Jérôme traduit la Bible en latin (la Vulgate, vers 400) ; saint Augustin écrit les Confessions.`,
+ l:[[`Religion civique`,`<ul><li><b>Pax deorum</b> : paix avec les dieux.</li><li><b>Pontifes</b>, <b>augures</b>, <b>vestales</b>.</li><li><b>Superstitio</b> : crainte excessive.</li><li><b>Culte impérial</b> : l'empereur divinisé.</li></ul>`,`Religio : peut-être de religare, relier.`],
+    [`Le christianisme`,`<ul><li><b>Persécutions</b> : Néron (64), Dioclétien (303).</li><li><b>Édit de Milan</b> (313) : Constantin.</li><li><b>380</b> : religion officielle (Théodose).</li><li><b>Vulgate</b> : la Bible latine de Jérôme.</li></ul>`,`Les catacombes servaient de cimetières.`,1]],
+ p:[`Les Confessions`,`<p>Saint Augustin (354-430), né en Afrique du Nord, raconte sa jeunesse, ses égarements et sa conversion. C'est l'une des premières autobiographies : il s'adresse à Dieu et analyse son intériorité.</p>`,`Le vol des poires : un péché commis par plaisir de mal faire.`],
+ q:[[`Que signifie « pax deorum » ?`,`la paix avec les dieux`,[`la paix entre les hommes`,`la paix des morts`,`le traité de paix signé avec Carthage`],`But des rites.`],
+    [`Qu'est-ce qui compte le plus dans la religion romaine ?`,`l'exactitude des rites`,[`la foi intérieure`,`la lecture d'un livre sacré`,`la prière silencieuse et personnelle`],`Religion civique.`],
+    [`Que désigne la « superstitio » ?`,`une crainte excessive des dieux`,[`la religion officielle`,`un temple`,`une fête`],`Péjoratif.`],
+    [`Qui gardent le feu sacré de Vesta ?`,`les vestales`,[`les augures`,`les pontifes`,`les flamines de Jupiter`],`Six prêtresses.`],
+    [`Qu'arrive-t-il à l'empereur après sa mort ?`,`il peut être divinisé`,[`il est oublié`,`il devient sénateur`,`il est jugé par le peuple`],`Divus Augustus.`],
+    [`Pourquoi les chrétiens sont-ils persécutés ?`,`ils refusent de sacrifier à l'empereur`,[`ils ne paient pas d'impôts`,`ils parlent grec`,`ils veulent prendre le pouvoir`],`Refus du culte impérial.`],
+    [`Quel empereur persécute les chrétiens après l'incendie de 64 ?`,`Néron`,[`Auguste`,`Constantin`,`Marc Aurèle, le philosophe`],`Accusés de l'incendie.`],
+    [`Quel empereur se convertit au christianisme ?`,`Constantin`,[`Néron`,`Dioclétien`,`Julien, dit l'Apostat`],`IVe siècle.`],
+    [`Que proclame l'édit de Milan (313) ?`,`la liberté de culte`,[`l'interdiction du christianisme`,`la fin de l'Empire`,`la fondation de Constantinople`],`Tolérance.`],
+    [`Qui fait du christianisme la religion officielle ?`,`Théodose`,[`Constantin`,`Auguste`,`Charlemagne`],`380.`],
+    [`Qu'est-ce que la Vulgate ?`,`la Bible traduite en latin par Jérôme`,[`la langue vulgaire`,`un livre d'Augustin`,`une loi de Constantin`],`Vers 400.`],
+    [`Qui a écrit les Confessions ?`,`saint Augustin`,[`saint Jérôme`,`Sénèque`,`Rousseau, au XVIIIe siècle seulement`],`Fin du IVe siècle.`],
+    [`Où est né saint Augustin ?`,`en Afrique du Nord`,[`à Rome`,`en Gaule`,`à Jérusalem`],`Thagaste, actuelle Algérie.`],
+    [`Que servaient d'abord les catacombes ?`,`de cimetières`,[`de cachettes de combat`,`de temples païens`,`d'égouts`],`Souterrains.`],
+    [`Quel épisode des Confessions illustre le goût du mal ?`,`le vol des poires`,[`le vol d'un cheval`,`le meurtre d'un ami`,`l'incendie d'une maison`],`Par plaisir de mal faire.`],
+    [`Que signifie « religio » selon une étymologie ?`,`ce qui relie`,[`ce qui relit`,`la loi`,`le roi`],`Religare (ou relegere).`],
+    [`Quel est le rôle des augures ?`,`interpréter les signes des dieux`,[`garder le feu`,`diriger l'armée`,`collecter les impôts du temple`],`Auspices.`],
+    [`Quel titre religieux les papes ont-ils repris ?`,`pontifex maximus`,[`augur`,`flamen dialis`,`rex sacrorum`],`Pontife.`],
+    [`Quelle langue devient celle de l'Église d'Occident ?`,`le latin`,[`le grec`,`l'hébreu`,`l'araméen`],`Jusqu'au XXe siècle pour la messe.`],
+    [`Que signifie « Deus » ?`,`Dieu`,[`deux`,`jour`,`le destin`],`Divus, divinus.`]]},
+{n:`Savoir, douter`,s:`Lucrèce, Sénèque, Cicéron`,h:`Rome adopte la philosophie grecque. Lucrèce, dans De rerum natura (« De la nature »), expose l'épicurisme : le monde est fait d'atomes et de vide, les dieux ne s'occupent pas des hommes, la mort n'est rien pour nous ; il faut se libérer de la peur. Le stoïcisme enseigne à distinguer ce qui dépend de nous et ce qui n'en dépend pas, et à vivre selon la nature et la raison : Sénèque (Lettres à Lucilius, De la brièveté de la vie), Épictète, l'empereur Marc Aurèle (Pensées, en grec). Cicéron fait connaître la philosophie grecque en latin et pratique le doute des académiciens (probabilisme). Le scepticisme suspend son jugement. Savants : Vitruve (architecture), Celse (médecine), Pline l'Ancien.`,
+ l:[[`Les écoles`,`<ul><li><b>Épicurisme</b> : atomes, plaisir mesuré, absence de trouble (ataraxie).</li><li><b>Stoïcisme</b> : vertu, raison, ce qui dépend de nous.</li><li><b>Académie</b> : doute, probable.</li><li><b>Scepticisme</b> : suspendre son jugement.</li></ul>`,`Le plaisir épicurien est sobre : ne pas souffrir.`],
+    [`Les auteurs`,`<ul><li><b>Lucrèce</b> : <i>De rerum natura</i>.</li><li><b>Sénèque</b> : <i>Lettres à Lucilius</i>, <i>De brevitate vitae</i>.</li><li><b>Marc Aurèle</b> : <i>Pensées</i>.</li><li><b>Cicéron</b> : <i>Tusculanes</i>, <i>De natura deorum</i>.</li></ul>`,`Sénèque fut le précepteur de Néron.`,1]],
+ p:[`La brièveté de la vie`,`<p>Pour Sénèque, la vie n'est pas courte : c'est nous qui la gaspillons en occupations vaines. Il faut se réapproprier son temps, par l'étude et la réflexion (otium).</p>`,`Vindica te tibi : revendique-toi pour toi-même (Lettres, 1).`],
+ q:[[`Quelle œuvre a écrite Lucrèce ?`,`De rerum natura`,[`De re publica`,`De bello Gallico`,`De brevitate vitae, sur le temps`],`De la nature.`],
+    [`Quelle philosophie Lucrèce expose-t-il ?`,`l'épicurisme`,[`le stoïcisme`,`le platonisme`,`le christianisme`],`Épicure.`],
+    [`De quoi le monde est-il fait selon les épicuriens ?`,`d'atomes et de vide`,[`de quatre éléments divins`,`d'idées`,`de nombres`],`Démocrite, Épicure.`],
+    [`Que pensent les épicuriens de la mort ?`,`elle n'est rien pour nous`,[`elle mène aux Enfers`,`elle est une punition`,`elle fait renaître dans un autre corps`],`Pas de sensation après.`],
+    [`Qu'est-ce que l'ataraxie ?`,`l'absence de trouble de l'âme`,[`une maladie`,`la colère`,`un état de transe religieuse`],`But épicurien.`],
+    [`Que distingue le stoïcien ?`,`ce qui dépend de nous et ce qui n'en dépend pas`,[`le plaisir du corps et les plaisirs de l'esprit seulement`,`les atomes et le vide`,`les riches et les pauvres`],`Épictète.`],
+    [`Qui a écrit les Lettres à Lucilius ?`,`Sénèque`,[`Cicéron`,`Pline le Jeune`,`Ovide, depuis son exil`],`Stoïcien.`],
+    [`De qui Sénèque fut-il le précepteur ?`,`de Néron`,[`d'Auguste`,`de Marc Aurèle`,`de Caligula`],`Puis contraint au suicide (65).`],
+    [`Quel empereur philosophe a écrit les Pensées ?`,`Marc Aurèle`,[`Néron`,`Hadrien`,`Trajan`],`En grec.`],
+    [`Selon Sénèque, pourquoi la vie paraît-elle courte ?`,`nous la gaspillons`,[`les dieux la raccourcissent`,`elle est vraiment très brève`,`la médecine est mauvaise`],`De brevitate vitae.`],
+    [`Que signifie « vindica te tibi » ?`,`revendique-toi pour toi-même`,[`venge-toi`,`vends-toi`,`vis pour les autres`],`Reprends possession de ton temps.`],
+    [`Qu'est-ce que le scepticisme ?`,`suspendre son jugement`,[`croire tout`,`affirmer la vérité absolue`,`suivre les dieux`],`Pyrrhon.`],
+    [`Quelle école pratique le doute et le probable ?`,`la Nouvelle Académie`,[`le Portique`,`le Jardin`,`le Lycée d'Aristote`],`Cicéron s'en réclame.`],
+    [`Comment appelle-t-on l'école d'Épicure ?`,`le Jardin`,[`le Portique`,`l'Académie`,`le Lycée`],`Kêpos.`],
+    [`D'où vient le nom « stoïcisme » ?`,`du Portique (stoa) d'Athènes`,[`d'un philosophe nommé Stoïkos`,`du mot « stoïque »`,`d'une ville`],`Zénon y enseignait.`],
+    [`Quel savant romain a écrit sur l'architecture ?`,`Vitruve`,[`Celse`,`Pline`,`Varron`],`De architectura.`],
+    [`Que signifie « memento mori » ?`,`souviens-toi que tu mourras`,[`la mémoire des morts`,`un moment de mort`,`mourir de mémoire`],`Méditation stoïcienne.`],
+    [`Que signifie « sapere aude » ?`,`ose savoir`,[`sache écouter`,`le savoir audacieux`,`sauve-toi`],`Horace, repris par Kant.`],
+    [`Qui a fait connaître la philosophie grecque en latin ?`,`Cicéron`,[`César`,`Virgile`,`Plaute`],`Tusculanes.`],
+    [`Que signifie « mens sana in corpore sano » ?`,`un esprit sain dans un corps sain`,[`la santé mentale avant tout`,`le corps est sain sans l'esprit`,`la maison de santé où l'on soigne les gladiateurs`],`Juvénal.`]]},
+{n:`Le pouvoir`,s:`Auguste, empereurs, historiens`,h:`Auguste fonde le principat : il se dit « princeps » (premier citoyen) et conserve les apparences de la République tout en concentrant les pouvoirs. Ses Res gestae (« Hauts faits ») sont gravées sur des tables de bronze. Ses successeurs forment des dynasties : Julio-Claudiens (Tibère, Caligula, Claude, Néron), Flaviens (Vespasien, Titus, Domitien), Antonins (Trajan, Hadrien, Marc Aurèle), « cinq bons empereurs ». Les historiens jugent le pouvoir : Tacite (Annales, Histoires) dénonce la tyrannie avec une concision acérée ; Suétone (Vies des douze Césars) collectionne anecdotes et vices. Le pouvoir s'appuie sur l'armée et la garde prétorienne, et sur la propagande : monnaies, monuments (Ara Pacis), poètes protégés par Mécène.`,
+ l:[[`Le principat`,`<ul><li><b>Auguste</b> (27 av.-14 apr. J.-C.) : princeps.</li><li><b>Res gestae</b> : son bilan.</li><li><b>Mécène</b> : protecteur des poètes.</li><li><b>Ara Pacis</b> : autel de la Paix.</li></ul>`,`Un mécène : un protecteur des arts, du nom de Maecenas.`],
+    [`Dynasties et historiens`,`<ul><li><b>Julio-Claudiens</b> : Tibère, Caligula, Claude, Néron.</li><li><b>Flaviens</b> : Vespasien, Titus, Domitien.</li><li><b>Antonins</b> : Trajan, Hadrien, Marc Aurèle.</li><li><b>Tacite</b>, <b>Suétone</b> : historiens.</li></ul>`,`Garde prétorienne : protège l'empereur… et en assassine parfois.`,1]],
+ p:[`Tacite`,`<p>Tacite écrit avec une brièveté tranchante. Il fait dire à un chef breton que les Romains « créent un désert et l'appellent paix » : une critique de l'impérialisme mise dans la bouche des vaincus.</p>`,`Brevitas : la concision tacitéenne.`],
+ q:[[`Quel titre prend Auguste ?`,`princeps, le premier citoyen`,[`rex, le roi`,`dictateur perpétuel`,`imperator unique et dieu vivant`],`Principat.`],
+    [`Que sont les Res gestae ?`,`le bilan d'Auguste par lui-même`,[`un code de lois`,`une épopée en vers à la gloire des ancêtres d'Auguste`,`des lettres à Mécène`],`Hauts faits.`],
+    [`Qui était Mécène ?`,`un ami d'Auguste protecteur des poètes`,[`un général qui commandait la flotte à Actium`,`un empereur`,`un dieu des arts`],`Virgile, Horace.`],
+    [`Qu'est-ce que l'Ara Pacis ?`,`l'autel de la Paix d'Auguste`,[`un arc de triomphe`,`un temple de Mars`,`un amphithéâtre construit pour les jeux d'Auguste`],`13-9 av. J.-C.`],
+    [`Quelle dynastie comprend Tibère et Néron ?`,`les Julio-Claudiens`,[`les Flaviens`,`les Antonins`,`les Sévères`],`14-68.`],
+    [`Quel empereur fait construire le Colisée ?`,`Vespasien`,[`Néron`,`Auguste`,`Constantin`],`Achevé par Titus.`],
+    [`Quels empereurs appartiennent aux Antonins ?`,`Trajan, Hadrien, Marc Aurèle`,[`Tibère, Claude, Néron`,`Vespasien, Titus`,`Constantin et Théodose`],`IIe siècle.`],
+    [`Quel historien a écrit les Annales ?`,`Tacite`,[`Suétone`,`Tite-Live`,`César`],`De Tibère à Néron.`],
+    [`Quel auteur a écrit les Vies des douze Césars ?`,`Suétone`,[`Tacite`,`Plutarque`,`Salluste`],`Anecdotes.`],
+    [`Quel style caractérise Tacite ?`,`la concision`,[`l'abondance`,`la poésie en vers`,`l'humour`],`Brevitas.`],
+    [`Que reproche un chef breton aux Romains chez Tacite ?`,`ils font un désert et l'appellent paix`,[`ils parlent latin`,`ils mangent trop et méprisent la cuisine bretonne`,`ils ne savent pas combattre`],`Discours de Calgacus.`],
+    [`Qui protège l'empereur ?`,`la garde prétorienne`,[`les vestales`,`les tribuns`,`les gladiateurs`],`Praetoriani.`],
+    [`Quel empereur est réputé pour sa folie et son cheval ?`,`Caligula`,[`Claude`,`Trajan`,`Hadrien`],`Selon Suétone.`],
+    [`Quel empereur porte l'Empire à son extension maximale ?`,`Trajan`,[`Auguste`,`Néron`,`Constantin`],`117 apr. J.-C.`],
+    [`Que signifie « imperator » à l'origine ?`,`général victorieux`,[`roi héréditaire`,`dieu`,`juge`],`Acclamé par les soldats.`],
+    [`Comment la propagande impériale se diffuse-t-elle ?`,`par les monnaies et les monuments`,[`par les journaux`,`par des affiches imprimées collées sur les murs`,`par les livres imprimés`],`Effigie de l'empereur.`],
+    [`Quel poète écrit l'Énéide pour glorifier les origines d'Auguste ?`,`Virgile`,[`Ovide`,`Catulle`,`Juvénal`],`Énée, ancêtre des Julii.`],
+    [`Quel poète est exilé par Auguste ?`,`Ovide`,[`Virgile`,`Horace`,`Properce`],`À Tomes, sur la mer Noire (8 apr. J.-C.).`],
+    [`Qu'est-ce qu'un mécène aujourd'hui ?`,`un protecteur des arts`,[`un médecin`,`un musicien`,`un collectionneur de monnaies`],`De Maecenas.`],
+    [`Que signifie « auctoritas » ?`,`l'autorité morale, le prestige`,[`le pouvoir militaire`,`l'auteur`,`l'automobile`],`Auguste s'en prévaut.`]]},
+{n:`Grands auteurs`,s:`Virgile, Horace, Tite-Live, Juvénal`,h:`La littérature latine culmine au siècle d'Auguste. Virgile écrit les Bucoliques (bergers), les Géorgiques (travail de la terre) et l'Énéide, épopée en 12 chants qui raconte comment Énée, fuyant Troie en flammes, vient fonder la lignée des Romains. Horace compose des Odes et des Satires ; il prône la mesure (aurea mediocritas) et la jouissance du présent (carpe diem). Tite-Live raconte l'histoire de Rome en 142 livres. Plus tard, Juvénal écrit des Satires féroces sur la ville ; Martial des épigrammes ; Pétrone le Satiricon (le festin de Trimalcion) ; Apulée les Métamorphoses ou L'Âne d'or. Plaute et Térence avaient fondé la comédie latine ; Sénèque écrit des tragédies (Médée, Phèdre).`,
+ l:[[`Le siècle d'Auguste`,`<ul><li><b>Virgile</b> : Bucoliques, Géorgiques, <i>Énéide</i>.</li><li><b>Horace</b> : Odes, Satires, Épîtres.</li><li><b>Ovide</b> : Métamorphoses.</li><li><b>Tite-Live</b> : Histoire romaine.</li></ul>`,`L'Énéide a 12 chants, en hexamètres dactyliques.`],
+    [`Autres auteurs`,`<ul><li><b>Plaute</b>, <b>Térence</b> : comédies.</li><li><b>Sénèque</b> : tragédies, philosophie.</li><li><b>Juvénal</b> : Satires ; <b>Martial</b> : épigrammes.</li><li><b>Pétrone</b> : <i>Satiricon</i> ; <b>Apulée</b> : <i>L'Âne d'or</i>.</li></ul>`,`Molière s'inspire de Plaute (L'Avare, Amphitryon).`,1]],
+ p:[`L'Énéide`,`<p>Chants I à VI : les errances d'Énée (tempête, Didon, descente aux Enfers), sur le modèle de l'Odyssée. Chants VII à XII : la guerre dans le Latium contre Turnus, sur le modèle de l'Iliade. Énée incarne la pietas : le devoir envers les dieux, la patrie et la famille.</p>`,`Énée porte son père Anchise sur ses épaules en quittant Troie.`],
+ q:[[`Combien de chants compte l'Énéide ?`,`douze`,[`vingt-quatre`,`six`,`quinze, comme les Métamorphoses`],`Virgile.`],
+    [`D'où vient Énée ?`,`de Troie`,[`de Grèce`,`de Carthage`,`d'Égypte`],`Prince troyen.`],
+    [`Quelle vertu incarne Énée ?`,`la pietas`,[`la colère`,`la ruse`,`la beauté`],`Devoir envers dieux, patrie, famille.`],
+    [`Qui Énée porte-t-il sur ses épaules en fuyant Troie ?`,`son père Anchise`,[`son fils Ascagne`,`sa femme Créuse`,`la statue de Minerve`],`Image de la piété.`],
+    [`Quel modèle suit la première moitié de l'Énéide ?`,`l'Odyssée`,[`l'Iliade`,`la Bible`,`les Métamorphoses`],`Les errances.`],
+    [`Contre qui Énée combat-il dans le Latium ?`,`Turnus`,[`Achille`,`Hector`,`Romulus, son descendant`],`Roi des Rutules.`],
+    [`De quoi parlent les Géorgiques ?`,`du travail de la terre`,[`de la guerre`,`de l'amour`,`de la géographie de la Grèce`],`Agriculture.`],
+    [`De quoi parlent les Bucoliques ?`,`de bergers`,[`de bœufs de guerre`,`de marins`,`de la cité`],`Poésie pastorale.`],
+    [`Quel poète a écrit les Odes ?`,`Horace`,[`Virgile`,`Lucrèce`,`Catulle`],`Carpe diem.`],
+    [`Que signifie « aurea mediocritas » ?`,`le juste milieu doré`,[`la médiocrité de l'or`,`l'or des médiocres`,`une richesse moyenne et triste`],`Horace : la mesure.`],
+    [`Combien de livres comptait l'Histoire de Tite-Live ?`,`142`,[`12`,`24`,`1000`],`Seuls 35 conservés.`],
+    [`Qui a écrit des Satires féroces sur Rome ?`,`Juvénal`,[`Virgile`,`Tite-Live`,`Cicéron`],`IIe siècle.`],
+    [`Qu'est-ce qu'une épigramme chez Martial ?`,`un court poème à chute satirique`,[`une épopée`,`une inscription funéraire officielle`,`une lettre`],`Pointe finale.`],
+    [`Quel épisode célèbre contient le Satiricon ?`,`le festin de Trimalcion`,[`la mort de Didon`,`la chute d'Icare`,`le passage du Rubicon`],`Pétrone.`],
+    [`En quoi est transformé le héros de L'Âne d'or ?`,`en âne`,[`en loup`,`en oiseau`,`en pierre`],`Apulée.`],
+    [`Quels auteurs ont écrit des comédies latines ?`,`Plaute et Térence`,[`Sénèque et Lucain`,`Virgile et Horace`,`César et Salluste`],`IIIe-IIe siècles av. J.-C.`],
+    [`Quelle pièce de Molière s'inspire de l'Aulularia de Plaute ?`,`L'Avare`,[`Tartuffe`,`Le Misanthrope`,`Les Fourberies de Scapin`],`La marmite d'or.`],
+    [`Quel philosophe a aussi écrit des tragédies ?`,`Sénèque`,[`Cicéron`,`Lucrèce`,`Marc Aurèle`],`Médée, Phèdre.`],
+    [`En quel vers sont écrites les épopées latines ?`,`l'hexamètre dactylique`,[`l'alexandrin`,`le décasyllabe`,`le distique élégiaque`],`Six pieds.`],
+    [`Quel poète a demandé que l'Énéide soit brûlée à sa mort ?`,`Virgile`,[`Ovide`,`Horace`,`Lucain`],`Auguste refusa.`]]},
+{n:`Héritages et réception`,s:`Renaissance, arts, langues`,h:`L'Antiquité latine ne cesse d'être réinventée. Au Moyen Âge, le latin reste la langue de l'Église, des universités et des savants. À la Renaissance, les humanistes (Pétrarque, Érasme) redécouvrent les textes antiques ; Du Bellay écrit Les Antiquités de Rome. Au XVIIe siècle, Corneille (Horace, Cinna) et Racine (Britannicus, Bérénice) mettent Rome sur scène. La Révolution française se réfère à la République romaine (Brutus, consuls, Sénat). Le latin a longtemps été la langue des sciences (Newton, Descartes) et du droit. Aujourd'hui, Rome inspire le cinéma (Gladiator), la bande dessinée (Astérix, Alix), l'architecture (Panthéon de Paris, Capitole de Washington) et le vocabulaire scientifique. Les langues romanes (français, italien, espagnol, portugais, roumain) en descendent.`,
+ l:[[`Réceptions littéraires`,`<ul><li><b>Humanistes</b> : Pétrarque, Érasme.</li><li><b>Du Bellay</b> : <i>Les Antiquités de Rome</i> (1558).</li><li><b>Corneille</b> : <i>Horace</i>, <i>Cinna</i>.</li><li><b>Racine</b> : <i>Britannicus</i>, <i>Bérénice</i>.</li></ul>`,`Britannicus met en scène le jeune Néron.`],
+    [`Rome aujourd'hui`,`<ul><li><b>Langues romanes</b> : français, italien, espagnol, portugais, roumain.</li><li><b>Architecture</b> : Capitole de Washington, Panthéon de Paris.</li><li><b>Cinéma</b> : <i>Gladiator</i> (2000).</li><li><b>BD</b> : Astérix, Alix.</li></ul>`,`Le roumain est la langue romane la plus orientale.`,1]],
+ p:[`La Révolution et Rome`,`<p>Les révolutionnaires admirent la République romaine : ils célèbrent Brutus, créent un Consulat (1799) ; Napoléon se fait empereur et élève des arcs de triomphe et une colonne Vendôme inspirée de la colonne Trajane.</p>`,`Le bonnet phrygien évoque le bonnet des affranchis.`],
+ q:[[`Quelle langue reste celle des savants au Moyen Âge ?`,`le latin`,[`le grec`,`le français`,`l'arabe uniquement`],`Universités.`],
+    [`Quel humaniste hollandais écrit en latin ?`,`Érasme`,[`Rabelais`,`Montaigne`,`Shakespeare`],`Éloge de la folie.`],
+    [`Quel poète français écrit Les Antiquités de Rome ?`,`Du Bellay`,[`Ronsard`,`Racine`,`Victor Hugo, au XIXe siècle`],`1558.`],
+    [`Quelle tragédie de Racine met en scène le jeune Néron ?`,`Britannicus`,[`Phèdre`,`Andromaque`,`Le Cid`],`1669.`],
+    [`Quelle pièce de Corneille porte le nom d'un héros romain ?`,`Horace`,[`Phèdre`,`Le Misanthrope`,`Andromaque`],`Les Horaces et les Curiaces.`],
+    [`Quel régime de 1799 emprunte un nom romain ?`,`le Consulat`,[`le Directoire`,`la Convention`,`l'Empire`],`Bonaparte, Premier consul.`],
+    [`Quel monument parisien imite la colonne Trajane ?`,`la colonne Vendôme`,[`la tour Eiffel`,`l'obélisque`,`la colonne de Juillet à la Bastille`],`Napoléon.`],
+    [`Que rappelle le bonnet phrygien ?`,`le bonnet des esclaves affranchis`,[`un casque de légionnaire`,`un bonnet de nuit`,`la couronne des rois`],`Symbole de liberté.`],
+    [`Quelle langue n'est PAS romane ?`,`l'allemand`,[`le roumain`,`le portugais`,`le catalan`],`Langue germanique.`],
+    [`Quelle est la langue romane la plus orientale ?`,`le roumain`,[`l'italien`,`l'espagnol`,`le provençal`],`Dacie romaine.`],
+    [`Quel bâtiment de Washington imite l'architecture romaine ?`,`le Capitole`,[`l'Empire State Building`,`la Maison des Lumières`,`le Pentagone`],`Coupole, colonnes.`],
+    [`Quel film de 2000 met en scène un gladiateur ?`,`Gladiator`,[`Ben-Hur`,`Spartacus`,`Troie`],`Ridley Scott.`],
+    [`Quelle BD française se moque des Romains ?`,`Astérix`,[`Tintin`,`Spirou`,`Lucky Luke`],`Goscinny et Uderzo.`],
+    [`En quelle langue Newton publie-t-il ses Principia ?`,`en latin`,[`en anglais`,`en grec`,`en français`],`1687.`],
+    [`Que signifie « humaniste » à la Renaissance ?`,`savant qui étudie les textes antiques`,[`ami des hommes`,`médecin`,`philosophe athée`],`Studia humanitatis.`],
+    [`Quel poète italien redécouvre les lettres de Cicéron ?`,`Pétrarque`,[`Dante`,`Boccace`,`Machiavel`],`XIVe siècle.`],
+    [`Que désigne le Panthéon de Paris ?`,`un monument aux grands hommes`,[`un temple de tous les dieux encore actif`,`un musée`,`une église romaine`],`Nom repris du Panthéon de Rome.`],
+    [`Quel héros de BD est un jeune Gaulois romanisé ?`,`Alix`,[`Astérix`,`Obélix`,`Tintin`],`Jacques Martin.`],
+    [`D'où vient le mot « sénat » ?`,`de senex, le vieillard`,[`de sens`,`de saint`,`de Seine`],`Conseil des anciens.`],
+    [`Que signifie « alma mater » pour une université ?`,`la mère nourricière`,[`l'âme de la mère`,`la matière principale`,`la cantine`],`Usage anglo-saxon.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-tle-latin-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Toute la spécialité langues, littératures et cultures de l'Antiquité (latin) de terminale en 12 modules : la syntaxe pour traduire, les grands thèmes (l'homme et l'animal, la Méditerranée, croire et savoir, le pouvoir), les auteurs et l'héritage. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('tle-latin',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Ut, ne, cum, concordance</h2><div class=\"cours\"><p>Le subjonctif latin sert dans la principale (souhait, ordre, délibération : « Eamus ! », allons !) et surtout dans les subordonnées. Formation : <b>présent</b> ame-m (1re), mone-a-m, leg-a-m, audi-a-m ; <b>imparfait</b> = infinitif + -m (amare-m, esse-m) ; <b>parfait</b> amav-eri-m ; <b>plus-que-parfait</b> amav-isse-m. Ut + subjonctif exprime le but (« pour que ») ou la conséquence (« si bien que », annoncée par ita, tam, tantus) ; ne + subjonctif exprime le but négatif ou la crainte (timeo ne veniat : je crains qu'il ne vienne).</p><p>Cum + subjonctif (<b>cum</b> historicum) introduit une circonstance passée : « comme, alors que ». La concordance des temps règle le temps du subjonctif selon celui de la principale (présent → subj. présent ou parfait ; passé → subj. imparfait ou plus-que-parfait).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le subjonctif et les subordonnées : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « eamus ! » ?</span> <b>allons !</b> <span class=\"mx\">· Subjonctif d'exhortation.</span></li><li><span class=\"mq\">Comment se forme le subjonctif imparfait ?</span> <b>infinitif présent + terminaisons</b> <span class=\"mx\">· Amarem.</span></li><li><span class=\"mq\">Quel est le subjonctif présent de « sum » à la 3e personne ?</span> <b>sit</b> <span class=\"mx\">· Sim, sis, sit.</span></li><li><span class=\"mq\">Quel est le subjonctif présent de « amo » à la 1re personne ?</span> <b>amem</b> <span class=\"mx\">· 1re conjugaison : -e-.</span></li><li><span class=\"mq\">Que marque « ut » + subjonctif après « ita » ?</span> <b>la conséquence</b> <span class=\"mx\">· Ita… ut : tellement… que.</span></li><li><span class=\"mq\">Que marque « ut » + subjonctif seul, après un verbe d'action ?</span> <b>le but</b> <span class=\"mx\">· Pour que.</span></li><li><span class=\"mq\">Que marque « ne » + subjonctif ?</span> <b>le but négatif ou la crainte</b> <span class=\"mx\">· Pour que… ne… pas.</span></li><li><span class=\"mq\">Comment traduire « timeo ne veniat » ?</span> <b>je crains qu'il ne vienne</b> <span class=\"mx\">· Ne explétif.</span></li><li><span class=\"mq\">Comment traduire « cum » + subjonctif dans un récit ?</span> <b>comme, alors que</b> <span class=\"mx\">· Cum historicum.</span></li><li><span class=\"mq\">À quel mode est le verbe d'une interrogative indirecte ?</span> <b>au subjonctif</b> <span class=\"mx\">· Rogo quid facias.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le subjonctif et les subordonnées : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Principale au passé, simultanéité : quel subjonctif ?</span> <b>l'imparfait</b> <span class=\"mx\">· Concordance.</span></li><li><span class=\"mq\">Principale au présent, antériorité : quel subjonctif ?</span> <b>le parfait</b> <span class=\"mx\">· Concordance.</span></li><li><span class=\"mq\">Comment se forme le subjonctif plus-que-parfait ?</span> <b>radical du parfait + -isse-</b> <span class=\"mx\">· Amavissem.</span></li><li><span class=\"mq\">Que signifie « tam… ut » ?</span> <b>si… que</b> <span class=\"mx\">· Conséquence.</span></li><li><span class=\"mq\">Que signifie « utinam » + subjonctif ?</span> <b>pourvu que, si seulement</b> <span class=\"mx\">· Souhait.</span></li><li><span class=\"mq\">Que signifie « quamvis » + subjonctif ?</span> <b>bien que</b> <span class=\"mx\">· Concession.</span></li><li><span class=\"mq\">Que signifie « si » en latin ?</span> <b>si</b> <span class=\"mx\">· Système hypothétique.</span></li><li><span class=\"mq\">« Si veniret, gauderem » exprime :</span> <b>l'irréel du présent</b> <span class=\"mx\">· S'il venait, je me réjouirais.</span></li><li><span class=\"mq\">« Si venisset, gavisus essem » exprime :</span> <b>l'irréel du passé</b> <span class=\"mx\">· Subj. plus-que-parfait.</span></li><li><span class=\"mq\">Que signifie « nescio quid faciat » ?</span> <b>je ne sais pas ce qu'il fait</b> <span class=\"mx\">· Interrogative indirecte.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Formes nominales du verbe</h2><div class=\"cours\"><p>Le latin a des formes nominales du verbe. Le <b>participe présent</b> (amans, -ntis) et le <b>participe parfait passif</b> (amatus, a, um) s'accordent avec un nom et se traduisent souvent par une relative ou une subordonnée. Les verbes <b>déponents</b> (sequor, suivre ; loquor, parler ; hortor, exhorter ; morior, mourir) ont une forme passive mais un sens actif : leur participe parfait a un sens actif (<b>secutus</b> : ayant suivi).</p><p>Le <b>gérondif</b> est le nom verbal décliné (amandi, de l'amour ; amando, en aimant ; ad amandum, pour aimer). L'<b>adjectif verbal</b> en -ndus (amandus, a, um) exprime l'obligation au passif : « Carthago delenda est » (Carthage doit être détruite). Le supin en -um exprime le but après un verbe de mouvement (venit spectatum : il vient pour regarder).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Participes, gérondif, adjectif verbal : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qu'est-ce qu'un verbe déponent ?</span> <b>un verbe de forme passive et de sens actif</b> <span class=\"mx\">· Loquor, sequor.</span></li><li><span class=\"mq\">Que signifie « loquor » ?</span> <b>je parle</b> <span class=\"mx\">· Déponent.</span></li><li><span class=\"mq\">Que signifie « sequor » ?</span> <b>je suis (suivre)</b> <span class=\"mx\">· Déponent.</span></li><li><span class=\"mq\">Que signifie « secutus » ?</span> <b>ayant suivi</b> <span class=\"mx\">· Participe de déponent : sens actif.</span></li><li><span class=\"mq\">Que signifie « mortuus » ?</span> <b>mort</b> <span class=\"mx\">· Morior : mourir.</span></li><li><span class=\"mq\">Qu'est-ce que le gérondif ?</span> <b>le nom verbal décliné</b> <span class=\"mx\">· Amandi, amando.</span></li><li><span class=\"mq\">Que signifie « ars scribendi » ?</span> <b>l'art d'écrire</b> <span class=\"mx\">· Gérondif au génitif.</span></li><li><span class=\"mq\">Que signifie « ad legendum » ?</span> <b>pour lire</b> <span class=\"mx\">· Ad + gérondif : but.</span></li><li><span class=\"mq\">Que signifie « discendo » ?</span> <b>en apprenant</b> <span class=\"mx\">· Ablatif du gérondif.</span></li><li><span class=\"mq\">Qu'exprime l'adjectif verbal avec « esse » ?</span> <b>l'obligation</b> <span class=\"mx\">· Delenda est.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Participes, gérondif, adjectif verbal : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « Carthago delenda est » ?</span> <b>Carthage doit être détruite</b> <span class=\"mx\">· Caton.</span></li><li><span class=\"mq\">Que signifie « mihi legendum est » ?</span> <b>je dois lire</b> <span class=\"mx\">· Datif d'agent.</span></li><li><span class=\"mq\">Que signifie « liber legendus » ?</span> <b>un livre à lire</b> <span class=\"mx\">· Qui doit être lu.</span></li><li><span class=\"mq\">Qu'exprime le supin en -um après un verbe de mouvement ?</span> <b>le but</b> <span class=\"mx\">· Venit spectatum.</span></li><li><span class=\"mq\">Que signifie « venit spectatum » ?</span> <b>il vient pour regarder</b> <span class=\"mx\">· Supin.</span></li><li><span class=\"mq\">Que signifie « hortatus milites » ?</span> <b>ayant exhorté les soldats</b> <span class=\"mx\">· Hortor, déponent.</span></li><li><span class=\"mq\">Que signifie « amans » ?</span> <b>aimant</b> <span class=\"mx\">· Participe présent.</span></li><li><span class=\"mq\">Quel mot français vient de l'adjectif verbal « agenda » ?</span> <b>agenda : choses à faire</b> <span class=\"mx\">· Neutre pluriel.</span></li><li><span class=\"mq\">Que signifie « memorandum » ?</span> <b>ce dont il faut se souvenir</b> <span class=\"mx\">· Adjectif verbal.</span></li><li><span class=\"mq\">Quel verbe est déponent ?</span> <b>hortor</b> <span class=\"mx\">· J'exhorte.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Dicere + accusatif + infinitif</h2><div class=\"cours\"><p>Après un <b>verbe</b> de déclaration (dico, nego), de pensée (puto, credo) ou de perception (video, audio), le latin emploie la proposition infinitive : <b>sujet</b> à l'accusatif + verbe à l'infinitif. « Dico te venire » : je dis que tu viens. L'infinitif <b>présent</b> marque la simultanéité (venire), l'infinitif <b>parfait</b> l'antériorité (venisse), l'infinitif <b>futur</b> la postériorité (venturum esse).</p><p>Le pronom réfléchi se renvoie au sujet de la principale : « Caesar dicit se venturum esse » (César dit qu'il viendra, lui-même). Le discours indirect (oratio obliqua), très employé par César et Tite-Live, met les affirmations à l'infinitif et les subordonnées au subjonctif.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Proposition infinitive et discours indirect : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel cas prend le sujet d'une proposition infinitive ?</span> <b>l'accusatif</b> <span class=\"mx\">· Dico te venire.</span></li><li><span class=\"mq\">À quel mode est le verbe d'une infinitive ?</span> <b>à l'infinitif</b> <span class=\"mx\">· D'où son nom.</span></li><li><span class=\"mq\">Comment traduire « dico te venire » ?</span> <b>je dis que tu viens</b> <span class=\"mx\">· Infinitive.</span></li><li><span class=\"mq\">Que marque l'infinitif parfait dans une infinitive ?</span> <b>l'antériorité</b> <span class=\"mx\">· Venisse.</span></li><li><span class=\"mq\">Que marque l'infinitif futur ?</span> <b>la postériorité</b> <span class=\"mx\">· Venturum esse.</span></li><li><span class=\"mq\">Quel est l'infinitif parfait de « amo » ?</span> <b>amavisse</b> <span class=\"mx\">· Radical du parfait + -isse.</span></li><li><span class=\"mq\">Quel est l'infinitif présent passif de « amo » ?</span> <b>amari</b> <span class=\"mx\">· Être aimé.</span></li><li><span class=\"mq\">Que signifie « Caesar dicit se venturum esse » ?</span> <b>César dit qu'il viendra</b> <span class=\"mx\">· Se réfléchi.</span></li><li><span class=\"mq\">À qui renvoie « se » dans une infinitive ?</span> <b>au sujet de la principale</b> <span class=\"mx\">· Réfléchi indirect.</span></li><li><span class=\"mq\">Quels verbes introduisent l'infinitive ?</span> <b>les verbes de déclaration, pensée, perception</b> <span class=\"mx\">· Dico, puto, video.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Proposition infinitive et discours indirect : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « puto eum esse sapientem » ?</span> <b>je pense qu'il est sage</b> <span class=\"mx\">· Eum : accusatif.</span></li><li><span class=\"mq\">Que signifie « nego » ?</span> <b>je dis que… ne… pas</b> <span class=\"mx\">· Nego eum venire : je dis qu'il ne vient pas.</span></li><li><span class=\"mq\">Que signifie « oratio obliqua » ?</span> <b>le discours indirect</b> <span class=\"mx\">· Style indirect.</span></li><li><span class=\"mq\">Dans le discours indirect, à quel mode passent les ordres ?</span> <b>au subjonctif</b> <span class=\"mx\">· Oratio obliqua.</span></li><li><span class=\"mq\">Quel auteur utilise beaucoup le discours indirect ?</span> <b>César</b> <span class=\"mx\">· Commentaires.</span></li><li><span class=\"mq\">À quelle personne César parle-t-il de lui-même ?</span> <b>à la 3e personne</b> <span class=\"mx\">· Effet d'objectivité.</span></li><li><span class=\"mq\">Que signifie « video eum currere » ?</span> <b>je le vois courir</b> <span class=\"mx\">· Perception.</span></li><li><span class=\"mq\">Quel est l'infinitif de « sum » ?</span> <b>esse</b> <span class=\"mx\">· Être.</span></li><li><span class=\"mq\">Que signifie « fuisse » ?</span> <b>avoir été</b> <span class=\"mx\">· Infinitif parfait.</span></li><li><span class=\"mq\">Que signifie « scio te errare » ?</span> <b>je sais que tu te trompes</b> <span class=\"mx\">· Infinitive.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Analyser, traduire, faux amis</h2><div class=\"cours\"><p>Traduire un texte latin demande méthode. On lit d'abord le titre et le <b>chapeau</b> (l'introduction en français) ; on repère les <b>verbes conjugués</b> pour délimiter les propositions ; on cherche le <b>sujet</b> (nominatif) accordé au verbe, puis les compléments ; on identifie les mots <b>subordonnants</b> (ut, cum, quod, qui, si). L'ordre des mots est libre en latin : le verbe est souvent à la fin.</p><p>Les faux amis piègent : « <b>virtus</b> » (courage, mérite), « fortuna » (le sort), « <b>honos</b> » (une magistrature), « res publica » (l'État), « <b>imperium</b> » (le commandement), « <b>miser</b> » (malheureux), « <b>villa</b> » (domaine rural). Le dictionnaire (Gaffiot) donne plusieurs sens : choisir selon le contexte. On rend un français correct, fidèle sans être mot à mot.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Méthode de traduction : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Par quoi commencer une traduction ?</span> <b>lire le titre et le chapeau</b> <span class=\"mx\">· Contexte.</span></li><li><span class=\"mq\">Pourquoi repérer les verbes conjugués ?</span> <b>pour délimiter les propositions</b> <span class=\"mx\">· Un verbe = une proposition.</span></li><li><span class=\"mq\">Où se trouve souvent le verbe en latin ?</span> <b>à la fin de la proposition</b> <span class=\"mx\">· Ordre libre.</span></li><li><span class=\"mq\">Que signifie le plus souvent « virtus » ?</span> <b>le courage, la valeur</b> <span class=\"mx\">· Vir : l'homme.</span></li><li><span class=\"mq\">Que signifie « honos » ?</span> <b>une magistrature, une charge</b> <span class=\"mx\">· Cursus honorum.</span></li><li><span class=\"mq\">Que signifie « imperium » ?</span> <b>le pouvoir de commander</b> <span class=\"mx\">· Pouvoir militaire.</span></li><li><span class=\"mq\">Que signifie « miser » ?</span> <b>malheureux</b> <span class=\"mx\">· Faux ami.</span></li><li><span class=\"mq\">Que désigne « villa » ?</span> <b>un domaine à la campagne</b> <span class=\"mx\">· Exploitation rurale.</span></li><li><span class=\"mq\">Que signifie « fortuna » ?</span> <b>le sort, la chance</b> <span class=\"mx\">· Déesse Fortune.</span></li><li><span class=\"mq\">Comment s'appelle le dictionnaire latin de référence ?</span> <b>le Gaffiot</b> <span class=\"mx\">· 1934.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Méthode de traduction : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel dictionnaire sert pour le grec ancien ?</span> <b>le Bailly</b> <span class=\"mx\">· Anatole Bailly.</span></li><li><span class=\"mq\">Que faire face à plusieurs sens dans le dictionnaire ?</span> <b>choisir selon le contexte</b> <span class=\"mx\">· Lire tout l'article.</span></li><li><span class=\"mq\">Que signifie « hostis » ?</span> <b>l'ennemi</b> <span class=\"mx\">· Hostis publicus.</span></li><li><span class=\"mq\">Que signifie « hospes » ?</span> <b>l'hôte</b> <span class=\"mx\">· Hospitalité.</span></li><li><span class=\"mq\">Que signifie « liberi » (pluriel) ?</span> <b>les enfants</b> <span class=\"mx\">· Faux ami avec liber, libri (livre).</span></li><li><span class=\"mq\">Que signifie « pecunia » ?</span> <b>l'argent</b> <span class=\"mx\">· De pecus, le bétail.</span></li><li><span class=\"mq\">Que signifie « sacer » ?</span> <b>sacré ou maudit</b> <span class=\"mx\">· Ambivalent.</span></li><li><span class=\"mq\">Que signifie « templum » ?</span> <b>un espace consacré, un temple</b> <span class=\"mx\">· Délimité par l'augure.</span></li><li><span class=\"mq\">Que signifie « negotium » ?</span> <b>les affaires, l'activité</b> <span class=\"mx\">· Nec + otium.</span></li><li><span class=\"mq\">Que signifie « otium » ?</span> <b>le loisir studieux</b> <span class=\"mx\">· Opposé à negotium.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Fables, sciences, arène</h2><div class=\"cours\"><p>Les Romains ont pensé la frontière entre l'homme et l'animal. <b>Phèdre</b> (Ier siècle) écrit des fables en vers latins, à la suite d'<b>Ésope</b> : le loup et l'agneau, la grenouille et le bœuf ; La Fontaine s'en inspirera. <b>Pline l'Ancien</b>, dans son Histoire naturelle (37 livres), décrit les animaux, réels ou fabuleux (le phénix, la licorne), avant de mourir lors de l'éruption du Vésuve en 79.</p><p>Lucrèce et les philosophes s'interrogent sur l'âme des bêtes ; <b>Pythagore</b>, chez Ovide, prône le végétarisme. Les animaux sont sacrifiés aux dieux, et massacrés lors des <b>venationes</b> (chasses) dans l'arène. Des animaux symboliques marquent Rome : <b>la louve</b>, <b>les oies du Capitole</b> qui sauvent la ville des Gaulois (390), <b>l'aigle</b> des légions.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'homme et l'animal : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel auteur latin a écrit des fables en vers ?</span> <b>Phèdre</b> <span class=\"mx\">· Ier siècle.</span></li><li><span class=\"mq\">Quel fabuliste grec Phèdre imite-t-il ?</span> <b>Ésope</b> <span class=\"mx\">· VIe siècle av. J.-C.</span></li><li><span class=\"mq\">Quel fabuliste français s'inspire de Phèdre ?</span> <b>La Fontaine</b> <span class=\"mx\">· XVIIe siècle.</span></li><li><span class=\"mq\">Quelle est la morale du loup et l'agneau ?</span> <b>la force l'emporte sur le droit</b> <span class=\"mx\">· « La raison du plus fort… ».</span></li><li><span class=\"mq\">Quelle œuvre a écrite Pline l'Ancien ?</span> <b>l'Histoire naturelle</b> <span class=\"mx\">· 37 livres.</span></li><li><span class=\"mq\">Comment meurt Pline l'Ancien ?</span> <b>lors de l'éruption du Vésuve</b> <span class=\"mx\">· 79 apr. J.-C.</span></li><li><span class=\"mq\">Quel oiseau fabuleux renaît de ses cendres ?</span> <b>le phénix</b> <span class=\"mx\">· Décrit par Pline.</span></li><li><span class=\"mq\">Qui, chez Ovide, prône le végétarisme ?</span> <b>Pythagore</b> <span class=\"mx\">· Métamorphoses XV.</span></li><li><span class=\"mq\">Quels animaux sauvent le Capitole des Gaulois ?</span> <b>les oies</b> <span class=\"mx\">· 390 av. J.-C.</span></li><li><span class=\"mq\">Quel animal figure sur les enseignes des légions ?</span> <b>l'aigle</b> <span class=\"mx\">· Aquila.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'homme et l'animal : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que sont les « venationes » ?</span> <b>des chasses d'animaux dans l'arène</b> <span class=\"mx\">· Spectacles du matin.</span></li><li><span class=\"mq\">Que signifie « homo homini lupus » ?</span> <b>l'homme est un loup pour l'homme</b> <span class=\"mx\">· Plaute, repris par Hobbes.</span></li><li><span class=\"mq\">Que signifie « lupus » ?</span> <b>le loup</b> <span class=\"mx\">· Lupa : la louve.</span></li><li><span class=\"mq\">Pourquoi sacrifie-t-on des animaux ?</span> <b>pour honorer les dieux</b> <span class=\"mx\">· Suovetaurilia : porc, mouton, taureau.</span></li><li><span class=\"mq\">Quel animal symbolise Rome ?</span> <b>la louve</b> <span class=\"mx\">· Lupa Capitolina.</span></li><li><span class=\"mq\">Quelle fable oppose une grenouille et un bœuf ?</span> <b>la grenouille qui veut se faire aussi grosse que le bœuf</b> <span class=\"mx\">· Phèdre et La Fontaine.</span></li><li><span class=\"mq\">Qu'est-ce qu'une fable ?</span> <b>un court récit à visée morale</b> <span class=\"mx\">· Souvent avec des animaux.</span></li><li><span class=\"mq\">Que signifie « animal » en latin ?</span> <b>l'être vivant qui respire</b> <span class=\"mx\">· Anima : le souffle.</span></li><li><span class=\"mq\">Quel philosophe latin explique le monde par les atomes ?</span> <b>Lucrèce</b> <span class=\"mx\">· De rerum natura.</span></li><li><span class=\"mq\">Que signifie « bestia » ?</span> <b>la bête</b> <span class=\"mx\">· D'où « bestiaire ».</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Guerres puniques, conquêtes</h2><div class=\"cours\"><p>Rome conquiert la Méditerranée par les armes. Les guerres puniques opposent Rome à Carthage : la première (264-241) pour la Sicile ; la deuxième (218-202), où Hannibal franchit les Alpes et écrase les Romains à Cannes (216), avant d'être battu par Scipion l'Africain à Zama (202) ; la troisième (149-146) se termine par la destruction de Carthage. La même année, Rome détruit Corinthe et domine la Grèce.</p><p>César conquiert la Gaule (58-51) et raconte sa campagne dans les Commentaires sur la guerre des Gaules. Les légions (environ 5 000 hommes, divisées en cohortes et centuries) sont une armée professionnelle depuis <b>Marius</b>. Tite-Live, dans son Histoire romaine, raconte ces guerres et forge des héros.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Méditerranée : conflits : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Pourquoi parle-t-on de guerres « puniques » ?</span> <b>Punicus signifie carthaginois</b> <span class=\"mx\">· Les Carthaginois sont d'origine phénicienne.</span></li><li><span class=\"mq\">Quel était l'enjeu de la première guerre punique ?</span> <b>la Sicile</b> <span class=\"mx\">· 264-241.</span></li><li><span class=\"mq\">Quelle bataille fut un désastre romain en 216 ?</span> <b>Cannes</b> <span class=\"mx\">· Victoire d'Hannibal.</span></li><li><span class=\"mq\">Où Scipion bat-il Hannibal ?</span> <b>à Zama</b> <span class=\"mx\">· 202 av. J.-C.</span></li><li><span class=\"mq\">Quand Carthage est-elle détruite ?</span> <b>en 146 av. J.-C.</b> <span class=\"mx\">· Troisième guerre punique.</span></li><li><span class=\"mq\">Quelle ville grecque Rome détruit-elle en 146 ?</span> <b>Corinthe</b> <span class=\"mx\">· Domination de la Grèce.</span></li><li><span class=\"mq\">Avec quels animaux Hannibal franchit-il les Alpes ?</span> <b>des éléphants</b> <span class=\"mx\">· 218 av. J.-C.</span></li><li><span class=\"mq\">Que signifie « Hannibal ad portas » ?</span> <b>Hannibal est aux portes</b> <span class=\"mx\">· Expression de panique.</span></li><li><span class=\"mq\">Combien d'hommes compte environ une légion ?</span> <b>5 000</b> <span class=\"mx\">· Divisée en cohortes.</span></li><li><span class=\"mq\">Qui commande une centurie ?</span> <b>un centurion</b> <span class=\"mx\">· Officier.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Méditerranée : conflits : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui rend l'armée professionnelle en 107 av. J.-C. ?</span> <b>Marius</b> <span class=\"mx\">· Réforme marianne.</span></li><li><span class=\"mq\">Que signifie « castra » ?</span> <b>le camp fortifié</b> <span class=\"mx\">· D'où Chester, Lancaster.</span></li><li><span class=\"mq\">Quel livre César a-t-il écrit sur ses campagnes ?</span> <b>les Commentaires sur la guerre des Gaules</b> <span class=\"mx\">· De bello Gallico.</span></li><li><span class=\"mq\">Comment commence la Guerre des Gaules ?</span> <b>la Gaule est divisée en trois parties</b> <span class=\"mx\">· Gallia est omnis divisa in partes tres.</span></li><li><span class=\"mq\">Quel historien raconte toute l'histoire de Rome depuis sa fondation ?</span> <b>Tite-Live</b> <span class=\"mx\">· Ab Urbe condita.</span></li><li><span class=\"mq\">Quel peuple fonde Carthage ?</span> <b>les Phéniciens</b> <span class=\"mx\">· Tyr, IXe siècle av. J.-C.</span></li><li><span class=\"mq\">Que signifie « bellum » ?</span> <b>la guerre</b> <span class=\"mx\">· Belliqueux.</span></li><li><span class=\"mq\">Que signifie « si vis pacem, para bellum » ?</span> <b>si tu veux la paix, prépare la guerre</b> <span class=\"mx\">· Végèce.</span></li><li><span class=\"mq\">Quel Romain est surnommé « l'Africain » ?</span> <b>Scipion</b> <span class=\"mx\">· Vainqueur de Zama.</span></li><li><span class=\"mq\">Que signifie « vae victis » ?</span> <b>malheur aux vaincus</b> <span class=\"mx\">· Mot du Gaulois Brennus (390).</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Commerce, routes, hellénisation</h2><div class=\"cours\"><p>La Méditerranée, « mare nostrum », est aussi un espace d'échanges. Rome importe le blé d'Égypte et d'Afrique (l'<b>annone</b> nourrit la plèbe), l'huile d'Espagne, le vin de Gaule et d'Italie, transportés dans des <b>amphores</b>. Le port d'<b>Ostie</b> dessert Rome.</p><p>Les voies romaines (<b>via Appia</b>, 312 av. J.-C.) relient l'Empire ; « tous les chemins mènent à Rome ». La culture grecque conquiert Rome : Horace écrit que « la Grèce conquise a conquis son farouche vainqueur ». Les Romains apprennent le grec, copient les statues, adoptent la philosophie et le théâtre grecs.</p><p>Le latin se diffuse en Occident (<b>romanisation</b>), le grec reste la langue de l'Orient. Des cultes orientaux (<b>Isis</b>, <b>Mithra</b>, <b>Cybèle</b>) se répandent.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Méditerranée : échanges : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « mare nostrum » ?</span> <b>notre mer</b> <span class=\"mx\">· La Méditerranée.</span></li><li><span class=\"mq\">D'où vient surtout le blé de Rome ?</span> <b>d'Égypte et d'Afrique</b> <span class=\"mx\">· Greniers de Rome.</span></li><li><span class=\"mq\">Qu'est-ce que l'annone ?</span> <b>la distribution de blé à la plèbe</b> <span class=\"mx\">· Annona.</span></li><li><span class=\"mq\">Dans quoi transporte-t-on le vin et l'huile ?</span> <b>des amphores</b> <span class=\"mx\">· Récipients en terre cuite.</span></li><li><span class=\"mq\">Quel est le port de Rome ?</span> <b>Ostie</b> <span class=\"mx\">· À l'embouchure du Tibre.</span></li><li><span class=\"mq\">Quelle est la plus ancienne grande voie romaine ?</span> <b>la via Appia</b> <span class=\"mx\">· 312 av. J.-C.</span></li><li><span class=\"mq\">Que dit Horace de la Grèce conquise ?</span> <b>elle a conquis son vainqueur</b> <span class=\"mx\">· Par sa culture.</span></li><li><span class=\"mq\">Quelle langue parlent les élites romaines cultivées ?</span> <b>le grec</b> <span class=\"mx\">· Bilinguisme.</span></li><li><span class=\"mq\">Qu'est-ce que la romanisation ?</span> <b>la diffusion de la culture romaine</b> <span class=\"mx\">· Latin, villes, droit.</span></li><li><span class=\"mq\">Quelle déesse égyptienne a un culte à Rome ?</span> <b>Isis</b> <span class=\"mx\">· Cultes orientaux.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Méditerranée : échanges : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel dieu d'origine perse est vénéré par les soldats ?</span> <b>Mithra</b> <span class=\"mx\">· Mithraea souterrains.</span></li><li><span class=\"mq\">Que signifie « mare clausum » ?</span> <b>la mer fermée en hiver</b> <span class=\"mx\">· Navigation suspendue.</span></li><li><span class=\"mq\">Que sont les bornes milliaires ?</span> <b>des bornes indiquant les distances</b> <span class=\"mx\">· Mille pas.</span></li><li><span class=\"mq\">Que signifie « navigare necesse est » ?</span> <b>naviguer est nécessaire</b> <span class=\"mx\">· Attribué à Pompée.</span></li><li><span class=\"mq\">Quelle langue reste celle de l'Orient romain ?</span> <b>le grec</b> <span class=\"mx\">· Koinè.</span></li><li><span class=\"mq\">D'où vient l'expression « tous les chemins mènent à Rome » ?</span> <b>du réseau des voies romaines</b> <span class=\"mx\">· Milliaire d'or au forum.</span></li><li><span class=\"mq\">Qu'exportait l'Espagne romaine ?</span> <b>l'huile d'olive</b> <span class=\"mx\">· Bétique.</span></li><li><span class=\"mq\">D'où vient la soie importée par Rome ?</span> <b>de Chine</b> <span class=\"mx\">· Route de la soie.</span></li><li><span class=\"mq\">Qu'est-ce que le Monte Testaccio ?</span> <b>une colline de débris d'amphores</b> <span class=\"mx\">· À Rome.</span></li><li><span class=\"mq\">Qu'est-ce qu'un « negotiator » ?</span> <b>un commerçant</b> <span class=\"mx\">· Negotium.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Religion romaine, christianisme</h2><div class=\"cours\"><p>La religion romaine est civique : les rites, accomplis exactement, assurent la <b>pax deorum</b> (la paix avec les dieux). Les prêtres sont des citoyens : <b>pontifes</b>, <b>augures</b>, <b>vestales</b>, flamines. La <b>superstitio</b> désigne une crainte excessive des dieux.</p><p>Les empereurs sont divinisés après leur mort (<b>culte impérial</b>). Au Ier siècle, le christianisme se répand ; les chrétiens refusent de sacrifier à l'empereur et sont persécutés par intermittence (Néron en 64, Dèce, Dioclétien). Constantin se convertit et publie l'<b>édit de Milan</b> (313) qui accorde la liberté de culte ; Théodose fait du christianisme la religion officielle (<b>380</b>).</p><p>Le latin devient la langue de l'Église : saint Jérôme traduit la Bible en latin (la <b>Vulgate</b>, vers 400) ; saint Augustin écrit les Confessions.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Croire : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « pax deorum » ?</span> <b>la paix avec les dieux</b> <span class=\"mx\">· But des rites.</span></li><li><span class=\"mq\">Qu'est-ce qui compte le plus dans la religion romaine ?</span> <b>l'exactitude des rites</b> <span class=\"mx\">· Religion civique.</span></li><li><span class=\"mq\">Que désigne la « superstitio » ?</span> <b>une crainte excessive des dieux</b> <span class=\"mx\">· Péjoratif.</span></li><li><span class=\"mq\">Qui gardent le feu sacré de Vesta ?</span> <b>les vestales</b> <span class=\"mx\">· Six prêtresses.</span></li><li><span class=\"mq\">Qu'arrive-t-il à l'empereur après sa mort ?</span> <b>il peut être divinisé</b> <span class=\"mx\">· Divus Augustus.</span></li><li><span class=\"mq\">Pourquoi les chrétiens sont-ils persécutés ?</span> <b>ils refusent de sacrifier à l'empereur</b> <span class=\"mx\">· Refus du culte impérial.</span></li><li><span class=\"mq\">Quel empereur persécute les chrétiens après l'incendie de 64 ?</span> <b>Néron</b> <span class=\"mx\">· Accusés de l'incendie.</span></li><li><span class=\"mq\">Quel empereur se convertit au christianisme ?</span> <b>Constantin</b> <span class=\"mx\">· IVe siècle.</span></li><li><span class=\"mq\">Que proclame l'édit de Milan (313) ?</span> <b>la liberté de culte</b> <span class=\"mx\">· Tolérance.</span></li><li><span class=\"mq\">Qui fait du christianisme la religion officielle ?</span> <b>Théodose</b> <span class=\"mx\">· 380.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Croire : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qu'est-ce que la Vulgate ?</span> <b>la Bible traduite en latin par Jérôme</b> <span class=\"mx\">· Vers 400.</span></li><li><span class=\"mq\">Qui a écrit les Confessions ?</span> <b>saint Augustin</b> <span class=\"mx\">· Fin du IVe siècle.</span></li><li><span class=\"mq\">Où est né saint Augustin ?</span> <b>en Afrique du Nord</b> <span class=\"mx\">· Thagaste, actuelle Algérie.</span></li><li><span class=\"mq\">Que servaient d'abord les catacombes ?</span> <b>de cimetières</b> <span class=\"mx\">· Souterrains.</span></li><li><span class=\"mq\">Quel épisode des Confessions illustre le goût du mal ?</span> <b>le vol des poires</b> <span class=\"mx\">· Par plaisir de mal faire.</span></li><li><span class=\"mq\">Que signifie « religio » selon une étymologie ?</span> <b>ce qui relie</b> <span class=\"mx\">· Religare (ou relegere).</span></li><li><span class=\"mq\">Quel est le rôle des augures ?</span> <b>interpréter les signes des dieux</b> <span class=\"mx\">· Auspices.</span></li><li><span class=\"mq\">Quel titre religieux les papes ont-ils repris ?</span> <b>pontifex maximus</b></li><li><span class=\"mq\">Quelle langue devient celle de l'Église d'Occident ?</span> <b>le latin</b> <span class=\"mx\">· Jusqu'au XXe siècle pour la messe.</span></li><li><span class=\"mq\">Que signifie « Deus » ?</span> <b>Dieu</b> <span class=\"mx\">· Divus, divinus.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Lucrèce, Sénèque, Cicéron</h2><div class=\"cours\"><p>Rome adopte la philosophie grecque. <b>Lucrèce</b>, dans De rerum natura (« De la nature »), expose l'<b>épicurisme</b> : le monde est fait d'atomes et de vide, les dieux ne s'occupent pas des hommes, la mort n'est rien pour nous ; il faut se libérer de la peur. Le <b>stoïcisme</b> enseigne à distinguer ce qui dépend de nous et ce qui n'en dépend pas, et à vivre selon la nature et la raison : <b>Sénèque</b> (Lettres à Lucilius, De la brièveté de la vie), Épictète, l'empereur <b>Marc Aurèle</b> (Pensées, en grec).</p><p>Cicéron fait connaître la philosophie grecque en latin et pratique le doute des académiciens (probabilisme). Le <b>scepticisme</b> suspend son jugement. Savants : Vitruve (architecture), Celse (médecine), Pline l'Ancien.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Savoir, douter : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle œuvre a écrite Lucrèce ?</span> <b>De rerum natura</b> <span class=\"mx\">· De la nature.</span></li><li><span class=\"mq\">Quelle philosophie Lucrèce expose-t-il ?</span> <b>l'épicurisme</b> <span class=\"mx\">· Épicure.</span></li><li><span class=\"mq\">De quoi le monde est-il fait selon les épicuriens ?</span> <b>d'atomes et de vide</b> <span class=\"mx\">· Démocrite, Épicure.</span></li><li><span class=\"mq\">Que pensent les épicuriens de la mort ?</span> <b>elle n'est rien pour nous</b> <span class=\"mx\">· Pas de sensation après.</span></li><li><span class=\"mq\">Qu'est-ce que l'ataraxie ?</span> <b>l'absence de trouble de l'âme</b> <span class=\"mx\">· But épicurien.</span></li><li><span class=\"mq\">Que distingue le stoïcien ?</span> <b>ce qui dépend de nous et ce qui n'en dépend pas</b> <span class=\"mx\">· Épictète.</span></li><li><span class=\"mq\">Qui a écrit les Lettres à Lucilius ?</span> <b>Sénèque</b> <span class=\"mx\">· Stoïcien.</span></li><li><span class=\"mq\">De qui Sénèque fut-il le précepteur ?</span> <b>de Néron</b> <span class=\"mx\">· Puis contraint au suicide (65).</span></li><li><span class=\"mq\">Quel empereur philosophe a écrit les Pensées ?</span> <b>Marc Aurèle</b> <span class=\"mx\">· En grec.</span></li><li><span class=\"mq\">Selon Sénèque, pourquoi la vie paraît-elle courte ?</span> <b>nous la gaspillons</b> <span class=\"mx\">· De brevitate vitae.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Savoir, douter : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « vindica te tibi » ?</span> <b>revendique-toi pour toi-même</b> <span class=\"mx\">· Reprends possession de ton temps.</span></li><li><span class=\"mq\">Qu'est-ce que le scepticisme ?</span> <b>suspendre son jugement</b> <span class=\"mx\">· Pyrrhon.</span></li><li><span class=\"mq\">Quelle école pratique le doute et le probable ?</span> <b>la Nouvelle Académie</b> <span class=\"mx\">· Cicéron s'en réclame.</span></li><li><span class=\"mq\">Comment appelle-t-on l'école d'Épicure ?</span> <b>le Jardin</b> <span class=\"mx\">· Kêpos.</span></li><li><span class=\"mq\">D'où vient le nom « stoïcisme » ?</span> <b>du Portique (stoa) d'Athènes</b> <span class=\"mx\">· Zénon y enseignait.</span></li><li><span class=\"mq\">Quel savant romain a écrit sur l'architecture ?</span> <b>Vitruve</b> <span class=\"mx\">· De architectura.</span></li><li><span class=\"mq\">Que signifie « memento mori » ?</span> <b>souviens-toi que tu mourras</b> <span class=\"mx\">· Méditation stoïcienne.</span></li><li><span class=\"mq\">Que signifie « sapere aude » ?</span> <b>ose savoir</b> <span class=\"mx\">· Horace, repris par Kant.</span></li><li><span class=\"mq\">Qui a fait connaître la philosophie grecque en latin ?</span> <b>Cicéron</b> <span class=\"mx\">· Tusculanes.</span></li><li><span class=\"mq\">Que signifie « mens sana in corpore sano » ?</span> <b>un esprit sain dans un corps sain</b> <span class=\"mx\">· Juvénal.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Auguste, empereurs, historiens</h2><div class=\"cours\"><p>Auguste fonde le principat : il se dit « princeps » (premier citoyen) et conserve les apparences de la République tout en concentrant les pouvoirs. Ses <b>Res gestae</b> (« Hauts faits ») sont gravées sur des tables de bronze. Ses successeurs forment des dynasties : <b>Julio-Claudiens</b> (Tibère, Caligula, Claude, Néron), <b>Flaviens</b> (Vespasien, Titus, Domitien), <b>Antonins</b> (Trajan, Hadrien, Marc Aurèle), « cinq bons empereurs ».</p><p>Les historiens jugent le pouvoir : <b>Tacite</b> (Annales, Histoires) dénonce la tyrannie avec une concision acérée ; <b>Suétone</b> (Vies des douze Césars) collectionne anecdotes et vices. Le pouvoir s'appuie sur l'armée et la garde prétorienne, et sur la propagande : monnaies, monuments (<b>Ara Pacis</b>), poètes protégés par <b>Mécène</b>.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le pouvoir : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel titre prend Auguste ?</span> <b>princeps, le premier citoyen</b> <span class=\"mx\">· Principat.</span></li><li><span class=\"mq\">Que sont les Res gestae ?</span> <b>le bilan d'Auguste par lui-même</b> <span class=\"mx\">· Hauts faits.</span></li><li><span class=\"mq\">Qui était Mécène ?</span> <b>un ami d'Auguste protecteur des poètes</b> <span class=\"mx\">· Virgile, Horace.</span></li><li><span class=\"mq\">Qu'est-ce que l'Ara Pacis ?</span> <b>l'autel de la Paix d'Auguste</b> <span class=\"mx\">· 13-9 av. J.-C.</span></li><li><span class=\"mq\">Quelle dynastie comprend Tibère et Néron ?</span> <b>les Julio-Claudiens</b> <span class=\"mx\">· 14-68.</span></li><li><span class=\"mq\">Quel empereur fait construire le Colisée ?</span> <b>Vespasien</b> <span class=\"mx\">· Achevé par Titus.</span></li><li><span class=\"mq\">Quels empereurs appartiennent aux Antonins ?</span> <b>Trajan, Hadrien, Marc Aurèle</b> <span class=\"mx\">· IIe siècle.</span></li><li><span class=\"mq\">Quel historien a écrit les Annales ?</span> <b>Tacite</b> <span class=\"mx\">· De Tibère à Néron.</span></li><li><span class=\"mq\">Quel auteur a écrit les Vies des douze Césars ?</span> <b>Suétone</b> <span class=\"mx\">· Anecdotes.</span></li><li><span class=\"mq\">Quel style caractérise Tacite ?</span> <b>la concision</b> <span class=\"mx\">· Brevitas.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le pouvoir : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que reproche un chef breton aux Romains chez Tacite ?</span> <b>ils font un désert et l'appellent paix</b> <span class=\"mx\">· Discours de Calgacus.</span></li><li><span class=\"mq\">Qui protège l'empereur ?</span> <b>la garde prétorienne</b> <span class=\"mx\">· Praetoriani.</span></li><li><span class=\"mq\">Quel empereur est réputé pour sa folie et son cheval ?</span> <b>Caligula</b> <span class=\"mx\">· Selon Suétone.</span></li><li><span class=\"mq\">Quel empereur porte l'Empire à son extension maximale ?</span> <b>Trajan</b> <span class=\"mx\">· 117 apr. J.-C.</span></li><li><span class=\"mq\">Que signifie « imperator » à l'origine ?</span> <b>général victorieux</b> <span class=\"mx\">· Acclamé par les soldats.</span></li><li><span class=\"mq\">Comment la propagande impériale se diffuse-t-elle ?</span> <b>par les monnaies et les monuments</b> <span class=\"mx\">· Effigie de l'empereur.</span></li><li><span class=\"mq\">Quel poète écrit l'Énéide pour glorifier les origines d'Auguste ?</span> <b>Virgile</b> <span class=\"mx\">· Énée, ancêtre des Julii.</span></li><li><span class=\"mq\">Quel poète est exilé par Auguste ?</span> <b>Ovide</b> <span class=\"mx\">· À Tomes, sur la mer Noire (8 apr. J.-C.).</span></li><li><span class=\"mq\">Qu'est-ce qu'un mécène aujourd'hui ?</span> <b>un protecteur des arts</b> <span class=\"mx\">· De Maecenas.</span></li><li><span class=\"mq\">Que signifie « auctoritas » ?</span> <b>l'autorité morale, le prestige</b> <span class=\"mx\">· Auguste s'en prévaut.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Virgile, Horace, Tite-Live, Juvénal</h2><div class=\"cours\"><p>La littérature latine culmine au siècle d'Auguste. <b>Virgile</b> écrit les Bucoliques (bergers), les Géorgiques (travail de la terre) et l'Énéide, épopée en 12 chants qui raconte comment Énée, fuyant Troie en flammes, vient fonder la lignée des Romains. <b>Horace</b> compose des Odes et des Satires ; il prône la mesure (aurea mediocritas) et la jouissance du présent (carpe diem).</p><p>Tite-Live raconte l'histoire de Rome en 142 livres. Plus tard, <b>Juvénal</b> écrit des Satires féroces sur la ville ; <b>Martial</b> des épigrammes ; <b>Pétrone</b> le Satiricon (le festin de Trimalcion) ; <b>Apulée</b> les Métamorphoses ou L'Âne d'or. <b>Plaute</b> et <b>Térence</b> avaient fondé la comédie latine ; <b>Sénèque</b> écrit des tragédies (Médée, Phèdre).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Grands auteurs : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de chants compte l'Énéide ?</span> <b>douze</b> <span class=\"mx\">· Virgile.</span></li><li><span class=\"mq\">D'où vient Énée ?</span> <b>de Troie</b> <span class=\"mx\">· Prince troyen.</span></li><li><span class=\"mq\">Quelle vertu incarne Énée ?</span> <b>la pietas</b> <span class=\"mx\">· Devoir envers dieux, patrie, famille.</span></li><li><span class=\"mq\">Qui Énée porte-t-il sur ses épaules en fuyant Troie ?</span> <b>son père Anchise</b> <span class=\"mx\">· Image de la piété.</span></li><li><span class=\"mq\">Quel modèle suit la première moitié de l'Énéide ?</span> <b>l'Odyssée</b> <span class=\"mx\">· Les errances.</span></li><li><span class=\"mq\">Contre qui Énée combat-il dans le Latium ?</span> <b>Turnus</b> <span class=\"mx\">· Roi des Rutules.</span></li><li><span class=\"mq\">De quoi parlent les Géorgiques ?</span> <b>du travail de la terre</b> <span class=\"mx\">· Agriculture.</span></li><li><span class=\"mq\">De quoi parlent les Bucoliques ?</span> <b>de bergers</b> <span class=\"mx\">· Poésie pastorale.</span></li><li><span class=\"mq\">Quel poète a écrit les Odes ?</span> <b>Horace</b> <span class=\"mx\">· Carpe diem.</span></li><li><span class=\"mq\">Que signifie « aurea mediocritas » ?</span> <b>le juste milieu doré</b> <span class=\"mx\">· Horace : la mesure.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Grands auteurs : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de livres comptait l'Histoire de Tite-Live ?</span> <b>142</b> <span class=\"mx\">· Seuls 35 conservés.</span></li><li><span class=\"mq\">Qui a écrit des Satires féroces sur Rome ?</span> <b>Juvénal</b> <span class=\"mx\">· IIe siècle.</span></li><li><span class=\"mq\">Qu'est-ce qu'une épigramme chez Martial ?</span> <b>un court poème à chute satirique</b> <span class=\"mx\">· Pointe finale.</span></li><li><span class=\"mq\">Quel épisode célèbre contient le Satiricon ?</span> <b>le festin de Trimalcion</b> <span class=\"mx\">· Pétrone.</span></li><li><span class=\"mq\">En quoi est transformé le héros de L'Âne d'or ?</span> <b>en âne</b> <span class=\"mx\">· Apulée.</span></li><li><span class=\"mq\">Quels auteurs ont écrit des comédies latines ?</span> <b>Plaute et Térence</b> <span class=\"mx\">· IIIe-IIe siècles av. J.-C.</span></li><li><span class=\"mq\">Quelle pièce de Molière s'inspire de l'Aulularia de Plaute ?</span> <b>L'Avare</b> <span class=\"mx\">· La marmite d'or.</span></li><li><span class=\"mq\">Quel philosophe a aussi écrit des tragédies ?</span> <b>Sénèque</b> <span class=\"mx\">· Médée, Phèdre.</span></li><li><span class=\"mq\">En quel vers sont écrites les épopées latines ?</span> <b>l'hexamètre dactylique</b> <span class=\"mx\">· Six pieds.</span></li><li><span class=\"mq\">Quel poète a demandé que l'Énéide soit brûlée à sa mort ?</span> <b>Virgile</b> <span class=\"mx\">· Auguste refusa.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Renaissance, arts, langues</h2><div class=\"cours\"><p>L'Antiquité latine ne cesse d'être réinventée. Au Moyen Âge, le latin reste la langue de l'Église, des universités et des savants. À la Renaissance, les <b>humanistes</b> (Pétrarque, Érasme) redécouvrent les textes antiques ; <b>Du Bellay</b> écrit Les Antiquités de Rome.</p><p>Au XVIIe siècle, <b>Corneille</b> (Horace, Cinna) et <b>Racine</b> (Britannicus, Bérénice) mettent Rome sur scène. La Révolution française se réfère à la République romaine (Brutus, consuls, Sénat). Le latin a longtemps été la langue des sciences (Newton, Descartes) et du droit.</p><p>Aujourd'hui, Rome inspire le <b>cinéma</b> (Gladiator), la bande dessinée (Astérix, Alix), l'<b>architecture</b> (Panthéon de Paris, Capitole de Washington) et le vocabulaire scientifique. Les <b>langues romanes</b> (français, italien, espagnol, portugais, roumain) en descendent.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Héritages et réception : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle langue reste celle des savants au Moyen Âge ?</span> <b>le latin</b> <span class=\"mx\">· Universités.</span></li><li><span class=\"mq\">Quel humaniste hollandais écrit en latin ?</span> <b>Érasme</b> <span class=\"mx\">· Éloge de la folie.</span></li><li><span class=\"mq\">Quel poète français écrit Les Antiquités de Rome ?</span> <b>Du Bellay</b> <span class=\"mx\">· 1558.</span></li><li><span class=\"mq\">Quelle tragédie de Racine met en scène le jeune Néron ?</span> <b>Britannicus</b> <span class=\"mx\">· 1669.</span></li><li><span class=\"mq\">Quelle pièce de Corneille porte le nom d'un héros romain ?</span> <b>Horace</b> <span class=\"mx\">· Les Horaces et les Curiaces.</span></li><li><span class=\"mq\">Quel régime de 1799 emprunte un nom romain ?</span> <b>le Consulat</b> <span class=\"mx\">· Bonaparte, Premier consul.</span></li><li><span class=\"mq\">Quel monument parisien imite la colonne Trajane ?</span> <b>la colonne Vendôme</b> <span class=\"mx\">· Napoléon.</span></li><li><span class=\"mq\">Que rappelle le bonnet phrygien ?</span> <b>le bonnet des esclaves affranchis</b> <span class=\"mx\">· Symbole de liberté.</span></li><li><span class=\"mq\">Quelle langue n'est PAS romane ?</span> <b>l'allemand</b> <span class=\"mx\">· Langue germanique.</span></li><li><span class=\"mq\">Quelle est la langue romane la plus orientale ?</span> <b>le roumain</b> <span class=\"mx\">· Dacie romaine.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Héritages et réception : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel bâtiment de Washington imite l'architecture romaine ?</span> <b>le Capitole</b> <span class=\"mx\">· Coupole, colonnes.</span></li><li><span class=\"mq\">Quel film de 2000 met en scène un gladiateur ?</span> <b>Gladiator</b> <span class=\"mx\">· Ridley Scott.</span></li><li><span class=\"mq\">Quelle BD française se moque des Romains ?</span> <b>Astérix</b> <span class=\"mx\">· Goscinny et Uderzo.</span></li><li><span class=\"mq\">En quelle langue Newton publie-t-il ses Principia ?</span> <b>en latin</b> <span class=\"mx\">· 1687.</span></li><li><span class=\"mq\">Que signifie « humaniste » à la Renaissance ?</span> <b>savant qui étudie les textes antiques</b> <span class=\"mx\">· Studia humanitatis.</span></li><li><span class=\"mq\">Quel poète italien redécouvre les lettres de Cicéron ?</span> <b>Pétrarque</b> <span class=\"mx\">· XIVe siècle.</span></li><li><span class=\"mq\">Que désigne le Panthéon de Paris ?</span> <b>un monument aux grands hommes</b> <span class=\"mx\">· Nom repris du Panthéon de Rome.</span></li><li><span class=\"mq\">Quel héros de BD est un jeune Gaulois romanisé ?</span> <b>Alix</b> <span class=\"mx\">· Jacques Martin.</span></li><li><span class=\"mq\">D'où vient le mot « sénat » ?</span> <b>de senex, le vieillard</b> <span class=\"mx\">· Conseil des anciens.</span></li><li><span class=\"mq\">Que signifie « alma mater » pour une université ?</span> <b>la mère nourricière</b> <span class=\"mx\">· Usage anglo-saxon.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · LLCA latin</h2>
+<div>XPert Tle · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 1re · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Les fondamentaux`,`Corps, espace, temps, énergie, composition, musique`,6],[`Histoire de la danse`,`Cour, ballet, moderne, contemporain`,4],[`Danses et scène`,`Urbaines, du monde, spectacle`,2]];
+const B=[
+{n:`Le corps dansant`,s:`Posture, poids, appuis`,h:`En danse, le corps est à la fois l'outil et le matériau de l'œuvre. On travaille la posture (alignement de la tête, de la colonne et du bassin), le centre (zone du bassin et de l'abdomen, d'où partent et où reviennent les mouvements) et les appuis (pieds, mains, genoux, dos…). Le poids du corps peut être retenu, donné au sol, transféré d'un appui à l'autre ou confié à un partenaire. L'équilibre est maintenu quand le centre de gravité reste au-dessus de la base d'appui ; le déséquilibre, la chute et la suspension sont aussi des ressources expressives. La dissociation permet de bouger une partie du corps indépendamment des autres (tête, épaules, bassin). La respiration accompagne et rythme le mouvement. La proprioception (perception de son propre corps dans l'espace) se développe par la pratique.`,
+ l:[[`Notions`,`<ul><li><b>Posture</b> : alignement.</li><li><b>Centre</b> : origine du mouvement.</li><li><b>Appuis</b> : contacts avec le sol.</li><li><b>Transfert de poids</b>.</li></ul>`,`Le sol est un partenaire.`],
+    [`Ressources`,`<ul><li><b>Équilibre / déséquilibre</b>.</li><li><b>Chute</b> et <b>suspension</b>.</li><li><b>Dissociation</b>.</li><li><b>Respiration</b>.</li></ul>`,`Proprioception = sentir son corps.`,1]],
+ p:[`Chute et rebond`,`<p>La chorégraphe américaine Doris Humphrey a fondé sa technique sur l'opposition entre la chute (céder à la gravité) et le rétablissement (revenir à l'équilibre). Entre les deux, un instant de suspension donne au mouvement son intensité.</p>`,`« Fall and recovery ».`],
+ q:[[`En danse, le corps est :`,`outil et matériau`,[`un simple décor`,`un accessoire`,`un élément secondaire à côté de la musique`],`L'œuvre.`],
+    [`La posture désigne :`,`l'alignement du corps`,[`le costume`,`la musique`,`la place du danseur dans la salle de spectacle`],`Tête, colonne, bassin.`],
+    [`Le centre du corps se situe :`,`au niveau du bassin`,[`dans la tête`,`dans les pieds`,`au bout des doigts de la main droite`],`Origine du mouvement.`],
+    [`Un appui est :`,`un contact avec le sol`,[`un costume`,`un pas de valse`,`un accessoire posé sur la scène`],`Pieds, mains…`],
+    [`Transférer son poids, c'est :`,`passer d'un appui à un autre`,[`maigrir`,`porter un partenaire`,`rester immobile sur un pied`],`Déplacement.`],
+    [`L'équilibre est maintenu quand le centre de gravité :`,`est au-dessus des appuis`,[`est hors des appuis`,`est très haut`,`se trouve toujours devant les pieds`],`Base d'appui.`],
+    [`Le déséquilibre en danse est :`,`une ressource expressive`,[`une faute`,`interdit`,`réservé aux débutants qui tombent`],`Risque, élan.`],
+    [`La suspension est :`,`un instant de flottement`,[`une chute rapide`,`un arrêt définitif`,`un saut à la corde`],`Entre deux états.`],
+    [`La dissociation permet de :`,`bouger une partie seule`,[`tout bouger ensemble`,`rester figé`,`danser uniquement avec les jambes`],`Indépendance.`],
+    [`La proprioception est :`,`la perception de son corps`,[`un costume`,`une musique`,`la perception du public par le danseur`],`Sens interne.`],
+    [`Doris Humphrey a travaillé sur :`,`la chute et le rétablissement`,[`le tutu`,`les pointes`,`le hip-hop et le breaking`],`Fall and recovery.`],
+    [`La respiration en danse :`,`accompagne le mouvement`,[`est interdite`,`est inutile`,`doit être bloquée pendant toute la danse`],`Rythme.`],
+    [`Donner son poids au sol, c'est :`,`se relâcher vers le sol`,[`sauter`,`se tenir sur les pointes`,`lutter contre la gravité`],`Ancrage.`],
+    [`Un porté consiste à :`,`soulever un partenaire`,[`porter un costume`,`porter la musique`,`marcher seul en ligne droite`],`Duo.`],
+    [`L'ancrage désigne :`,`un fort lien au sol`,[`un saut`,`une musique`,`un accessoire de scène en métal`],`Stabilité.`],
+    [`Le travail au sol consiste à :`,`danser allongé ou au sol`,[`nettoyer la scène`,`ne jamais toucher le sol`,`danser sur une table`],`Niveau bas.`],
+    [`Un danseur peut s'appuyer sur :`,`un partenaire`,[`le public`,`la musique`,`le rideau de scène uniquement`],`Contact.`],
+    [`La verticalité est typique :`,`du ballet classique`,[`du travail au sol`,`de la danse couchée`,`des danses où l'on rampe`],`Élévation.`],
+    [`Céder à la gravité, c'est :`,`chuter`,[`s'élever`,`tourner`,`rester parfaitement droit`],`Abandon.`],
+    [`Un échauffement en danse prépare :`,`le corps et l'attention`,[`le costume`,`la lumière`,`le décor de la scène`],`Prévention.`]]},
+{n:`L'espace`,s:`Niveaux, directions, trajets`,h:`La danse se déploie dans l'espace. Rudolf Laban a défini la kinésphère, la sphère d'espace autour du corps que l'on peut atteindre sans se déplacer ; au-delà commence l'espace général. On distingue trois niveaux : bas (au sol), moyen (debout, genoux pliés), haut (sauts, élévations). Les directions (avant, arrière, côté, diagonale, haut, bas) et l'orientation (vers quel point le corps fait face) structurent la danse. Les trajets (ou trajectoires) dessinent des lignes au sol : droites, courbes, spirales, zigzags. La scène elle-même est un espace orienté : avant-scène, fond de scène, côté cour (à droite vu de la salle) et côté jardin (à gauche vu de la salle). Le placement des danseurs crée des formations (ligne, cercle, groupe) et des relations (proche, lointain, face à face, dos à dos).`,
+ l:[[`Notions de Laban`,`<ul><li><b>Kinésphère</b> : espace autour du corps.</li><li><b>Espace général</b> : au-delà.</li><li><b>Niveaux</b> : bas, moyen, haut.</li></ul>`,`Directions + orientation.`],
+    [`La scène`,`<ul><li><b>Avant-scène</b>, <b>fond de scène</b>.</li><li><b>Cour</b> : droite vue de la salle.</li><li><b>Jardin</b> : gauche vue de la salle.</li><li>Trajets : droites, courbes, spirales.</li></ul>`,`Moyen mnémotechnique : J.-C. (Jardin à gauche, Cour à droite) depuis la salle.`,1]],
+ p:[`La diagonale`,`<p>Sur scène, la diagonale qui va du fond de scène à l'avant-scène est la plus longue ligne possible : elle donne de l'ampleur aux déplacements et une forte présence. Les chorégraphes l'utilisent souvent pour les entrées spectaculaires.</p>`,`Grands sauts, courses.`],
+ q:[[`La kinésphère est :`,`l'espace autour du corps`,[`la salle de spectacle`,`un costume`,`le plus grand cercle tracé sur la scène`],`Laban.`],
+    [`Qui a défini la kinésphère ?`,`Laban`,[`Louis XIV`,`Petipa`,`Pina Bausch, en Allemagne`],`Théoricien.`],
+    [`Le niveau bas correspond :`,`au sol`,[`aux sauts`,`à la position debout`,`aux portés au-dessus de la tête`],`Allongé, accroupi.`],
+    [`Le niveau haut correspond :`,`aux sauts et élévations`,[`au sol`,`à la position assise`,`au travail allongé sur le dos`],`Air.`],
+    [`Le côté cour est :`,`à droite vu de la salle`,[`à gauche vu de la salle`,`au fond`,`devant le premier rang des spectateurs`],`Convention.`],
+    [`Le côté jardin est :`,`à gauche vu de la salle`,[`à droite vu de la salle`,`au fond`,`dans les coulisses uniquement`],`Convention.`],
+    [`L'avant-scène est :`,`la partie la plus proche du public`,[`le fond, près du rideau arrière`,`les coulisses`,`la régie lumière`],`Devant.`],
+    [`Un trajet est :`,`une ligne au sol`,[`une musique`,`un costume`,`la durée d'un spectacle`],`Trajectoire.`],
+    [`L'orientation indique :`,`vers où le corps fait face`,[`l'heure`,`la musique`,`le nombre de danseurs en scène`],`Face, profil.`],
+    [`L'espace général est :`,`l'espace au-delà de la kinésphère`,[`le costume`,`le corps`,`la loge du danseur`],`Déplacements.`],
+    [`La diagonale de scène est :`,`la plus longue ligne`,[`la plus courte`,`interdite`,`réservée aux saluts de fin`],`Ampleur.`],
+    [`Une formation en cercle évoque souvent :`,`la communauté`,[`la solitude`,`la fuite`,`la compétition entre deux danseurs`],`Ronde.`],
+    [`Un trajet en spirale :`,`s'enroule autour d'un centre`,[`est droit`,`est en zigzag`,`va toujours du fond à l'avant-scène`],`Courbe.`],
+    [`Danser dos à dos crée :`,`une relation particulière`,[`aucune relation`,`un solo pour chacun des deux danseurs`,`une erreur à corriger`],`Contact.`],
+    [`Le fond de scène est :`,`la partie la plus éloignée du public`,[`l'avant-scène`,`la salle`,`le premier rang`],`Lointain.`],
+    [`Les directions de base incluent :`,`avant, arrière, côté`,[`rapide, lent, modéré et accéléré`,`fort, faible`,`chaud et froid`],`Espace.`],
+    [`Le niveau moyen correspond :`,`à la position debout, genoux pliés`,[`au saut`,`à l'allongé`,`au porté`],`Intermédiaire.`],
+    [`L'espace proche et lointain crée :`,`des relations entre danseurs`,[`la lumière de chaque projecteur`,`le costume`,`la musique`],`Distances.`],
+    [`Un zigzag au sol est un trajet :`,`brisé`,[`courbe`,`circulaire`,`immobile`],`Angles.`],
+    [`Sur scène, « cour » et « jardin » sont repérés :`,`depuis la salle`,[`depuis la scène`,`au hasard`,`selon la musique`],`Point de vue du public.`]]},
+{n:`Le temps et le rythme`,s:`Tempo, pulsation, durée`,h:`La danse est un art du temps. La pulsation est le battement régulier sous-jacent (comme un cœur) ; le tempo est sa vitesse (lent, modéré, rapide). Le rythme organise des durées longues et courtes sur cette pulsation. La mesure regroupe les temps (par exemple à 3 temps pour la valse, à 4 temps pour beaucoup de musiques actuelles). L'accent met en valeur un moment (un temps fort). On peut danser sur le temps, à contretemps (entre les temps), en accélération ou en décélération. Le silence et l'immobilité (l'arrêt, la pose) sont aussi des éléments rythmiques. Les danseurs comptent souvent en « huit » (phrases de 8 temps). Le phrasé désigne la manière dont un mouvement se construit dans le temps, avec son début, son développement et sa fin, comme une phrase parlée.`,
+ l:[[`Vocabulaire`,`<ul><li><b>Pulsation</b> : battement régulier.</li><li><b>Tempo</b> : vitesse.</li><li><b>Mesure</b> : groupe de temps.</li><li><b>Accent</b> : temps fort.</li></ul>`,`Valse : 3 temps.`],
+    [`Jouer avec le temps`,`<ul><li><b>Contretemps</b>.</li><li>Accélération, ralenti.</li><li><b>Arrêt</b>, silence.</li><li><b>Phrasé</b>.</li></ul>`,`On compte souvent en 8.`,1]],
+ p:[`Le ralenti`,`<p>Danser au ralenti demande un contrôle musculaire extrême et change la perception du spectateur : chaque détail devient visible, le temps semble se dilater. Certains chorégraphes construisent des pièces entières sur cette lenteur.</p>`,`Lenteur = tension.`],
+ q:[[`La pulsation est :`,`un battement régulier`,[`un costume`,`une figure`,`un mouvement de bras très ample`],`Comme un cœur.`],
+    [`Le tempo désigne :`,`la vitesse`,[`la hauteur`,`l'espace`,`le nombre de danseurs sur scène`],`Lent, rapide.`],
+    [`La valse est à :`,`3 temps`,[`2 temps`,`5 temps`,`7 temps, comme certaines danses des Balkans`],`Un-deux-trois.`],
+    [`Un accent met en valeur :`,`un temps fort`,[`un costume`,`une lumière`,`le décor de fond de scène`],`Intensité.`],
+    [`Danser à contretemps, c'est danser :`,`entre les temps`,[`sur les temps`,`sans musique`,`toujours en retard d'une mesure`],`Décalage.`],
+    [`Les danseurs comptent souvent en phrases de :`,`8 temps`,[`3 temps`,`100 temps`,`1 temps, répété indéfiniment`],`Huit.`],
+    [`Le phrasé est :`,`la construction d'un mouvement dans le temps`,[`un texte`,`un costume`,`la liste des danseurs`],`Comme une phrase.`],
+    [`L'immobilité en danse est :`,`un élément rythmique`,[`une faute`,`interdite`,`un signe que le danseur a oublié`],`Pause.`],
+    [`Une accélération :`,`augmente la vitesse`,[`la diminue`,`arrête le mouvement`,`ne change rien au rythme`],`Tempo.`],
+    [`La mesure regroupe :`,`les temps`,[`les danseurs`,`les costumes`,`les éclairages de la scène`],`Cadre rythmique.`],
+    [`Un ralenti rend visibles :`,`les détails`,[`les costumes seulement`,`les erreurs seulement`,`les coulisses du théâtre`],`Dilatation.`],
+    [`Le rythme organise :`,`des durées longues et courtes`,[`des couleurs`,`des costumes`,`les places des spectateurs`],`Durées.`],
+    [`Danser « sur le temps » :`,`coïncide avec la pulsation`,[`l'évite`,`ignore la musique`,`va contre le tempo`],`Synchronie.`],
+    [`Un temps fort est :`,`accentué`,[`silencieux`,`supprimé`,`toujours le dernier de la phrase`],`Appui.`],
+    [`Un tempo lent peut évoquer :`,`le calme`,[`la panique`,`la course`,`une poursuite très rapide`],`Atmosphère.`],
+    [`La durée d'un mouvement peut être :`,`variée volontairement`,[`toujours fixe`,`imposée par la loi`,`identique pour tous les gestes`],`Choix.`],
+    [`Un arrêt brusque crée :`,`une surprise`,[`de la monotonie`,`un fondu`,`un enchaînement fluide`],`Rupture.`],
+    [`Le temps peut être :`,`musical ou non`,[`seulement musical`,`absent de la danse`,`seulement compté par le public`],`Silence possible.`],
+    [`Une phrase dansée a :`,`un début, un développement, une fin`,[`seulement un début`,`aucune structure`,`une durée de dix minutes`],`Structure.`],
+    [`Danser sans musique est :`,`possible`,[`impossible`,`interdit`,`réservé aux enfants`],`Silence.`]]},
+{n:`L'énergie`,s:`Qualités du mouvement`,h:`Un même geste peut être fait de mille manières : c'est l'énergie, ou la qualité du mouvement. Rudolf Laban a analysé l'« effort » à travers quatre facteurs : le poids (léger ou fort), le temps (soudain ou soutenu), l'espace (direct ou indirect) et le flux (libre ou contenu). En les combinant, il obtient des actions de base : glisser, flotter, presser, tordre, frapper, fouetter, épousseter, tapoter. On parle aussi de qualités : fluide, saccadé, explosif, suspendu, vibratoire, relâché. La tonicité musculaire varie entre tension et relâchement. Changer de qualité modifie complètement le sens d'un geste : une main qui s'ouvre lentement n'exprime pas la même chose qu'une main qui s'ouvre d'un coup. L'énergie est un outil essentiel d'interprétation et d'expressivité.`,
+ l:[[`Les facteurs de Laban`,`<ul><li><b>Poids</b> : léger / fort.</li><li><b>Temps</b> : soudain / soutenu.</li><li><b>Espace</b> : direct / indirect.</li><li><b>Flux</b> : libre / contenu.</li></ul>`,`Combinaisons = actions de base.`],
+    [`Qualités`,`<ul><li>Fluide, saccadé.</li><li>Explosif, suspendu.</li><li>Vibratoire, relâché.</li><li>Tension / relâchement.</li></ul>`,`Même geste, autre énergie = autre sens.`,1]],
+ p:[`Les actions de base`,`<p>Frapper : fort, soudain, direct. Flotter : léger, soutenu, indirect. Presser : fort, soutenu, direct. Épousseter : léger, soudain, indirect. Ces combinaisons aident à varier et à préciser l'interprétation.</p>`,`Outil d'improvisation.`],
+ q:[[`L'énergie d'un mouvement désigne :`,`sa qualité`,[`sa durée`,`sa direction`,`le nombre de danseurs qui le réalisent`],`Manière de faire.`],
+    [`Combien de facteurs de l'effort selon Laban ?`,`quatre`,[`deux`,`dix`,`douze, comme les heures d'une horloge`],`Poids, temps, espace, flux.`],
+    [`Le facteur poids oppose :`,`léger et fort`,[`lent et rapide`,`droit et courbe`,`chaud et froid comme les couleurs`],`Intensité.`],
+    [`Le facteur temps oppose :`,`soudain et soutenu`,[`léger et fort`,`libre et contenu`,`haut et bas, comme les niveaux`],`Vitesse d'engagement.`],
+    [`Le facteur espace oppose :`,`direct et indirect`,[`soudain et soutenu`,`léger et fort`,`proche et lointain du public`],`Attention.`],
+    [`Le facteur flux oppose :`,`libre et contenu`,[`direct et indirect`,`lent et rapide`,`seul et en groupe`],`Contrôle.`],
+    [`« Frapper » combine :`,`fort, soudain, direct`,[`léger, soutenu, indirect`,`léger, soudain`,`fort, soutenu, indirect`],`Action de base.`],
+    [`« Flotter » combine :`,`léger, soutenu, indirect`,[`fort, soudain, direct`,`fort, soutenu`,`soudain et direct`],`Action de base.`],
+    [`Un mouvement saccadé est :`,`haché`,[`continu`,`fluide`,`parfaitement lié du début à la fin`],`Ruptures.`],
+    [`Un mouvement fluide est :`,`continu`,[`haché`,`explosif`,`interrompu à chaque temps`],`Liaison.`],
+    [`Un mouvement vibratoire :`,`tremble`,[`est immobile`,`est lent et lié`,`s'arrête net et ne repart plus`],`Petites oscillations.`],
+    [`La tonicité varie entre :`,`tension et relâchement`,[`chaud et froid`,`haut et bas`,`le jour et la nuit`],`Muscles.`],
+    [`Changer l'énergie d'un geste :`,`change son sens`,[`ne change rien`,`est interdit`,`change seulement sa durée`],`Expressivité.`],
+    [`Un mouvement explosif est :`,`soudain et fort`,[`lent et léger`,`immobile`,`suspendu longtemps`],`Éclat.`],
+    [`« Presser » est :`,`fort et soutenu`,[`léger et soudain`,`léger et indirect`,`relâché et libre`],`Pression.`],
+    [`Le flux contenu donne un mouvement :`,`contrôlé`,[`libre`,`relâché`,`incontrôlable et désordonné`],`Retenue.`],
+    [`L'énergie est un outil :`,`d'interprétation`,[`de costume`,`d'éclairage`,`de billetterie`],`Expressivité.`],
+    [`Un espace indirect est :`,`multi-focal`,[`droit`,`unique`,`toujours dirigé vers le public`],`Attention dispersée.`],
+    [`« Épousseter » est :`,`léger et soudain`,[`fort et soutenu`,`fort et direct`,`lent et lourd`],`Action de base.`],
+    [`Le relâchement musculaire permet :`,`la détente`,[`la crispation`,`la force maximale`,`l'immobilité totale`],`Souplesse.`]]},
+{n:`La composition`,s:`Construire une chorégraphie`,h:`Composer, c'est organiser des mouvements en une œuvre. Le chorégraphe part d'une intention (une idée, une image, une émotion, une question) et choisit des matériaux (gestes, phrases). Plusieurs procédés de composition existent : la répétition (refaire un mouvement), l'accumulation (ajouter un mouvement à chaque reprise : 1, 1-2, 1-2-3…), le canon (les danseurs font la même phrase en décalé, comme dans une chanson à plusieurs voix), l'unisson (tous ensemble en même temps), la cascade (départs successifs rapides), le miroir, le contrepoint (des danseurs font des phrases différentes en même temps), la question-réponse, l'inversion (à l'envers, de l'autre côté). L'improvisation sert souvent à trouver du matériau. La structure d'ensemble (début, développement, fin, ou formes ABA, rondo…) donne une forme à la pièce.`,
+ l:[[`Procédés`,`<ul><li><b>Répétition</b>, <b>accumulation</b>.</li><li><b>Canon</b>, <b>cascade</b>.</li><li><b>Unisson</b>, <b>miroir</b>.</li><li><b>Contrepoint</b>, <b>question-réponse</b>.</li></ul>`,`Accumulation : 1 / 1-2 / 1-2-3.`],
+    [`Démarche`,`<ul><li><b>Intention</b>.</li><li>Recherche par <b>improvisation</b>.</li><li>Sélection, fixation.</li><li><b>Structure</b> : ABA, rondo…</li></ul>`,`Composer = choisir.`,1]],
+ p:[`Le canon`,`<p>Dans un canon, un premier danseur lance une phrase ; le deuxième la commence quelques temps plus tard, puis le troisième. On voit la même phrase sous plusieurs états en même temps, ce qui crée un effet de vague ou d'écho.</p>`,`Comme « Frère Jacques » chanté à plusieurs.`],
+ q:[[`Composer une chorégraphie, c'est :`,`organiser des mouvements`,[`acheter des costumes`,`écrire la musique`,`installer les projecteurs avant le spectacle`],`Forme.`],
+    [`L'accumulation consiste à :`,`ajouter un geste à chaque reprise`,[`tout faire ensemble`,`danser en miroir`,`enlever un geste à chaque reprise`],`1, 1-2, 1-2-3.`],
+    [`Un canon :`,`fait la même phrase en décalé`,[`fait tout en même temps`,`supprime la musique`,`change de phrase à chaque danseur`],`Écho.`],
+    [`L'unisson :`,`tous ensemble en même temps`,[`en décalé`,`en miroir`,`chacun une phrase différente`],`Synchronie.`],
+    [`Le contrepoint :`,`des phrases différentes en même temps`,[`la même phrase`,`un solo`,`une phrase répétée en accéléré`],`Superposition.`],
+    [`Le miroir :`,`reproduit symétriquement`,[`accélère`,`ralentit`,`fait une phrase totalement différente`],`Reflet.`],
+    [`La cascade consiste en :`,`des départs successifs rapides`,[`un saut`,`une chute`,`un arrêt complet de tous les danseurs`],`Enchaînement.`],
+    [`L'improvisation sert souvent à :`,`trouver du matériau`,[`terminer le spectacle`,`vendre des billets`,`éviter toute recherche`],`Exploration.`],
+    [`L'intention d'une pièce est :`,`l'idée de départ`,[`le costume`,`le prix`,`la liste des théâtres de la tournée`],`Point de départ.`],
+    [`Une forme ABA :`,`revient à la partie A`,[`n'a qu'une partie`,`n'a pas de fin`,`enchaîne trois parties toutes différentes`],`Reprise.`],
+    [`La question-réponse est :`,`un dialogue de mouvements`,[`un texte lu`,`une interview`,`un échange entre danseurs et public`],`Duo.`],
+    [`L'inversion consiste à :`,`faire à l'envers ou de l'autre côté`,[`tout arrêter`,`changer de costume`,`danser en accélérant`],`Variation.`],
+    [`Répéter un mouvement peut :`,`créer une insistance`,[`être une erreur`,`ennuyer toujours`,`empêcher toute composition`],`Effet.`],
+    [`Fixer une phrase, c'est :`,`la mémoriser précisément`,[`l'oublier`,`l'improviser`,`la changer à chaque représentation`],`Écriture.`],
+    [`Composer implique de :`,`choisir et sélectionner`,[`tout garder`,`ne rien décider`,`imiter un autre chorégraphe`],`Choix.`],
+    [`Le rondo alterne :`,`un refrain et des couplets`,[`deux solos`,`danse et théâtre`,`le jour et la nuit`],`ABACA.`],
+    [`Un solo est dansé par :`,`un seul danseur`,[`deux danseurs`,`un groupe`,`tout le corps de ballet`],`Seul.`],
+    [`Un duo est dansé par :`,`deux danseurs`,[`un seul`,`trois`,`l'ensemble de la compagnie`],`Pas de deux.`],
+    [`Une variation est :`,`une transformation d'une phrase`,[`un costume`,`une lumière`,`une erreur de mémoire`],`Développement.`],
+    [`La structure donne à la pièce :`,`une forme`,[`un costume`,`un prix`,`un public`],`Organisation.`]]},
+{n:`Danse et musique`,s:`Des relations multiples`,h:`La danse entretient avec la musique des relations très diverses. Dans le ballet classique, la danse suit étroitement la musique, composée souvent spécialement pour elle (Tchaïkovski pour Le Lac des cygnes). On peut visualiser la musique (traduire en mouvements sa structure, ses mélodies, ses rythmes) : George Balanchine a beaucoup travaillé ainsi. À l'inverse, la danse peut être indépendante de la musique : Merce Cunningham et John Cage créent danse et musique séparément et ne les assemblent qu'au moment du spectacle. La danse peut aussi se faire en silence, sur des sons du quotidien, sur une voix, ou produire elle-même ses sons (claquettes, flamenco, danses percussives). Le choix du support sonore est un acte artistique : il installe une atmosphère, un rythme, et peut créer un contraste avec le mouvement.`,
+ l:[[`Relations`,`<ul><li><b>Dépendance</b> : la danse suit la musique.</li><li><b>Visualisation</b> : Balanchine.</li><li><b>Indépendance</b> : Cunningham et Cage.</li><li><b>Contraste</b>.</li></ul>`,`Musique écrite pour la danse : Tchaïkovski.`],
+    [`Autres supports`,`<ul><li>Silence.</li><li>Sons du quotidien, voix.</li><li><b>Danses percussives</b> : claquettes, flamenco.</li></ul>`,`Le corps peut être instrument.`,1]],
+ p:[`Cunningham et Cage`,`<p>Le chorégraphe Merce Cunningham et le compositeur John Cage, partenaires de travail, ont séparé danse et musique : les danseurs découvrent parfois la musique le soir de la première. La rencontre entre les deux, en direct, crée des coïncidences imprévues.</p>`,`Indépendance assumée.`],
+ q:[[`Dans le ballet classique, la danse :`,`suit étroitement la musique`,[`ignore la musique`,`se fait en silence`,`précède toujours l'orchestre`],`Dépendance.`],
+    [`Qui a composé Le Lac des cygnes ?`,`Tchaïkovski`,[`Cage`,`Mozart`,`Stravinsky, pour les Ballets russes`],`1877.`],
+    [`Balanchine a beaucoup travaillé à :`,`visualiser la musique`,[`danser en silence`,`supprimer la musique`,`imiter les danses de rue`],`Néoclassique.`],
+    [`Cunningham et Cage créaient danse et musique :`,`séparément`,[`ensemble note à note`,`à partir d'un livre`,`en copiant un ballet romantique`],`Indépendance.`],
+    [`John Cage était :`,`compositeur`,[`danseur`,`peintre`,`costumier de l'Opéra de Paris`],`Musique expérimentale.`],
+    [`Les claquettes produisent :`,`des sons avec les pieds`,[`de la lumière`,`des images projetées sur le décor`,`des costumes sonores`],`Danse percussive.`],
+    [`Le flamenco est originaire :`,`d'Andalousie`,[`de Russie`,`du Japon`,`d'Irlande, comme les claquettes`],`Espagne.`],
+    [`Danser en silence est :`,`un choix possible`,[`impossible`,`interdit`,`une erreur technique`],`Silence.`],
+    [`Choisir un support sonore est :`,`un acte artistique`,[`sans importance`,`imposé par la loi`,`toujours décidé par le public`],`Atmosphère.`],
+    [`Un contraste danse/musique peut :`,`créer un effet de sens`,[`être une erreur`,`être interdit dans les théâtres publics`,`empêcher de danser`],`Décalage.`],
+    [`Visualiser la musique, c'est :`,`traduire sa structure en mouvements`,[`regarder la partition`,`l'éteindre`,`danser sur une autre musique`],`Correspondance.`],
+    [`Les danseurs de Cunningham découvraient parfois la musique :`,`le soir de la première`,[`des années avant`,`jamais`,`en lisant la partition au début des répétitions`],`Surprise.`],
+    [`Un compositeur peut écrire :`,`pour un ballet`,[`seulement des chansons`,`uniquement pour le cinéma`,`jamais pour la danse`],`Commande.`],
+    [`Les sons du quotidien peuvent :`,`servir de support à la danse`,[`être interdits sur une scène de danse`,`gêner toujours`,`remplacer les danseurs`],`Bruits.`],
+    [`Le corps peut être :`,`un instrument`,[`un décor seulement`,`un costume`,`un simple accessoire`],`Percussions corporelles.`],
+    [`Stravinsky a composé :`,`Le Sacre du printemps`,[`Le Lac des cygnes`,`Giselle`,`Casse-Noisette`],`1913.`],
+    [`Une voix parlée peut :`,`accompagner la danse`,[`l'empêcher`,`être interdite`,`remplacer tous les gestes`],`Texte.`],
+    [`La musique installe :`,`une atmosphère`,[`un costume`,`une lumière`,`un décor peint`],`Ambiance.`],
+    [`Casse-Noisette est un ballet de :`,`Tchaïkovski`,[`Cage, sur des sons du quotidien`,`Ravel`,`Stravinsky`],`1892.`],
+    [`Les percussions corporelles consistent à :`,`frapper son corps pour produire des sons`,[`porter des instruments`,`chanter`,`danser en silence`],`Body percussion.`]]},
+{n:`De la cour au ballet`,s:`Louis XIV et la belle danse`,h:`À la Renaissance, les ballets de cour mêlent danse, poésie, musique et décors pour célébrer le pouvoir ; le Ballet comique de la Reine (1581) en est un exemple fameux. Louis XIV, excellent danseur, se produit lui-même : en 1653, dans le Ballet royal de la Nuit, il incarne le Soleil levant. Il fonde en 1661 l'Académie royale de danse, puis en 1669 l'Académie royale de musique (ancêtre de l'Opéra de Paris). Pierre Beauchamp, son maître de danse, codifie les cinq positions des pieds, toujours enseignées. La « belle danse » française est noble et mesurée ; Raoul-Auger Feuillet publie en 1700 un système de notation. Le vocabulaire de la danse classique reste en français dans le monde entier (plié, relevé, jeté, pirouette). Les comédies-ballets de Molière et Lully associent théâtre et danse.`,
+ l:[[`Repères`,`<ul><li><b>1581</b> : Ballet comique de la Reine.</li><li><b>1653</b> : Louis XIV en Soleil.</li><li><b>1661</b> : Académie royale de danse.</li><li><b>1669</b> : Académie royale de musique.</li></ul>`,`L'Opéra de Paris en descend.`],
+    [`Codification`,`<ul><li><b>Beauchamp</b> : 5 positions.</li><li><b>Feuillet</b> : notation (1700).</li><li>Vocabulaire <b>en français</b>.</li><li>Molière et Lully : comédies-ballets.</li></ul>`,`Plié, jeté, pirouette…`,1]],
+ p:[`Le Roi-Soleil`,`<p>En dansant le rôle du Soleil à quinze ans, Louis XIV associe son image à l'astre qui ordonne le monde. La danse est alors un instrument politique : elle montre l'ordre, la hiérarchie et la maîtrise du corps.</p>`,`Danse et pouvoir.`],
+ q:[[`En 1653, Louis XIV danse le rôle :`,`du Soleil`,[`de la Lune`,`d'un berger`,`d'un chevalier vaincu au combat`],`Ballet royal de la Nuit.`],
+    [`L'Académie royale de danse est fondée en :`,`1661`,[`1789`,`1900`,`1581, sous Henri III`],`Louis XIV.`],
+    [`Qui codifie les cinq positions des pieds ?`,`Beauchamp`,[`Feuillet`,`Lully`,`Molière, dans ses comédies-ballets`],`Maître de danse.`],
+    [`Combien de positions de pieds en danse classique ?`,`cinq`,[`trois`,`dix`,`douze, une par mois de l'année`],`Toujours enseignées.`],
+    [`Feuillet a publié en 1700 :`,`un système de notation`,[`un roman`,`une musique`,`un traité de peinture de paysage`],`Écrire la danse.`],
+    [`Le vocabulaire de la danse classique est en :`,`français`,[`italien`,`anglais`,`russe, langue des grands ballets`],`Universel.`],
+    [`Le Ballet comique de la Reine date de :`,`1581`,[`1661`,`1789`,`1900, pour l'Exposition universelle`],`Ballet de cour.`],
+    [`Les ballets de cour célèbrent :`,`le pouvoir`,[`la révolte`,`le peuple`,`les ouvriers et les paysans`],`Prestige.`],
+    [`Lully était :`,`compositeur`,[`peintre`,`architecte`,`danseur de hip-hop`],`Musique du roi.`],
+    [`Molière et Lully ont créé :`,`des comédies-ballets`,[`des westerns`,`des opéras-rock`,`des danses urbaines`],`Le Bourgeois gentilhomme.`],
+    [`L'Académie royale de musique est l'ancêtre :`,`de l'Opéra de Paris`,[`du Louvre`,`de la Comédie-Française`,`du Conservatoire de Lyon`],`1669.`],
+    [`La « belle danse » est :`,`noble et mesurée`,[`acrobatique`,`improvisée`,`violente et désordonnée`],`Style français.`],
+    [`« Plié » signifie :`,`genoux fléchis`,[`saut`,`tour`,`jambe tendue en l'air`],`Vocabulaire.`],
+    [`Une pirouette est :`,`un tour sur un pied`,[`un saut`,`une chute`,`une marche arrière`],`Rotation.`],
+    [`Un jeté est :`,`un saut d'une jambe sur l'autre`,[`un tour`,`une position assise`,`une chute au sol`],`Élan.`],
+    [`Pour Louis XIV, la danse est aussi :`,`un instrument politique`,[`un passe-temps interdit`,`un sport de combat`,`une activité réservée au peuple`],`Image du roi.`],
+    [`La notation de la danse permet de :`,`garder une trace écrite`,[`danser plus vite`,`supprimer la musique`,`changer de costume`],`Mémoire.`],
+    [`Le Bourgeois gentilhomme date de :`,`1670`,[`1580`,`1789`,`1900`],`Comédie-ballet.`],
+    [`Les danseurs de cour étaient :`,`des courtisans`,[`des ouvriers`,`des sportifs`,`des acteurs de cinéma`],`Noblesse.`],
+    [`Le roi danse en public jusqu'à environ :`,`1670`,[`1600`,`1715`,`1789`],`Puis professionnels.`]]},
+{n:`Ballet romantique et classique`,s:`Pointes, tutus et grands ballets`,h:`Au XIXe siècle, le ballet romantique met en scène des êtres surnaturels (sylphides, willis) et l'amour impossible. Les danseuses montent sur les pointes pour paraître légères et aériennes ; Marie Taglioni est célèbre dans La Sylphide (1832). Le tutu long, en tulle (tutu romantique), habille ces héroïnes. Giselle (1841), créé à Paris, est le grand ballet romantique : une jeune fille trahie meurt et devient une willi. À la fin du siècle, à Saint-Pétersbourg, Marius Petipa porte le ballet classique à son apogée avec de grandes œuvres sur des musiques de Tchaïkovski : La Belle au bois dormant (1890), Casse-Noisette (1892), Le Lac des cygnes (version de 1895 avec Lev Ivanov). Le tutu court (plateau) dégage les jambes pour montrer la virtuosité. Le pas de deux, les variations et le corps de ballet structurent ces œuvres.`,
+ l:[[`Romantique`,`<ul><li><b>La Sylphide</b> (1832) : Taglioni.</li><li><b>Giselle</b> (1841).</li><li>Pointes, <b>tutu long</b>.</li><li>Surnaturel, amour impossible.</li></ul>`,`Légèreté, élévation.`],
+    [`Classique`,`<ul><li><b>Petipa</b> : Saint-Pétersbourg.</li><li><b>Tchaïkovski</b> : La Belle au bois dormant, Casse-Noisette, Le Lac des cygnes.</li><li><b>Tutu court</b>.</li><li>Pas de deux, corps de ballet.</li></ul>`,`Virtuosité.`,1]],
+ p:[`Le corps de ballet`,`<p>Le corps de ballet est l'ensemble des danseurs qui évoluent en groupe, souvent à l'unisson, autour des solistes. Dans le deuxième acte du Lac des cygnes, les cygnes forment des lignes et des figures d'une grande précision.</p>`,`Hiérarchie : étoile, premier danseur, sujet, coryphée, quadrille.`],
+ q:[[`Le ballet romantique met en scène :`,`des êtres surnaturels`,[`des ouvriers`,`des sportifs`,`des scènes de la vie urbaine moderne`],`Sylphides, willis.`],
+    [`Pourquoi les danseuses montent-elles sur pointes ?`,`pour paraître légères`,[`pour aller plus vite`,`pour se reposer`,`pour faire du bruit sur le plancher`],`Aériennes.`],
+    [`Marie Taglioni est célèbre dans :`,`La Sylphide`,[`Le Lac des cygnes`,`Casse-Noisette`,`Le Sacre du printemps`],`1832.`],
+    [`Giselle est créé en :`,`1841`,[`1661`,`1913`,`1990, à l'Opéra Bastille`],`Paris.`],
+    [`Dans Giselle, l'héroïne devient :`,`une willi`,[`une reine`,`un cygne`,`une poupée mécanique`],`Esprit.`],
+    [`Le tutu romantique est :`,`long`,[`court`,`en cuir`,`un pantalon large`],`Tulle.`],
+    [`Le tutu court sert à :`,`dégager les jambes`,[`cacher les jambes`,`tenir chaud`,`ralentir les mouvements`],`Virtuosité.`],
+    [`Marius Petipa travaillait à :`,`Saint-Pétersbourg`,[`Paris`,`New York`,`Londres, au Covent Garden`],`Ballets impériaux.`],
+    [`La Belle au bois dormant est créée en :`,`1890`,[`1832`,`1661`,`1950`],`Petipa, Tchaïkovski.`],
+    [`Le Lac des cygnes est sur une musique de :`,`Tchaïkovski`,[`Lully`,`Stravinsky`,`Cage, compositeur américain`],`1877/1895.`],
+    [`Le corps de ballet est :`,`le groupe autour des solistes`,[`le costume`,`le décor`,`le chef d'orchestre et ses musiciens`],`Ensemble.`],
+    [`Le pas de deux est dansé par :`,`deux danseurs`,[`un seul`,`le corps de ballet`,`quatre danseurs en carré`],`Duo.`],
+    [`Le plus haut grade à l'Opéra de Paris est :`,`danseur étoile`,[`quadrille`,`coryphée`,`sujet`],`Hiérarchie.`],
+    [`Le ballet romantique évoque souvent :`,`l'amour impossible`,[`la guerre moderne`,`le sport`,`la vie à l'usine`],`Thème.`],
+    [`Les chaussons de pointe ont :`,`un bout renforcé`,[`des roulettes`,`des talons`,`des crampons`],`Boîte.`],
+    [`Le ballet classique valorise :`,`la virtuosité`,[`l'improvisation`,`le travail au sol`,`la danse de rue`],`Technique.`],
+    [`Une variation est :`,`un solo virtuose`,[`un costume`,`une musique`,`une danse de groupe`],`Démonstration.`],
+    [`Casse-Noisette se passe :`,`à Noël`,[`l'été`,`au Moyen Âge`,`dans l'espace`],`Conte.`],
+    [`Lev Ivanov a chorégraphié :`,`les actes des cygnes`,[`Giselle`,`La Sylphide`,`le Sacre`],`Lac des cygnes.`],
+    [`Le ballet classique s'épanouit à la fin du :`,`XIXe siècle`,[`XVIe siècle`,`XXIe siècle`,`XVIIe siècle`],`Russie.`]]},
+{n:`La danse moderne`,s:`Libérer le corps`,h:`Au début du XXe siècle, des artistes rejettent les codes du ballet. Isadora Duncan, Américaine installée en Europe, danse pieds nus, en tunique, sans corset, avec des mouvements naturels inspirés de la nature et de l'Antiquité. Loïe Fuller crée la danse serpentine avec de grands voiles éclairés par des projecteurs colorés. En Allemagne, l'expressionnisme (Mary Wigman) cherche à exprimer les émotions profondes ; Rudolf Laban théorise le mouvement. Aux États-Unis, Martha Graham fonde une technique basée sur la respiration, la contraction et le relâchement (contraction-release), avec des thèmes tragiques et mythologiques. Doris Humphrey travaille la chute et le rétablissement. Les Ballets russes de Serge Diaghilev (1909-1929), à Paris, renouvellent le ballet : Le Sacre du printemps (Nijinski, musique de Stravinsky, 1913) provoque un scandale lors de sa création.`,
+ l:[[`Pionnières`,`<ul><li><b>Isadora Duncan</b> : pieds nus, naturel.</li><li><b>Loïe Fuller</b> : voiles, lumière.</li><li><b>Mary Wigman</b> : expressionnisme.</li><li><b>Martha Graham</b> : contraction-release.</li></ul>`,`Rejet du corset et des pointes.`],
+    [`Ballets russes`,`<ul><li><b>Diaghilev</b> (1909-1929).</li><li><b>Nijinski</b> : Le Sacre du printemps (1913).</li><li>Musique : <b>Stravinsky</b>.</li></ul>`,`Scandale à la première.`,1]],
+ p:[`Le scandale du Sacre`,`<p>Le 29 mai 1913, au théâtre des Champs-Élysées, les rythmes heurtés de Stravinsky et les gestes anguleux, pieds en dedans, de Nijinski choquent une partie du public. Aujourd'hui, l'œuvre est considérée comme fondatrice de la modernité.</p>`,`Plus de 200 versions chorégraphiques depuis.`],
+ q:[[`Isadora Duncan dansait :`,`pieds nus`,[`sur pointes`,`en armure`,`avec des chaussures de claquettes`],`Naturel.`],
+    [`Loïe Fuller est célèbre pour :`,`ses voiles éclairés`,[`ses pointes`,`ses claquettes`,`ses figures de breakdance au sol`],`Danse serpentine.`],
+    [`Mary Wigman est liée à :`,`l'expressionnisme allemand`,[`le ballet romantique`,`le hip-hop`,`la cour de Louis XIV`],`Émotions.`],
+    [`La technique de Martha Graham repose sur :`,`contraction et relâchement`,[`les cinq positions`,`le saut uniquement`,`les pointes et le tutu court`],`Respiration.`],
+    [`Martha Graham était :`,`américaine`,[`française`,`russe`,`allemande, élève de Laban`],`Modern dance.`],
+    [`Qui dirigeait les Ballets russes ?`,`Diaghilev`,[`Petipa`,`Lully`,`Cunningham, avec John Cage`],`1909-1929.`],
+    [`Le Sacre du printemps est créé en :`,`1913`,[`1661`,`1841`,`1968, pendant les grèves`],`Paris.`],
+    [`Qui chorégraphie Le Sacre en 1913 ?`,`Nijinski`,[`Petipa`,`Graham`,`Béjart, à Bruxelles`],`Gestes anguleux.`],
+    [`La musique du Sacre est de :`,`Stravinsky`,[`Tchaïkovski`,`Cage`,`Lully, compositeur du roi`],`Rythmes heurtés.`],
+    [`La première du Sacre provoque :`,`un scandale`,[`l'indifférence`,`un triomphe immédiat`,`une interdiction définitive`],`Public choqué.`],
+    [`La danse moderne rejette :`,`les codes du ballet`,[`le mouvement`,`la musique`,`le corps du danseur`],`Liberté.`],
+    [`Isadora Duncan s'inspire de :`,`l'Antiquité et la nature`,[`la ville moderne`,`les machines`,`la danse de cour française`],`Tunique.`],
+    [`Doris Humphrey est une pionnière de la danse :`,`moderne américaine`,[`de cour`,`romantique`,`hip-hop, née dans le Bronx`],`Années 1930.`],
+    [`Rudolf Laban est surtout :`,`un théoricien du mouvement`,[`un compositeur`,`un peintre`,`un costumier`],`Notation.`],
+    [`Le corset est abandonné par :`,`Isadora Duncan`,[`Marie Taglioni`,`Louis XIV`,`Petipa`],`Liberté du corps.`],
+    [`Les gestes du Sacre sont :`,`anguleux`,[`aériens`,`arrondis`,`identiques à ceux du Lac des cygnes`],`Pieds en dedans.`],
+    [`Les Ballets russes se produisaient surtout à :`,`Paris`,[`Moscou`,`New York`,`Tokyo`],`Saisons parisiennes.`],
+    [`Martha Graham s'inspire souvent :`,`de mythes tragiques`,[`de contes de fées`,`du sport`,`de la publicité`],`Thèmes.`],
+    [`Loïe Fuller utilise :`,`des projecteurs colorés`,[`des pointes`,`des masques`,`des écrans vidéo`],`Lumière électrique.`],
+    [`La danse moderne naît au début du :`,`XXe siècle`,[`XVIIe siècle`,`XIXe siècle`,`XXIe siècle`],`Vers 1900.`]]},
+{n:`La danse contemporaine`,s:`Expérimenter sans limites`,h:`Après 1950, la danse contemporaine explore toutes les possibilités. Merce Cunningham, ancien danseur de Martha Graham, rompt avec la narration et l'expression : il utilise le hasard (tirage au sort de l'ordre des séquences) et considère que tout point de la scène a la même importance. Aux États-Unis, la post-modern dance des années 1960 (Judson Dance Theater, Trisha Brown, Yvonne Rainer) introduit les gestes quotidiens, la marche, les lieux non théâtraux. En Allemagne, Pina Bausch crée le Tanztheater (danse-théâtre) à Wuppertal à partir de 1973 : répétitions de gestes, paroles, décors de terre ou de fleurs, questions posées aux danseurs sur leur vie. En France, la « nouvelle danse française » des années 1980 (Maguy Marin, Dominique Bagouet, Jean-Claude Gallotta, Régine Chopinot) s'appuie sur la création de centres chorégraphiques nationaux. May B (Maguy Marin, 1981) en est une œuvre emblématique.`,
+ l:[[`États-Unis`,`<ul><li><b>Cunningham</b> : hasard, espace décentré.</li><li><b>Post-modern dance</b> : gestes quotidiens.</li><li>Trisha Brown, Yvonne Rainer.</li></ul>`,`Judson Dance Theater (1962).`],
+    [`Europe`,`<ul><li><b>Pina Bausch</b> : Tanztheater (Wuppertal).</li><li><b>Nouvelle danse française</b> (1980).</li><li><b>Maguy Marin</b> : May B (1981).</li></ul>`,`Centres chorégraphiques nationaux.`,1]],
+ p:[`Les questions de Pina Bausch`,`<p>Pour créer, Pina Bausch posait des questions à ses danseurs (« Que faites-vous quand vous avez peur ? ») et construisait ses pièces à partir de leurs réponses en gestes et en paroles. L'interprète devient cocréateur.</p>`,`Danse-théâtre.`],
+ q:[[`Cunningham utilise :`,`le hasard`,[`le récit romantique`,`les pointes`,`la danse de cour à la française`],`Tirage au sort.`],
+    [`Pour Cunningham, tout point de la scène :`,`a la même importance`,[`n'a aucune importance`,`doit être au centre`,`doit être tourné vers le roi`],`Espace décentré.`],
+    [`Cunningham avait dansé chez :`,`Martha Graham`,[`Petipa`,`Louis XIV`,`Pina Bausch, en Allemagne`],`Avant de fonder sa compagnie.`],
+    [`La post-modern dance introduit :`,`les gestes quotidiens`,[`les tutus`,`les pointes`,`les grands ballets féeriques`],`Marche.`],
+    [`Le Judson Dance Theater est :`,`américain`,[`français`,`russe`,`japonais, issu du butô`],`1962.`],
+    [`Pina Bausch a créé le Tanztheater à :`,`Wuppertal`,[`Paris`,`New York`,`Moscou, au Bolchoï`],`Allemagne.`],
+    [`Le Tanztheater mêle :`,`danse et théâtre`,[`danse et sport`,`danse et cinéma`,`danse et jeu vidéo uniquement`],`Paroles, gestes.`],
+    [`Pina Bausch posait à ses danseurs :`,`des questions`,[`des examens écrits`,`des amendes`,`des interdictions de parler`],`Création.`],
+    [`May B est une pièce de :`,`Maguy Marin`,[`Pina Bausch`,`Cunningham`,`Trisha Brown`],`1981.`],
+    [`La nouvelle danse française date des années :`,`1980`,[`1880`,`1930`,`2010, avec les réseaux sociaux`],`Création de CCN.`],
+    [`CCN signifie :`,`centre chorégraphique national`,[`club de cinéma`,`concours de chant`,`comité culturel du Nord`],`Institutions.`],
+    [`Trisha Brown est une chorégraphe :`,`américaine`,[`française`,`allemande`,`japonaise`],`Post-modern.`],
+    [`La danse contemporaine se développe après :`,`1950`,[`1661`,`1832`,`2020`],`Expérimentation.`],
+    [`Les décors de Pina Bausch utilisent parfois :`,`de la terre ou des fleurs`,[`des écrans géants`,`des voitures`,`des décors peints de palais`],`Matières.`],
+    [`Dans la danse-théâtre, l'interprète est :`,`cocréateur`,[`passif`,`absent`,`remplacé par un acteur`],`Engagement.`],
+    [`Dominique Bagouet appartient à :`,`la nouvelle danse française`,[`le ballet romantique`,`la danse de cour`,`le hip-hop`],`Montpellier.`],
+    [`Yvonne Rainer a travaillé sur :`,`des mouvements ordinaires`,[`les pointes`,`le tutu`,`les ballets de cour`],`Trio A.`],
+    [`La danse contemporaine peut se dérouler :`,`hors des théâtres`,[`seulement à l'Opéra`,`jamais en public`,`uniquement à la télévision`],`Lieux variés.`],
+    [`Cunningham rompt avec :`,`la narration`,[`le mouvement`,`la musique`,`l'espace`],`Abstraction.`],
+    [`Jean-Claude Gallotta est un chorégraphe :`,`français`,[`américain`,`russe`,`allemand`],`Grenoble.`]]},
+{n:`Danses urbaines et du monde`,s:`Hip-hop, traditions, métissages`,h:`Le hip-hop naît dans le Bronx, à New York, dans les années 1970, comme culture regroupant le rap, le DJing, le graffiti et la danse. Le breaking (souvent appelé breakdance), dansé au sol avec des figures acrobatiques (freezes, power moves), a fait son entrée aux Jeux olympiques de Paris en 2024. D'autres styles se développent : popping et locking (côte Ouest des États-Unis), krump (Los Angeles, années 2000), house. Les battles (défis) et les cyphers (cercles) sont au cœur de la pratique. En France, le hip-hop s'implante dans les années 1980 et entre dans les théâtres dans les années 1990, avec des compagnies comme Käfig (Mourad Merzouki). Dans le monde, de nombreuses danses traditionnelles ont un sens social ou sacré : bharata natyam et kathak en Inde, danses d'Afrique de l'Ouest, flamenco andalou, tango argentin (inscrit au patrimoine immatériel de l'UNESCO en 2009).`,
+ l:[[`Hip-hop`,`<ul><li>Bronx, années <b>1970</b>.</li><li><b>Breaking</b> : JO <b>2024</b>.</li><li>Popping, locking, krump, house.</li><li><b>Battle</b>, <b>cypher</b>.</li></ul>`,`Käfig : Mourad Merzouki.`],
+    [`Danses du monde`,`<ul><li>Inde : <b>bharata natyam</b>, <b>kathak</b>.</li><li>Afrique de l'Ouest.</li><li><b>Flamenco</b>, <b>tango</b> (UNESCO 2009).</li></ul>`,`Sens social ou sacré.`,1]],
+ p:[`La battle`,`<p>Dans une battle, des danseurs ou des équipes s'affrontent à tour de rôle devant un jury et un public, sur la musique d'un DJ. Il ne s'agit pas de violence mais d'un défi artistique, fondé sur le respect et l'improvisation.</p>`,`Originalité, musicalité, technique.`],
+ q:[[`Où naît le hip-hop ?`,`dans le Bronx`,[`à Paris`,`à Londres`,`à Rio de Janeiro, sur les plages`],`New York.`],
+    [`Le hip-hop naît dans les années :`,`1970`,[`1900`,`1950`,`2000, avec internet`],`Culture.`],
+    [`Le breaking est entré aux JO en :`,`2024`,[`1896`,`1968`,`2000, à Sydney`],`Paris.`],
+    [`Un « freeze » est :`,`une position figée`,[`une musique`,`un costume`,`un saut en longueur`],`Breaking.`],
+    [`Une battle est :`,`un défi artistique`,[`une bagarre`,`un concours de chant`,`un ballet de cour`],`Respect.`],
+    [`Un cypher est :`,`un cercle de danseurs`,[`un code secret`,`un costume`,`une figure de ballet classique`],`Improvisation.`],
+    [`Le krump vient de :`,`Los Angeles`,[`Paris`,`Tokyo`,`Séville, en Andalousie`],`Années 2000.`],
+    [`La compagnie Käfig est dirigée par :`,`Mourad Merzouki`,[`Pina Bausch`,`Petipa, maître du ballet impérial`,`Cunningham`],`Hip-hop.`],
+    [`Le hip-hop entre dans les théâtres français dans les années :`,`1990`,[`1700`,`1920`,`1950`],`Institutions.`],
+    [`Le bharata natyam est une danse :`,`indienne`,[`espagnole`,`argentine`,`irlandaise`],`Classique indienne.`],
+    [`Le tango est originaire :`,`d'Argentine et d'Uruguay`,[`d'Espagne`,`d'Inde`,`du Japon`],`Río de la Plata.`],
+    [`Le tango est au patrimoine de l'UNESCO depuis :`,`2009`,[`1972`,`1990`,`2024`],`Immatériel.`],
+    [`Le popping consiste à :`,`contracter les muscles par à-coups`,[`tourner sur la tête`,`danser sur pointes`,`taper des pieds`],`Effet robotique.`],
+    [`Les quatre éléments du hip-hop incluent :`,`rap, DJ, graffiti, danse`,[`opéra, ballet, mime et pantomime`,`peinture à l'huile`,`théâtre classique`],`Culture.`],
+    [`Le kathak est caractérisé par :`,`des frappes de pieds et des tours`,[`des pointes`,`des portés`,`un travail au sol`],`Inde du Nord.`],
+    [`Les danses traditionnelles ont souvent :`,`un sens social ou sacré`,[`aucun sens`,`seulement un but sportif`,`un but commercial`],`Rites, fêtes.`],
+    [`Le flamenco associe :`,`chant, guitare, danse`,[`piano et pointes`,`DJ et breaking`,`orchestre symphonique et tutu`],`Andalousie.`],
+    [`Les power moves sont :`,`des figures acrobatiques`,[`des pauses pour reprendre son souffle`,`des saluts`,`des positions immobiles`],`Rotations.`],
+    [`Le métissage en danse consiste à :`,`mélanger des styles`,[`interdire un style`,`copier un seul style`,`danser seul`],`Croisements.`],
+    [`Dans une battle, le jury évalue :`,`musicalité et originalité`,[`le costume seul`,`la taille et la force des danseurs`,`le nombre de spectateurs`],`Critères.`]]},
+{n:`Le spectacle chorégraphique`,s:`De la création à la scène`,h:`Un spectacle de danse réunit de nombreux éléments. Le chorégraphe conçoit l'œuvre ; les interprètes la dansent et lui donnent vie, en y apportant leur sensibilité. Le répétiteur aide à transmettre et à faire travailler les pièces. La scénographie organise l'espace scénique (décor, objets, dispositif) ; la lumière sculpte les corps, crée des espaces et des atmosphères ; le costume prolonge ou contraint le mouvement ; le son et la musique installent le rythme. Une pièce peut durer de quelques minutes à plusieurs heures. Les œuvres se transmettent par la mémoire des danseurs, par la vidéo et par des systèmes de notation (Laban, Benesh). Le spectateur n'est pas passif : il interprète, ressent, compare. Pour analyser une pièce, on observe la composition, l'espace, le temps, l'énergie, les relations entre danseurs et les éléments scéniques, puis on interprète.`,
+ l:[[`Acteurs`,`<ul><li><b>Chorégraphe</b> : conçoit.</li><li><b>Interprètes</b> : dansent.</li><li><b>Répétiteur</b> : transmet.</li><li>Scénographe, éclairagiste, costumier.</li></ul>`,`Une œuvre collective.`],
+    [`Transmettre et analyser`,`<ul><li>Mémoire, vidéo, <b>notation</b> (Laban, Benesh).</li><li>Analyser : espace, temps, énergie, relations.</li><li>Puis interpréter.</li></ul>`,`Le spectateur interprète.`,1]],
+ p:[`Le répertoire`,`<p>Le répertoire est l'ensemble des œuvres qu'une compagnie remonte et danse régulièrement. Remonter une pièce ancienne, c'est faire un travail de mémoire et parfois de reconstitution à partir de notations, de films et de souvenirs de danseurs.</p>`,`Patrimoine vivant.`],
+ q:[[`Le chorégraphe :`,`conçoit l'œuvre`,[`vend les billets`,`éclaire la scène`,`coud les costumes pour chaque danseur`],`Créateur.`],
+    [`L'interprète :`,`danse et donne vie à l'œuvre`,[`écrit la musique et dirige l'orchestre`,`installe le décor`,`dirige la billetterie`],`Sensibilité.`],
+    [`Le répétiteur :`,`transmet et fait travailler`,[`compose la musique de chaque pièce`,`éclaire`,`vend les programmes`],`Mémoire.`],
+    [`La scénographie organise :`,`l'espace scénique`,[`le budget`,`la musique`,`le transport de la compagnie`],`Décor, dispositif.`],
+    [`La lumière peut :`,`sculpter les corps`,[`remplacer les danseurs`,`composer la musique`,`écrire le programme du spectacle`],`Atmosphère.`],
+    [`Le costume peut :`,`prolonger ou contraindre le mouvement`,[`n'avoir aucun effet`,`être interdit dans la danse moderne`,`remplacer la chorégraphie`],`Matière.`],
+    [`La notation Benesh sert à :`,`écrire la danse`,[`écrire la musique`,`éclairer`,`calculer le prix des places`],`Notation.`],
+    [`Le répertoire est :`,`l'ensemble des œuvres d'une compagnie`,[`un costume`,`un décor`,`la liste des spectateurs`],`Patrimoine.`],
+    [`Remonter une pièce ancienne demande :`,`un travail de mémoire`,[`rien`,`un nouveau titre`,`l'interdiction de la musique originale`],`Reconstitution.`],
+    [`Le spectateur de danse est :`,`actif dans l'interprétation`,[`passif, il ne fait que regarder`,`inutile`,`obligé de danser`],`Ressenti.`],
+    [`Pour analyser une pièce, on observe d'abord :`,`espace, temps, énergie`,[`le prix des places et la durée`,`le parking`,`la météo du jour`],`Méthode.`],
+    [`La vidéo permet de :`,`garder une trace des œuvres`,[`remplacer les danseurs`,`supprimer la scène`,`écrire la musique de la pièce suivante`],`Archive.`],
+    [`Un éclairagiste conçoit :`,`la lumière`,[`les costumes`,`les pas`,`la musique`],`Création lumière.`],
+    [`La durée d'une pièce peut aller :`,`de quelques minutes à plusieurs heures`,[`toujours une heure`,`toujours dix minutes`,`exactement trois heures`],`Variable.`],
+    [`Les relations entre danseurs s'analysent par :`,`contacts, distances, regards`,[`les salaires et les contrats de chacun`,`les costumes seuls`,`le prix des places`],`Rapports.`],
+    [`Un spectacle de danse est une œuvre :`,`collective`,[`toujours solitaire`,`sans équipe`,`écrite par le public`],`Équipe.`],
+    [`Interpréter une pièce, c'est :`,`proposer un sens argumenté`,[`la juger sans regarder`,`la raconter mot à mot`,`la copier`],`Analyse.`],
+    [`Un dispositif scénique peut inclure :`,`des objets et des matières`,[`uniquement un rideau`,`rien`,`seulement des chaises pour le public`],`Scénographie.`],
+    [`La notation Laban s'appelle aussi :`,`cinétographie`,[`chorégraphie à la française`,`photographie`,`calligraphie`],`Labanotation.`],
+    [`Un costumier :`,`conçoit les costumes`,[`éclaire`,`compose`,`danse le rôle principal`],`Matières, couleurs.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-1re-danse-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>La spécialité danse de première en 12 modules : corps, espace, temps, énergie, composition, danse et musique, puis une traversée de l'histoire de la danse, des danses de cour à la danse contemporaine et aux danses urbaines, et le spectacle chorégraphique. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('1re-danse',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Posture, poids, appuis</h2><div class=\"cours\"><p>En danse, le corps est à la fois l'outil et le matériau de l'œuvre. On travaille la <b>posture</b> (alignement de la tête, de la colonne et du bassin), le <b>centre</b> (zone du bassin et de l'abdomen, d'où partent et où reviennent les mouvements) et les <b>appuis</b> (pieds, mains, genoux, dos…). Le poids du corps peut être retenu, donné au sol, transféré d'un appui à l'autre ou confié à un partenaire.</p><p>L'équilibre est maintenu quand le centre de gravité reste au-dessus de la base d'appui ; le déséquilibre, la <b>chute</b> et la <b>suspension</b> sont aussi des ressources expressives. La <b>dissociation</b> permet de bouger une partie du corps indépendamment des autres (tête, épaules, bassin). La <b>respiration</b> accompagne et rythme le mouvement.</p><p>La proprioception (perception de son propre corps dans l'espace) se développe par la pratique.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le corps dansant : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">En danse, le corps est :</span> <b>outil et matériau</b> <span class=\"mx\">· L'œuvre.</span></li><li><span class=\"mq\">La posture désigne :</span> <b>l'alignement du corps</b> <span class=\"mx\">· Tête, colonne, bassin.</span></li><li><span class=\"mq\">Le centre du corps se situe :</span> <b>au niveau du bassin</b> <span class=\"mx\">· Origine du mouvement.</span></li><li><span class=\"mq\">Un appui est :</span> <b>un contact avec le sol</b> <span class=\"mx\">· Pieds, mains…</span></li><li><span class=\"mq\">Transférer son poids, c'est :</span> <b>passer d'un appui à un autre</b> <span class=\"mx\">· Déplacement.</span></li><li><span class=\"mq\">L'équilibre est maintenu quand le centre de gravité :</span> <b>est au-dessus des appuis</b> <span class=\"mx\">· Base d'appui.</span></li><li><span class=\"mq\">Le déséquilibre en danse est :</span> <b>une ressource expressive</b> <span class=\"mx\">· Risque, élan.</span></li><li><span class=\"mq\">La suspension est :</span> <b>un instant de flottement</b> <span class=\"mx\">· Entre deux états.</span></li><li><span class=\"mq\">La dissociation permet de :</span> <b>bouger une partie seule</b> <span class=\"mx\">· Indépendance.</span></li><li><span class=\"mq\">La proprioception est :</span> <b>la perception de son corps</b> <span class=\"mx\">· Sens interne.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le corps dansant : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Doris Humphrey a travaillé sur :</span> <b>la chute et le rétablissement</b> <span class=\"mx\">· Fall and recovery.</span></li><li><span class=\"mq\">La respiration en danse :</span> <b>accompagne le mouvement</b> <span class=\"mx\">· Rythme.</span></li><li><span class=\"mq\">Donner son poids au sol, c'est :</span> <b>se relâcher vers le sol</b> <span class=\"mx\">· Ancrage.</span></li><li><span class=\"mq\">Un porté consiste à :</span> <b>soulever un partenaire</b> <span class=\"mx\">· Duo.</span></li><li><span class=\"mq\">L'ancrage désigne :</span> <b>un fort lien au sol</b> <span class=\"mx\">· Stabilité.</span></li><li><span class=\"mq\">Le travail au sol consiste à :</span> <b>danser allongé ou au sol</b> <span class=\"mx\">· Niveau bas.</span></li><li><span class=\"mq\">Un danseur peut s'appuyer sur :</span> <b>un partenaire</b> <span class=\"mx\">· Contact.</span></li><li><span class=\"mq\">La verticalité est typique :</span> <b>du ballet classique</b> <span class=\"mx\">· Élévation.</span></li><li><span class=\"mq\">Céder à la gravité, c'est :</span> <b>chuter</b> <span class=\"mx\">· Abandon.</span></li><li><span class=\"mq\">Un échauffement en danse prépare :</span> <b>le corps et l'attention</b> <span class=\"mx\">· Prévention.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Niveaux, directions, trajets</h2><div class=\"cours\"><p>La danse se déploie dans l'espace. Rudolf Laban a défini la <b>kinésphère</b>, la sphère d'espace autour du corps que l'on peut atteindre sans se déplacer ; au-delà commence l'<b>espace général</b>. On distingue trois <b>niveaux</b> : bas (au sol), moyen (debout, genoux pliés), haut (sauts, élévations).</p><p>Les directions (avant, arrière, côté, diagonale, haut, bas) et l'orientation (vers quel point le corps fait face) structurent la danse. Les trajets (ou trajectoires) dessinent des lignes au sol : droites, courbes, spirales, zigzags. La scène elle-même est un espace orienté : <b>avant-scène</b>, <b>fond de scène</b>, côté <b>cour</b> (à droite vu de la salle) et côté <b>jardin</b> (à gauche vu de la salle).</p><p>Le placement des danseurs crée des formations (ligne, cercle, groupe) et des relations (proche, lointain, face à face, dos à dos).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'espace : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La kinésphère est :</span> <b>l'espace autour du corps</b> <span class=\"mx\">· Laban.</span></li><li><span class=\"mq\">Qui a défini la kinésphère ?</span> <b>Laban</b> <span class=\"mx\">· Théoricien.</span></li><li><span class=\"mq\">Le niveau bas correspond :</span> <b>au sol</b> <span class=\"mx\">· Allongé, accroupi.</span></li><li><span class=\"mq\">Le niveau haut correspond :</span> <b>aux sauts et élévations</b> <span class=\"mx\">· Air.</span></li><li><span class=\"mq\">Le côté cour est :</span> <b>à droite vu de la salle</b> <span class=\"mx\">· Convention.</span></li><li><span class=\"mq\">Le côté jardin est :</span> <b>à gauche vu de la salle</b> <span class=\"mx\">· Convention.</span></li><li><span class=\"mq\">L'avant-scène est :</span> <b>la partie la plus proche du public</b> <span class=\"mx\">· Devant.</span></li><li><span class=\"mq\">Un trajet est :</span> <b>une ligne au sol</b> <span class=\"mx\">· Trajectoire.</span></li><li><span class=\"mq\">L'orientation indique :</span> <b>vers où le corps fait face</b> <span class=\"mx\">· Face, profil.</span></li><li><span class=\"mq\">L'espace général est :</span> <b>l'espace au-delà de la kinésphère</b> <span class=\"mx\">· Déplacements.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'espace : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La diagonale de scène est :</span> <b>la plus longue ligne</b> <span class=\"mx\">· Ampleur.</span></li><li><span class=\"mq\">Une formation en cercle évoque souvent :</span> <b>la communauté</b> <span class=\"mx\">· Ronde.</span></li><li><span class=\"mq\">Un trajet en spirale :</span> <b>s'enroule autour d'un centre</b> <span class=\"mx\">· Courbe.</span></li><li><span class=\"mq\">Danser dos à dos crée :</span> <b>une relation particulière</b> <span class=\"mx\">· Contact.</span></li><li><span class=\"mq\">Le fond de scène est :</span> <b>la partie la plus éloignée du public</b> <span class=\"mx\">· Lointain.</span></li><li><span class=\"mq\">Les directions de base incluent :</span> <b>avant, arrière, côté</b> <span class=\"mx\">· Espace.</span></li><li><span class=\"mq\">Le niveau moyen correspond :</span> <b>à la position debout, genoux pliés</b> <span class=\"mx\">· Intermédiaire.</span></li><li><span class=\"mq\">L'espace proche et lointain crée :</span> <b>des relations entre danseurs</b> <span class=\"mx\">· Distances.</span></li><li><span class=\"mq\">Un zigzag au sol est un trajet :</span> <b>brisé</b> <span class=\"mx\">· Angles.</span></li><li><span class=\"mq\">Sur scène, « cour » et « jardin » sont repérés :</span> <b>depuis la salle</b> <span class=\"mx\">· Point de vue du public.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Tempo, pulsation, durée</h2><div class=\"cours\"><p>La danse est un art du temps. La <b>pulsation</b> est le battement régulier sous-jacent (comme un cœur) ; le <b>tempo</b> est sa vitesse (lent, modéré, rapide). Le rythme organise des durées longues et courtes sur cette pulsation.</p><p>La <b>mesure</b> regroupe les temps (par exemple à 3 temps pour la valse, à 4 temps pour beaucoup de musiques actuelles). L'<b>accent</b> met en valeur un moment (un temps fort). On peut danser sur le temps, à <b>contretemps</b> (entre les temps), en accélération ou en décélération.</p><p>Le silence et l'immobilité (l'<b>arrêt</b>, la pose) sont aussi des éléments rythmiques. Les danseurs comptent souvent en « huit » (phrases de 8 temps). Le <b>phrasé</b> désigne la manière dont un mouvement se construit dans le temps, avec son début, son développement et sa fin, comme une phrase parlée.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le temps et le rythme : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La pulsation est :</span> <b>un battement régulier</b> <span class=\"mx\">· Comme un cœur.</span></li><li><span class=\"mq\">Le tempo désigne :</span> <b>la vitesse</b> <span class=\"mx\">· Lent, rapide.</span></li><li><span class=\"mq\">La valse est à :</span> <b>3 temps</b> <span class=\"mx\">· Un-deux-trois.</span></li><li><span class=\"mq\">Un accent met en valeur :</span> <b>un temps fort</b> <span class=\"mx\">· Intensité.</span></li><li><span class=\"mq\">Danser à contretemps, c'est danser :</span> <b>entre les temps</b> <span class=\"mx\">· Décalage.</span></li><li><span class=\"mq\">Les danseurs comptent souvent en phrases de :</span> <b>8 temps</b> <span class=\"mx\">· Huit.</span></li><li><span class=\"mq\">Le phrasé est :</span> <b>la construction d'un mouvement dans le temps</b> <span class=\"mx\">· Comme une phrase.</span></li><li><span class=\"mq\">L'immobilité en danse est :</span> <b>un élément rythmique</b> <span class=\"mx\">· Pause.</span></li><li><span class=\"mq\">Une accélération :</span> <b>augmente la vitesse</b> <span class=\"mx\">· Tempo.</span></li><li><span class=\"mq\">La mesure regroupe :</span> <b>les temps</b> <span class=\"mx\">· Cadre rythmique.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le temps et le rythme : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Un ralenti rend visibles :</span> <b>les détails</b> <span class=\"mx\">· Dilatation.</span></li><li><span class=\"mq\">Le rythme organise :</span> <b>des durées longues et courtes</b></li><li><span class=\"mq\">Danser « sur le temps » :</span> <b>coïncide avec la pulsation</b> <span class=\"mx\">· Synchronie.</span></li><li><span class=\"mq\">Un temps fort est :</span> <b>accentué</b> <span class=\"mx\">· Appui.</span></li><li><span class=\"mq\">Un tempo lent peut évoquer :</span> <b>le calme</b> <span class=\"mx\">· Atmosphère.</span></li><li><span class=\"mq\">La durée d'un mouvement peut être :</span> <b>variée volontairement</b> <span class=\"mx\">· Choix.</span></li><li><span class=\"mq\">Un arrêt brusque crée :</span> <b>une surprise</b> <span class=\"mx\">· Rupture.</span></li><li><span class=\"mq\">Le temps peut être :</span> <b>musical ou non</b> <span class=\"mx\">· Silence possible.</span></li><li><span class=\"mq\">Une phrase dansée a :</span> <b>un début, un développement, une fin</b> <span class=\"mx\">· Structure.</span></li><li><span class=\"mq\">Danser sans musique est :</span> <b>possible</b> <span class=\"mx\">· Silence.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Qualités du mouvement</h2><div class=\"cours\"><p>Un même geste peut être fait de mille manières : c'est l'énergie, ou la qualité du mouvement. Rudolf Laban a analysé l'« effort » à travers quatre facteurs : le <b>poids</b> (léger ou fort), le <b>temps</b> (soudain ou soutenu), l'<b>espace</b> (direct ou indirect) et le <b>flux</b> (libre ou contenu). En les combinant, il obtient des actions de base : glisser, flotter, presser, tordre, frapper, fouetter, épousseter, tapoter.</p><p>On parle aussi de qualités : fluide, saccadé, explosif, suspendu, vibratoire, relâché. La tonicité musculaire varie entre tension et relâchement. Changer de qualité modifie complètement le sens d'un geste : une main qui s'ouvre lentement n'exprime pas la même chose qu'une main qui s'ouvre d'un coup.</p><p>L'énergie est un outil essentiel d'interprétation et d'expressivité.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'énergie : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'énergie d'un mouvement désigne :</span> <b>sa qualité</b> <span class=\"mx\">· Manière de faire.</span></li><li><span class=\"mq\">Combien de facteurs de l'effort selon Laban ?</span> <b>quatre</b> <span class=\"mx\">· Poids, temps, espace, flux.</span></li><li><span class=\"mq\">Le facteur poids oppose :</span> <b>léger et fort</b> <span class=\"mx\">· Intensité.</span></li><li><span class=\"mq\">Le facteur temps oppose :</span> <b>soudain et soutenu</b> <span class=\"mx\">· Vitesse d'engagement.</span></li><li><span class=\"mq\">Le facteur espace oppose :</span> <b>direct et indirect</b> <span class=\"mx\">· Attention.</span></li><li><span class=\"mq\">Le facteur flux oppose :</span> <b>libre et contenu</b> <span class=\"mx\">· Contrôle.</span></li><li><span class=\"mq\">« Frapper » combine :</span> <b>fort, soudain, direct</b> <span class=\"mx\">· Action de base.</span></li><li><span class=\"mq\">« Flotter » combine :</span> <b>léger, soutenu, indirect</b> <span class=\"mx\">· Action de base.</span></li><li><span class=\"mq\">Un mouvement saccadé est :</span> <b>haché</b> <span class=\"mx\">· Ruptures.</span></li><li><span class=\"mq\">Un mouvement fluide est :</span> <b>continu</b> <span class=\"mx\">· Liaison.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'énergie : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Un mouvement vibratoire :</span> <b>tremble</b> <span class=\"mx\">· Petites oscillations.</span></li><li><span class=\"mq\">La tonicité varie entre :</span> <b>tension et relâchement</b> <span class=\"mx\">· Muscles.</span></li><li><span class=\"mq\">Changer l'énergie d'un geste :</span> <b>change son sens</b> <span class=\"mx\">· Expressivité.</span></li><li><span class=\"mq\">Un mouvement explosif est :</span> <b>soudain et fort</b> <span class=\"mx\">· Éclat.</span></li><li><span class=\"mq\">« Presser » est :</span> <b>fort et soutenu</b> <span class=\"mx\">· Pression.</span></li><li><span class=\"mq\">Le flux contenu donne un mouvement :</span> <b>contrôlé</b> <span class=\"mx\">· Retenue.</span></li><li><span class=\"mq\">L'énergie est un outil :</span> <b>d'interprétation</b> <span class=\"mx\">· Expressivité.</span></li><li><span class=\"mq\">Un espace indirect est :</span> <b>multi-focal</b> <span class=\"mx\">· Attention dispersée.</span></li><li><span class=\"mq\">« Épousseter » est :</span> <b>léger et soudain</b> <span class=\"mx\">· Action de base.</span></li><li><span class=\"mq\">Le relâchement musculaire permet :</span> <b>la détente</b> <span class=\"mx\">· Souplesse.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Construire une chorégraphie</h2><div class=\"cours\"><p>Composer, c'est organiser des mouvements en une œuvre. Le chorégraphe part d'une <b>intention</b> (une idée, une image, une émotion, une question) et choisit des matériaux (gestes, phrases). Plusieurs procédés de composition existent : la <b>répétition</b> (refaire un mouvement), l'<b>accumulation</b> (ajouter un mouvement à chaque reprise : 1, 1-2, 1-2-3…), le <b>canon</b> (les danseurs font la même phrase en décalé, comme dans une chanson à plusieurs voix), l'<b>unisson</b> (tous ensemble en même temps), la <b>cascade</b> (départs successifs rapides), le <b>miroir</b>, le <b>contrepoint</b> (des danseurs font des phrases différentes en même temps), la <b>question-réponse</b>, l'inversion (à l'envers, de l'autre côté).</p><p>L'<b>improvisation</b> sert souvent à trouver du matériau. La <b>structure</b> d'ensemble (début, développement, fin, ou formes ABA, rondo…) donne une forme à la pièce.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La composition : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Composer une chorégraphie, c'est :</span> <b>organiser des mouvements</b> <span class=\"mx\">· Forme.</span></li><li><span class=\"mq\">L'accumulation consiste à :</span> <b>ajouter un geste à chaque reprise</b> <span class=\"mx\">· 1, 1-2, 1-2-3.</span></li><li><span class=\"mq\">Un canon :</span> <b>fait la même phrase en décalé</b> <span class=\"mx\">· Écho.</span></li><li><span class=\"mq\">L'unisson :</span> <b>tous ensemble en même temps</b> <span class=\"mx\">· Synchronie.</span></li><li><span class=\"mq\">Le contrepoint :</span> <b>des phrases différentes en même temps</b> <span class=\"mx\">· Superposition.</span></li><li><span class=\"mq\">Le miroir :</span> <b>reproduit symétriquement</b> <span class=\"mx\">· Reflet.</span></li><li><span class=\"mq\">La cascade consiste en :</span> <b>des départs successifs rapides</b> <span class=\"mx\">· Enchaînement.</span></li><li><span class=\"mq\">L'improvisation sert souvent à :</span> <b>trouver du matériau</b> <span class=\"mx\">· Exploration.</span></li><li><span class=\"mq\">L'intention d'une pièce est :</span> <b>l'idée de départ</b> <span class=\"mx\">· Point de départ.</span></li><li><span class=\"mq\">Une forme ABA :</span> <b>revient à la partie A</b> <span class=\"mx\">· Reprise.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La composition : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La question-réponse est :</span> <b>un dialogue de mouvements</b> <span class=\"mx\">· Duo.</span></li><li><span class=\"mq\">L'inversion consiste à :</span> <b>faire à l'envers ou de l'autre côté</b> <span class=\"mx\">· Variation.</span></li><li><span class=\"mq\">Répéter un mouvement peut :</span> <b>créer une insistance</b> <span class=\"mx\">· Effet.</span></li><li><span class=\"mq\">Fixer une phrase, c'est :</span> <b>la mémoriser précisément</b> <span class=\"mx\">· Écriture.</span></li><li><span class=\"mq\">Composer implique de :</span> <b>choisir et sélectionner</b> <span class=\"mx\">· Choix.</span></li><li><span class=\"mq\">Le rondo alterne :</span> <b>un refrain et des couplets</b> <span class=\"mx\">· ABACA.</span></li><li><span class=\"mq\">Un solo est dansé par :</span> <b>un seul danseur</b></li><li><span class=\"mq\">Un duo est dansé par :</span> <b>deux danseurs</b> <span class=\"mx\">· Pas de deux.</span></li><li><span class=\"mq\">Une variation est :</span> <b>une transformation d'une phrase</b> <span class=\"mx\">· Développement.</span></li><li><span class=\"mq\">La structure donne à la pièce :</span> <b>une forme</b> <span class=\"mx\">· Organisation.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Des relations multiples</h2><div class=\"cours\"><p>La danse entretient avec la musique des relations très diverses. Dans le ballet classique, la danse suit étroitement la musique, composée souvent spécialement pour elle (Tchaïkovski pour Le Lac des cygnes). On peut visualiser la musique (traduire en mouvements sa structure, ses mélodies, ses rythmes) : George Balanchine a beaucoup travaillé ainsi.</p><p>À l'inverse, la danse peut être indépendante de la musique : Merce Cunningham et John Cage créent danse et musique séparément et ne les assemblent qu'au moment du spectacle. La danse peut aussi se faire en silence, sur des sons du quotidien, sur une voix, ou produire elle-même ses sons (claquettes, flamenco, <b>danses percussives</b>). Le choix du support sonore est un acte artistique : il installe une atmosphère, un rythme, et peut créer un <b>contraste</b> avec le mouvement.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Danse et musique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Dans le ballet classique, la danse :</span> <b>suit étroitement la musique</b> <span class=\"mx\">· Dépendance.</span></li><li><span class=\"mq\">Qui a composé Le Lac des cygnes ?</span> <b>Tchaïkovski</b> <span class=\"mx\">· 1877.</span></li><li><span class=\"mq\">Balanchine a beaucoup travaillé à :</span> <b>visualiser la musique</b> <span class=\"mx\">· Néoclassique.</span></li><li><span class=\"mq\">Cunningham et Cage créaient danse et musique :</span> <b>séparément</b> <span class=\"mx\">· Indépendance.</span></li><li><span class=\"mq\">John Cage était :</span> <b>compositeur</b> <span class=\"mx\">· Musique expérimentale.</span></li><li><span class=\"mq\">Les claquettes produisent :</span> <b>des sons avec les pieds</b> <span class=\"mx\">· Danse percussive.</span></li><li><span class=\"mq\">Le flamenco est originaire :</span> <b>d'Andalousie</b> <span class=\"mx\">· Espagne.</span></li><li><span class=\"mq\">Danser en silence est :</span> <b>un choix possible</b></li><li><span class=\"mq\">Choisir un support sonore est :</span> <b>un acte artistique</b> <span class=\"mx\">· Atmosphère.</span></li><li><span class=\"mq\">Un contraste danse/musique peut :</span> <b>créer un effet de sens</b> <span class=\"mx\">· Décalage.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Danse et musique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Visualiser la musique, c'est :</span> <b>traduire sa structure en mouvements</b> <span class=\"mx\">· Correspondance.</span></li><li><span class=\"mq\">Les danseurs de Cunningham découvraient parfois la musique :</span> <b>le soir de la première</b> <span class=\"mx\">· Surprise.</span></li><li><span class=\"mq\">Un compositeur peut écrire :</span> <b>pour un ballet</b> <span class=\"mx\">· Commande.</span></li><li><span class=\"mq\">Les sons du quotidien peuvent :</span> <b>servir de support à la danse</b> <span class=\"mx\">· Bruits.</span></li><li><span class=\"mq\">Le corps peut être :</span> <b>un instrument</b> <span class=\"mx\">· Percussions corporelles.</span></li><li><span class=\"mq\">Stravinsky a composé :</span> <b>Le Sacre du printemps</b> <span class=\"mx\">· 1913.</span></li><li><span class=\"mq\">Une voix parlée peut :</span> <b>accompagner la danse</b> <span class=\"mx\">· Texte.</span></li><li><span class=\"mq\">La musique installe :</span> <b>une atmosphère</b> <span class=\"mx\">· Ambiance.</span></li><li><span class=\"mq\">Casse-Noisette est un ballet de :</span> <b>Tchaïkovski</b> <span class=\"mx\">· 1892.</span></li><li><span class=\"mq\">Les percussions corporelles consistent à :</span> <b>frapper son corps pour produire des sons</b> <span class=\"mx\">· Body percussion.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Louis XIV et la belle danse</h2><div class=\"cours\"><p>À la Renaissance, les ballets de cour mêlent danse, poésie, musique et décors pour célébrer le pouvoir ; le Ballet comique de la Reine (<b>1581</b>) en est un exemple fameux. Louis XIV, excellent danseur, se produit lui-même : en <b>1653</b>, dans le Ballet royal de la Nuit, il incarne le Soleil levant. Il fonde en <b>1661</b> l'Académie royale de danse, puis en <b>1669</b> l'Académie royale de musique (ancêtre de l'Opéra de Paris).</p><p>Pierre <b>Beauchamp</b>, son maître de danse, codifie les cinq positions des pieds, toujours enseignées. La « belle danse » française est noble et mesurée ; Raoul-Auger <b>Feuillet</b> publie en 1700 un système de notation. Le vocabulaire de la danse classique reste <b>en français</b> dans le monde entier (plié, relevé, jeté, pirouette).</p><p>Les comédies-ballets de Molière et Lully associent théâtre et danse.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>De la cour au ballet : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">En 1653, Louis XIV danse le rôle :</span> <b>du Soleil</b> <span class=\"mx\">· Ballet royal de la Nuit.</span></li><li><span class=\"mq\">L'Académie royale de danse est fondée en :</span> <b>1661</b> <span class=\"mx\">· Louis XIV.</span></li><li><span class=\"mq\">Qui codifie les cinq positions des pieds ?</span> <b>Beauchamp</b> <span class=\"mx\">· Maître de danse.</span></li><li><span class=\"mq\">Combien de positions de pieds en danse classique ?</span> <b>cinq</b> <span class=\"mx\">· Toujours enseignées.</span></li><li><span class=\"mq\">Feuillet a publié en 1700 :</span> <b>un système de notation</b> <span class=\"mx\">· Écrire la danse.</span></li><li><span class=\"mq\">Le vocabulaire de la danse classique est en :</span> <b>français</b> <span class=\"mx\">· Universel.</span></li><li><span class=\"mq\">Le Ballet comique de la Reine date de :</span> <b>1581</b> <span class=\"mx\">· Ballet de cour.</span></li><li><span class=\"mq\">Les ballets de cour célèbrent :</span> <b>le pouvoir</b> <span class=\"mx\">· Prestige.</span></li><li><span class=\"mq\">Lully était :</span> <b>compositeur</b> <span class=\"mx\">· Musique du roi.</span></li><li><span class=\"mq\">Molière et Lully ont créé :</span> <b>des comédies-ballets</b> <span class=\"mx\">· Le Bourgeois gentilhomme.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>De la cour au ballet : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'Académie royale de musique est l'ancêtre :</span> <b>de l'Opéra de Paris</b> <span class=\"mx\">· 1669.</span></li><li><span class=\"mq\">La « belle danse » est :</span> <b>noble et mesurée</b> <span class=\"mx\">· Style français.</span></li><li><span class=\"mq\">« Plié » signifie :</span> <b>genoux fléchis</b> <span class=\"mx\">· Vocabulaire.</span></li><li><span class=\"mq\">Une pirouette est :</span> <b>un tour sur un pied</b> <span class=\"mx\">· Rotation.</span></li><li><span class=\"mq\">Un jeté est :</span> <b>un saut d'une jambe sur l'autre</b> <span class=\"mx\">· Élan.</span></li><li><span class=\"mq\">Pour Louis XIV, la danse est aussi :</span> <b>un instrument politique</b> <span class=\"mx\">· Image du roi.</span></li><li><span class=\"mq\">La notation de la danse permet de :</span> <b>garder une trace écrite</b> <span class=\"mx\">· Mémoire.</span></li><li><span class=\"mq\">Le Bourgeois gentilhomme date de :</span> <b>1670</b> <span class=\"mx\">· Comédie-ballet.</span></li><li><span class=\"mq\">Les danseurs de cour étaient :</span> <b>des courtisans</b> <span class=\"mx\">· Noblesse.</span></li><li><span class=\"mq\">Le roi danse en public jusqu'à environ :</span> <b>1670</b> <span class=\"mx\">· Puis professionnels.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Pointes, tutus et grands ballets</h2><div class=\"cours\"><p>Au XIXe siècle, le ballet romantique met en scène des êtres surnaturels (sylphides, willis) et l'amour impossible. Les danseuses montent sur les pointes pour paraître légères et aériennes ; Marie Taglioni est célèbre dans <b>La Sylphide</b> (1832). Le <b>tutu long</b>, en tulle (tutu romantique), habille ces héroïnes.</p><p>Giselle (1841), créé à Paris, est le grand ballet romantique : une jeune fille trahie meurt et devient une willi. À la fin du siècle, à Saint-Pétersbourg, Marius <b>Petipa</b> porte le ballet classique à son apogée avec de grandes œuvres sur des musiques de <b>Tchaïkovski</b> : La Belle au bois dormant (1890), Casse-Noisette (1892), Le Lac des cygnes (version de 1895 avec Lev Ivanov). Le <b>tutu court</b> (plateau) dégage les jambes pour montrer la virtuosité.</p><p>Le pas de deux, les variations et le corps de ballet structurent ces œuvres.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Ballet romantique et classique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le ballet romantique met en scène :</span> <b>des êtres surnaturels</b> <span class=\"mx\">· Sylphides, willis.</span></li><li><span class=\"mq\">Pourquoi les danseuses montent-elles sur pointes ?</span> <b>pour paraître légères</b> <span class=\"mx\">· Aériennes.</span></li><li><span class=\"mq\">Marie Taglioni est célèbre dans :</span> <b>La Sylphide</b> <span class=\"mx\">· 1832.</span></li><li><span class=\"mq\">Giselle est créé en :</span> <b>1841</b> <span class=\"mx\">· Paris.</span></li><li><span class=\"mq\">Dans Giselle, l'héroïne devient :</span> <b>une willi</b> <span class=\"mx\">· Esprit.</span></li><li><span class=\"mq\">Le tutu romantique est :</span> <b>long</b> <span class=\"mx\">· Tulle.</span></li><li><span class=\"mq\">Le tutu court sert à :</span> <b>dégager les jambes</b> <span class=\"mx\">· Virtuosité.</span></li><li><span class=\"mq\">Marius Petipa travaillait à :</span> <b>Saint-Pétersbourg</b> <span class=\"mx\">· Ballets impériaux.</span></li><li><span class=\"mq\">La Belle au bois dormant est créée en :</span> <b>1890</b> <span class=\"mx\">· Petipa, Tchaïkovski.</span></li><li><span class=\"mq\">Le Lac des cygnes est sur une musique de :</span> <b>Tchaïkovski</b> <span class=\"mx\">· 1877/1895.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Ballet romantique et classique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le corps de ballet est :</span> <b>le groupe autour des solistes</b> <span class=\"mx\">· Ensemble.</span></li><li><span class=\"mq\">Le pas de deux est dansé par :</span> <b>deux danseurs</b> <span class=\"mx\">· Duo.</span></li><li><span class=\"mq\">Le plus haut grade à l'Opéra de Paris est :</span> <b>danseur étoile</b> <span class=\"mx\">· Hiérarchie.</span></li><li><span class=\"mq\">Le ballet romantique évoque souvent :</span> <b>l'amour impossible</b> <span class=\"mx\">· Thème.</span></li><li><span class=\"mq\">Les chaussons de pointe ont :</span> <b>un bout renforcé</b> <span class=\"mx\">· Boîte.</span></li><li><span class=\"mq\">Le ballet classique valorise :</span> <b>la virtuosité</b> <span class=\"mx\">· Technique.</span></li><li><span class=\"mq\">Une variation est :</span> <b>un solo virtuose</b> <span class=\"mx\">· Démonstration.</span></li><li><span class=\"mq\">Casse-Noisette se passe :</span> <b>à Noël</b> <span class=\"mx\">· Conte.</span></li><li><span class=\"mq\">Lev Ivanov a chorégraphié :</span> <b>les actes des cygnes</b> <span class=\"mx\">· Lac des cygnes.</span></li><li><span class=\"mq\">Le ballet classique s'épanouit à la fin du :</span> <b>XIXe siècle</b> <span class=\"mx\">· Russie.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Libérer le corps</h2><div class=\"cours\"><p>Au début du XXe siècle, des artistes rejettent les codes du ballet. <b>Isadora Duncan</b>, Américaine installée en Europe, danse pieds nus, en tunique, sans corset, avec des mouvements naturels inspirés de la nature et de l'Antiquité. <b>Loïe Fuller</b> crée la danse serpentine avec de grands voiles éclairés par des projecteurs colorés. En Allemagne, l'expressionnisme (<b>Mary Wigman</b>) cherche à exprimer les émotions profondes ; Rudolf Laban théorise le mouvement.</p><p>Aux États-Unis, <b>Martha Graham</b> fonde une technique basée sur la respiration, la contraction et le relâchement (contraction-release), avec des thèmes tragiques et mythologiques. Doris Humphrey travaille la chute et le rétablissement. Les Ballets russes de Serge <b>Diaghilev</b> (1909-1929), à Paris, renouvellent le ballet : Le Sacre du printemps (<b>Nijinski</b>, musique de <b>Stravinsky</b>, 1913) provoque un scandale lors de sa création.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La danse moderne : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Isadora Duncan dansait :</span> <b>pieds nus</b> <span class=\"mx\">· Naturel.</span></li><li><span class=\"mq\">Loïe Fuller est célèbre pour :</span> <b>ses voiles éclairés</b> <span class=\"mx\">· Danse serpentine.</span></li><li><span class=\"mq\">Mary Wigman est liée à :</span> <b>l'expressionnisme allemand</b> <span class=\"mx\">· Émotions.</span></li><li><span class=\"mq\">La technique de Martha Graham repose sur :</span> <b>contraction et relâchement</b> <span class=\"mx\">· Respiration.</span></li><li><span class=\"mq\">Martha Graham était :</span> <b>américaine</b> <span class=\"mx\">· Modern dance.</span></li><li><span class=\"mq\">Qui dirigeait les Ballets russes ?</span> <b>Diaghilev</b> <span class=\"mx\">· 1909-1929.</span></li><li><span class=\"mq\">Le Sacre du printemps est créé en :</span> <b>1913</b> <span class=\"mx\">· Paris.</span></li><li><span class=\"mq\">Qui chorégraphie Le Sacre en 1913 ?</span> <b>Nijinski</b> <span class=\"mx\">· Gestes anguleux.</span></li><li><span class=\"mq\">La musique du Sacre est de :</span> <b>Stravinsky</b> <span class=\"mx\">· Rythmes heurtés.</span></li><li><span class=\"mq\">La première du Sacre provoque :</span> <b>un scandale</b> <span class=\"mx\">· Public choqué.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La danse moderne : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La danse moderne rejette :</span> <b>les codes du ballet</b> <span class=\"mx\">· Liberté.</span></li><li><span class=\"mq\">Isadora Duncan s'inspire de :</span> <b>l'Antiquité et la nature</b> <span class=\"mx\">· Tunique.</span></li><li><span class=\"mq\">Doris Humphrey est une pionnière de la danse :</span> <b>moderne américaine</b> <span class=\"mx\">· Années 1930.</span></li><li><span class=\"mq\">Rudolf Laban est surtout :</span> <b>un théoricien du mouvement</b> <span class=\"mx\">· Notation.</span></li><li><span class=\"mq\">Le corset est abandonné par :</span> <b>Isadora Duncan</b> <span class=\"mx\">· Liberté du corps.</span></li><li><span class=\"mq\">Les gestes du Sacre sont :</span> <b>anguleux</b> <span class=\"mx\">· Pieds en dedans.</span></li><li><span class=\"mq\">Les Ballets russes se produisaient surtout à :</span> <b>Paris</b> <span class=\"mx\">· Saisons parisiennes.</span></li><li><span class=\"mq\">Martha Graham s'inspire souvent :</span> <b>de mythes tragiques</b> <span class=\"mx\">· Thèmes.</span></li><li><span class=\"mq\">Loïe Fuller utilise :</span> <b>des projecteurs colorés</b> <span class=\"mx\">· Lumière électrique.</span></li><li><span class=\"mq\">La danse moderne naît au début du :</span> <b>XXe siècle</b> <span class=\"mx\">· Vers 1900.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Expérimenter sans limites</h2><div class=\"cours\"><p>Après 1950, la danse contemporaine explore toutes les possibilités. Merce <b>Cunningham</b>, ancien danseur de Martha Graham, rompt avec la narration et l'expression : il utilise le hasard (tirage au sort de l'ordre des séquences) et considère que tout point de la scène a la même importance. Aux États-Unis, la <b>post-modern dance</b> des années 1960 (Judson Dance Theater, Trisha Brown, Yvonne Rainer) introduit les gestes quotidiens, la marche, les lieux non théâtraux. En Allemagne, <b>Pina Bausch</b> crée le Tanztheater (danse-théâtre) à Wuppertal à partir de 1973 : répétitions de gestes, paroles, décors de terre ou de fleurs, questions posées aux danseurs sur leur vie.</p><p>En France, la « <b>nouvelle danse française</b> » des années 1980 (<b>Maguy Marin</b>, Dominique Bagouet, Jean-Claude Gallotta, Régine Chopinot) s'appuie sur la création de centres chorégraphiques nationaux. May B (Maguy Marin, 1981) en est une œuvre emblématique.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La danse contemporaine : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Cunningham utilise :</span> <b>le hasard</b> <span class=\"mx\">· Tirage au sort.</span></li><li><span class=\"mq\">Pour Cunningham, tout point de la scène :</span> <b>a la même importance</b> <span class=\"mx\">· Espace décentré.</span></li><li><span class=\"mq\">Cunningham avait dansé chez :</span> <b>Martha Graham</b> <span class=\"mx\">· Avant de fonder sa compagnie.</span></li><li><span class=\"mq\">La post-modern dance introduit :</span> <b>les gestes quotidiens</b> <span class=\"mx\">· Marche.</span></li><li><span class=\"mq\">Le Judson Dance Theater est :</span> <b>américain</b> <span class=\"mx\">· 1962.</span></li><li><span class=\"mq\">Pina Bausch a créé le Tanztheater à :</span> <b>Wuppertal</b> <span class=\"mx\">· Allemagne.</span></li><li><span class=\"mq\">Le Tanztheater mêle :</span> <b>danse et théâtre</b> <span class=\"mx\">· Paroles, gestes.</span></li><li><span class=\"mq\">Pina Bausch posait à ses danseurs :</span> <b>des questions</b> <span class=\"mx\">· Création.</span></li><li><span class=\"mq\">May B est une pièce de :</span> <b>Maguy Marin</b> <span class=\"mx\">· 1981.</span></li><li><span class=\"mq\">La nouvelle danse française date des années :</span> <b>1980</b> <span class=\"mx\">· Création de CCN.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La danse contemporaine : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">CCN signifie :</span> <b>centre chorégraphique national</b> <span class=\"mx\">· Institutions.</span></li><li><span class=\"mq\">Trisha Brown est une chorégraphe :</span> <b>américaine</b> <span class=\"mx\">· Post-modern.</span></li><li><span class=\"mq\">La danse contemporaine se développe après :</span> <b>1950</b> <span class=\"mx\">· Expérimentation.</span></li><li><span class=\"mq\">Les décors de Pina Bausch utilisent parfois :</span> <b>de la terre ou des fleurs</b> <span class=\"mx\">· Matières.</span></li><li><span class=\"mq\">Dans la danse-théâtre, l'interprète est :</span> <b>cocréateur</b> <span class=\"mx\">· Engagement.</span></li><li><span class=\"mq\">Dominique Bagouet appartient à :</span> <b>la nouvelle danse française</b> <span class=\"mx\">· Montpellier.</span></li><li><span class=\"mq\">Yvonne Rainer a travaillé sur :</span> <b>des mouvements ordinaires</b> <span class=\"mx\">· Trio A.</span></li><li><span class=\"mq\">La danse contemporaine peut se dérouler :</span> <b>hors des théâtres</b> <span class=\"mx\">· Lieux variés.</span></li><li><span class=\"mq\">Cunningham rompt avec :</span> <b>la narration</b> <span class=\"mx\">· Abstraction.</span></li><li><span class=\"mq\">Jean-Claude Gallotta est un chorégraphe :</span> <b>français</b> <span class=\"mx\">· Grenoble.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Hip-hop, traditions, métissages</h2><div class=\"cours\"><p>Le hip-hop naît dans le Bronx, à New York, dans les années <b>1970</b>, comme culture regroupant le rap, le DJing, le graffiti et la danse. Le <b>breaking</b> (souvent appelé breakdance), dansé au sol avec des figures acrobatiques (freezes, power moves), a fait son entrée aux Jeux olympiques de Paris en <b>2024</b>. D'autres styles se développent : popping et locking (côte Ouest des États-Unis), krump (Los Angeles, années 2000), house.</p><p>Les battles (défis) et les cyphers (cercles) sont au cœur de la pratique. En France, le hip-hop s'implante dans les années 1980 et entre dans les théâtres dans les années 1990, avec des compagnies comme Käfig (Mourad Merzouki). Dans le monde, de nombreuses danses traditionnelles ont un sens social ou sacré : <b>bharata natyam</b> et <b>kathak</b> en Inde, danses d'Afrique de l'Ouest, <b>flamenco</b> andalou, <b>tango</b> argentin (inscrit au patrimoine immatériel de l'UNESCO en 2009).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Danses urbaines et du monde : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Où naît le hip-hop ?</span> <b>dans le Bronx</b> <span class=\"mx\">· New York.</span></li><li><span class=\"mq\">Le hip-hop naît dans les années :</span> <b>1970</b> <span class=\"mx\">· Culture.</span></li><li><span class=\"mq\">Le breaking est entré aux JO en :</span> <b>2024</b> <span class=\"mx\">· Paris.</span></li><li><span class=\"mq\">Un « freeze » est :</span> <b>une position figée</b> <span class=\"mx\">· Breaking.</span></li><li><span class=\"mq\">Une battle est :</span> <b>un défi artistique</b> <span class=\"mx\">· Respect.</span></li><li><span class=\"mq\">Un cypher est :</span> <b>un cercle de danseurs</b> <span class=\"mx\">· Improvisation.</span></li><li><span class=\"mq\">Le krump vient de :</span> <b>Los Angeles</b> <span class=\"mx\">· Années 2000.</span></li><li><span class=\"mq\">La compagnie Käfig est dirigée par :</span> <b>Mourad Merzouki</b> <span class=\"mx\">· Hip-hop.</span></li><li><span class=\"mq\">Le hip-hop entre dans les théâtres français dans les années :</span> <b>1990</b> <span class=\"mx\">· Institutions.</span></li><li><span class=\"mq\">Le bharata natyam est une danse :</span> <b>indienne</b> <span class=\"mx\">· Classique indienne.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Danses urbaines et du monde : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le tango est originaire :</span> <b>d'Argentine et d'Uruguay</b> <span class=\"mx\">· Río de la Plata.</span></li><li><span class=\"mq\">Le tango est au patrimoine de l'UNESCO depuis :</span> <b>2009</b> <span class=\"mx\">· Immatériel.</span></li><li><span class=\"mq\">Le popping consiste à :</span> <b>contracter les muscles par à-coups</b> <span class=\"mx\">· Effet robotique.</span></li><li><span class=\"mq\">Les quatre éléments du hip-hop incluent :</span> <b>rap, DJ, graffiti, danse</b> <span class=\"mx\">· Culture.</span></li><li><span class=\"mq\">Le kathak est caractérisé par :</span> <b>des frappes de pieds et des tours</b> <span class=\"mx\">· Inde du Nord.</span></li><li><span class=\"mq\">Les danses traditionnelles ont souvent :</span> <b>un sens social ou sacré</b> <span class=\"mx\">· Rites, fêtes.</span></li><li><span class=\"mq\">Le flamenco associe :</span> <b>chant, guitare, danse</b> <span class=\"mx\">· Andalousie.</span></li><li><span class=\"mq\">Les power moves sont :</span> <b>des figures acrobatiques</b> <span class=\"mx\">· Rotations.</span></li><li><span class=\"mq\">Le métissage en danse consiste à :</span> <b>mélanger des styles</b> <span class=\"mx\">· Croisements.</span></li><li><span class=\"mq\">Dans une battle, le jury évalue :</span> <b>musicalité et originalité</b> <span class=\"mx\">· Critères.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>De la création à la scène</h2><div class=\"cours\"><p>Un spectacle de danse réunit de nombreux éléments. Le <b>chorégraphe</b> conçoit l'œuvre ; les <b>interprètes</b> la dansent et lui donnent vie, en y apportant leur sensibilité. Le <b>répétiteur</b> aide à transmettre et à faire travailler les pièces.</p><p>La scénographie organise l'espace scénique (décor, objets, dispositif) ; la lumière sculpte les corps, crée des espaces et des atmosphères ; le costume prolonge ou contraint le mouvement ; le son et la musique installent le rythme. Une pièce peut durer de quelques minutes à plusieurs heures. Les œuvres se transmettent par la mémoire des danseurs, par la vidéo et par des systèmes de <b>notation</b> (Laban, Benesh).</p><p>Le spectateur n'est pas passif : il interprète, ressent, compare. Pour analyser une pièce, on observe la composition, l'espace, le temps, l'énergie, les relations entre danseurs et les éléments scéniques, puis on interprète.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le spectacle chorégraphique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le chorégraphe :</span> <b>conçoit l'œuvre</b> <span class=\"mx\">· Créateur.</span></li><li><span class=\"mq\">L'interprète :</span> <b>danse et donne vie à l'œuvre</b> <span class=\"mx\">· Sensibilité.</span></li><li><span class=\"mq\">Le répétiteur :</span> <b>transmet et fait travailler</b> <span class=\"mx\">· Mémoire.</span></li><li><span class=\"mq\">La scénographie organise :</span> <b>l'espace scénique</b> <span class=\"mx\">· Décor, dispositif.</span></li><li><span class=\"mq\">La lumière peut :</span> <b>sculpter les corps</b> <span class=\"mx\">· Atmosphère.</span></li><li><span class=\"mq\">Le costume peut :</span> <b>prolonger ou contraindre le mouvement</b> <span class=\"mx\">· Matière.</span></li><li><span class=\"mq\">La notation Benesh sert à :</span> <b>écrire la danse</b></li><li><span class=\"mq\">Le répertoire est :</span> <b>l'ensemble des œuvres d'une compagnie</b> <span class=\"mx\">· Patrimoine.</span></li><li><span class=\"mq\">Remonter une pièce ancienne demande :</span> <b>un travail de mémoire</b> <span class=\"mx\">· Reconstitution.</span></li><li><span class=\"mq\">Le spectateur de danse est :</span> <b>actif dans l'interprétation</b> <span class=\"mx\">· Ressenti.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le spectacle chorégraphique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Pour analyser une pièce, on observe d'abord :</span> <b>espace, temps, énergie</b> <span class=\"mx\">· Méthode.</span></li><li><span class=\"mq\">La vidéo permet de :</span> <b>garder une trace des œuvres</b> <span class=\"mx\">· Archive.</span></li><li><span class=\"mq\">Un éclairagiste conçoit :</span> <b>la lumière</b> <span class=\"mx\">· Création lumière.</span></li><li><span class=\"mq\">La durée d'une pièce peut aller :</span> <b>de quelques minutes à plusieurs heures</b> <span class=\"mx\">· Variable.</span></li><li><span class=\"mq\">Les relations entre danseurs s'analysent par :</span> <b>contacts, distances, regards</b> <span class=\"mx\">· Rapports.</span></li><li><span class=\"mq\">Un spectacle de danse est une œuvre :</span> <b>collective</b> <span class=\"mx\">· Équipe.</span></li><li><span class=\"mq\">Interpréter une pièce, c'est :</span> <b>proposer un sens argumenté</b> <span class=\"mx\">· Analyse.</span></li><li><span class=\"mq\">Un dispositif scénique peut inclure :</span> <b>des objets et des matières</b> <span class=\"mx\">· Scénographie.</span></li><li><span class=\"mq\">La notation Laban s'appelle aussi :</span> <b>cinétographie</b> <span class=\"mx\">· Labanotation.</span></li><li><span class=\"mq\">Un costumier :</span> <b>conçoit les costumes</b> <span class=\"mx\">· Matières, couleurs.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · Danse</h2>
+<div>XPert 1re · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 1re · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Savoirs, création, innovation`,`Science, space, tech, AI, creative industries, universities`,6],[`Représentations`,`Media, social media, advertising, stereotypes, heritage, English`,6]];
+const B=[
+{n:`Scientific discoveries`,s:`Newton, Darwin, DNA`,h:`Le monde anglophone a produit des découvertes majeures. Isaac Newton publie les Principia (1687) et énonce la loi de la gravitation universelle. Charles Darwin, après son voyage sur le HMS Beagle (îles Galápagos), publie On the Origin of Species (1859) : la théorie de l'évolution par sélection naturelle. En 1928, Alexander Fleming découvre la pénicilline, premier antibiotique. En 1953, James Watson et Francis Crick décrivent la double hélice de l'ADN, grâce notamment à la « Photo 51 » de Rosalind Franklin, longtemps oubliée. Ada Lovelace est considérée comme la première programmeuse (1843). Stephen Hawking a popularisé la cosmologie avec A Brief History of Time (1988). Ces découvertes posent aussi des questions : qui reçoit le mérite, quelle place pour les femmes dans la science, quelles limites éthiques (clonage de la brebis Dolly en 1996, en Écosse) ?`,
+ l:[[`Discoveries`,`<ul><li><b>Newton</b> : gravity, <i>Principia</i> (1687).</li><li><b>Darwin</b> : evolution, <i>On the Origin of Species</i> (1859).</li><li><b>Fleming</b> : penicillin (1928).</li><li><b>DNA</b> double helix (1953).</li></ul>`,`Breakthrough : percée, découverte majeure.`],
+    [`Women in science`,`<ul><li><b>Ada Lovelace</b> : first program (1843).</li><li><b>Rosalind Franklin</b> : Photo 51.</li><li><b>Dolly</b> the sheep : cloned in 1996.</li><li><b>Hawking</b>, <i>A Brief History of Time</i>.</li></ul>`,`Credit : le mérite, la reconnaissance.`,1]],
+ p:[`Quote`,`<p><i>«If I have seen further, it is by standing on the shoulders of giants.»</i></p>`,`Isaac Newton, 1675.`],
+ q:[[`What law did Isaac Newton formulate?`,`the law of universal gravitation`,[`the law of supply and demand in a market economy`,`the theory of relativity`,`the law of evolution`],`Principia, 1687.`],
+    [`In which book did Darwin explain natural selection?`,`On the Origin of Species`,[`A Brief History of Time, a best-seller about the universe`,`Principia`,`Frankenstein`],`1859.`],
+    [`Which ship took Darwin around the world?`,`HMS Beagle`,[`the Titanic, which sank in 1912`,`the Mayflower`,`HMS Victory`],`1831-1836.`],
+    [`Which islands helped Darwin develop his theory?`,`the Galápagos Islands`,[`the British Isles, especially Scotland and Wales`,`Hawaii`,`the Canary Islands`],`Finches and tortoises.`],
+    [`What did Alexander Fleming discover in 1928?`,`penicillin`,[`the structure of DNA with a famous photograph`,`gravity`,`electricity`],`First antibiotic.`],
+    [`What is an antibiotic?`,`a medicine that kills bacteria`,[`a vaccine that protects against all viruses`,`a vitamin`,`a painkiller`],`Antibiotique.`],
+    [`What did Watson and Crick describe in 1953?`,`the double helix of DNA`,[`the first computer program written by a woman`,`the atom`,`black holes`],`Cambridge.`],
+    [`Whose «Photo 51» was key to understanding DNA?`,`Rosalind Franklin's`,[`Marie Curie's, the Polish-French physicist`,`Darwin's`,`Newton's`],`King's College London.`],
+    [`Why is Rosalind Franklin often cited today?`,`her contribution was long overlooked`,[`she won three Nobel Prizes in a row`,`she invented the Internet`,`she went to the Moon`],`Recognition.`],
+    [`Who is considered the first computer programmer?`,`Ada Lovelace`,[`Alan Turing, who broke the Enigma code`,`Bill Gates`,`Steve Jobs`],`1843.`],
+    [`What was Dolly, born in 1996?`,`the first cloned mammal, a sheep`,[`the first woman astronaut in space`,`a robot`,`a computer`],`Scotland.`],
+    [`Which scientist wrote A Brief History of Time?`,`Stephen Hawking`,[`Charles Darwin, after his long voyage`,`Isaac Newton`,`Albert Einstein`],`1988.`],
+    [`What does «breakthrough» mean?`,`an important discovery`,[`a broken piece of equipment in a lab`,`a holiday`,`a mistake`],`Percée.`],
+    [`What does «natural selection» mean?`,`the survival of the organisms best adapted to their environment`,[`a holiday`,`choosing the best food in the supermarket according to your taste and your budget`,`a TV show`],`Darwin.`],
+    [`Which expression means «to get the recognition» for something?`,`to get the credit`,[`to get a credit card from the bank`,`to get lost`,`to get rid of it`],`Mérite.`],
+    [`What is the scientific method based on?`,`observation, hypothesis and experiment`,[`opinions shared on social media every day`,`luck`,`tradition`],`Méthode.`],
+    [`What is an «ethical» question in science?`,`a question about what is right or wrong`,[`a question about the price of equipment`,`a maths problem`,`a quiz`],`Éthique.`],
+    [`What does «peer review» mean?`,`the checking of research by other scientists`,[`a test`,`a meeting`,`a review of a television series written by a group of teenagers on a blog`],`Évaluation par les pairs.`],
+    [`What did Newton mean by «standing on the shoulders of giants»?`,`he built on the work of earlier scientists`,[`he was very tall`,`he liked mountains`,`he hated other scientists`],`Humility.`],
+    [`What is a «lab»?`,`a laboratory`,[`a large dog, the Labrador retriever`,`a library`,`a label`],`Abréviation.`]]},
+{n:`The space race`,s:`Sputnik, Apollo 11, Hidden Figures`,h:`Pendant la guerre froide, la conquête spatiale oppose les États-Unis et l'URSS. Le 4 octobre 1957, les Soviétiques lancent Spoutnik, premier satellite artificiel ; les Américains créent la NASA en 1958. En 1961, Youri Gagarine est le premier homme dans l'espace. En 1962, à l'université Rice, John F. Kennedy déclare : « We choose to go to the Moon ». Le 20 juillet 1969, la mission Apollo 11 pose Neil Armstrong et Buzz Aldrin sur la Lune (Michael Collins reste en orbite) : « That's one small step for man, one giant leap for mankind ». Le film Hidden Figures (2016) rend hommage aux mathématiciennes afro-américaines de la NASA, comme Katherine Johnson. Le télescope Hubble est lancé en 1990, puis le James Webb en 2021. Aujourd'hui, des entreprises privées comme SpaceX (fondée en 2002 par Elon Musk) participent à la conquête de l'espace.`,
+ l:[[`Cold War race`,`<ul><li><b>Sputnik</b> (USSR) : 1957.</li><li><b>NASA</b> : 1958.</li><li><b>Gagarin</b> : 1961.</li><li><b>Kennedy</b> : «We choose to go to the Moon» (1962).</li></ul>`,`Race : course.`],
+    [`Apollo and after`,`<ul><li><b>Apollo 11</b> : 20 July 1969.</li><li><b>Armstrong</b>, <b>Aldrin</b>, Collins.</li><li><i>Hidden Figures</i> : Katherine Johnson.</li><li><b>Hubble</b> (1990), <b>SpaceX</b> (2002).</li></ul>`,`Mankind : l'humanité.`,1]],
+ p:[`Quote`,`<p><i>«That's one small step for man, one giant leap for mankind.»</i></p>`,`Neil Armstrong, 20 July 1969.`],
+ q:[[`What was Sputnik?`,`the first artificial satellite`,[`the first American astronaut to walk on the Moon`,`a rocket engine`,`a space station`],`USSR, 1957.`],
+    [`Which two countries competed in the space race?`,`the USA and the USSR`,[`the United Kingdom and France, with Concorde`,`China and Japan`,`Canada and Mexico`],`Cold War.`],
+    [`When was NASA created?`,`in 1958`,[`in 1969, the year of the first Moon landing`,`in 1945`,`in 2002`],`After Sputnik.`],
+    [`Who was the first human in space?`,`Yuri Gagarin`,[`Neil Armstrong, commander of Apollo 11`,`Buzz Aldrin`,`John Glenn`],`1961.`],
+    [`Which president said «We choose to go to the Moon»?`,`John F. Kennedy`,[`Richard Nixon, who phoned the astronauts on the Moon`,`Lincoln`,`Obama`],`1962.`],
+    [`When did Apollo 11 land on the Moon?`,`on 20 July 1969`,[`on 4 October 1957, the day Sputnik was launched`,`in 1990`,`in 2002`],`Moon landing.`],
+    [`Who was the first man to walk on the Moon?`,`Neil Armstrong`,[`Michael Collins, who stayed in orbit around the Moon`,`Gagarin`,`Kennedy`],`Apollo 11.`],
+    [`Who walked on the Moon with Armstrong?`,`Buzz Aldrin`,[`Yuri Gagarin, the Soviet cosmonaut`,`Elon Musk`,`Kennedy`],`Second man.`],
+    [`What does «mankind» mean?`,`humanity`,[`all the men, but not the women`,`kindness`,`a giant`],`Humanité.`],
+    [`What is the film Hidden Figures about?`,`African-American women mathematicians at NASA`,[`a football team`,`aliens`,`a secret Soviet spy who stole American rocket plans during the Cold War`],`2016.`],
+    [`Who was Katherine Johnson?`,`a NASA mathematician`,[`the first woman to walk on the Moon`,`an actress`,`a president`],`Hidden Figures.`],
+    [`What is the Hubble Space Telescope?`,`a telescope orbiting the Earth`,[`a giant telescope built on a mountain in Hawaii`,`a rocket`,`a planet`],`1990.`],
+    [`Which company was founded by Elon Musk in 2002?`,`SpaceX`,[`NASA, the American space agency`,`Apple`,`Boeing`],`Private space.`],
+    [`What does «to launch» mean?`,`to send into the air or into space`,[`to have lunch at a restaurant`,`to land`,`to fall`],`Lancer.`],
+    [`What is an astronaut?`,`a person trained to travel in space`,[`a scientist who studies stars from a telescope on Earth`,`a pilot`,`a robot`],`Cosmonaute in Russia.`],
+    [`What does «to orbit» mean?`,`to travel around a planet`,[`to land softly on the surface of the Moon`,`to explode`,`to fly low`],`Orbiter.`],
+    [`Why was the space race also political?`,`each side wanted to prove its system was better`,[`because astronauts became senators after their missions`,`for money only`,`it was not political`],`Propaganda.`],
+    [`Which telescope was launched in 2021?`,`the James Webb Space Telescope`,[`the Hubble Space Telescope, which was replaced`,`Sputnik`,`Apollo`],`Infrared.`],
+    [`What is the ISS?`,`the International Space Station`,[`the Independent Satellite System of the USA`,`a rocket`,`a film`],`Since 1998.`],
+    [`What does «a giant leap» mean?`,`a huge step forward`,[`a very big jump in the swimming pool`,`a fall`,`a giant`],`Bond de géant.`]]},
+{n:`Silicon Valley`,s:`Start-ups, Apple, the Web`,h:`La Silicon Valley, au sud de San Francisco (Californie), autour de l'université Stanford, est le cœur mondial de la tech. Son mythe commence dans un garage : celui de Hewlett-Packard (1939), puis d'Apple, fondée en 1976 par Steve Jobs et Steve Wozniak. Microsoft est créée en 1975 par Bill Gates et Marc Allen. Google naît en 1998 de deux étudiants de Stanford, Larry Page et Sergey Brin ; Facebook en 2004, par Mark Zuckerberg, étudiant à Harvard. Le World Wide Web, lui, est inventé par le Britannique Tim Berners-Lee au CERN, en 1989. L'iPhone, présenté en 2007, change nos usages. On parle de « Big Tech » ou de GAFAM. Les start-ups vivent du venture capital (capital-risque). Mais la Silicon Valley est aussi critiquée : concentration du pouvoir, données personnelles, manque de diversité, devise « move fast and break things ».`,
+ l:[[`Founders`,`<ul><li><b>Apple</b> : Jobs and Wozniak (1976).</li><li><b>Microsoft</b> : Gates and Allen (1975).</li><li><b>Google</b> : Page and Brin (1998).</li><li><b>Facebook</b> : Zuckerberg (2004).</li></ul>`,`Garage myth : tout commence dans un garage.`],
+    [`Key words`,`<ul><li><b>Start-up</b>, <b>venture capital</b>.</li><li><b>World Wide Web</b> : Tim Berners-Lee (1989).</li><li><b>iPhone</b> : 2007.</li><li><b>Big Tech</b>, data, privacy.</li></ul>`,`Privacy : vie privée.`,1]],
+ p:[`Quote`,`<p><i>«Stay hungry, stay foolish.»</i></p>`,`Steve Jobs, discours de Stanford (2005).`],
+ q:[[`Where is Silicon Valley?`,`in California, south of San Francisco`,[`in Florida`,`in New York, near Wall Street and the big banks of Manhattan`,`in Seattle`],`Santa Clara Valley.`],
+    [`Which university is at the heart of Silicon Valley?`,`Stanford`,[`Harvard, near Boston on the East Coast`,`Oxford`,`Yale`],`Palo Alto.`],
+    [`Where, according to the legend, did many tech companies start?`,`in a garage`,[`in a large factory owned by the government`,`in a castle`,`in a church`],`Garage myth.`],
+    [`Who founded Apple in 1976?`,`Steve Jobs and Steve Wozniak`,[`Bill Gates and Marc Allen, two friends from Seattle`,`Larry Page`,`Elon Musk`],`Garage in Los Altos.`],
+    [`Who founded Microsoft?`,`Bill Gates and Marc Allen`,[`Steve Jobs and Steve Wozniak, in California`,`Zuckerberg`,`Tim Cook`],`1975.`],
+    [`Where did Larry Page and Sergey Brin create Google?`,`at Stanford University`,[`at Harvard University, like Facebook`,`at MIT`,`in London`],`1998.`],
+    [`Who created Facebook in 2004?`,`Mark Zuckerberg`,[`Bill Gates, the founder of Microsoft`,`Steve Jobs`,`Jeff Bezos`],`Harvard.`],
+    [`Who invented the World Wide Web?`,`Tim Berners-Lee`,[`Steve Jobs, at Apple's headquarters`,`Bill Gates`,`Alan Turing`],`CERN, 1989.`],
+    [`When was the first iPhone presented?`,`in 2007`,[`in 1976, when Apple was founded`,`in 1989`,`in 2020`],`Smartphone era.`],
+    [`What is a start-up?`,`a young company with an innovative idea`,[`a very old family company that never changes`,`a computer`,`a bank`],`Jeune pousse.`],
+    [`What is venture capital?`,`money invested in young risky companies`,[`the capital city of a country`,`a type of computer`,`a tax`],`Capital-risque.`],
+    [`What does «Big Tech» refer to?`,`the largest technology companies`,[`very large computers used by the army`,`a TV show`,`a factory`],`GAFAM.`],
+    [`What does «privacy» mean?`,`the right to keep your personal life private`,[`a bank`,`a private school for rich students, with very expensive fees and uniforms`,`a password`],`Vie privée.`],
+    [`What are personal «data»?`,`information about a person`,[`dates written in a calendar`,`games`,`photos only`],`Données.`],
+    [`What does «move fast and break things» suggest?`,`innovate quickly even if it causes problems`,[`sleep more`,`be very careful and never take any risk, even if it slows down progress`,`destroy computers`],`Ancienne devise de Facebook.`],
+    [`What criticism is often made of Silicon Valley?`,`a lack of diversity and too much power`,[`too many women engineers`,`it is too poor`,`nobody works there`],`Débat.`],
+    [`What did Steve Jobs mean by «Stay hungry, stay foolish»?`,`keep your curiosity and dare to take risks`,[`be quiet`,`eat a lot of food every day and always act stupidly in front of others`,`stop working`],`Stanford, 2005.`],
+    [`What is an «app»?`,`an application for a phone or computer`,[`a short word for an apple`,`an apartment`,`an appointment`],`Application.`],
+    [`What does «to code» mean?`,`to write computer programs`,[`to hide a message with a secret alphabet only`,`to cook`,`to copy`],`Coder.`],
+    [`What is a «tech giant»?`,`a very large technology company`,[`a giant robot`,`a tall engineer`,`a computer`],`Géant du numérique.`]]},
+{n:`Artificial intelligence`,s:`Turing, robots, ethics`,h:`Le Britannique Alan Turing, qui a aidé à casser le code allemand Enigma à Bletchley Park pendant la Seconde Guerre mondiale, pose en 1950 la question « Can machines think? » et imagine le test de Turing : une machine est-elle capable de se faire passer pour un humain dans une conversation ? L'expression « artificial intelligence » apparaît en 1956, lors d'une conférence à Dartmouth (John McCarthy). En 1997, l'ordinateur Deep Blue d'IBM bat le champion d'échecs Garry Kasparov ; en 2016, AlphaGo bat Lee Sedol au jeu de go. Aujourd'hui, le machine learning permet aux chatbots de rédiger des textes. L'IA soulève des questions éthiques : biais (bias) dans les données, deepfakes, emploi, surveillance. La fiction a anticipé ces peurs : Frankenstein (Mary Shelley, 1818), les trois lois de la robotique d'Isaac Asimov (1942), le film 2001: A Space Odyssey (1968) et son ordinateur HAL.`,
+ l:[[`History`,`<ul><li><b>Alan Turing</b> : Enigma, Turing test (1950).</li><li><b>AI</b> : term coined in 1956.</li><li><b>Deep Blue</b> beats Kasparov (1997).</li><li><b>AlphaGo</b> (2016).</li></ul>`,`To coin a term : créer un mot.`],
+    [`Issues`,`<ul><li><b>Bias</b> in data.</li><li><b>Deepfakes</b>.</li><li>Jobs and <b>surveillance</b>.</li><li>Fiction : <i>Frankenstein</i>, <b>Asimov</b>, HAL.</li></ul>`,`Machine learning : apprentissage automatique.`,1]],
+ p:[`Quote`,`<p><i>«I propose to consider the question, ‹Can machines think?›»</i></p>`,`Alan Turing, 1950.`],
+ q:[[`Which code did Alan Turing help to break?`,`the German Enigma code`,[`the Morse code used by American soldiers`,`the Da Vinci code`,`the highway code`],`Bletchley Park.`],
+    [`What question did Turing ask in 1950?`,`«Can machines think?»`,[`«Can machines fly to the Moon by themselves?»`,`«Can robots cook?»`,`«Who am I?»`],`Turing test.`],
+    [`What is the Turing test?`,`a test to see if a machine can pass for a human`,[`a poem`,`a driving test for robots and self-driving cars on American highways`,`a medical test`],`Imitation game.`],
+    [`When was the term «artificial intelligence» coined?`,`in 1956`,[`in 1997, when Deep Blue won at chess`,`in 1850`,`in 2020`],`Dartmouth conference.`],
+    [`What did Deep Blue do in 1997?`,`it beat the world chess champion`,[`it landed a spacecraft on Mars without help`,`it wrote a novel`,`it won an election`],`Kasparov.`],
+    [`Which game did AlphaGo master in 2016?`,`the game of Go`,[`the card game poker in Las Vegas`,`football`,`tennis`],`Lee Sedol.`],
+    [`What is «machine learning»?`,`a way for computers to learn from data`,[`a school where people learn to repair machines`,`a robot teacher`,`a video game`],`Apprentissage automatique.`],
+    [`What is a chatbot?`,`a program that talks with users`,[`a small boat used for fishing`,`a cat robot`,`a chat room`],`Conversation.`],
+    [`What is «bias» in AI?`,`an unfair tendency coming from the data`,[`a cable`,`a password`,`a type of very fast processor used in the newest gaming computers`],`Biais.`],
+    [`What is a deepfake?`,`a fake video or image made with AI`,[`a deep lake in Scotland`,`a lie told by a politician`,`a film`],`Manipulation.`],
+    [`Why do some people fear AI?`,`for jobs, privacy and misinformation`,[`because computers are too slow today`,`because it is expensive`,`for no reason`],`Debate.`],
+    [`Who wrote Frankenstein?`,`Mary Shelley`,[`Isaac Asimov, the science-fiction author`,`Jane Austen`,`Charles Dickens`],`1818.`],
+    [`Why is Frankenstein linked to AI debates?`,`it is about a creation escaping its creator`,[`it is a comedy`,`it is about a robot that becomes president of the United States one day`,`it is about computers`],`Myth of creation.`],
+    [`What are Asimov's three laws about?`,`robots`,[`the rules of football and other team sports`,`taxes`,`traffic`],`1942.`],
+    [`Who is HAL in 2001: A Space Odyssey?`,`a computer that turns against the crew`,[`the captain of the spaceship`,`an alien`,`a dog`],`1968.`],
+    [`What does «to replace» mean?`,`to take the place of`,[`to put something back in the same place`,`to repair`,`to repeat`],`Remplacer.`],
+    [`What does «surveillance» mean?`,`close watching of people`,[`a holiday by the sea`,`a survey`,`a survival`],`Surveillance.`],
+    [`What does «accountable» mean?`,`responsible for your actions`,[`able to count very quickly`,`rich`,`honest`],`Responsable.`],
+    [`What does «to regulate» mean?`,`to control with rules`,[`to repeat regularly every day`,`to relax`,`to forbid everything`],`Réguler.`],
+    [`Which film tells Turing's story?`,`The Imitation Game`,[`Hidden Figures, about NASA mathematicians`,`Titanic`,`Avatar`],`2014.`]]},
+{n:`Creative industries`,s:`Hollywood, music, streaming`,h:`Les industries créatives (cinéma, musique, séries, jeux vidéo, édition) sont une force du monde anglophone et un instrument de soft power, notion du politologue américain Joseph Nye : attirer par la culture plutôt que contraindre. Hollywood, quartier de Los Angeles, accueille les studios de cinéma depuis les années 1910 ; son célèbre panneau date de 1923 (« Hollywoodland ») et les Oscars de 1929. À New York, Broadway est la capitale de la comédie musicale. Dans les années 1960, la « British Invasion » des Beatles et des Rolling Stones conquiert l'Amérique. La saga Harry Potter (J. K. Rowling, à partir de 1997) est devenue un empire mondial. Le streaming bouleverse tout : Netflix, créé en 1997 pour louer des DVD, se lance dans le streaming en 2007 ; Spotify (suédois) arrive en 2008. Questions : copyright, rémunération des artistes, uniformisation culturelle, place de l'anglais.`,
+ l:[[`Industries`,`<ul><li><b>Hollywood</b> : film studios, Oscars (1929).</li><li><b>Broadway</b> : musicals.</li><li><b>British Invasion</b> : the Beatles.</li><li><b>Harry Potter</b> (1997).</li></ul>`,`Soft power : influence par la culture.`],
+    [`Streaming age`,`<ul><li><b>Netflix</b> : streaming from 2007.</li><li><b>Spotify</b> : 2008.</li><li><b>Copyright</b>.</li><li><b>Box office</b>, blockbuster.</li></ul>`,`Blockbuster : film à très gros succès.`,1]],
+ p:[`Quote`,`<p><i>«Soft power is the ability to get what you want through attraction rather than coercion.»</i></p>`,`Joseph Nye.`],
+ q:[[`What is «soft power»?`,`influence through culture and attraction`,[`military power used during a war`,`electric power`,`a weak government`],`Joseph Nye.`],
+    [`Where is Hollywood?`,`in Los Angeles`,[`in New York, near Times Square`,`in London`,`in Chicago`],`California.`],
+    [`What did the Hollywood sign originally say in 1923?`,`Hollywoodland`,[`Welcome to California, the Golden State`,`Hollywood Studios`,`Los Angeles`],`Real estate ad.`],
+    [`When were the first Oscars awarded?`,`in 1929`,[`in 1969, the year of the Moon landing`,`in 1900`,`in 2000`],`Academy Awards.`],
+    [`What is Broadway famous for?`,`musicals and theatre`,[`the biggest film studios in the world`,`banks`,`football`],`New York.`],
+    [`What was the «British Invasion»?`,`the success of British bands in the USA in the 1960s`,[`a fashion`,`a TV show`,`a British army attack on New York during the American Revolution`],`Beatles, Rolling Stones.`],
+    [`Who wrote the Harry Potter books?`,`J. K. Rowling`,[`Mary Shelley, the author of Frankenstein`,`Tolkien`,`Dickens`],`From 1997.`],
+    [`What did Netflix do before streaming?`,`it rented DVDs by mail`,[`it produced cartoons for children's TV`,`it sold computers`,`it made music`],`Founded 1997.`],
+    [`When did Netflix start streaming?`,`in 2007`,[`in 1929, when the Oscars were created`,`in 1997`,`in 2020`],`Online.`],
+    [`What is Spotify?`,`a music streaming service`,[`a social network for sharing holiday photos`,`a camera`,`a game`],`Sweden, 2008.`],
+    [`What is a «blockbuster»?`,`a very successful and expensive film`,[`a building made of big blocks of stone`,`a cheap film`,`a short film`],`Superproduction.`],
+    [`What does «box office» refer to?`,`the money a film earns in cinemas`,[`a small office where actors rest`,`a gift box`,`a TV channel`],`Recettes.`],
+    [`What is «copyright»?`,`the legal right to own a creative work`,[`a photocopy`,`the right to copy any book, film or song you like without asking anyone`,`a typing mistake`],`Droit d'auteur.`],
+    [`Why do some artists criticise streaming?`,`they earn very little per stream`,[`because it is too slow to download`,`because it is illegal`,`because nobody listens`],`Rémunération.`],
+    [`What is a «musical»?`,`a play or film with songs and dancing`,[`a musical instrument from Africa`,`a concert`,`a CD`],`Comédie musicale.`],
+    [`What is a «series»?`,`a TV programme with several episodes`,[`a single film shown in cinemas once`,`a book`,`a sport`],`Série.`],
+    [`What is «cultural uniformity»?`,`when cultures become more and more similar`,[`a tax`,`a cultural festival`,`a school uniform that all art students must wear in British universities`],`Uniformisation.`],
+    [`What is a «franchise» in film?`,`a series of films based on the same world`,[`a French film shown in America`,`a cinema`,`a ticket`],`Ex. Marvel.`],
+    [`What does «to binge-watch» mean?`,`to watch many episodes at once`,[`to watch a film with a friend in the cinema`,`to stop watching TV`,`to read`],`Regarder en rafale.`],
+    [`What does «a hit» mean in music?`,`a very popular song`,[`a song that hurts your ears`,`a failure`,`a drum`],`Tube.`]]},
+{n:`Universities and knowledge`,s:`Oxbridge, Ivy League, student debt`,h:`Les universités anglophones sont parmi les plus réputées au monde. Oxford, où l'on enseigne depuis la fin du XIe siècle, et Cambridge (1209) forment « Oxbridge », avec ses colleges et ses traditions. Aux États-Unis, Harvard, fondée en 1636, est la plus ancienne ; avec Yale, Princeton, Columbia et quatre autres, elle forme l'Ivy League, ligue sportive devenue synonyme d'excellence. Le MIT et Stanford dominent la recherche technologique. Aux États-Unis, « college » désigne l'enseignement supérieur. Les frais de scolarité (tuition fees) sont très élevés : beaucoup d'étudiants s'endettent (student debt) ou obtiennent une bourse (scholarship). Le débat porte sur l'accès : discrimination positive (affirmative action, limitée par la Cour suprême en 2023), place des enfants d'anciens élèves (legacy), coût, valeur du diplôme.`,
+ l:[[`Famous universities`,`<ul><li><b>Oxford</b>, <b>Cambridge</b> : «Oxbridge».</li><li><b>Harvard</b> : 1636.</li><li><b>Ivy League</b> : 8 universities.</li><li><b>MIT</b>, <b>Stanford</b>.</li></ul>`,`Campus, college, degree.`],
+    [`Issues`,`<ul><li><b>Tuition fees</b>.</li><li><b>Student debt</b>.</li><li><b>Scholarship</b>.</li><li><b>Affirmative action</b>, <b>legacy</b>.</li></ul>`,`Degree : diplôme.`,1]],
+ p:[`Quote`,`<p><i>«Education is the most powerful weapon which you can use to change the world.»</i></p>`,`Nelson Mandela.`],
+ q:[[`What is «Oxbridge»?`,`Oxford and Cambridge together`,[`a famous bridge over the river Thames in London`,`a school`,`a town`],`Excellence.`],
+    [`Which is the oldest university in the USA?`,`Harvard`,[`Stanford, in the heart of Silicon Valley`,`MIT`,`Yale`],`1636.`],
+    [`What is the Ivy League?`,`a group of eight prestigious American universities`,[`a football league for professional teams`,`a plant`,`a club`],`Sport league at first.`],
+    [`Which plant gives its name to the Ivy League?`,`ivy`,[`the rose, symbol of England`,`oak`,`maple`],`Lierre.`],
+    [`What does MIT stand for?`,`Massachusetts Institute of Technology`,[`Modern International Theatre`,`Major Industrial Town`,`Ministry of Information`],`Cambridge, Massachusetts.`],
+    [`What does «college» usually mean in the USA?`,`university, higher education`,[`a secondary school for children aged eleven to fifteen`,`a colleague`,`a club`],`Faux ami.`],
+    [`What are «tuition fees»?`,`the money paid for studies`,[`the salary paid to teachers each month`,`a fine`,`a bus ticket`],`Frais de scolarité.`],
+    [`What is «student debt»?`,`money students borrow and must pay back`,[`money students receive as a gift`,`a bank`,`a scholarship`],`Dette étudiante.`],
+    [`What is a «scholarship»?`,`money given to a student to pay for studies`,[`a ship used by students on holidays`,`a degree`,`a teacher`],`Bourse.`],
+    [`What is a «degree»?`,`a diploma from a university`,[`the temperature in the classroom`,`a teacher`,`a grade`],`Diplôme.`],
+    [`What is «affirmative action»?`,`policies to help groups facing discrimination`,[`a holiday`,`a law against students`,`a sports competition organised every year between American universities`],`Discrimination positive.`],
+    [`What is a «legacy» student?`,`a student whose parents studied at the same university`,[`a lazy student`,`a student who studies law in order to become a lawyer or a judge later`,`a very old student`],`Héritage.`],
+    [`What is a «campus»?`,`the grounds and buildings of a university`,[`a camping site for families`,`a computer`,`a sport`],`Campus.`],
+    [`What is a «graduate»?`,`a person who has completed a degree`,[`a pupil in the first year of school`,`a teacher`,`a grade`],`Diplômé.`],
+    [`What does «to enrol» mean?`,`to register for a course`,[`to roll something on the floor`,`to fail`,`to quit`],`S'inscrire.`],
+    [`Who said that education is «the most powerful weapon»?`,`Nelson Mandela`,[`Abraham Lincoln, the 16th president`,`Churchill`,`Obama`],`South Africa.`],
+    [`What is a «dorm»?`,`a building where students sleep`,[`a sleepy student during a lecture`,`a dorm-mouse`,`a library`],`Dormitory.`],
+    [`What does «elite» mean?`,`the best or most powerful group`,[`a very simple and cheap product`,`a student`,`a sport`],`Élite.`],
+    [`What is a «lecture» in English?`,`a talk given to students`,[`the act of reading a book alone`,`a letter`,`a lesson in a primary school`],`Faux ami : cours magistral.`],
+    [`What is «higher education»?`,`education after secondary school`,[`education given on the top floor of a building`,`primary school`,`an exam`],`Enseignement supérieur.`]]},
+{n:`The media`,s:`BBC, press, Watergate, fake news`,h:`Les médias façonnent nos représentations. La BBC, créée en 1922, est un service public financé par la redevance (licence fee), surnommé « Auntie ». La presse britannique oppose les tabloïds (The Sun, Daily Mirror), populaires et sensationnalistes, aux broadsheets (The Times, The Guardian), plus sérieux. Aux États-Unis, la liberté de la presse est protégée par le Premier amendement (1791). Le scandale du Watergate, révélé par deux journalistes du Washington Post, Bob Woodward et Carl Bernstein, conduit à la démission du président Nixon en 1974. Le prix Pulitzer récompense le journalisme. Aujourd'hui, les fake news circulent vite sur les réseaux ; le fact-checking (vérification des faits) devient essentiel. On parle aussi de bulles de filtres (filter bubbles) et de clickbait (pièges à clics).`,
+ l:[[`Press`,`<ul><li><b>BBC</b> : 1922, public service.</li><li><b>Tabloids</b> vs <b>broadsheets</b>.</li><li><b>First Amendment</b> : freedom of the press.</li><li><b>Watergate</b> : Nixon resigns (1974).</li></ul>`,`Headline : gros titre.`],
+    [`Information today`,`<ul><li><b>Fake news</b>.</li><li><b>Fact-checking</b>.</li><li><b>Filter bubble</b>.</li><li><b>Clickbait</b>.</li></ul>`,`Reliable source : source fiable.`,1]],
+ p:[`Quote`,`<p><i>«Were it left to me to decide whether we should have a government without newspapers, or newspapers without a government, I should not hesitate a moment to prefer the latter.»</i></p>`,`Thomas Jefferson, 1787.`],
+ q:[[`When was the BBC founded?`,`in 1922`,[`in 1974, after the Watergate scandal`,`in 1791`,`in 2000`],`Public service.`],
+    [`How is the BBC mainly funded?`,`by the licence fee`,[`by advertising during every programme`,`by the king`,`by Netflix`],`Redevance.`],
+    [`What is the BBC's nickname?`,`Auntie`,[`Big Brother, like in Orwell's novel`,`Grandma`,`The Queen`],`Tantine.`],
+    [`What is a tabloid?`,`a popular newspaper with sensational stories`,[`a serious newspaper read by politicians`,`a table`,`a tablet`],`The Sun.`],
+    [`What is a broadsheet?`,`a serious, quality newspaper`,[`a large bed sheet`,`a gossip magazine about celebrities`,`a poster`],`The Times.`],
+    [`What does the First Amendment protect?`,`freedom of speech and of the press`,[`the right to carry weapons in every state`,`the right to vote`,`the right to work`],`1791.`],
+    [`Which newspaper revealed the Watergate scandal?`,`The Washington Post`,[`The Sun, the British tabloid`,`The Times`,`The Guardian`],`Woodward and Bernstein.`],
+    [`What was the consequence of Watergate?`,`President Nixon resigned`,[`President Kennedy was elected for the first time`,`a war`,`nothing`],`1974.`],
+    [`What does the Pulitzer Prize reward?`,`journalism and literature`,[`the best football player of the year`,`cinema`,`music only`],`USA.`],
+    [`What are «fake news»?`,`false information presented as news`,[`weather news`,`long articles`,`sports news`],`Infox.`],
+    [`What is «fact-checking»?`,`verifying if information is true`,[`checking the spelling of a text`,`a type of chess`,`a test`],`Vérification.`],
+    [`What is a «filter bubble»?`,`when algorithms show you only what you already like`,[`a website`,`a water filter`,`a bubble that you blow with soap and water in the garden with children`],`Bulle de filtres.`],
+    [`What is «clickbait»?`,`content designed to make you click`,[`a type of fishing bait`,`a computer mouse`,`a virus`],`Piège à clics.`],
+    [`What is a «headline»?`,`the title of a news article`,[`a line drawn on the forehead`,`the first line of a poem`,`an advert`],`Gros titre.`],
+    [`What is a «reliable source»?`,`a source you can trust`,[`a source of water in the mountains`,`a rumour`,`a blog`],`Source fiable.`],
+    [`What is a «journalist»?`,`a person who writes or reports the news`,[`a person who keeps a personal diary`,`a judge`,`a printer`],`Journaliste.`],
+    [`What does Jefferson say he prefers?`,`newspapers without a government`,[`a government without newspapers`,`neither`,`only radio`],`1787.`],
+    [`What is «media literacy»?`,`the ability to analyse media critically`,[`a magazine`,`the number of books and newspapers in a media library or a school library`,`a TV channel`],`Éducation aux médias.`],
+    [`What is a «scoop»?`,`an exclusive news story`,[`a spoon used to serve ice cream`,`a mistake`,`a rumour`],`Scoop.`],
+    [`What does «biased» mean?`,`not neutral, favouring one side`,[`very well-informed and balanced`,`boring`,`free`],`Partial.`]]},
+{n:`Social media`,s:`Influencers, selfies, self-image`,h:`Les réseaux sociaux transforment la façon dont on se représente. Facebook (2004), YouTube (2005), Twitter (2006, devenu X en 2023), Instagram (2010), puis TikTok (lancé à l'international en 2017-2018) dominent les écrans. Le mot « selfie » est élu mot de l'année 2013 par les dictionnaires Oxford. Les influencers (influenceurs) vivent de partenariats avec des marques. Mais les filtres et les images retouchées peuvent nuire à l'estime de soi (self-esteem), surtout chez les adolescents ; on parle de FOMO (fear of missing out), de cyberbullying (cyberharcèlement), de screen time (temps d'écran) et d'echo chambers (chambres d'écho). Des pays débattent de limiter l'accès des moins de 16 ans aux réseaux : l'Australie l'a voté en 2024. D'autres voient dans les réseaux un outil de mobilisation : #MeToo (2017), #BlackLivesMatter (2013).`,
+ l:[[`Platforms`,`<ul><li><b>Facebook</b> 2004, <b>YouTube</b> 2005.</li><li><b>Twitter</b> 2006 (now X).</li><li><b>Instagram</b> 2010, <b>TikTok</b>.</li><li><b>Selfie</b> : word of the year 2013.</li></ul>`,`Hashtag : mot-dièse.`],
+    [`Effects`,`<ul><li><b>Self-esteem</b>, filters.</li><li><b>FOMO</b>, <b>screen time</b>.</li><li><b>Cyberbullying</b>.</li><li><b>Activism</b> : #MeToo, #BlackLivesMatter.</li></ul>`,`Echo chamber : chambre d'écho.`,1]],
+ p:[`Quote`,`<p><i>«If you're not paying for the product, you are the product.»</i></p>`,`Phrase célèbre sur les plateformes gratuites.`],
+ q:[[`When was Instagram launched?`,`in 2010`,[`in 1989, with the World Wide Web`,`in 2004`,`in 2023`],`Photos.`],
+    [`What is Twitter called since 2023?`,`X`,[`Tweety, like the yellow cartoon bird`,`Meta`,`Threads`],`Elon Musk.`],
+    [`Which word was Oxford's word of the year in 2013?`,`selfie`,[`influencer, a person paid to promote brands online`,`emoji`,`hashtag`],`Autoportrait.`],
+    [`What is an influencer?`,`a person who influences followers online`,[`a doctor who treats influenza`,`a politician`,`a teacher`],`Influenceur.`],
+    [`How do many influencers earn money?`,`through partnerships with brands`,[`by working in a factory at night`,`from the government`,`they don't`],`Placement de produit.`],
+    [`What does «self-esteem» mean?`,`the way you value yourself`,[`a type of steam used to cook vegetables`,`selfishness`,`a selfie`],`Estime de soi.`],
+    [`Why can filters be harmful?`,`they create unrealistic beauty standards`,[`they are ugly`,`because they slow down the phone a lot and use too much of the battery`,`they are illegal`],`Retouches.`],
+    [`What does FOMO stand for?`,`fear of missing out`,[`friends of my office`,`food of my own`,`free online movie offer`],`Peur de rater quelque chose.`],
+    [`What is cyberbullying?`,`harassment online`,[`a robot used to protect children online`,`a video game`,`a virus`],`Cyberharcèlement.`],
+    [`What is «screen time»?`,`time spent in front of screens`,[`the time a film is shown at the cinema`,`a clock`,`a TV show`],`Temps d'écran.`],
+    [`What is an «echo chamber»?`,`a space where you only hear opinions like yours`,[`a room where sounds repeat in a castle`,`a studio`,`a chat`],`Chambre d'écho.`],
+    [`Which country voted in 2024 to ban social media for under-16s?`,`Australia`,[`the United States of America, in every state`,`Ireland`,`Canada`],`Débat mondial.`],
+    [`What movement started with #MeToo in 2017?`,`a movement against sexual harassment`,[`a dance`,`a sports challenge`,`a campaign to promote selfies and photos of yourself on social networks`],`Hashtag activism.`],
+    [`What is #BlackLivesMatter about?`,`fighting racism and police violence`,[`promoting black fashion`,`a music genre`,`a film`],`Since 2013.`],
+    [`What is a «follower»?`,`someone who subscribes to your account`,[`a person who follows you in the street`,`a leader`,`a fan of football`],`Abonné.`],
+    [`What does «to go viral» mean?`,`to spread very fast online`,[`to catch a virus and stay at home`,`to delete`,`to fail`],`Devenir viral.`],
+    [`What does the quote «you are the product» mean?`,`free platforms sell your data and attention`,[`you are famous`,`you are very expensive and nobody can afford to buy you on the market`,`you are a robot`],`Modèle économique.`],
+    [`What is a «hashtag»?`,`a word preceded by # to group posts`,[`a price tag on clothes in a shop`,`a password`,`a cookie`],`Mot-dièse.`],
+    [`What does «to post» mean?`,`to publish online`,[`to send a parcel abroad at the post office`,`to delete`,`to like`],`Publier.`],
+    [`What is a «digital detox»?`,`a break from screens and social media`,[`a medicine for sick computers`,`an app`,`a diet`],`Déconnexion.`]]},
+{n:`Advertising`,s:`Slogans, persuasion, greenwashing`,h:`La publicité fabrique des représentations et des désirs. Madison Avenue, à New York, est le symbole des agences américaines, popularisé par la série Mad Men (2007). Les publicités du Super Bowl sont les plus chères du monde. Les slogans restent en mémoire : « Just do it » (Nike, 1988), « I'm lovin' it » (McDonald's, 2003). Les illustrations de Coca-Cola des années 1930 ont popularisé l'image d'un père Noël rouge et jovial. Les techniques de persuasion jouent sur l'émotion, la peur de rater quelque chose, l'humour, les célébrités (endorsement) ou le placement de produit (product placement). Une publicité vise un public cible (target audience). Aujourd'hui, on dénonce le greenwashing (écoblanchiment), quand une marque se présente comme écologique sans l'être, et la publicité ciblée grâce aux données personnelles. Le Royaume-Uni encadre la publicité pour la malbouffe auprès des enfants.`,
+ l:[[`Techniques`,`<ul><li><b>Slogan</b>, <b>jingle</b>.</li><li><b>Celebrity endorsement</b>.</li><li><b>Product placement</b>.</li><li><b>Target audience</b>.</li></ul>`,`Billboard : panneau publicitaire.`],
+    [`Debates`,`<ul><li><b>Greenwashing</b>.</li><li><b>Targeted ads</b> and data.</li><li><b>Junk food</b> ads and children.</li><li><b>Mad Men</b>, Madison Avenue.</li></ul>`,`Consumer : consommateur.`,1]],
+ p:[`Slogan`,`<p><i>«Just do it.»</i></p>`,`Nike, 1988.`],
+ q:[[`Which New York street is the symbol of advertising?`,`Madison Avenue`,[`Wall Street, the heart of finance`,`Broadway`,`Fifth Avenue`],`Mad Men.`],
+    [`Which TV series is about 1960s advertising men?`,`Mad Men`,[`Breaking Bad, set in New Mexico`,`Friends`,`The Crown`],`2007.`],
+    [`Which sporting event has the most expensive TV ads?`,`the Super Bowl`,[`the Wimbledon tennis tournament in London`,`the Tour de France`,`the Olympics`],`American football.`],
+    [`Which brand uses the slogan «Just do it»?`,`Nike`,[`McDonald's, with its golden arches`,`Apple`,`Coca-Cola`],`1988.`],
+    [`Which brand says «I'm lovin' it»?`,`McDonald's`,[`Nike, the sports brand`,`Pepsi`,`Adidas`],`2003.`],
+    [`Which brand helped popularise the red Santa Claus?`,`Coca-Cola`,[`Nike, with its Christmas trainers`,`Apple`,`Google`],`1930s ads.`],
+    [`What is a slogan?`,`a short memorable phrase`,[`a long scientific article about a product`,`a logo`,`a song`],`Slogan.`],
+    [`What is a jingle?`,`a short catchy tune in an advert`,[`a long classical piece played at concerts`,`a bell`,`a dance`],`Ritournelle.`],
+    [`What is «celebrity endorsement»?`,`a famous person promoting a product`,[`a prize given to a celebrity by the public`,`a film`,`an autograph`],`Égérie.`],
+    [`What is «product placement»?`,`showing a brand inside a film or series`,[`arranging products on supermarket shelves`,`a shop`,`a sale`],`Placement de produit.`],
+    [`What is a «target audience»?`,`the people an advert wants to reach`,[`the people who throw darts at a target`,`a cinema`,`a crowd`],`Public cible.`],
+    [`What is greenwashing?`,`pretending to be environmentally friendly`,[`washing vegetables before eating them`,`recycling`,`painting green`],`Écoblanchiment.`],
+    [`What are «targeted ads»?`,`ads based on your personal data`,[`ads shown only on billboards in the street`,`ads for children`,`free ads`],`Publicité ciblée.`],
+    [`What is «junk food»?`,`unhealthy food, rich in fat and sugar`,[`fast food only`,`organic food`,`food that has been found in a rubbish bin behind a big restaurant`],`Malbouffe.`],
+    [`What is a «billboard»?`,`a large outdoor advertising board`,[`a board where you pay your bills`,`a TV`,`a newspaper`],`Panneau.`],
+    [`What is a «consumer»?`,`a person who buys goods`,[`a person who makes products in a factory`,`a seller`,`a shop`],`Consommateur.`],
+    [`Which emotion do many adverts use?`,`the fear of missing out`,[`total indifference to the product`,`boredom`,`anger only`],`FOMO.`],
+    [`What does «persuasive» mean?`,`able to convince`,[`able to annoy people`,`boring`,`honest`],`Persuasif.`],
+    [`What is a «brand»?`,`a company name or trademark`,[`a piece of burnt wood in a fire`,`a shop`,`a price`],`Marque.`],
+    [`What is «consumerism»?`,`a society focused on buying goods`,[`a protest against consumers`,`a hobby`,`a shop`],`Société de consommation.`]]},
+{n:`Stereotypes and representation`,s:`Diversity on screen`,h:`Qui est représenté, et comment ? Les stéréotypes réduisent un groupe à quelques traits. Le test de Bechdel (Alison Bechdel, 1985) vérifie si un film comporte au moins deux femmes qui parlent entre elles d'autre chose que d'un homme. En 2015, le hashtag #OscarsSoWhite dénonce le manque de diversité aux Oscars. Le whitewashing consiste à confier à des acteurs blancs des rôles de personnages non blancs. Des films comme Black Panther (2018), premier blockbuster de super-héros majoritairement noir, ou Crazy Rich Asians (2018) ont marqué un tournant. Le blackface, issu des minstrel shows du XIXe siècle, est aujourd'hui jugé raciste. Les clichés touchent aussi les nations : le Britannique qui fait la queue et boit du thé, l'Américain bruyant. La représentation (representation) compte car elle façonne l'image de soi et des autres : « You can't be what you can't see ».`,
+ l:[[`Tools`,`<ul><li><b>Bechdel test</b> (1985).</li><li><b>#OscarsSoWhite</b> (2015).</li><li><b>Whitewashing</b>.</li><li><b>Blackface</b>, minstrel shows.</li></ul>`,`Stereotype : cliché.`],
+    [`Change`,`<ul><li><i>Black Panther</i> (2018).</li><li><i>Crazy Rich Asians</i> (2018).</li><li><b>Diversity</b>, <b>inclusion</b>.</li><li>Role models.</li></ul>`,`Role model : modèle à suivre.`,1]],
+ p:[`Quote`,`<p><i>«You can't be what you can't see.»</i></p>`,`Marian Wright Edelman.`],
+ q:[[`What is a stereotype?`,`a fixed, simplified idea about a group`,[`a stereo system with two speakers`,`a type of font`,`a statistic`],`Cliché.`],
+    [`What does the Bechdel test check?`,`whether two women talk about something other than a man`,[`the music`,`the film's budget`,`whether a film is too violent for children and teenagers under fifteen`],`1985.`],
+    [`What did #OscarsSoWhite denounce in 2015?`,`a lack of diversity at the Oscars`,[`the colour of the Oscar statuettes`,`snow in Los Angeles`,`white dresses`],`Hashtag.`],
+    [`What is «whitewashing» in cinema?`,`casting white actors as non-white characters`,[`painting a film studio white`,`cleaning a set`,`a special effect`],`Débat.`],
+    [`Why was Black Panther (2018) important?`,`it was a superhero blockbuster with a mostly Black cast`,[`it was short`,`it was a documentary`,`it was the first film ever made in colour, with sound and special effects`],`Wakanda.`],
+    [`What was Crazy Rich Asians (2018) praised for?`,`its mostly Asian cast`,[`its special effects in space`,`its length`,`its songs`],`Representation.`],
+    [`Why is blackface considered racist?`,`it mocks Black people with caricatures`,[`because it uses too much make-up for the stage`,`it is expensive`,`it is old`],`Minstrel shows.`],
+    [`What is a «role model»?`,`a person others want to imitate`,[`a model who walks on a catwalk`,`an actor`,`a teacher`],`Modèle.`],
+    [`What does «You can't be what you can't see» mean?`,`people need to see others like them succeed`,[`stop watching`,`blind people cannot work`,`you need very good glasses in order to succeed in your professional life`],`Representation matters.`],
+    [`Which cliché is often linked to the British?`,`they love queuing and drinking tea`,[`they never drink tea and hate rain`,`they are always late`,`they eat frogs`],`Stereotype.`],
+    [`What is «diversity»?`,`the presence of people of different backgrounds`,[`the act of diving in the sea`,`a division`,`a difference of opinion`],`Diversité.`],
+    [`What is «inclusion»?`,`making everyone feel part of a group`,[`including a file in an email`,`exclusion`,`a lock`],`Inclusion.`],
+    [`What is «prejudice»?`,`an unfair opinion formed in advance`,[`a judge in a court`,`a law`,`a prize`],`Préjugé.`],
+    [`What does «to portray» mean?`,`to represent or depict`,[`to carry something heavy`,`to paint a door`,`to report`],`Représenter.`],
+    [`What is a «minority»?`,`a smaller group within a society`,[`a young person under eighteen`,`a majority`,`a mine`],`Minorité.`],
+    [`What is «tokenism»?`,`including one person from a minority just for appearance`,[`a salary`,`a currency`,`collecting little plastic tokens in a game to win more points and prizes`],`Diversité de façade.`],
+    [`What does «cast» mean in a film?`,`all the actors`,[`a plaster for a broken leg`,`a castle`,`a camera`],`Distribution.`],
+    [`What does «to challenge stereotypes» mean?`,`to question them`,[`to make them stronger and repeat them`,`to film them`,`to like them`],`Remettre en cause.`],
+    [`What is «racial profiling»?`,`targeting people because of their ethnicity`,[`a profile picture on social media`,`a race`,`a police uniform`],`Contrôle au faciès.`],
+    [`What is a «caricature»?`,`an exaggerated representation`,[`a car race between two cartoon characters`,`a photograph`,`a portrait`],`Caricature.`]]},
+{n:`Heritage and identity`,s:`Flags, monarchy, the American Dream`,h:`Chaque nation se raconte à travers des symboles. Le drapeau britannique, l'Union Jack, réunit les croix de saint Georges (Angleterre), saint André (Écosse) et saint Patrick (Irlande) ; le pays de Galles, avec son dragon, n'y figure pas. Charles III a été couronné le 6 mai 2023, après le long règne d'Élisabeth II (1952-2022). Le National Trust (1895) protège le patrimoine britannique. Aux États-Unis, le drapeau (Stars and Stripes) compte 50 étoiles pour les 50 États et 13 bandes pour les 13 colonies d'origine. La statue de la Liberté, offerte par la France, est inaugurée en 1886. La devise « E pluribus unum » (« de plusieurs, un ») renvoie au melting pot, que d'autres préfèrent appeler salad bowl. Le rêve américain (American Dream) promet la réussite à qui travaille. Fêtes nationales : Independence Day (4 juillet), Thanksgiving. Débats : statues contestées, mémoire de l'esclavage et de l'empire.`,
+ l:[[`UK`,`<ul><li><b>Union Jack</b> : 3 crosses.</li><li><b>Charles III</b> : crowned 2023.</li><li><b>National Trust</b> (1895).</li><li><b>Commonwealth</b>.</li></ul>`,`Heritage : patrimoine.`],
+    [`USA`,`<ul><li><b>Stars and Stripes</b> : 50 stars, 13 stripes.</li><li><b>Statue of Liberty</b> (1886).</li><li><b>E pluribus unum</b>.</li><li><b>American Dream</b>.</li></ul>`,`Melting pot / salad bowl.`,1]],
+ p:[`Quote`,`<p><i>«Give me your tired, your poor, your huddled masses yearning to breathe free.»</i></p>`,`Emma Lazarus, poème gravé sur le socle de la statue de la Liberté.`],
+ q:[[`How many crosses are combined in the Union Jack?`,`three`,[`four, one for each nation of the UK`,`two`,`five`],`England, Scotland, Ireland.`],
+    [`Which nation is not represented on the Union Jack?`,`Wales`,[`Scotland, with the cross of St Andrew`,`England`,`Northern Ireland`],`Dragon.`],
+    [`When was Charles III crowned?`,`on 6 May 2023`,[`in 1952, when his mother became queen`,`in 2000`,`in 1886`],`Coronation.`],
+    [`How long did Elizabeth II reign?`,`seventy years`,[`ten years, after the war`,`thirty years`,`a hundred years`],`1952-2022.`],
+    [`What does the National Trust do?`,`it protects historic places and nature`,[`it manages the British army`,`it is a bank`,`it sells houses`],`1895.`],
+    [`How many stars are there on the US flag?`,`fifty`,[`thirteen, one for each original colony`,`forty-eight`,`one hundred`],`50 states.`],
+    [`What do the 13 stripes represent?`,`the 13 original colonies`,[`the 13 presidents before Lincoln`,`13 rivers`,`13 wars`],`1776.`],
+    [`Who gave the Statue of Liberty to the USA?`,`France`,[`the United Kingdom, as a peace gift`,`Spain`,`Italy`],`1886.`],
+    [`What does «E pluribus unum» mean?`,`out of many, one`,[`in God we trust`,`liberty for all`,`one nation`],`Latin.`],
+    [`What is the «melting pot»?`,`the idea that cultures mix into one`,[`a pot for cooking soup`,`a fondue`,`a type of metal`],`Creuset.`],
+    [`What does the «salad bowl» image suggest?`,`cultures live together but keep their identity`,[`a recipe`,`a healthy diet`,`Americans eat a lot of salad, especially in big cities like New York`],`Alternative au melting pot.`],
+    [`What is the American Dream?`,`the idea that hard work brings success`,[`a dream of travelling to Europe`,`a film`,`a song`],`Rêve américain.`],
+    [`When is Independence Day in the USA?`,`on 4 July`,[`on 14 July, like in France`,`on 25 December`,`on 1 January`],`1776.`],
+    [`What is the Commonwealth?`,`an association of countries mostly linked to the former British Empire`,[`a sports club for the best athletes of the British Empire and its colonies`,`a church`,`a university`],`56 members.`],
+    [`What does «heritage» mean?`,`what is inherited from the past`,[`money you receive in a will only`,`a hero`,`a hotel`],`Patrimoine.`],
+    [`Whose poem is on the Statue of Liberty?`,`Emma Lazarus's`,[`Walt Whitman's, the poet of Leaves of Grass`,`Shakespeare's`,`Lincoln's`],`The New Colossus.`],
+    [`Why are some statues contested today?`,`they honour people linked to slavery or colonialism`,[`they are made of gold`,`because they are too small and people cannot see them from far away`,`they are ugly`],`Débat mémoriel.`],
+    [`What is Thanksgiving?`,`an American holiday to give thanks`,[`a British royal wedding`,`a sport`,`a gift shop`],`November.`],
+    [`What is «national identity»?`,`the sense of belonging to a nation`,[`an identity card given to foreigners`,`a passport`,`a flag`],`Identité nationale.`],
+    [`Who is Uncle Sam?`,`a personification of the US government`,[`the brother of a famous president`,`a soldier`,`a singer`],`I want you.`]]},
+{n:`English, a global language`,s:`Lingua franca, Englishes, slang`,h:`L'anglais est devenu la langue de la mondialisation, une lingua franca : environ 1,5 milliard de personnes le parlent, dont moins de 400 millions comme langue maternelle. Il est langue officielle dans une soixantaine de pays. On parle d'« Englishes » au pluriel : anglais indien, nigérian, Singlish (Singapour)… L'anglais américain diffère du britannique : orthographe (color/colour, center/centre), simplifiée par le dictionnaire de Noah Webster (1828), et vocabulaire (elevator/lift, apartment/flat, fall/autumn). Shakespeare a introduit ou popularisé des centaines de mots. L'Oxford English Dictionary, publié en fascicules à partir de 1884, ajoute chaque année des mots nouveaux, souvent venus de l'argot (slang) ou d'Internet. Certains parlent de « Globish », un anglais simplifié. Débat : l'anglais menace-t-il les autres langues ? Beaucoup de langues disparaissent ; le gallois (Welsh) est protégé au pays de Galles.`,
+ l:[[`Global English`,`<ul><li><b>Lingua franca</b>.</li><li>~1.5 billion speakers.</li><li><b>Englishes</b> : Indian English, Singlish.</li><li><b>Globish</b>.</li></ul>`,`Native speaker : locuteur natif.`],
+    [`US vs UK`,`<ul><li><b>color</b> / colour.</li><li><b>elevator</b> / lift.</li><li><b>apartment</b> / flat.</li><li><b>fall</b> / autumn.</li></ul>`,`Webster's dictionary (1828).`,1]],
+ p:[`Quote`,`<p><i>«England and America are two countries separated by a common language.»</i></p>`,`Attribuée à George Bernard Shaw.`],
+ q:[[`What is a lingua franca?`,`a language used for communication between people of different languages`,[`slang`,`a dead language`,`the official language of France, used in schools and in government offices`],`Langue véhiculaire.`],
+    [`About how many people speak English?`,`about 1.5 billion`,[`about 15 million`,`10 billion`,`about 400 million, all native speakers`],`Native and non-native.`],
+    [`Are most English speakers native speakers?`,`no, most are non-native`,[`yes, almost all of them live in the UK and the USA`,`yes, all`,`nobody knows`],`Moins de 400 millions.`],
+    [`What are «Englishes»?`,`the different varieties of English around the world`,[`accents`,`English teachers`,`the people who live in England, as opposed to the Scots and the Welsh`],`Pluriel.`],
+    [`What is Singlish?`,`the English spoken in Singapore`,[`English sung in pop songs`,`single English`,`a dance`],`Variété locale.`],
+    [`How do Americans spell «colour»?`,`color`,[`coloure, with an extra letter at the end`,`kolor`,`colur`],`Webster.`],
+    [`What is a «lift» called in American English?`,`an elevator`,[`an escalator, the moving staircase`,`a ladder`,`a ride`],`Ascenseur.`],
+    [`What is a «flat» called in American English?`,`an apartment`,[`a house in the countryside`,`a room`,`a floor`],`Appartement.`],
+    [`What is «autumn» in American English?`,`fall`,[`spring, the season of flowers`,`winter`,`summer`],`Leaves fall.`],
+    [`Who simplified American spelling in his 1828 dictionary?`,`Noah Webster`,[`William Shakespeare, the playwright`,`Mark Twain`,`Lincoln`],`Dictionary.`],
+    [`Which writer introduced or popularised hundreds of English words?`,`Shakespeare`,[`Charles Darwin, in his scientific books`,`Newton`,`Dickens`],`Ex. «lonely».`],
+    [`What is «slang»?`,`very informal language`,[`the official language of the government`,`a dialect`,`a dictionary`],`Argot.`],
+    [`What is «Globish»?`,`a simplified global English`,[`a language spoken on the Moon`,`a game`,`a globe`],`Jean-Paul Nerrière.`],
+    [`What does Shaw's quote suggest?`,`British and American English are quite different`,[`they love tea`,`Americans speak French`,`the two countries have been at war with each other since the eighteenth century`],`Humour.`],
+    [`What is a «native speaker»?`,`a person who learnt the language as a child`,[`a person born in a native American tribe only`,`a teacher`,`a translator`],`Locuteur natif.`],
+    [`Which language is protected in Wales?`,`Welsh`,[`Gaelic, mainly spoken in Ireland`,`Cornish`,`French`],`Cymraeg.`],
+    [`What is a risk of English as a global language?`,`the disappearance of smaller languages`,[`fewer tourists`,`English becoming impossible to learn because it is changing far too quickly`,`more languages`],`Diversité linguistique.`],
+    [`What is the OED?`,`the Oxford English Dictionary`,[`the Official English Department of the UK government`,`a newspaper`,`a school`],`Since 1884.`],
+    [`What does «bilingual» mean?`,`able to speak two languages`,[`able to read two books at the same time`,`having two passports`,`speaking fast`],`Bilingue.`],
+    [`What is an «accent»?`,`a way of pronouncing a language`,[`a written mark on a letter only`,`a mistake`,`an accident`],`Accent.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-1re-amc-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Toute la spécialité anglais, monde contemporain de première en 12 modules, autour de deux thématiques du programme : savoirs, création, innovation, et représentations. Questions en anglais, explications en français. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('1re-amc',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Newton, Darwin, DNA</h2><div class=\"cours\"><p>Le monde anglophone a produit des découvertes majeures. Isaac <b>Newton</b> publie les Principia (1687) et énonce la loi de la gravitation universelle. Charles <b>Darwin</b>, après son voyage sur le HMS Beagle (îles Galápagos), publie On the Origin of Species (1859) : la théorie de l'évolution par sélection naturelle.</p><p>En 1928, Alexander <b>Fleming</b> découvre la pénicilline, premier antibiotique. En 1953, James Watson et Francis Crick décrivent la double hélice de l'ADN, grâce notamment à la « Photo 51 » de <b>Rosalind Franklin</b>, longtemps oubliée. <b>Ada Lovelace</b> est considérée comme la première programmeuse (1843).</p><p>Stephen <b>Hawking</b> a popularisé la cosmologie avec A Brief History of Time (1988). Ces découvertes posent aussi des questions : qui reçoit le mérite, quelle place pour les femmes dans la science, quelles limites éthiques (clonage de la brebis <b>Dolly</b> en 1996, en Écosse) ?</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Scientific discoveries : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What law did Isaac Newton formulate?</span> <b>the law of universal gravitation</b> <span class=\"mx\">· Principia, 1687.</span></li><li><span class=\"mq\">In which book did Darwin explain natural selection?</span> <b>On the Origin of Species</b> <span class=\"mx\">· 1859.</span></li><li><span class=\"mq\">Which ship took Darwin around the world?</span> <b>HMS Beagle</b> <span class=\"mx\">· 1831-1836.</span></li><li><span class=\"mq\">Which islands helped Darwin develop his theory?</span> <b>the Galápagos Islands</b> <span class=\"mx\">· Finches and tortoises.</span></li><li><span class=\"mq\">What did Alexander Fleming discover in 1928?</span> <b>penicillin</b> <span class=\"mx\">· First antibiotic.</span></li><li><span class=\"mq\">What is an antibiotic?</span> <b>a medicine that kills bacteria</b> <span class=\"mx\">· Antibiotique.</span></li><li><span class=\"mq\">What did Watson and Crick describe in 1953?</span> <b>the double helix of DNA</b> <span class=\"mx\">· Cambridge.</span></li><li><span class=\"mq\">Whose «Photo 51» was key to understanding DNA?</span> <b>Rosalind Franklin's</b> <span class=\"mx\">· King's College London.</span></li><li><span class=\"mq\">Why is Rosalind Franklin often cited today?</span> <b>her contribution was long overlooked</b> <span class=\"mx\">· Recognition.</span></li><li><span class=\"mq\">Who is considered the first computer programmer?</span> <b>Ada Lovelace</b> <span class=\"mx\">· 1843.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Scientific discoveries : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What was Dolly, born in 1996?</span> <b>the first cloned mammal, a sheep</b> <span class=\"mx\">· Scotland.</span></li><li><span class=\"mq\">Which scientist wrote A Brief History of Time?</span> <b>Stephen Hawking</b> <span class=\"mx\">· 1988.</span></li><li><span class=\"mq\">What does «breakthrough» mean?</span> <b>an important discovery</b> <span class=\"mx\">· Percée.</span></li><li><span class=\"mq\">What does «natural selection» mean?</span> <b>the survival of the organisms best adapted to their environment</b> <span class=\"mx\">· Darwin.</span></li><li><span class=\"mq\">Which expression means «to get the recognition» for something?</span> <b>to get the credit</b> <span class=\"mx\">· Mérite.</span></li><li><span class=\"mq\">What is the scientific method based on?</span> <b>observation, hypothesis and experiment</b> <span class=\"mx\">· Méthode.</span></li><li><span class=\"mq\">What is an «ethical» question in science?</span> <b>a question about what is right or wrong</b> <span class=\"mx\">· Éthique.</span></li><li><span class=\"mq\">What does «peer review» mean?</span> <b>the checking of research by other scientists</b> <span class=\"mx\">· Évaluation par les pairs.</span></li><li><span class=\"mq\">What did Newton mean by «standing on the shoulders of giants»?</span> <b>he built on the work of earlier scientists</b> <span class=\"mx\">· Humility.</span></li><li><span class=\"mq\">What is a «lab»?</span> <b>a laboratory</b> <span class=\"mx\">· Abréviation.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Sputnik, Apollo 11, Hidden Figures</h2><div class=\"cours\"><p>Pendant la guerre froide, la conquête spatiale oppose les États-Unis et l'URSS. Le 4 octobre 1957, les Soviétiques lancent Spoutnik, premier satellite artificiel ; les Américains créent la <b>NASA</b> en 1958. En 1961, Youri Gagarine est le premier homme dans l'espace.</p><p>En 1962, à l'université Rice, John F. <b>Kennedy</b> déclare : « We choose to go to the Moon ». Le 20 juillet 1969, la mission <b>Apollo 11</b> pose Neil <b>Armstrong</b> et Buzz <b>Aldrin</b> sur la Lune (Michael Collins reste en orbite) : « That's one small step for man, one giant leap for mankind ». Le film Hidden Figures (2016) rend hommage aux mathématiciennes afro-américaines de la NASA, comme Katherine Johnson.</p><p>Le télescope <b>Hubble</b> est lancé en 1990, puis le James Webb en 2021. Aujourd'hui, des entreprises privées comme <b>SpaceX</b> (fondée en 2002 par Elon Musk) participent à la conquête de l'espace.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>The space race : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What was Sputnik?</span> <b>the first artificial satellite</b> <span class=\"mx\">· USSR, 1957.</span></li><li><span class=\"mq\">Which two countries competed in the space race?</span> <b>the USA and the USSR</b> <span class=\"mx\">· Cold War.</span></li><li><span class=\"mq\">When was NASA created?</span> <b>in 1958</b> <span class=\"mx\">· After Sputnik.</span></li><li><span class=\"mq\">Who was the first human in space?</span> <b>Yuri Gagarin</b> <span class=\"mx\">· 1961.</span></li><li><span class=\"mq\">Which president said «We choose to go to the Moon»?</span> <b>John F. Kennedy</b> <span class=\"mx\">· 1962.</span></li><li><span class=\"mq\">When did Apollo 11 land on the Moon?</span> <b>on 20 July 1969</b> <span class=\"mx\">· Moon landing.</span></li><li><span class=\"mq\">Who was the first man to walk on the Moon?</span> <b>Neil Armstrong</b> <span class=\"mx\">· Apollo 11.</span></li><li><span class=\"mq\">Who walked on the Moon with Armstrong?</span> <b>Buzz Aldrin</b> <span class=\"mx\">· Second man.</span></li><li><span class=\"mq\">What does «mankind» mean?</span> <b>humanity</b> <span class=\"mx\">· Humanité.</span></li><li><span class=\"mq\">What is the film Hidden Figures about?</span> <b>African-American women mathematicians at NASA</b> <span class=\"mx\">· 2016.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>The space race : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who was Katherine Johnson?</span> <b>a NASA mathematician</b> <span class=\"mx\">· Hidden Figures.</span></li><li><span class=\"mq\">What is the Hubble Space Telescope?</span> <b>a telescope orbiting the Earth</b> <span class=\"mx\">· 1990.</span></li><li><span class=\"mq\">Which company was founded by Elon Musk in 2002?</span> <b>SpaceX</b> <span class=\"mx\">· Private space.</span></li><li><span class=\"mq\">What does «to launch» mean?</span> <b>to send into the air or into space</b> <span class=\"mx\">· Lancer.</span></li><li><span class=\"mq\">What is an astronaut?</span> <b>a person trained to travel in space</b> <span class=\"mx\">· Cosmonaute in Russia.</span></li><li><span class=\"mq\">What does «to orbit» mean?</span> <b>to travel around a planet</b> <span class=\"mx\">· Orbiter.</span></li><li><span class=\"mq\">Why was the space race also political?</span> <b>each side wanted to prove its system was better</b> <span class=\"mx\">· Propaganda.</span></li><li><span class=\"mq\">Which telescope was launched in 2021?</span> <b>the James Webb Space Telescope</b> <span class=\"mx\">· Infrared.</span></li><li><span class=\"mq\">What is the ISS?</span> <b>the International Space Station</b> <span class=\"mx\">· Since 1998.</span></li><li><span class=\"mq\">What does «a giant leap» mean?</span> <b>a huge step forward</b> <span class=\"mx\">· Bond de géant.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Start-ups, Apple, the Web</h2><div class=\"cours\"><p>La Silicon Valley, au sud de San Francisco (Californie), autour de l'université Stanford, est le cœur mondial de la tech. Son mythe commence dans un garage : celui de Hewlett-Packard (1939), puis d'<b>Apple</b>, fondée en 1976 par Steve Jobs et Steve Wozniak. <b>Microsoft</b> est créée en 1975 par Bill Gates et Marc Allen.</p><p>Google naît en 1998 de deux étudiants de Stanford, Larry Page et Sergey Brin ; <b>Facebook</b> en 2004, par Mark Zuckerberg, étudiant à Harvard. Le <b>World Wide Web</b>, lui, est inventé par le Britannique Tim Berners-Lee au CERN, en 1989. L'<b>iPhone</b>, présenté en 2007, change nos usages.</p><p>On parle de « <b>Big Tech</b> » ou de GAFAM. Les start-ups vivent du <b>venture capital</b> (capital-risque). Mais la Silicon Valley est aussi critiquée : concentration du pouvoir, données personnelles, manque de diversité, devise « move fast and break things ».</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Silicon Valley : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Where is Silicon Valley?</span> <b>in California, south of San Francisco</b> <span class=\"mx\">· Santa Clara Valley.</span></li><li><span class=\"mq\">Which university is at the heart of Silicon Valley?</span> <b>Stanford</b> <span class=\"mx\">· Palo Alto.</span></li><li><span class=\"mq\">Where, according to the legend, did many tech companies start?</span> <b>in a garage</b> <span class=\"mx\">· Garage myth.</span></li><li><span class=\"mq\">Who founded Apple in 1976?</span> <b>Steve Jobs and Steve Wozniak</b> <span class=\"mx\">· Garage in Los Altos.</span></li><li><span class=\"mq\">Who founded Microsoft?</span> <b>Bill Gates and Marc Allen</b> <span class=\"mx\">· 1975.</span></li><li><span class=\"mq\">Where did Larry Page and Sergey Brin create Google?</span> <b>at Stanford University</b> <span class=\"mx\">· 1998.</span></li><li><span class=\"mq\">Who created Facebook in 2004?</span> <b>Mark Zuckerberg</b> <span class=\"mx\">· Harvard.</span></li><li><span class=\"mq\">Who invented the World Wide Web?</span> <b>Tim Berners-Lee</b> <span class=\"mx\">· CERN, 1989.</span></li><li><span class=\"mq\">When was the first iPhone presented?</span> <b>in 2007</b> <span class=\"mx\">· Smartphone era.</span></li><li><span class=\"mq\">What is a start-up?</span> <b>a young company with an innovative idea</b> <span class=\"mx\">· Jeune pousse.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Silicon Valley : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is venture capital?</span> <b>money invested in young risky companies</b> <span class=\"mx\">· Capital-risque.</span></li><li><span class=\"mq\">What does «Big Tech» refer to?</span> <b>the largest technology companies</b> <span class=\"mx\">· GAFAM.</span></li><li><span class=\"mq\">What does «privacy» mean?</span> <b>the right to keep your personal life private</b> <span class=\"mx\">· Vie privée.</span></li><li><span class=\"mq\">What are personal «data»?</span> <b>information about a person</b> <span class=\"mx\">· Données.</span></li><li><span class=\"mq\">What does «move fast and break things» suggest?</span> <b>innovate quickly even if it causes problems</b> <span class=\"mx\">· Ancienne devise de Facebook.</span></li><li><span class=\"mq\">What criticism is often made of Silicon Valley?</span> <b>a lack of diversity and too much power</b> <span class=\"mx\">· Débat.</span></li><li><span class=\"mq\">What did Steve Jobs mean by «Stay hungry, stay foolish»?</span> <b>keep your curiosity and dare to take risks</b> <span class=\"mx\">· Stanford, 2005.</span></li><li><span class=\"mq\">What is an «app»?</span> <b>an application for a phone or computer</b></li><li><span class=\"mq\">What does «to code» mean?</span> <b>to write computer programs</b> <span class=\"mx\">· Coder.</span></li><li><span class=\"mq\">What is a «tech giant»?</span> <b>a very large technology company</b> <span class=\"mx\">· Géant du numérique.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Turing, robots, ethics</h2><div class=\"cours\"><p>Le Britannique <b>Alan Turing</b>, qui a aidé à casser le code allemand Enigma à Bletchley Park pendant la Seconde Guerre mondiale, pose en 1950 la question « Can machines think? » et imagine le test de Turing : une machine est-elle capable de se faire passer pour un humain dans une conversation ? L'expression « artificial intelligence » apparaît en 1956, lors d'une conférence à Dartmouth (John McCarthy). En 1997, l'ordinateur <b>Deep Blue</b> d'IBM bat le champion d'échecs Garry Kasparov ; en 2016, <b>AlphaGo</b> bat Lee Sedol au jeu de go.</p><p>Aujourd'hui, le machine learning permet aux chatbots de rédiger des textes. L'IA soulève des questions éthiques : biais (<b>bias</b>) dans les données, <b>deepfakes</b>, emploi, <b>surveillance</b>. La fiction a anticipé ces peurs : Frankenstein (Mary Shelley, 1818), les trois lois de la robotique d'Isaac <b>Asimov</b> (1942), le film 2001: A Space Odyssey (1968) et son ordinateur HAL.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Artificial intelligence : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Which code did Alan Turing help to break?</span> <b>the German Enigma code</b> <span class=\"mx\">· Bletchley Park.</span></li><li><span class=\"mq\">What question did Turing ask in 1950?</span> <b>«Can machines think?»</b> <span class=\"mx\">· Turing test.</span></li><li><span class=\"mq\">What is the Turing test?</span> <b>a test to see if a machine can pass for a human</b> <span class=\"mx\">· Imitation game.</span></li><li><span class=\"mq\">When was the term «artificial intelligence» coined?</span> <b>in 1956</b> <span class=\"mx\">· Dartmouth conference.</span></li><li><span class=\"mq\">What did Deep Blue do in 1997?</span> <b>it beat the world chess champion</b> <span class=\"mx\">· Kasparov.</span></li><li><span class=\"mq\">Which game did AlphaGo master in 2016?</span> <b>the game of Go</b> <span class=\"mx\">· Lee Sedol.</span></li><li><span class=\"mq\">What is «machine learning»?</span> <b>a way for computers to learn from data</b> <span class=\"mx\">· Apprentissage automatique.</span></li><li><span class=\"mq\">What is a chatbot?</span> <b>a program that talks with users</b> <span class=\"mx\">· Conversation.</span></li><li><span class=\"mq\">What is «bias» in AI?</span> <b>an unfair tendency coming from the data</b> <span class=\"mx\">· Biais.</span></li><li><span class=\"mq\">What is a deepfake?</span> <b>a fake video or image made with AI</b> <span class=\"mx\">· Manipulation.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Artificial intelligence : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Why do some people fear AI?</span> <b>for jobs, privacy and misinformation</b> <span class=\"mx\">· Debate.</span></li><li><span class=\"mq\">Who wrote Frankenstein?</span> <b>Mary Shelley</b> <span class=\"mx\">· 1818.</span></li><li><span class=\"mq\">Why is Frankenstein linked to AI debates?</span> <b>it is about a creation escaping its creator</b> <span class=\"mx\">· Myth of creation.</span></li><li><span class=\"mq\">What are Asimov's three laws about?</span> <b>robots</b> <span class=\"mx\">· 1942.</span></li><li><span class=\"mq\">Who is HAL in 2001: A Space Odyssey?</span> <b>a computer that turns against the crew</b> <span class=\"mx\">· 1968.</span></li><li><span class=\"mq\">What does «to replace» mean?</span> <b>to take the place of</b> <span class=\"mx\">· Remplacer.</span></li><li><span class=\"mq\">What does «surveillance» mean?</span> <b>close watching of people</b></li><li><span class=\"mq\">What does «accountable» mean?</span> <b>responsible for your actions</b> <span class=\"mx\">· Responsable.</span></li><li><span class=\"mq\">What does «to regulate» mean?</span> <b>to control with rules</b> <span class=\"mx\">· Réguler.</span></li><li><span class=\"mq\">Which film tells Turing's story?</span> <b>The Imitation Game</b> <span class=\"mx\">· 2014.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Hollywood, music, streaming</h2><div class=\"cours\"><p>Les industries créatives (cinéma, musique, séries, jeux vidéo, édition) sont une force du monde anglophone et un instrument de soft power, notion du politologue américain Joseph Nye : attirer par la culture plutôt que contraindre. <b>Hollywood</b>, quartier de Los Angeles, accueille les studios de cinéma depuis les années 1910 ; son célèbre panneau date de 1923 (« Hollywoodland ») et les Oscars de 1929. À New York, <b>Broadway</b> est la capitale de la comédie musicale.</p><p>Dans les années 1960, la « <b>British Invasion</b> » des Beatles et des Rolling Stones conquiert l'Amérique. La saga <b>Harry Potter</b> (J. K. Rowling, à partir de 1997) est devenue un empire mondial. Le streaming bouleverse tout : <b>Netflix</b>, créé en 1997 pour louer des DVD, se lance dans le streaming en 2007 ; <b>Spotify</b> (suédois) arrive en 2008.</p><p>Questions : <b>copyright</b>, rémunération des artistes, uniformisation culturelle, place de l'anglais.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Creative industries : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is «soft power»?</span> <b>influence through culture and attraction</b> <span class=\"mx\">· Joseph Nye.</span></li><li><span class=\"mq\">Where is Hollywood?</span> <b>in Los Angeles</b> <span class=\"mx\">· California.</span></li><li><span class=\"mq\">What did the Hollywood sign originally say in 1923?</span> <b>Hollywoodland</b> <span class=\"mx\">· Real estate ad.</span></li><li><span class=\"mq\">When were the first Oscars awarded?</span> <b>in 1929</b> <span class=\"mx\">· Academy Awards.</span></li><li><span class=\"mq\">What is Broadway famous for?</span> <b>musicals and theatre</b> <span class=\"mx\">· New York.</span></li><li><span class=\"mq\">What was the «British Invasion»?</span> <b>the success of British bands in the USA in the 1960s</b> <span class=\"mx\">· Beatles, Rolling Stones.</span></li><li><span class=\"mq\">Who wrote the Harry Potter books?</span> <b>J. K. Rowling</b> <span class=\"mx\">· From 1997.</span></li><li><span class=\"mq\">What did Netflix do before streaming?</span> <b>it rented DVDs by mail</b> <span class=\"mx\">· Founded 1997.</span></li><li><span class=\"mq\">When did Netflix start streaming?</span> <b>in 2007</b> <span class=\"mx\">· Online.</span></li><li><span class=\"mq\">What is Spotify?</span> <b>a music streaming service</b> <span class=\"mx\">· Sweden, 2008.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Creative industries : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is a «blockbuster»?</span> <b>a very successful and expensive film</b> <span class=\"mx\">· Superproduction.</span></li><li><span class=\"mq\">What does «box office» refer to?</span> <b>the money a film earns in cinemas</b> <span class=\"mx\">· Recettes.</span></li><li><span class=\"mq\">What is «copyright»?</span> <b>the legal right to own a creative work</b> <span class=\"mx\">· Droit d'auteur.</span></li><li><span class=\"mq\">Why do some artists criticise streaming?</span> <b>they earn very little per stream</b> <span class=\"mx\">· Rémunération.</span></li><li><span class=\"mq\">What is a «musical»?</span> <b>a play or film with songs and dancing</b> <span class=\"mx\">· Comédie musicale.</span></li><li><span class=\"mq\">What is a «series»?</span> <b>a TV programme with several episodes</b> <span class=\"mx\">· Série.</span></li><li><span class=\"mq\">What is «cultural uniformity»?</span> <b>when cultures become more and more similar</b> <span class=\"mx\">· Uniformisation.</span></li><li><span class=\"mq\">What is a «franchise» in film?</span> <b>a series of films based on the same world</b> <span class=\"mx\">· Ex. Marvel.</span></li><li><span class=\"mq\">What does «to binge-watch» mean?</span> <b>to watch many episodes at once</b> <span class=\"mx\">· Regarder en rafale.</span></li><li><span class=\"mq\">What does «a hit» mean in music?</span> <b>a very popular song</b> <span class=\"mx\">· Tube.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Oxbridge, Ivy League, student debt</h2><div class=\"cours\"><p>Les universités anglophones sont parmi les plus réputées au monde. <b>Oxford</b>, où l'on enseigne depuis la fin du XIe siècle, et <b>Cambridge</b> (1209) forment « Oxbridge », avec ses colleges et ses traditions. Aux États-Unis, <b>Harvard</b>, fondée en 1636, est la plus ancienne ; avec Yale, Princeton, Columbia et quatre autres, elle forme l'<b>Ivy League</b>, ligue sportive devenue synonyme d'excellence.</p><p>Le <b>MIT</b> et <b>Stanford</b> dominent la recherche technologique. Aux États-Unis, « college » désigne l'enseignement supérieur. Les frais de scolarité (<b>tuition fees</b>) sont très élevés : beaucoup d'étudiants s'endettent (<b>student debt</b>) ou obtiennent une bourse (<b>scholarship</b>).</p><p>Le débat porte sur l'accès : discrimination positive (<b>affirmative action</b>, limitée par la Cour suprême en 2023), place des enfants d'anciens élèves (<b>legacy</b>), coût, valeur du diplôme.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Universities and knowledge : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is «Oxbridge»?</span> <b>Oxford and Cambridge together</b> <span class=\"mx\">· Excellence.</span></li><li><span class=\"mq\">Which is the oldest university in the USA?</span> <b>Harvard</b> <span class=\"mx\">· 1636.</span></li><li><span class=\"mq\">What is the Ivy League?</span> <b>a group of eight prestigious American universities</b> <span class=\"mx\">· Sport league at first.</span></li><li><span class=\"mq\">Which plant gives its name to the Ivy League?</span> <b>ivy</b> <span class=\"mx\">· Lierre.</span></li><li><span class=\"mq\">What does MIT stand for?</span> <b>Massachusetts Institute of Technology</b> <span class=\"mx\">· Cambridge, Massachusetts.</span></li><li><span class=\"mq\">What does «college» usually mean in the USA?</span> <b>university, higher education</b> <span class=\"mx\">· Faux ami.</span></li><li><span class=\"mq\">What are «tuition fees»?</span> <b>the money paid for studies</b> <span class=\"mx\">· Frais de scolarité.</span></li><li><span class=\"mq\">What is «student debt»?</span> <b>money students borrow and must pay back</b> <span class=\"mx\">· Dette étudiante.</span></li><li><span class=\"mq\">What is a «scholarship»?</span> <b>money given to a student to pay for studies</b> <span class=\"mx\">· Bourse.</span></li><li><span class=\"mq\">What is a «degree»?</span> <b>a diploma from a university</b> <span class=\"mx\">· Diplôme.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Universities and knowledge : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is «affirmative action»?</span> <b>policies to help groups facing discrimination</b> <span class=\"mx\">· Discrimination positive.</span></li><li><span class=\"mq\">What is a «legacy» student?</span> <b>a student whose parents studied at the same university</b> <span class=\"mx\">· Héritage.</span></li><li><span class=\"mq\">What is a «campus»?</span> <b>the grounds and buildings of a university</b></li><li><span class=\"mq\">What is a «graduate»?</span> <b>a person who has completed a degree</b> <span class=\"mx\">· Diplômé.</span></li><li><span class=\"mq\">What does «to enrol» mean?</span> <b>to register for a course</b> <span class=\"mx\">· S'inscrire.</span></li><li><span class=\"mq\">Who said that education is «the most powerful weapon»?</span> <b>Nelson Mandela</b> <span class=\"mx\">· South Africa.</span></li><li><span class=\"mq\">What is a «dorm»?</span> <b>a building where students sleep</b> <span class=\"mx\">· Dormitory.</span></li><li><span class=\"mq\">What does «elite» mean?</span> <b>the best or most powerful group</b> <span class=\"mx\">· Élite.</span></li><li><span class=\"mq\">What is a «lecture» in English?</span> <b>a talk given to students</b> <span class=\"mx\">· Faux ami : cours magistral.</span></li><li><span class=\"mq\">What is «higher education»?</span> <b>education after secondary school</b> <span class=\"mx\">· Enseignement supérieur.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>BBC, press, Watergate, fake news</h2><div class=\"cours\"><p>Les médias façonnent nos représentations. La <b>BBC</b>, créée en 1922, est un service public financé par la redevance (licence fee), surnommé « Auntie ». La presse britannique oppose les tabloïds (The Sun, Daily Mirror), populaires et sensationnalistes, aux <b>broadsheets</b> (The Times, The Guardian), plus sérieux.</p><p>Aux États-Unis, la liberté de la presse est protégée par le Premier amendement (1791). Le scandale du <b>Watergate</b>, révélé par deux journalistes du Washington Post, Bob Woodward et Carl Bernstein, conduit à la démission du président Nixon en 1974. Le prix Pulitzer récompense le journalisme.</p><p>Aujourd'hui, les <b>fake news</b> circulent vite sur les réseaux ; le <b>fact-checking</b> (vérification des faits) devient essentiel. On parle aussi de bulles de filtres (filter bubbles) et de <b>clickbait</b> (pièges à clics).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>The media : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">When was the BBC founded?</span> <b>in 1922</b> <span class=\"mx\">· Public service.</span></li><li><span class=\"mq\">How is the BBC mainly funded?</span> <b>by the licence fee</b> <span class=\"mx\">· Redevance.</span></li><li><span class=\"mq\">What is the BBC's nickname?</span> <b>Auntie</b> <span class=\"mx\">· Tantine.</span></li><li><span class=\"mq\">What is a tabloid?</span> <b>a popular newspaper with sensational stories</b> <span class=\"mx\">· The Sun.</span></li><li><span class=\"mq\">What is a broadsheet?</span> <b>a serious, quality newspaper</b> <span class=\"mx\">· The Times.</span></li><li><span class=\"mq\">What does the First Amendment protect?</span> <b>freedom of speech and of the press</b> <span class=\"mx\">· 1791.</span></li><li><span class=\"mq\">Which newspaper revealed the Watergate scandal?</span> <b>The Washington Post</b> <span class=\"mx\">· Woodward and Bernstein.</span></li><li><span class=\"mq\">What was the consequence of Watergate?</span> <b>President Nixon resigned</b> <span class=\"mx\">· 1974.</span></li><li><span class=\"mq\">What does the Pulitzer Prize reward?</span> <b>journalism and literature</b> <span class=\"mx\">· USA.</span></li><li><span class=\"mq\">What are «fake news»?</span> <b>false information presented as news</b> <span class=\"mx\">· Infox.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>The media : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is «fact-checking»?</span> <b>verifying if information is true</b> <span class=\"mx\">· Vérification.</span></li><li><span class=\"mq\">What is a «filter bubble»?</span> <b>when algorithms show you only what you already like</b> <span class=\"mx\">· Bulle de filtres.</span></li><li><span class=\"mq\">What is «clickbait»?</span> <b>content designed to make you click</b> <span class=\"mx\">· Piège à clics.</span></li><li><span class=\"mq\">What is a «headline»?</span> <b>the title of a news article</b> <span class=\"mx\">· Gros titre.</span></li><li><span class=\"mq\">What is a «reliable source»?</span> <b>a source you can trust</b> <span class=\"mx\">· Source fiable.</span></li><li><span class=\"mq\">What is a «journalist»?</span> <b>a person who writes or reports the news</b> <span class=\"mx\">· Journaliste.</span></li><li><span class=\"mq\">What does Jefferson say he prefers?</span> <b>newspapers without a government</b> <span class=\"mx\">· 1787.</span></li><li><span class=\"mq\">What is «media literacy»?</span> <b>the ability to analyse media critically</b> <span class=\"mx\">· Éducation aux médias.</span></li><li><span class=\"mq\">What is a «scoop»?</span> <b>an exclusive news story</b></li><li><span class=\"mq\">What does «biased» mean?</span> <b>not neutral, favouring one side</b> <span class=\"mx\">· Partial.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Influencers, selfies, self-image</h2><div class=\"cours\"><p>Les réseaux sociaux transforment la façon dont on se représente. <b>Facebook</b> (2004), <b>YouTube</b> (2005), <b>Twitter</b> (2006, devenu X en 2023), <b>Instagram</b> (2010), puis <b>TikTok</b> (lancé à l'international en 2017-2018) dominent les écrans. Le mot « <b>selfie</b> » est élu mot de l'année 2013 par les dictionnaires Oxford.</p><p>Les influencers (influenceurs) vivent de partenariats avec des marques. Mais les filtres et les images retouchées peuvent nuire à l'estime de soi (<b>self-esteem</b>), surtout chez les adolescents ; on parle de <b>FOMO</b> (fear of missing out), de <b>cyberbullying</b> (cyberharcèlement), de <b>screen time</b> (temps d'écran) et d'echo chambers (chambres d'écho). Des pays débattent de limiter l'accès des moins de 16 ans aux réseaux : l'Australie l'a voté en 2024.</p><p>D'autres voient dans les réseaux un outil de mobilisation : #MeToo (2017), #BlackLivesMatter (2013).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Social media : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">When was Instagram launched?</span> <b>in 2010</b> <span class=\"mx\">· Photos.</span></li><li><span class=\"mq\">What is Twitter called since 2023?</span> <b>X</b> <span class=\"mx\">· Elon Musk.</span></li><li><span class=\"mq\">Which word was Oxford's word of the year in 2013?</span> <b>selfie</b> <span class=\"mx\">· Autoportrait.</span></li><li><span class=\"mq\">What is an influencer?</span> <b>a person who influences followers online</b> <span class=\"mx\">· Influenceur.</span></li><li><span class=\"mq\">How do many influencers earn money?</span> <b>through partnerships with brands</b> <span class=\"mx\">· Placement de produit.</span></li><li><span class=\"mq\">What does «self-esteem» mean?</span> <b>the way you value yourself</b> <span class=\"mx\">· Estime de soi.</span></li><li><span class=\"mq\">Why can filters be harmful?</span> <b>they create unrealistic beauty standards</b> <span class=\"mx\">· Retouches.</span></li><li><span class=\"mq\">What does FOMO stand for?</span> <b>fear of missing out</b> <span class=\"mx\">· Peur de rater quelque chose.</span></li><li><span class=\"mq\">What is cyberbullying?</span> <b>harassment online</b> <span class=\"mx\">· Cyberharcèlement.</span></li><li><span class=\"mq\">What is «screen time»?</span> <b>time spent in front of screens</b> <span class=\"mx\">· Temps d'écran.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Social media : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is an «echo chamber»?</span> <b>a space where you only hear opinions like yours</b> <span class=\"mx\">· Chambre d'écho.</span></li><li><span class=\"mq\">Which country voted in 2024 to ban social media for under-16s?</span> <b>Australia</b> <span class=\"mx\">· Débat mondial.</span></li><li><span class=\"mq\">What movement started with #MeToo in 2017?</span> <b>a movement against sexual harassment</b> <span class=\"mx\">· Hashtag activism.</span></li><li><span class=\"mq\">What is #BlackLivesMatter about?</span> <b>fighting racism and police violence</b> <span class=\"mx\">· Since 2013.</span></li><li><span class=\"mq\">What is a «follower»?</span> <b>someone who subscribes to your account</b> <span class=\"mx\">· Abonné.</span></li><li><span class=\"mq\">What does «to go viral» mean?</span> <b>to spread very fast online</b> <span class=\"mx\">· Devenir viral.</span></li><li><span class=\"mq\">What does the quote «you are the product» mean?</span> <b>free platforms sell your data and attention</b> <span class=\"mx\">· Modèle économique.</span></li><li><span class=\"mq\">What is a «hashtag»?</span> <b>a word preceded by # to group posts</b> <span class=\"mx\">· Mot-dièse.</span></li><li><span class=\"mq\">What does «to post» mean?</span> <b>to publish online</b> <span class=\"mx\">· Publier.</span></li><li><span class=\"mq\">What is a «digital detox»?</span> <b>a break from screens and social media</b> <span class=\"mx\">· Déconnexion.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Slogans, persuasion, greenwashing</h2><div class=\"cours\"><p>La publicité fabrique des représentations et des désirs. Madison Avenue, à New York, est le symbole des agences américaines, popularisé par la série <b>Mad Men</b> (2007). Les publicités du Super Bowl sont les plus chères du monde.</p><p>Les slogans restent en mémoire : « Just do it » (Nike, 1988), « I'm lovin' it » (McDonald's, 2003). Les illustrations de Coca-Cola des années 1930 ont popularisé l'image d'un père Noël rouge et jovial. Les techniques de persuasion jouent sur l'émotion, la peur de rater quelque chose, l'humour, les célébrités (endorsement) ou le placement de produit (<b>product placement</b>).</p><p>Une publicité vise un public cible (<b>target audience</b>). Aujourd'hui, on dénonce le <b>greenwashing</b> (écoblanchiment), quand une marque se présente comme écologique sans l'être, et la publicité ciblée grâce aux données personnelles. Le Royaume-Uni encadre la publicité pour la malbouffe auprès des enfants.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Advertising : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Which New York street is the symbol of advertising?</span> <b>Madison Avenue</b> <span class=\"mx\">· Mad Men.</span></li><li><span class=\"mq\">Which TV series is about 1960s advertising men?</span> <b>Mad Men</b> <span class=\"mx\">· 2007.</span></li><li><span class=\"mq\">Which sporting event has the most expensive TV ads?</span> <b>the Super Bowl</b> <span class=\"mx\">· American football.</span></li><li><span class=\"mq\">Which brand uses the slogan «Just do it»?</span> <b>Nike</b> <span class=\"mx\">· 1988.</span></li><li><span class=\"mq\">Which brand says «I'm lovin' it»?</span> <b>McDonald's</b> <span class=\"mx\">· 2003.</span></li><li><span class=\"mq\">Which brand helped popularise the red Santa Claus?</span> <b>Coca-Cola</b> <span class=\"mx\">· 1930s ads.</span></li><li><span class=\"mq\">What is a slogan?</span> <b>a short memorable phrase</b></li><li><span class=\"mq\">What is a jingle?</span> <b>a short catchy tune in an advert</b> <span class=\"mx\">· Ritournelle.</span></li><li><span class=\"mq\">What is «celebrity endorsement»?</span> <b>a famous person promoting a product</b> <span class=\"mx\">· Égérie.</span></li><li><span class=\"mq\">What is «product placement»?</span> <b>showing a brand inside a film or series</b> <span class=\"mx\">· Placement de produit.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Advertising : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is a «target audience»?</span> <b>the people an advert wants to reach</b> <span class=\"mx\">· Public cible.</span></li><li><span class=\"mq\">What is greenwashing?</span> <b>pretending to be environmentally friendly</b> <span class=\"mx\">· Écoblanchiment.</span></li><li><span class=\"mq\">What are «targeted ads»?</span> <b>ads based on your personal data</b> <span class=\"mx\">· Publicité ciblée.</span></li><li><span class=\"mq\">What is «junk food»?</span> <b>unhealthy food, rich in fat and sugar</b> <span class=\"mx\">· Malbouffe.</span></li><li><span class=\"mq\">What is a «billboard»?</span> <b>a large outdoor advertising board</b> <span class=\"mx\">· Panneau.</span></li><li><span class=\"mq\">What is a «consumer»?</span> <b>a person who buys goods</b> <span class=\"mx\">· Consommateur.</span></li><li><span class=\"mq\">Which emotion do many adverts use?</span> <b>the fear of missing out</b> <span class=\"mx\">· FOMO.</span></li><li><span class=\"mq\">What does «persuasive» mean?</span> <b>able to convince</b> <span class=\"mx\">· Persuasif.</span></li><li><span class=\"mq\">What is a «brand»?</span> <b>a company name or trademark</b> <span class=\"mx\">· Marque.</span></li><li><span class=\"mq\">What is «consumerism»?</span> <b>a society focused on buying goods</b> <span class=\"mx\">· Société de consommation.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Diversity on screen</h2><div class=\"cours\"><p>Qui est représenté, et comment ? Les stéréotypes réduisent un groupe à quelques traits. Le test de Bechdel (Alison Bechdel, 1985) vérifie si un film comporte au moins deux femmes qui parlent entre elles d'autre chose que d'un homme.</p><p>En 2015, le hashtag <b>#OscarsSoWhite</b> dénonce le manque de diversité aux Oscars. Le <b>whitewashing</b> consiste à confier à des acteurs blancs des rôles de personnages non blancs. Des films comme Black Panther (2018), premier blockbuster de super-héros majoritairement noir, ou Crazy Rich Asians (2018) ont marqué un tournant.</p><p>Le <b>blackface</b>, issu des minstrel shows du XIXe siècle, est aujourd'hui jugé raciste. Les clichés touchent aussi les nations : le Britannique qui fait la queue et boit du thé, l'Américain bruyant. La représentation (representation) compte car elle façonne l'image de soi et des autres : « You can't be what you can't see ».</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Stereotypes and representation : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is a stereotype?</span> <b>a fixed, simplified idea about a group</b> <span class=\"mx\">· Cliché.</span></li><li><span class=\"mq\">What does the Bechdel test check?</span> <b>whether two women talk about something other than a man</b> <span class=\"mx\">· 1985.</span></li><li><span class=\"mq\">What did #OscarsSoWhite denounce in 2015?</span> <b>a lack of diversity at the Oscars</b> <span class=\"mx\">· Hashtag.</span></li><li><span class=\"mq\">What is «whitewashing» in cinema?</span> <b>casting white actors as non-white characters</b> <span class=\"mx\">· Débat.</span></li><li><span class=\"mq\">Why was Black Panther (2018) important?</span> <b>it was a superhero blockbuster with a mostly Black cast</b> <span class=\"mx\">· Wakanda.</span></li><li><span class=\"mq\">What was Crazy Rich Asians (2018) praised for?</span> <b>its mostly Asian cast</b> <span class=\"mx\">· Representation.</span></li><li><span class=\"mq\">Why is blackface considered racist?</span> <b>it mocks Black people with caricatures</b> <span class=\"mx\">· Minstrel shows.</span></li><li><span class=\"mq\">What is a «role model»?</span> <b>a person others want to imitate</b> <span class=\"mx\">· Modèle.</span></li><li><span class=\"mq\">What does «You can't be what you can't see» mean?</span> <b>people need to see others like them succeed</b> <span class=\"mx\">· Representation matters.</span></li><li><span class=\"mq\">Which cliché is often linked to the British?</span> <b>they love queuing and drinking tea</b> <span class=\"mx\">· Stereotype.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Stereotypes and representation : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is «diversity»?</span> <b>the presence of people of different backgrounds</b> <span class=\"mx\">· Diversité.</span></li><li><span class=\"mq\">What is «inclusion»?</span> <b>making everyone feel part of a group</b></li><li><span class=\"mq\">What is «prejudice»?</span> <b>an unfair opinion formed in advance</b> <span class=\"mx\">· Préjugé.</span></li><li><span class=\"mq\">What does «to portray» mean?</span> <b>to represent or depict</b> <span class=\"mx\">· Représenter.</span></li><li><span class=\"mq\">What is a «minority»?</span> <b>a smaller group within a society</b> <span class=\"mx\">· Minorité.</span></li><li><span class=\"mq\">What is «tokenism»?</span> <b>including one person from a minority just for appearance</b> <span class=\"mx\">· Diversité de façade.</span></li><li><span class=\"mq\">What does «cast» mean in a film?</span> <b>all the actors</b> <span class=\"mx\">· Distribution.</span></li><li><span class=\"mq\">What does «to challenge stereotypes» mean?</span> <b>to question them</b> <span class=\"mx\">· Remettre en cause.</span></li><li><span class=\"mq\">What is «racial profiling»?</span> <b>targeting people because of their ethnicity</b> <span class=\"mx\">· Contrôle au faciès.</span></li><li><span class=\"mq\">What is a «caricature»?</span> <b>an exaggerated representation</b></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Flags, monarchy, the American Dream</h2><div class=\"cours\"><p>Chaque nation se raconte à travers des symboles. Le drapeau britannique, l'<b>Union Jack</b>, réunit les croix de saint Georges (Angleterre), saint André (Écosse) et saint Patrick (Irlande) ; le pays de Galles, avec son dragon, n'y figure pas. <b>Charles III</b> a été couronné le 6 mai 2023, après le long règne d'Élisabeth II (1952-2022).</p><p>Le <b>National Trust</b> (1895) protège le patrimoine britannique. Aux États-Unis, le drapeau (<b>Stars and Stripes</b>) compte 50 étoiles pour les 50 États et 13 bandes pour les 13 colonies d'origine. La statue de la Liberté, offerte par la France, est inaugurée en 1886.</p><p>La devise « <b>E pluribus unum</b> » (« de plusieurs, un ») renvoie au melting pot, que d'autres préfèrent appeler salad bowl. Le rêve américain (<b>American Dream</b>) promet la réussite à qui travaille. Fêtes nationales : Independence Day (4 juillet), Thanksgiving.</p><p>Débats : statues contestées, mémoire de l'esclavage et de l'empire.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Heritage and identity : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">How many crosses are combined in the Union Jack?</span> <b>three</b> <span class=\"mx\">· England, Scotland, Ireland.</span></li><li><span class=\"mq\">Which nation is not represented on the Union Jack?</span> <b>Wales</b> <span class=\"mx\">· Dragon.</span></li><li><span class=\"mq\">When was Charles III crowned?</span> <b>on 6 May 2023</b> <span class=\"mx\">· Coronation.</span></li><li><span class=\"mq\">How long did Elizabeth II reign?</span> <b>seventy years</b> <span class=\"mx\">· 1952-2022.</span></li><li><span class=\"mq\">What does the National Trust do?</span> <b>it protects historic places and nature</b> <span class=\"mx\">· 1895.</span></li><li><span class=\"mq\">How many stars are there on the US flag?</span> <b>fifty</b> <span class=\"mx\">· 50 states.</span></li><li><span class=\"mq\">What do the 13 stripes represent?</span> <b>the 13 original colonies</b> <span class=\"mx\">· 1776.</span></li><li><span class=\"mq\">Who gave the Statue of Liberty to the USA?</span> <b>France</b> <span class=\"mx\">· 1886.</span></li><li><span class=\"mq\">What does «E pluribus unum» mean?</span> <b>out of many, one</b> <span class=\"mx\">· Latin.</span></li><li><span class=\"mq\">What is the «melting pot»?</span> <b>the idea that cultures mix into one</b> <span class=\"mx\">· Creuset.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Heritage and identity : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What does the «salad bowl» image suggest?</span> <b>cultures live together but keep their identity</b> <span class=\"mx\">· Alternative au melting pot.</span></li><li><span class=\"mq\">What is the American Dream?</span> <b>the idea that hard work brings success</b> <span class=\"mx\">· Rêve américain.</span></li><li><span class=\"mq\">When is Independence Day in the USA?</span> <b>on 4 July</b> <span class=\"mx\">· 1776.</span></li><li><span class=\"mq\">What is the Commonwealth?</span> <b>an association of countries mostly linked to the former British Empire</b> <span class=\"mx\">· 56 members.</span></li><li><span class=\"mq\">What does «heritage» mean?</span> <b>what is inherited from the past</b> <span class=\"mx\">· Patrimoine.</span></li><li><span class=\"mq\">Whose poem is on the Statue of Liberty?</span> <b>Emma Lazarus's</b> <span class=\"mx\">· The New Colossus.</span></li><li><span class=\"mq\">Why are some statues contested today?</span> <b>they honour people linked to slavery or colonialism</b> <span class=\"mx\">· Débat mémoriel.</span></li><li><span class=\"mq\">What is Thanksgiving?</span> <b>an American holiday to give thanks</b> <span class=\"mx\">· November.</span></li><li><span class=\"mq\">What is «national identity»?</span> <b>the sense of belonging to a nation</b> <span class=\"mx\">· Identité nationale.</span></li><li><span class=\"mq\">Who is Uncle Sam?</span> <b>a personification of the US government</b> <span class=\"mx\">· I want you.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Lingua franca, Englishes, slang</h2><div class=\"cours\"><p>L'anglais est devenu la langue de la mondialisation, une <b>lingua franca</b> : environ 1,5 milliard de personnes le parlent, dont moins de 400 millions comme langue maternelle. Il est langue officielle dans une soixantaine de pays. On parle d'« <b>Englishes</b> » au pluriel : anglais indien, nigérian, Singlish (Singapour)…</p><p>L'anglais américain diffère du britannique : orthographe (color/colour, center/centre), simplifiée par le dictionnaire de Noah Webster (1828), et vocabulaire (elevator/lift, apartment/flat, fall/autumn). Shakespeare a introduit ou popularisé des centaines de mots. L'Oxford English Dictionary, publié en fascicules à partir de 1884, ajoute chaque année des mots nouveaux, souvent venus de l'argot (slang) ou d'Internet.</p><p>Certains parlent de « <b>Globish</b> », un anglais simplifié. Débat : l'anglais menace-t-il les autres langues ? Beaucoup de langues disparaissent ; le gallois (Welsh) est protégé au pays de Galles.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>English, a global language : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is a lingua franca?</span> <b>a language used for communication between people of different languages</b> <span class=\"mx\">· Langue véhiculaire.</span></li><li><span class=\"mq\">About how many people speak English?</span> <b>about 1.5 billion</b> <span class=\"mx\">· Native and non-native.</span></li><li><span class=\"mq\">Are most English speakers native speakers?</span> <b>no, most are non-native</b> <span class=\"mx\">· Moins de 400 millions.</span></li><li><span class=\"mq\">What are «Englishes»?</span> <b>the different varieties of English around the world</b> <span class=\"mx\">· Pluriel.</span></li><li><span class=\"mq\">What is Singlish?</span> <b>the English spoken in Singapore</b> <span class=\"mx\">· Variété locale.</span></li><li><span class=\"mq\">How do Americans spell «colour»?</span> <b>color</b> <span class=\"mx\">· Webster.</span></li><li><span class=\"mq\">What is a «lift» called in American English?</span> <b>an elevator</b> <span class=\"mx\">· Ascenseur.</span></li><li><span class=\"mq\">What is a «flat» called in American English?</span> <b>an apartment</b> <span class=\"mx\">· Appartement.</span></li><li><span class=\"mq\">What is «autumn» in American English?</span> <b>fall</b> <span class=\"mx\">· Leaves fall.</span></li><li><span class=\"mq\">Who simplified American spelling in his 1828 dictionary?</span> <b>Noah Webster</b></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>English, a global language : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Which writer introduced or popularised hundreds of English words?</span> <b>Shakespeare</b> <span class=\"mx\">· Ex. «lonely».</span></li><li><span class=\"mq\">What is «slang»?</span> <b>very informal language</b> <span class=\"mx\">· Argot.</span></li><li><span class=\"mq\">What is «Globish»?</span> <b>a simplified global English</b> <span class=\"mx\">· Jean-Paul Nerrière.</span></li><li><span class=\"mq\">What does Shaw's quote suggest?</span> <b>British and American English are quite different</b> <span class=\"mx\">· Humour.</span></li><li><span class=\"mq\">What is a «native speaker»?</span> <b>a person who learnt the language as a child</b> <span class=\"mx\">· Locuteur natif.</span></li><li><span class=\"mq\">Which language is protected in Wales?</span> <b>Welsh</b> <span class=\"mx\">· Cymraeg.</span></li><li><span class=\"mq\">What is a risk of English as a global language?</span> <b>the disappearance of smaller languages</b> <span class=\"mx\">· Diversité linguistique.</span></li><li><span class=\"mq\">What is the OED?</span> <b>the Oxford English Dictionary</b> <span class=\"mx\">· Since 1884.</span></li><li><span class=\"mq\">What does «bilingual» mean?</span> <b>able to speak two languages</b> <span class=\"mx\">· Bilingue.</span></li><li><span class=\"mq\">What is an «accent»?</span> <b>a way of pronouncing a language</b></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · AMC</h2>
+<div>XPert 1re · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

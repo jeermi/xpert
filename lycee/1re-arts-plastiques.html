@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 1re · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Représenter`,`Couleur, figuration, abstraction, espace`,5],[`Matière et volume`,`Geste, techniques, sculpture, installation`,4],[`Montrer et concevoir`,`Photographie, exposition, design`,3]];
+const B=[
+{n:`Les éléments plastiques`,s:`Le vocabulaire de l'image`,h:`Une œuvre plastique se décrit avec quelques éléments fondamentaux. Le point et la ligne structurent l'image ; la ligne peut être droite, courbe, continue, brisée, et elle conduit le regard. La forme est une surface délimitée ; elle peut être géométrique ou organique. La couleur se décrit par sa teinte, sa saturation (intensité) et sa valeur (clair ou foncé). La lumière crée des contrastes de valeurs et donne du volume (modelé, clair-obscur). La texture est l'aspect de la surface, réelle (relief de la matière) ou représentée. Enfin la composition organise tous ces éléments dans le format : lignes de force, équilibre, rythme, centre d'intérêt, plans successifs. Analyser une œuvre, c'est nommer ces éléments et dire quels effets ils produisent sur le spectateur.`,
+ l:[[`Les éléments`,`<ul><li><b>Point, ligne</b> : structure, direction.</li><li><b>Forme</b> : géométrique ou organique.</li><li><b>Couleur</b> : teinte, saturation, valeur.</li><li><b>Lumière</b>, <b>texture</b>.</li></ul>`,`Valeur = degré de clarté.`],
+    [`La composition`,`<ul><li><b>Lignes de force</b> : diagonales, verticales.</li><li><b>Équilibre</b> : symétrie ou asymétrie.</li><li><b>Rythme</b> : répétition, alternance.</li><li><b>Plans</b> : premier plan, arrière-plan.</li></ul>`,`Une diagonale suggère le mouvement, une horizontale le calme.`,1]],
+ p:[`Décrire avant d'interpréter`,`<p>Face à une œuvre, on commence par décrire objectivement : format, technique, éléments visibles, composition. On analyse ensuite les choix de l'artiste, puis on propose une interprétation argumentée. Sauter la description conduit souvent à des contresens.</p>`,`Décrire, analyser, interpréter.`],
+ q:[[`La valeur d'une couleur désigne :`,`son degré de clarté`,[`son prix`,`son nom`,`sa provenance géographique, liée aux pigments utilisés`],`Clair ou foncé.`],
+    [`La saturation d'une couleur, c'est :`,`son intensité`,[`sa clarté`,`sa forme`,`sa température, chaude ou froide, selon le spectateur`],`Pure ou grisée.`],
+    [`Une forme organique est :`,`souple et irrégulière`,[`un carré parfait`,`un triangle`,`une figure tracée uniquement à la règle et au compas`],`Inspirée du vivant.`],
+    [`Une diagonale dans une composition suggère :`,`le mouvement`,[`le calme`,`le silence`,`l'immobilité totale, comme une ligne d'horizon`],`Dynamisme.`],
+    [`Une ligne horizontale évoque plutôt :`,`le calme`,[`la chute`,`la vitesse`,`le déséquilibre, comme une tour qui penche`],`Stabilité.`],
+    [`La texture est :`,`l'aspect de la surface`,[`la couleur`,`le cadre`,`le nom donné à l'œuvre par le musée qui la conserve`],`Lisse, rugueuse…`],
+    [`Le clair-obscur joue sur :`,`les contrastes de lumière`,[`les couleurs vives`,`les lignes droites`,`la taille du tableau et son accrochage dans la salle`],`Volume, drame.`],
+    [`Le modelé sert à :`,`suggérer le volume`,[`aplatir l'image`,`encadrer`,`signer l'œuvre en bas à droite du tableau`],`Dégradés.`],
+    [`Une composition symétrique produit :`,`un effet d'équilibre`,[`du désordre`,`de la vitesse`,`une impression de chute et d'instabilité permanente`],`Ordre.`],
+    [`Le rythme dans une image naît :`,`de la répétition`,[`du cadre`,`de la signature`,`du prix de vente de l'œuvre aux enchères`],`Alternances.`],
+    [`Le premier plan est :`,`la partie la plus proche`,[`le fond`,`le ciel`,`la partie la plus éloignée du spectateur`],`Profondeur.`],
+    [`Les trois étapes de l'analyse :`,`décrire, analyser, interpréter`,[`aimer, juger, oublier`,`acheter, exposer, vendre`,`interpréter d'abord`],`Méthode.`],
+    [`Une ligne brisée produit souvent :`,`une tension`,[`de la douceur`,`du sommeil`,`un effet de calme absolu, comme un lac paisible`],`Rupture.`],
+    [`Un centre d'intérêt attire :`,`le regard`,[`la lumière du jour`,`les insectes`,`le visiteur vers la sortie du musée`],`Point focal.`],
+    [`Le format d'une œuvre désigne :`,`ses dimensions et sa forme`,[`sa couleur`,`son prix`,`le nom de la galerie`],`Portrait, paysage…`],
+    [`Un format « à l'italienne » est :`,`plus large que haut`,[`plus haut que large`,`rond`,`carré, avec quatre côtés parfaitement égaux`],`Horizontal.`],
+    [`Un format « à la française » est :`,`plus haut que large`,[`plus large que haut`,`triangulaire`,`ovale, comme les miroirs anciens`],`Vertical.`],
+    [`Une texture représentée est :`,`imitée par le dessin`,[`réelle au toucher`,`invisible`,`collée directement sur la toile, comme du sable`],`Illusion.`],
+    [`Les lignes de force structurent :`,`la composition`,[`le cadre seulement`,`le prix`,`la biographie de l'artiste et de sa famille`],`Organisation.`],
+    [`Une composition asymétrique peut être :`,`équilibrée`,[`jamais équilibrée`,`toujours ratée`,`interdite dans l'art classique comme dans l'art moderne`],`Jeu des masses.`]]},
+{n:`La couleur`,s:`Mélanges, contrastes, effets`,h:`En peinture (synthèse soustractive), les couleurs primaires sont le cyan, le magenta et le jaune (traditionnellement bleu, rouge, jaune) ; leurs mélanges deux à deux donnent les secondaires (vert, orange, violet). Avec la lumière (synthèse additive, écrans), les primaires sont rouge, vert et bleu, et leur somme donne du blanc. Sur le cercle chromatique, deux couleurs opposées sont complémentaires : rouge et vert, bleu et orange, jaune et violet ; juxtaposées, elles se renforcent. Le chimiste Michel-Eugène Chevreul a formulé au XIXe siècle la loi du contraste simultané, qui a influencé les impressionnistes et les néo-impressionnistes. On distingue les couleurs chaudes (rouge, orange, jaune), qui semblent avancer, et les froides (bleu, vert), qui semblent reculer. Un camaïeu utilise les nuances d'une seule couleur ; un ton rompu est une couleur adoucie par sa complémentaire.`,
+ l:[[`Primaires et secondaires`,`<ul><li><b>Soustractive</b> (pigments) : cyan, magenta, jaune.</li><li><b>Additive</b> (lumière) : rouge, vert, bleu.</li><li>Secondaires : mélanges deux à deux.</li></ul>`,`Lumière : R + V + B = blanc.`],
+    [`Contrastes`,`<ul><li><b>Complémentaires</b> : rouge/vert, bleu/orange, jaune/violet.</li><li><b>Chaud/froid</b>.</li><li><b>Clair/foncé</b>.</li><li><b>Contraste simultané</b> (Chevreul).</li></ul>`,`Une couleur change selon sa voisine.`,1]],
+ p:[`Le pointillisme`,`<p>Georges Seurat et Marc Signac juxtaposent de petites touches de couleurs pures : le mélange se fait dans l'œil du spectateur. Cette démarche s'appuie sur les théories scientifiques de la couleur de leur époque.</p>`,`On parle aussi de divisionnisme.`],
+ q:[[`Primaires en synthèse soustractive :`,`cyan, magenta, jaune`,[`rouge, vert, bleu`,`noir, blanc, gris`,`orange, vert, violet`],`Pigments.`],
+    [`Primaires en synthèse additive :`,`rouge, vert, bleu`,[`cyan, magenta, jaune`,`noir et blanc`,`orange, violet et marron`],`Lumière, écrans.`],
+    [`Complémentaire du rouge :`,`le vert`,[`le jaune`,`le bleu`,`le rose, qui est une forme claire du rouge`],`Opposée.`],
+    [`Complémentaire du bleu :`,`l'orange`,[`le vert`,`le violet`,`le noir, qui absorbe toute la lumière`],`Opposée.`],
+    [`Complémentaire du jaune :`,`le violet`,[`l'orange`,`le vert`,`le blanc`],`Opposée.`],
+    [`Que donnent les trois primaires lumière ensemble ?`,`du blanc`,[`du noir`,`du marron`,`un gris très foncé, presque noir`],`Synthèse additive.`],
+    [`Qui a formulé la loi du contraste simultané ?`,`Chevreul`,[`Seurat`,`Newton`,`Léonard de Vinci, dans ses carnets`],`XIXe siècle.`],
+    [`Une couleur chaude semble :`,`avancer`,[`reculer`,`disparaître`,`devenir transparente sous la lumière`],`Effet spatial.`],
+    [`Une couleur froide semble :`,`reculer`,[`avancer`,`chauffer`,`sortir du tableau vers le spectateur`],`Lointain.`],
+    [`Un camaïeu est :`,`des nuances d'une couleur`,[`un mélange de toutes les couleurs`,`un contraste de complémentaires`,`un tableau en noir et blanc uniquement`],`Monochromie nuancée.`],
+    [`Un ton rompu est :`,`une couleur adoucie`,[`une couleur pure`,`une couleur cassée en morceaux`,`une couleur interdite par les académies`],`Avec sa complémentaire.`],
+    [`Le pointillisme est associé à :`,`Seurat`,[`Picasso`,`Michel-Ange`,`Rembrandt, maître du clair-obscur`],`Touches juxtaposées.`],
+    [`Dans le pointillisme, le mélange se fait :`,`dans l'œil`,[`sur la palette`,`dans le pot`,`à l'ordinateur, après numérisation`],`Mélange optique.`],
+    [`Jaune + cyan (pigments) donnent :`,`du vert`,[`du rouge`,`du violet`,`de l'orange, comme un coucher de soleil`],`Secondaire.`],
+    [`Jaune + magenta (pigments) donnent :`,`du rouge-orangé`,[`du vert`,`du bleu`,`du violet très foncé`],`Secondaire.`],
+    [`Juxtaposer deux complémentaires :`,`les renforce`,[`les éteint`,`les mélange`,`les transforme en gris sur la toile`],`Vibration.`],
+    [`Un monochrome est :`,`une œuvre d'une seule couleur`,[`un tableau multicolore`,`une sculpture`,`une photographie en couleurs`],`Ex. : Klein.`],
+    [`Le bleu breveté par Yves Klein s'appelle :`,`l'IKB`,[`le bleu de Prusse`,`le bleu ciel`,`le bleu outremer de Venise`],`International Klein Blue.`],
+    [`Le cercle chromatique sert à :`,`organiser les couleurs`,[`mesurer un tableau`,`encadrer`,`dater les œuvres des musées`],`Relations.`],
+    [`Ajouter du blanc à une couleur :`,`l'éclaircit`,[`la sature`,`la fonce`,`la rend complémentaire d'elle-même`],`Valeur plus claire.`]]},
+{n:`Figuration et ressemblance`,s:`Représenter le réel`,h:`La figuration représente des éléments reconnaissables du monde : personnes, objets, paysages. Elle n'est pas toujours une copie fidèle : l'artiste choisit, simplifie, déforme ou idéalise. La mimèsis (imitation) a longtemps été un idéal, illustré par la légende antique de Zeuxis dont les raisins peints auraient trompé des oiseaux. Le trompe-l'œil pousse l'illusion au maximum. À l'inverse, la stylisation simplifie les formes, la déformation exagère certains traits (caricature, expressionnisme). Les genres traditionnels classés par l'Académie au XVIIe siècle sont, par ordre d'importance : la peinture d'histoire, le portrait, la scène de genre (vie quotidienne), le paysage, la nature morte. L'autoportrait permet à l'artiste de se représenter lui-même et d'interroger son identité.`,
+ l:[[`Degrés de ressemblance`,`<ul><li><b>Trompe-l'œil</b> : illusion totale.</li><li><b>Réalisme</b> : fidélité.</li><li><b>Idéalisation</b> : embellir.</li><li><b>Stylisation</b>, <b>déformation</b>.</li></ul>`,`Figurer n'est pas forcément copier.`],
+    [`Hiérarchie des genres`,`<ul><li>1. Peinture d'histoire.</li><li>2. Portrait.</li><li>3. Scène de genre.</li><li>4. Paysage.</li><li>5. Nature morte.</li></ul>`,`Établie par l'Académie royale (XVIIe s.).`,1]],
+ p:[`La vanité`,`<p>La vanité est une nature morte qui rappelle que la vie est brève : crâne, bougie éteinte, sablier, fleurs fanées. Ce genre se développe aux Pays-Bas au XVIIe siècle.</p>`,`Message moral à décoder.`],
+ q:[[`La figuration représente :`,`des éléments reconnaissables`,[`seulement des formes géométriques`,`des taches sans sens`,`uniquement des lettres et des chiffres`],`Monde visible.`],
+    [`Que signifie mimèsis ?`,`imitation`,[`couleur`,`invention`,`destruction d'une œuvre par son propre auteur`],`Grec.`],
+    [`La légende de Zeuxis évoque des oiseaux trompés par :`,`des raisins peints`,[`un rideau`,`un chat`,`un miroir posé devant un tableau`],`Illusion.`],
+    [`Le trompe-l'œil vise :`,`l'illusion du réel`,[`l'abstraction`,`la caricature`,`la destruction des formes reconnaissables`],`Effet de présence.`],
+    [`Idéaliser, c'est :`,`embellir`,[`enlaidir`,`effacer`,`copier exactement chaque défaut du modèle`],`Beauté parfaite.`],
+    [`Styliser, c'est :`,`simplifier les formes`,[`ajouter des détails`,`photographier`,`multiplier les ombres et les reflets`],`Essentiel.`],
+    [`La caricature repose sur :`,`l'exagération`,[`la fidélité`,`l'abstraction`,`le respect absolu des proportions`],`Déformation.`],
+    [`Genre le plus prestigieux selon l'Académie :`,`la peinture d'histoire`,[`la nature morte`,`le paysage`,`la scène de genre`],`Sujets nobles.`],
+    [`Genre le moins prestigieux selon l'Académie :`,`la nature morte`,[`le portrait`,`la peinture d'histoire`,`la scène mythologique`],`Objets inanimés.`],
+    [`Une scène de genre montre :`,`la vie quotidienne`,[`un dieu`,`un paysage vide`,`une bataille célèbre de l'Antiquité`],`Anonymes.`],
+    [`Une vanité rappelle :`,`la brièveté de la vie`,[`la richesse`,`la victoire`,`le bonheur éternel des héros mythologiques`],`Memento mori.`],
+    [`Quel objet est typique d'une vanité ?`,`un crâne`,[`un ballon`,`un téléphone`,`une couronne de laurier toute neuve`],`Mort.`],
+    [`Un autoportrait représente :`,`l'artiste lui-même`,[`un roi`,`un paysage`,`le commanditaire de l'œuvre et sa famille`],`Identité.`],
+    [`L'expressionnisme déforme pour :`,`exprimer des émotions`,[`imiter fidèlement`,`décorer`,`respecter la perspective`],`Début XXe s.`],
+    [`Le réalisme au XIXe siècle est associé à :`,`Courbet`,[`Monet`,`Kandinsky`,`Seurat, inventeur du pointillisme`],`Un enterrement à Ornans.`],
+    [`Un portrait en pied montre :`,`le corps entier`,[`le visage seul`,`les mains seules`,`seulement le buste`],`De la tête aux pieds.`],
+    [`Un portrait en buste montre :`,`le haut du corps`,[`le corps entier`,`les pieds`,`un paysage en arrière-plan uniquement`],`Tête et épaules.`],
+    [`L'Académie royale de peinture est fondée en :`,`1648`,[`1789`,`1900`,`1500, sous François Ier`],`Louis XIV.`],
+    [`Figurer, c'est forcément copier :`,`faux`,[`vrai`,`vrai pour les photos`,`vrai depuis l'invention de l'Académie`],`Choix de l'artiste.`],
+    [`Une nature morte représente :`,`des objets inanimés`,[`des animaux vivants`,`des héros`,`des paysages de montagne`],`Fruits, vases…`]]},
+{n:`L'abstraction`,s:`Quand l'image ne représente plus`,h:`L'abstraction renonce à représenter des objets reconnaissables : l'œuvre est faite de formes, de couleurs, de lignes et de matières pour elles-mêmes. Elle apparaît vers 1910-1915 avec plusieurs pionniers : Vassily Kandinsky (abstraction lyrique, liée à la musique et à l'émotion), Kasimir Malévitch (suprématisme, formes géométriques pures), Piet Mondrian (néoplasticisme : lignes noires orthogonales et couleurs primaires). Après 1945, l'expressionnisme abstrait américain privilégie le geste (Jackson Pollock et le dripping) ou les grands champs de couleur (Mark Rothko). En France, Pierre Soulages explore le noir et la lumière qu'il reflète (outrenoir). L'abstraction n'est pas « n'importe quoi » : elle repose sur des choix rigoureux de composition, de couleur et de geste.`,
+ l:[[`Deux grandes tendances`,`<ul><li><b>Géométrique</b> : Malévitch, Mondrian.</li><li><b>Lyrique / gestuelle</b> : Kandinsky, Pollock.</li></ul>`,`Abstrait ≠ informe.`],
+    [`Repères`,`<ul><li>≈ <b>1910</b> : premières œuvres abstraites.</li><li><b>1915</b> : suprématisme.</li><li>Années <b>1940-50</b> : expressionnisme abstrait.</li><li><b>Outrenoir</b> : Soulages (1979).</li></ul>`,`Le dripping : peinture coulée sur une toile au sol.`,1]],
+ p:[`Hilma af Klint`,`<p>La Suédoise Hilma af Klint réalise dès 1906 des peintures non figuratives, avant les pionniers reconnus. Longtemps restées inconnues, ses œuvres ont été redécouvertes et changent l'histoire de l'abstraction.</p>`,`L'histoire de l'art se réécrit.`],
+ q:[[`L'abstraction renonce à :`,`représenter des objets reconnaissables`,[`la couleur`,`le geste`,`la composition`],`Formes pour elles-mêmes.`],
+    [`Vers quelle date apparaît l'abstraction ?`,`vers 1910`,[`vers 1500`,`vers 1800`,`vers 1990, avec l'arrivée de l'ordinateur`],`Début XXe s.`],
+    [`Kandinsky associe la peinture à :`,`la musique`,[`la géométrie seule`,`la photographie`,`l'architecture des cathédrales gothiques`],`Abstraction lyrique.`],
+    [`Malévitch est le fondateur :`,`du suprématisme`,[`du cubisme`,`de l'impressionnisme`,`du pointillisme`],`Formes pures.`],
+    [`Mondrian utilise surtout :`,`des lignes noires et des couleurs primaires`,[`des taches coulées`,`des dégradés de gris`,`des portraits`],`Néoplasticisme.`],
+    [`Le dripping est associé à :`,`Pollock`,[`Mondrian`,`Monet`,`Malévitch, avec son carré noir`],`Peinture coulée.`],
+    [`Dans le dripping, la toile est :`,`posée au sol`,[`accrochée au plafond`,`découpée`,`peinte uniquement avec un pinceau très fin`],`L'artiste tourne autour.`],
+    [`Rothko est connu pour :`,`de grands champs de couleur`,[`des natures mortes`,`des caricatures`,`des sculptures en bronze`],`Color field.`],
+    [`L'outrenoir est une invention de :`,`Soulages`,[`Klein`,`Picasso`,`Kandinsky, à la fin de sa vie`],`Noir et lumière.`],
+    [`L'expressionnisme abstrait naît :`,`aux États-Unis`,[`en Russie`,`en Italie`,`en Égypte antique`],`Après 1945.`],
+    [`Une abstraction géométrique utilise :`,`des formes régulières`,[`des taches au hasard`,`des portraits`,`uniquement des coulures de peinture`],`Carrés, lignes.`],
+    [`Une abstraction lyrique privilégie :`,`l'émotion et le geste`,[`la règle`,`le compas`,`la reproduction exacte du réel`],`Spontanéité.`],
+    [`Hilma af Klint était :`,`suédoise`,[`française`,`américaine`,`russe, élève de Malévitch`],`Pionnière.`],
+    [`Malévitch a peint un célèbre :`,`carré noir`,[`tournesol`,`nymphéa`,`portrait de femme au chapeau`],`1915.`],
+    [`L'abstraction, c'est « n'importe quoi » :`,`faux`,[`vrai`,`vrai pour Mondrian`,`vrai depuis l'invention de la photographie`],`Choix rigoureux.`],
+    [`Le néoplasticisme est lié à :`,`Mondrian`,[`Pollock`,`Rothko`,`Soulages, peintre du noir`],`De Stijl.`],
+    [`Kandinsky a écrit un livre sur :`,`le spirituel dans l'art`,[`la perspective`,`la sculpture`,`la photographie couleur`],`1911.`],
+    [`L'abstraction peut exprimer :`,`des émotions`,[`rien du tout`,`seulement des chiffres`,`uniquement des événements historiques précis`],`Sans figurer.`],
+    [`Les orthogonales de Mondrian sont :`,`horizontales et verticales`,[`courbes`,`diagonales`,`des spirales colorées`],`Angles droits.`],
+    [`Une œuvre « non figurative » est :`,`abstraite`,[`réaliste`,`un portrait`,`une photographie de paysage`],`Synonyme.`]]},
+{n:`Perspective et espace`,s:`Représenter la profondeur`,h:`Représenter un espace en trois dimensions sur une surface plane demande des procédés. La perspective linéaire (ou géométrique) est mise au point à Florence au XVe siècle : Brunelleschi l'expérimente, Alberti la théorise. Les lignes de fuite convergent vers un point de fuite situé sur la ligne d'horizon, à hauteur des yeux du spectateur. La perspective atmosphérique (Léonard de Vinci) rend les lointains plus flous, plus clairs et plus bleutés. D'autres procédés suggèrent la profondeur : superposition des plans, diminution de la taille, étagement vertical. D'autres cultures ont utilisé d'autres systèmes : perspective cavalière, perspective inversée des icônes, vue multiple. Au XXe siècle, le cubisme (Picasso, Braque) brise la perspective unique en montrant un objet sous plusieurs angles à la fois.`,
+ l:[[`Perspective linéaire`,`<ul><li><b>Ligne d'horizon</b> : hauteur des yeux.</li><li><b>Point de fuite</b> : convergence.</li><li><b>Lignes de fuite</b>.</li><li>Brunelleschi, Alberti (XVe s.).</li></ul>`,`Un seul point de fuite = perspective centrale.`],
+    [`Autres procédés`,`<ul><li><b>Atmosphérique</b> : flou, bleuté.</li><li>Superposition, diminution.</li><li><b>Cavalière</b> : sans point de fuite.</li><li><b>Cubisme</b> : points de vue multiples.</li></ul>`,`La perspective est une convention, pas une vérité.`,1]],
+ p:[`L'anamorphose`,`<p>Une anamorphose est une image déformée qui ne se reconstitue que vue sous un angle précis ou dans un miroir. Dans un célèbre tableau de Holbein, une forme étrange au premier plan devient un crâne quand on se place de côté.</p>`,`Les Ambassadeurs, 1533.`],
+ q:[[`Où est mise au point la perspective linéaire ?`,`à Florence`,[`à Paris`,`à Londres`,`à Athènes`],`XVe siècle.`],
+    [`Qui théorise la perspective dans un traité ?`,`Alberti`,[`Picasso`,`Monet`,`Kandinsky, dans un livre de 1911`],`De pictura.`],
+    [`Les lignes de fuite convergent vers :`,`le point de fuite`,[`le cadre`,`la signature`,`le coin inférieur gauche du tableau, toujours`],`Sur l'horizon.`],
+    [`La ligne d'horizon est située :`,`à hauteur des yeux`,[`toujours en bas`,`toujours en haut`,`au milieu exact du tableau quoi qu'il arrive`],`Point de vue.`],
+    [`La perspective atmosphérique rend les lointains :`,`plus flous et bleutés`,[`plus nets`,`plus rouges`,`plus grands et plus détaillés que le premier plan`],`Air, distance.`],
+    [`Qui a développé la perspective atmosphérique ?`,`Léonard de Vinci`,[`Mondrian`,`Pollock`,`Courbet`],`Sfumato.`],
+    [`La superposition suggère la profondeur car :`,`un objet en cache un autre`,[`tout est transparent`,`les objets sont alignés`,`on change la couleur du cadre`],`Devant / derrière.`],
+    [`Un objet lointain est représenté :`,`plus petit`,[`plus grand`,`identique`,`toujours en rouge pour le distinguer`],`Diminution.`],
+    [`La perspective cavalière :`,`n'a pas de point de fuite`,[`a trois points de fuite`,`déforme les visages`,`est réservée aux portraits`],`Parallèles conservées.`],
+    [`Les icônes byzantines utilisent parfois :`,`une perspective inversée`,[`la photographie`,`le dripping`,`le pointillisme`],`Convergence vers le spectateur.`],
+    [`Le cubisme montre un objet :`,`sous plusieurs angles`,[`d'un seul point de vue`,`flou`,`uniquement en couleurs primaires`],`Picasso, Braque.`],
+    [`Qui est associé au cubisme avec Picasso ?`,`Braque`,[`Monet`,`Klein`,`Rothko, peintre américain`],`Vers 1907-1914.`],
+    [`Une anamorphose est :`,`une image déformée`,[`un cadre doré`,`une couleur`,`une sculpture en marbre blanc`],`Vue sous un angle.`],
+    [`Dans Les Ambassadeurs de Holbein, l'anamorphose cache :`,`un crâne`,[`une pomme`,`un chat`,`la signature du peintre et la date`],`Vanité.`],
+    [`Brunelleschi était surtout :`,`architecte`,[`photographe`,`musicien`,`peintre abstrait du XXe siècle`],`Coupole de Florence.`],
+    [`Une perspective centrale a :`,`un point de fuite`,[`trois points de fuite`,`aucun point de fuite`,`autant de points de fuite que d'objets`],`Frontale.`],
+    [`L'étagement vertical place les objets lointains :`,`plus haut`,[`plus bas`,`au centre`,`hors du tableau`],`Art médiéval, asiatique.`],
+    [`La perspective est :`,`une convention`,[`la seule vérité`,`une couleur`,`une règle obligatoire pour toutes les cultures`],`Système parmi d'autres.`],
+    [`Le sfumato consiste à :`,`estomper les contours`,[`tracer des lignes noires`,`coller du papier`,`utiliser uniquement des couleurs pures`],`Vaporeux.`],
+    [`Un raccourci représente :`,`un corps vu en profondeur`,[`un chemin court`,`un petit tableau`,`une œuvre réalisée rapidement`],`Déformation perspective.`]]},
+{n:`Matière, geste, outil`,s:`La trace de l'artiste`,h:`Une œuvre n'est pas seulement une image : c'est aussi une matière travaillée par un geste avec des outils. La matière peut être lisse et effacée (peinture académique) ou épaisse et visible (empâtement, chez Van Gogh par exemple). Le geste laisse une trace : touche, coulure, griffure, empreinte. L'outil le conditionne : pinceau, couteau, brosse, éponge, doigts, mais aussi objets détournés. Au XXe siècle, les artistes ont élargi les matériaux : papier collé (Picasso, Braque), assemblage d'objets, sable, goudron, matériaux de récupération. Le collage introduit des fragments du réel dans l'œuvre. Certains artistes valorisent le hasard ou l'accident (coulures, taches), d'autres une maîtrise extrême. On parle d'œuvre « autographe » quand le geste de l'artiste est visible et revendiqué.`,
+ l:[[`Les traces du geste`,`<ul><li><b>Touche</b> : marque du pinceau.</li><li><b>Empâtement</b> : matière épaisse.</li><li><b>Coulure</b>, <b>griffure</b>, <b>empreinte</b>.</li></ul>`,`Lisse = geste effacé ; épais = geste visible.`],
+    [`Nouveaux matériaux`,`<ul><li><b>Papier collé</b> (1912).</li><li><b>Assemblage</b> d'objets.</li><li>Sable, goudron, récupération.</li></ul>`,`Le collage fait entrer le réel dans l'œuvre.`,1]],
+ p:[`Les empreintes`,`<p>Une empreinte est une trace laissée par contact : main sur une paroi de grotte, corps enduits de peinture appliqués sur une toile. Elle établit un lien physique direct entre le corps et l'œuvre.</p>`,`Les mains négatives préhistoriques en sont un exemple ancien.`],
+ q:[[`Un empâtement est :`,`une couche de peinture épaisse`,[`un vernis`,`un cadre`,`un dessin au crayon très léger`],`Matière visible.`],
+    [`Une touche est :`,`la marque du pinceau`,[`un clou`,`une couleur`,`le nom du musée qui expose l'œuvre`],`Trace du geste.`],
+    [`Quel peintre est connu pour ses empâtements ?`,`Van Gogh`,[`Ingres`,`Mondrian`,`Holbein, maître des Ambassadeurs`],`Touches épaisses.`],
+    [`Le papier collé apparaît vers :`,`1912`,[`1500`,`1800`,`1990, avec les logiciels`],`Picasso, Braque.`],
+    [`Le collage introduit dans l'œuvre :`,`des fragments du réel`,[`uniquement de la peinture`,`la perspective`,`un cadre doré obligatoire`],`Papiers, objets.`],
+    [`Un assemblage associe :`,`des objets`,[`des couleurs primaires`,`des lignes`,`uniquement des pigments`],`Volume.`],
+    [`Une empreinte est une trace laissée :`,`par contact`,[`par la pensée`,`par la lumière seule`,`par un logiciel de retouche d'images`],`Main, objet.`],
+    [`Les mains négatives sont :`,`préhistoriques`,[`romaines`,`du XXe siècle`,`une invention des musées modernes`],`Grottes.`],
+    [`Une coulure résulte :`,`de la peinture qui s'écoule`,[`d'un coup de crayon`,`d'un cadre`,`d'une photographie retouchée`],`Gravité.`],
+    [`Le couteau à peindre permet :`,`d'étaler la matière`,[`de couper la toile`,`de signer`,`de mesurer les proportions`],`Aplats, empâtements.`],
+    [`Une peinture académique a souvent une surface :`,`lisse`,[`très épaisse`,`trouée`,`couverte de sable et de goudron`],`Touche effacée.`],
+    [`Valoriser l'accident, c'est :`,`accepter le hasard`,[`tout maîtriser`,`effacer les traces`,`refuser toute surprise`],`Coulures, taches.`],
+    [`Un objet détourné est :`,`utilisé autrement`,[`volé`,`cassé`,`exposé uniquement dans son emballage d'origine`],`Changement de fonction.`],
+    [`La griffure est :`,`une trace par grattage`,[`une couleur`,`un vernis`,`une signature dorée`],`Incision.`],
+    [`Le geste peut être :`,`lent ou rapide`,[`toujours lent`,`invisible toujours`,`interdit dans l'art contemporain`],`Rythme.`],
+    [`Les matériaux de récupération :`,`peuvent devenir œuvre`,[`sont interdits`,`n'ont aucune valeur`,`ne peuvent jamais entrer au musée`],`Art pauvre, recyclage.`],
+    [`La matière d'une œuvre peut :`,`avoir un sens`,[`ne jamais compter`,`être invisible`,`seulement servir de support neutre`],`Signifiante.`],
+    [`Le frottage consiste à :`,`frotter un crayon sur une feuille posée sur un relief`,[`laver la toile`,`vernir`,`peindre`],`Max Ernst.`],
+    [`L'outil conditionne :`,`la trace`,[`le prix`,`le titre`,`le nom de l'artiste`],`Pinceau, brosse…`],
+    [`Une œuvre « autographe » montre :`,`la main de l'artiste`,[`une signature seule`,`un autographe de star`,`une photocopie`],`Geste revendiqué.`]]},
+{n:`Les techniques`,s:`Peindre, dessiner, graver`,h:`Chaque technique a ses possibilités. La fresque est peinte sur un enduit frais à la chaux : les pigments s'y fixent en séchant, ce qui oblige à travailler vite, par zones d'une journée (giornata). La tempera utilise des pigments liés à l'œuf, avant la diffusion de la peinture à l'huile au XVe siècle, notamment en Flandre (Van Eyck) : l'huile sèche lentement, permet des glacis transparents et des retouches. L'aquarelle et la gouache sont des peintures à l'eau, la première transparente, la seconde couvrante. L'acrylique, apparue au XXe siècle, sèche vite. Le dessin utilise graphite, fusain, sanguine, encre. La gravure permet de multiplier une image : en taille d'épargne (gravure sur bois, linogravure) on creuse ce qui restera blanc ; en taille-douce (burin, eau-forte) on creuse les traits qui retiendront l'encre. La sérigraphie fait passer l'encre à travers un écran.`,
+ l:[[`Peintures`,`<ul><li><b>Fresque</b> : enduit frais.</li><li><b>Tempera</b> : œuf.</li><li><b>Huile</b> : séchage lent, glacis.</li><li><b>Aquarelle</b> (transparente), <b>gouache</b> (couvrante), <b>acrylique</b>.</li></ul>`,`Glacis = couche fine et transparente.`],
+    [`Gravure`,`<ul><li><b>Taille d'épargne</b> : bois, lino (on creuse les blancs).</li><li><b>Taille-douce</b> : burin, eau-forte (on creuse les traits).</li><li><b>Sérigraphie</b> : écran.</li></ul>`,`Une estampe est une image imprimée à partir d'une matrice.`,1]],
+ p:[`L'eau-forte`,`<p>Le graveur recouvre une plaque de métal d'un vernis, dessine dans ce vernis avec une pointe, puis plonge la plaque dans un acide qui creuse les traits mis à nu. Rembrandt et Goya ont été de grands maîtres de cette technique.</p>`,`Acide = « eau forte ».`],
+ q:[[`La fresque se peint sur :`,`un enduit frais`,[`une toile sèche`,`du papier`,`une plaque de métal vernie`],`Chaux humide.`],
+    [`La tempera utilise comme liant :`,`l'œuf`,[`l'huile`,`l'eau seule`,`la colle à bois industrielle`],`Moyen Âge.`],
+    [`La peinture à l'huile se diffuse au XVe siècle en :`,`Flandre`,[`Chine`,`Amérique`,`Grèce antique, à l'époque d'Homère`],`Van Eyck.`],
+    [`Un glacis est :`,`une couche transparente`,[`un cadre`,`une couche très épaisse`,`une sculpture en glace`],`Huile.`],
+    [`L'aquarelle est :`,`transparente`,[`couvrante`,`à l'huile`,`épaisse comme du mortier`],`Peinture à l'eau.`],
+    [`La gouache est :`,`couvrante`,[`transparente`,`à l'huile`,`une encre de gravure`],`Opaque.`],
+    [`L'acrylique sèche :`,`vite`,[`en un an`,`jamais`,`uniquement au four`],`XXe siècle.`],
+    [`La sanguine est :`,`un crayon rouge`,[`une encre bleue`,`un pinceau`,`une peinture à l'huile`],`Oxyde de fer.`],
+    [`Le fusain est fait :`,`de charbon de bois`,[`de plastique`,`de cire`,`de pigments liés à l'œuf`],`Dessin.`],
+    [`En taille d'épargne, on creuse :`,`les blancs`,[`les traits`,`rien`,`toute la plaque de métal`],`Bois, lino.`],
+    [`En taille-douce, on creuse :`,`les traits`,[`les blancs`,`le papier`,`le cadre en bois de l'œuvre`],`Burin, eau-forte.`],
+    [`Dans l'eau-forte, les traits sont creusés par :`,`un acide`,[`un marteau`,`le feu`,`un pinceau mouillé`],`Morsure.`],
+    [`La linogravure est une :`,`taille d'épargne`,[`taille-douce`,`fresque`,`peinture à l'huile`],`Linoléum.`],
+    [`Une estampe est :`,`une image imprimée`,[`un tableau unique`,`une sculpture`,`un dessin original au fusain`],`Matrice.`],
+    [`La sérigraphie fait passer l'encre :`,`à travers un écran`,[`par un acide`,`par le feu`,`sous une presse à bois`],`Pochoir.`],
+    [`Quel artiste pop a utilisé la sérigraphie ?`,`Andy Warhol`,[`Léonard de Vinci`,`Van Eyck`,`Giotto, peintre de fresques`],`Années 1960.`],
+    [`Une « giornata » est :`,`une zone de fresque peinte en un jour`,[`un pinceau`,`un pigment`,`une fête`],`Enduit frais.`],
+    [`La gravure permet surtout de :`,`multiplier une image`,[`peindre plus vite`,`sculpter`,`détruire la matrice`],`Tirages.`],
+    [`Rembrandt est connu aussi comme :`,`graveur`,[`photographe`,`cinéaste`,`architecte`],`Eaux-fortes.`],
+    [`L'huile permet :`,`des retouches`,[`un séchage immédiat`,`aucun mélange`,`uniquement des aplats`],`Séchage lent.`]]},
+{n:`Sculpture et volume`,s:`Modeler, tailler, assembler`,h:`La sculpture occupe l'espace réel en trois dimensions. On distingue plusieurs procédés : la taille (enlever de la matière dans un bloc de pierre ou de bois), le modelage (ajouter et façonner une matière souple comme l'argile ou la cire), le moulage (couler un matériau, par exemple le bronze, dans un moule) et l'assemblage (réunir des éléments). Une ronde-bosse se tourne autour et se voit sous tous les angles ; un bas-relief se détache faiblement d'un fond, un haut-relief davantage. Le socle sépare traditionnellement l'œuvre de l'espace du spectateur ; au XXe siècle, beaucoup de sculpteurs le suppriment. Le vide peut devenir une forme à part entière. Auguste Rodin renouvelle la sculpture à la fin du XIXe siècle ; Camille Claudel, Brancusi, Giacometti puis les artistes du minimalisme poursuivent ces recherches.`,
+ l:[[`Procédés`,`<ul><li><b>Taille</b> : on enlève.</li><li><b>Modelage</b> : on ajoute.</li><li><b>Moulage</b> : on coule.</li><li><b>Assemblage</b> : on réunit.</li></ul>`,`Taille = soustraction ; modelage = addition.`],
+    [`Rapports au fond`,`<ul><li><b>Ronde-bosse</b> : on tourne autour.</li><li><b>Haut-relief</b>, <b>bas-relief</b>.</li><li><b>Socle</b> ou absence de socle.</li></ul>`,`Le vide peut être sculpté.`,1]],
+ p:[`La fonte à la cire perdue`,`<p>On modèle une forme en cire, on l'enrobe d'un moule réfractaire, on chauffe : la cire fond et s'écoule. On coule ensuite le bronze en fusion à sa place. Ce procédé très ancien permet des détails fins.</p>`,`Un tirage en bronze peut être multiple.`],
+ q:[[`La taille consiste à :`,`enlever de la matière`,[`ajouter de l'argile`,`couler du métal`,`assembler des objets de récupération`],`Pierre, bois.`],
+    [`Le modelage consiste à :`,`façonner une matière souple`,[`tailler du marbre`,`graver du métal`,`photographier un objet`],`Argile, cire.`],
+    [`Le moulage consiste à :`,`couler un matériau dans un moule`,[`peindre`,`tailler`,`dessiner au fusain`],`Bronze, plâtre.`],
+    [`Une ronde-bosse :`,`se voit sous tous les angles`,[`est collée à un mur`,`est plate et collée contre un mur`,`ne se voit que de face`],`On tourne autour.`],
+    [`Un bas-relief :`,`se détache faiblement du fond`,[`est en ronde-bosse`,`flotte dans l'air`,`est une peinture`],`Faible saillie.`],
+    [`Le socle sert traditionnellement à :`,`séparer l'œuvre du spectateur`,[`décorer le sol de la salle d'exposition`,`ranger les outils`,`porter la signature du musée`],`Élévation.`],
+    [`Quel sculpteur renouvelle la sculpture fin XIXe ?`,`Rodin`,[`Monet`,`Mondrian`,`Van Eyck, peintre flamand`],`Le Penseur.`],
+    [`Camille Claudel était :`,`sculptrice`,[`photographe`,`architecte`,`compositrice de musique`],`La Valse.`],
+    [`Brancusi est connu pour :`,`des formes épurées`,[`des fresques`,`des caricatures`,`des gravures à l'eau-forte`],`L'Oiseau dans l'espace.`],
+    [`Giacometti sculpte des figures :`,`très étirées`,[`très massives`,`abstraites géométriques`,`en couleurs vives`],`Silhouettes filiformes.`],
+    [`La cire perdue sert à :`,`fondre du bronze`,[`tailler du bois`,`peindre`,`graver une plaque de cuivre`],`Fonte.`],
+    [`Dans la cire perdue, la cire :`,`fond et s'écoule`,[`reste dans l'œuvre`,`devient du bronze`,`est peinte en doré`],`Remplacée par le métal.`],
+    [`Le vide dans une sculpture peut :`,`devenir une forme`,[`être interdit`,`être sans effet`,`toujours être comblé`],`Henry Moore.`],
+    [`L'argile est une matière :`,`souple`,[`dure comme le marbre`,`liquide`,`métallique`],`Modelage.`],
+    [`Le marbre se travaille par :`,`taille`,[`modelage`,`fonte`,`collage de papier`],`Soustraction.`],
+    [`Un haut-relief :`,`sort fortement du fond`,[`est plat`,`est une peinture`,`est une ronde-bosse isolée`],`Forte saillie.`],
+    [`Le minimalisme privilégie :`,`des formes simples`,[`le décor chargé`,`la figuration`,`les portraits détaillés`],`Années 1960.`],
+    [`Supprimer le socle permet de :`,`partager l'espace du spectateur`,[`protéger l'œuvre`,`cacher l'œuvre`,`la rendre plus petite`],`Rapprochement.`],
+    [`Un mobile de Calder est :`,`une sculpture qui bouge`,[`une peinture`,`une photo`,`un bas-relief en pierre`],`Équilibre, air.`],
+    [`Le plâtre sert souvent à :`,`des moulages`,[`la fresque à l'huile`,`la gravure`,`l'aquarelle`],`Matériau intermédiaire.`]]},
+{n:`Installation et in situ`,s:`L'œuvre occupe l'espace`,h:`Une installation est une œuvre qui organise un espace entier, souvent avec des objets, des matériaux, de la lumière, du son ou de la vidéo. Le spectateur ne la regarde pas de loin : il y entre, la parcourt, en fait l'expérience avec son corps. Une œuvre in situ est conçue pour un lieu précis et tient compte de ses caractéristiques (architecture, histoire, lumière) ; déplacée, elle perd souvent son sens. Le land art (à partir des années 1960) intervient dans la nature, avec ses matériaux, parfois de façon éphémère ; les œuvres ne sont souvent connues que par la photographie. L'éphémère interroge la durée et la conservation. Les artistes Christo et Jeanne-Claude ont emballé des monuments, comme le Pont-Neuf à Paris en 1985. Daniel Buren a conçu des œuvres in situ avec ses bandes verticales de 8,7 cm.`,
+ l:[[`Notions`,`<ul><li><b>Installation</b> : espace entier.</li><li><b>In situ</b> : pour un lieu précis.</li><li><b>Land art</b> : dans la nature.</li><li><b>Éphémère</b> : ne dure pas.</li></ul>`,`Le spectateur devient acteur.`],
+    [`Repères`,`<ul><li>Christo et Jeanne-Claude : Pont-Neuf emballé (1985).</li><li>Daniel Buren : bandes de 8,7 cm.</li><li>Land art : années 1960.</li></ul>`,`La photo devient la trace de l'œuvre éphémère.`,1]],
+ p:[`Garder la trace`,`<p>Comment conserver une œuvre faite de feuilles, de glace ou de sable ? Les artistes du land art photographient, filment, dessinent leurs interventions. La documentation fait alors partie de la démarche artistique.</p>`,`Andy Goldsworthy en est un exemple.`],
+ q:[[`Une installation :`,`organise un espace entier`,[`est un petit dessin`,`est une gravure`,`se regarde uniquement dans un livre`],`Immersion.`],
+    [`Une œuvre in situ est conçue :`,`pour un lieu précis`,[`pour n'importe quel lieu`,`pour être vendue`,`pour voyager dans tous les musées`],`Lien au site.`],
+    [`Le land art intervient :`,`dans la nature`,[`dans un musée seulement`,`sur internet`,`sur une toile tendue sur châssis`],`Années 1960.`],
+    [`Une œuvre éphémère :`,`ne dure pas`,[`est éternelle`,`est en bronze`,`est conservée sous verre pour toujours`],`Temporaire.`],
+    [`Quel monument Christo et Jeanne-Claude ont-ils emballé à Paris ?`,`le Pont-Neuf`,[`la tour Montparnasse`,`le Louvre`,`le Sacré-Cœur et ses escaliers`],`1985.`],
+    [`Les bandes de Daniel Buren mesurent :`,`8,7 cm`,[`1 m`,`50 cm`,`2 mm, presque invisibles`],`Outil visuel.`],
+    [`Dans une installation, le spectateur :`,`entre dans l'œuvre`,[`reste toujours à distance`,`ne voit rien`,`doit fermer les yeux`],`Expérience physique.`],
+    [`Comment connaît-on beaucoup d'œuvres de land art ?`,`par la photographie`,[`par la radio`,`par les ventes`,`par des copies en marbre`],`Documentation.`],
+    [`Déplacer une œuvre in situ :`,`lui fait perdre son sens`,[`l'améliore toujours`,`est sans effet`,`est la condition de son existence`],`Liée au lieu.`],
+    [`Une installation peut utiliser :`,`son, lumière, vidéo`,[`uniquement de la peinture`,`seulement du marbre`,`rien d'autre que du papier`],`Multimédia.`],
+    [`Le land art utilise souvent :`,`des matériaux naturels`,[`du plastique industriel`,`de la peinture à l'huile`,`des écrans géants`],`Pierres, terre.`],
+    [`Andy Goldsworthy crée surtout avec :`,`feuilles, pierres, glace`,[`néons`,`bronze`,`plaques de métal gravées`],`Éphémère.`],
+    [`L'éphémère interroge :`,`la durée et la conservation`,[`le prix des pigments`,`la perspective`,`la couleur des cadres`],`Temps.`],
+    [`Le visiteur d'une installation fait l'expérience :`,`avec son corps`,[`avec un microscope`,`par téléphone`,`seulement en lisant le cartel`],`Parcours.`],
+    [`Une œuvre « immersive » :`,`enveloppe le spectateur`,[`est sous l'eau`,`est minuscule`,`se regarde dans une vitrine`],`Environnement.`],
+    [`L'architecture d'un lieu peut :`,`inspirer l'œuvre`,[`être ignorée toujours`,`empêcher tout art`,`interdire les installations`],`In situ.`],
+    [`Un emballage de Christo :`,`transforme la perception d'un monument`,[`le détruit`,`le vend`,`le cache pour toujours`],`Temporaire.`],
+    [`Spiral Jetty (Smithson) est :`,`une spirale de roches dans un lac`,[`un tableau`,`une gravure`,`un film muet`],`Land art, 1970.`],
+    [`La notion de « site » désigne :`,`le lieu de l'œuvre`,[`une page web`,`un pinceau`,`le prix de vente`],`Contexte.`],
+    [`Une installation peut être :`,`temporaire`,[`toujours permanente`,`toujours petite`,`interdite au public`],`Exposition.`]]},
+{n:`La photographie`,s:`Capturer et construire l'image`,h:`La photographie naît dans les années 1820-1830 : Nicéphore Niépce réalise vers 1827 la plus ancienne photographie conservée, puis Daguerre met au point le daguerréotype, présenté en 1839. Le principe repose sur la chambre noire (camera obscura) : la lumière traverse une ouverture et forme une image inversée. En photographie, plusieurs réglages comptent : l'ouverture du diaphragme (qui règle la profondeur de champ), la vitesse d'obturation (qui fige ou rend flou le mouvement) et la sensibilité. Le cadrage choisit ce qui est montré et exclu ; le point de vue (plongée, contre-plongée) modifie la perception du sujet. La photographie a longtemps été considérée comme un simple enregistrement, mais elle est aussi un art de la construction : mise en scène, retouche, montage. Elle a libéré la peinture de l'obligation de ressemblance.`,
+ l:[[`Repères`,`<ul><li><b>Niépce</b> : vers 1827.</li><li><b>Daguerre</b> : daguerréotype, 1839.</li><li><b>Camera obscura</b> : image inversée.</li></ul>`,`Photographie = « écrire avec la lumière ».`],
+    [`Réglages et points de vue`,`<ul><li><b>Ouverture</b> : profondeur de champ.</li><li><b>Vitesse</b> : figer ou flouter.</li><li><b>Plongée</b> : vu d'en haut, sujet écrasé.</li><li><b>Contre-plongée</b> : vu d'en bas, sujet grandi.</li></ul>`,`Cadrer, c'est choisir.`,1]],
+ p:[`Photographie mise en scène`,`<p>Certains photographes construisent entièrement leurs images comme des tableaux : décor, lumière, figurants. L'Américaine Cindy Sherman se photographie elle-même dans des rôles très divers pour interroger les stéréotypes.</p>`,`La photo n'est pas toujours un document.`],
+ q:[[`Qui réalise la plus ancienne photographie conservée ?`,`Niépce`,[`Daguerre`,`Monet`,`Cindy Sherman, dans les années 1970`],`Vers 1827.`],
+    [`Le daguerréotype est présenté en :`,`1839`,[`1789`,`1900`,`1950, après la guerre`],`Daguerre.`],
+    [`La camera obscura produit une image :`,`inversée`,[`en couleurs`,`en relief`,`agrandie et parfaitement nette`],`Chambre noire.`],
+    [`Que signifie « photographie » ?`,`écrire avec la lumière`,[`dessiner vite`,`voir loin`,`peindre avec de l'eau`],`Grec.`],
+    [`L'ouverture du diaphragme règle :`,`la profondeur de champ`,[`le format`,`le titre`,`la couleur du papier photo`],`Zone de netteté.`],
+    [`Une vitesse d'obturation rapide :`,`fige le mouvement`,[`rend flou`,`colore`,`agrandit l'image automatiquement`],`1/1000 s.`],
+    [`Une vitesse lente peut produire :`,`un flou de mouvement`,[`une image figée`,`du noir et blanc`,`une perspective cavalière`],`Filé.`],
+    [`Une plongée montre le sujet :`,`d'en haut`,[`d'en bas`,`de face`,`de dos, à hauteur des yeux`],`Écrasé.`],
+    [`Une contre-plongée :`,`grandit le sujet`,[`l'écrase`,`le cache`,`le rend flou et lointain`],`Vu d'en bas.`],
+    [`Cadrer, c'est :`,`choisir ce qui est montré`,[`encadrer avec du bois`,`développer`,`imprimer la photo en grand`],`Hors-champ.`],
+    [`Le hors-champ est :`,`ce qui n'est pas montré`,[`le premier plan`,`le titre écrit sous la photographie`,`le centre de l'image`],`Imaginé.`],
+    [`Cindy Sherman se photographie :`,`dans des rôles divers`,[`jamais`,`seulement en paysage`,`uniquement pour des passeports`],`Stéréotypes.`],
+    [`La photographie a libéré la peinture de :`,`l'obligation de ressemblance`,[`la couleur`,`la toile`,`la signature`],`Vers l'abstraction.`],
+    [`Une faible profondeur de champ :`,`rend le fond flou`,[`rend tout net`,`assombrit tout`,`supprime les couleurs`],`Isoler le sujet.`],
+    [`Une photographie peut être :`,`mise en scène`,[`toujours objective`,`jamais retouchée`,`uniquement un document scientifique`],`Construction.`],
+    [`Le photomontage assemble :`,`plusieurs images`,[`des pigments`,`des sculptures`,`des notes de musique`],`Collage photo.`],
+    [`Un photogramme sans appareil consiste à :`,`poser des objets sur un papier sensible`,[`peindre`,`graver`,`filmer`],`Man Ray.`],
+    [`La sensibilité (ISO) règle :`,`la réaction à la lumière`,[`le cadrage`,`le format du papier sur lequel on imprime`,`la mise au point`],`Faible lumière.`],
+    [`Un tirage est :`,`une épreuve sur papier`,[`un négatif détruit`,`un appareil`,`un cadre en bois`],`Impression.`],
+    [`Le point de vue en photographie :`,`modifie la perception`,[`ne change rien`,`est imposé`,`est toujours de face`],`Angle.`]]},
+{n:`Présenter l'œuvre`,s:`Exposition, musée, spectateur`,h:`Une œuvre n'existe pleinement que lorsqu'elle est montrée. La présentation comprend le cadre, le socle, l'accrochage, l'éclairage, le cartel (petite étiquette qui donne l'auteur, le titre, la date, la technique, les dimensions) et le parcours de l'exposition. Le commissaire d'exposition choisit les œuvres et construit un propos. Le musée, né en Europe aux XVIIIe-XIXe siècles (le Louvre ouvre au public en 1793), conserve, étudie et montre les œuvres. Le « white cube », salle blanche et neutre, s'impose au XXe siècle pour isoler l'œuvre. Mais certains artistes contestent ces conventions : ils exposent dans la rue, chez eux, dans des lieux inattendus, ou intègrent le dispositif de présentation à l'œuvre. Marcel Duchamp, avec ses ready-made (objets manufacturés choisis et exposés), montre que le lieu et le geste de présenter peuvent faire œuvre.`,
+ l:[[`Les éléments de présentation`,`<ul><li><b>Cadre</b>, <b>socle</b>, <b>vitrine</b>.</li><li><b>Accrochage</b> et éclairage.</li><li><b>Cartel</b> : auteur, titre, date, technique.</li><li><b>Commissaire</b> : propos.</li></ul>`,`Le parcours guide la lecture.`],
+    [`Musée et contestation`,`<ul><li>Louvre ouvert au public : <b>1793</b>.</li><li><b>White cube</b> : neutralité.</li><li><b>Ready-made</b> : Duchamp (Fontaine, 1917).</li></ul>`,`Présenter peut faire œuvre.`,1]],
+ p:[`Le salon de peinture`,`<p>Aux XVIIIe-XIXe siècles, le Salon officiel de Paris accroche les tableaux du sol au plafond, serrés les uns contre les autres. En 1863, le Salon des refusés montre les œuvres écartées par le jury, dont celles de Manet.</p>`,`Naissance de la modernité.`],
+ q:[[`Un cartel indique :`,`auteur, titre, date, technique`,[`le prix d'entrée`,`les horaires`,`le plan du quartier`],`Étiquette.`],
+    [`Le commissaire d'exposition :`,`construit le propos`,[`vend les billets`,`nettoie les salles`,`peint les œuvres exposées`],`Choix des œuvres.`],
+    [`Le Louvre ouvre au public en :`,`1793`,[`1500`,`1900`,`1648, sous Louis XIV`],`Révolution.`],
+    [`Le « white cube » est :`,`une salle blanche et neutre`,[`une sculpture de Malévitch en marbre`,`un cadre doré`,`un tableau de Malévitch`],`XXe siècle.`],
+    [`Un ready-made est :`,`un objet manufacturé exposé`,[`une peinture à l'huile`,`une fresque`,`une sculpture taillée`],`Duchamp.`],
+    [`Fontaine de Duchamp date de :`,`1917`,[`1793`,`1863`,`2000, à la Biennale de Venise`],`Urinoir signé.`],
+    [`Le Salon des refusés a lieu en :`,`1863`,[`1793`,`1917`,`1648, à la fondation de l'Académie`],`Manet.`],
+    [`L'accrochage désigne :`,`la disposition des œuvres`,[`le vol des œuvres par des cambrioleurs`,`la restauration`,`la signature au dos`],`Mur, hauteur.`],
+    [`Un éclairage dirigé peut :`,`mettre en valeur l'œuvre`,[`la détruire peu à peu par la chaleur`,`la cacher toujours`,`changer son titre`],`Mise en scène.`],
+    [`Le musée a pour missions :`,`conserver, étudier, montrer`,[`vendre les œuvres au plus offrant`,`détruire`,`uniquement stocker`],`Patrimoine.`],
+    [`Au Salon du XIXe siècle, les tableaux étaient accrochés :`,`du sol au plafond`,[`un seul par salle`,`sur le sol`,`dans le jardin uniquement`],`Serrés.`],
+    [`Exposer dans la rue :`,`conteste les conventions`,[`est interdit à tous`,`est le seul lieu possible`,`empêche de voir l'œuvre`],`Street art.`],
+    [`Un socle peut :`,`faire partie de l'œuvre`,[`être interdit`,`être toujours invisible`,`seulement porter une étiquette`],`Brancusi.`],
+    [`Une vitrine sert à :`,`protéger l'objet`,[`agrandir`,`colorer`,`déplacer l'œuvre`],`Fragile.`],
+    [`Le parcours d'exposition :`,`guide la lecture`,[`est sans importance`,`est toujours aléatoire`,`est imposé par l'artiste mort`],`Ordre des salles.`],
+    [`Un cadre doré traditionnel :`,`isole et valorise le tableau`,[`le cache`,`le fait vibrer`,`le transforme en sculpture`],`Seuil.`],
+    [`Duchamp montre que :`,`présenter peut faire œuvre`,[`seule la peinture compte`,`il faut tout peindre soi-même à la main`,`les musées sont inutiles`],`Choix, lieu.`],
+    [`Une exposition temporaire :`,`dure un temps limité`,[`est permanente`,`n'a pas d'œuvres`,`se tient dans un seul tableau`],`Quelques mois.`],
+    [`Une galerie d'art est souvent :`,`un lieu de vente`,[`un hôpital`,`une école`,`un tribunal`],`Marché de l'art.`],
+    [`Le spectateur, selon Duchamp :`,`achève l'œuvre`,[`n'a aucun rôle`,`doit sortir`,`ne doit jamais regarder`],`« C'est le regardeur qui fait le tableau. »`]]},
+{n:`Design et architecture`,s:`Concevoir objets et espaces`,h:`Le design conçoit des objets, des espaces, des images ou des services en associant fonction, forme et fabrication. Il se développe avec l'industrie : produire en série des objets utiles et beaux. Au XXe siècle, l'école du Bauhaus (Allemagne, 1919-1933) réunit artistes, artisans et architectes ; on lui associe l'idée « la forme suit la fonction » (formule de l'architecte américain Louis Sullivan). Le design graphique conçoit affiches, logos, typographies. L'architecture organise des espaces habitables : elle répond à des besoins (abri, usage), des contraintes (terrain, matériaux, budget) et propose une esthétique. Le Corbusier formule cinq points de l'architecture moderne (pilotis, toit-terrasse, plan libre, fenêtre en longueur, façade libre). Aujourd'hui, le design et l'architecture intègrent les enjeux environnementaux : écoconception, matériaux biosourcés, réemploi.`,
+ l:[[`Design`,`<ul><li>Fonction + forme + fabrication.</li><li><b>Bauhaus</b> (1919-1933).</li><li>« La forme suit la fonction ».</li><li>Design graphique, d'objet, d'espace.</li></ul>`,`Le design n'est pas qu'une décoration.`],
+    [`Architecture moderne`,`<ul><li><b>Le Corbusier</b> : 5 points.</li><li>Pilotis, toit-terrasse, plan libre.</li><li>Fenêtre en longueur, façade libre.</li><li><b>Écoconception</b> aujourd'hui.</li></ul>`,`Béton armé : nouvelles libertés.`,1]],
+ p:[`Le prototype`,`<p>Avant la production en série, le designer réalise croquis, maquettes et prototypes pour tester l'usage, la solidité et l'esthétique. Le projet évolue par essais successifs : c'est une démarche itérative.</p>`,`Croquis → maquette → prototype.`],
+ q:[[`Le design associe :`,`fonction, forme et fabrication`,[`seulement la décoration`,`seulement le prix`,`uniquement la peinture à l'huile`],`Conception.`],
+    [`Le Bauhaus est une école :`,`allemande`,[`française`,`japonaise`,`américaine, fondée à New York`],`1919.`],
+    [`« La forme suit la fonction » est attribuée à :`,`Louis Sullivan`,[`Van Gogh`,`Rodin`,`Daguerre, inventeur de la photo`],`Architecte.`],
+    [`Le design graphique conçoit :`,`affiches et logos`,[`des ponts`,`des sculptures en bronze`,`des fresques murales anciennes`],`Communication.`],
+    [`Combien de points Le Corbusier formule-t-il ?`,`cinq`,[`trois`,`dix`,`douze, comme les mois`],`Architecture moderne.`],
+    [`Les pilotis surélèvent :`,`le bâtiment`,[`le toit`,`les fenêtres`,`le jardin au-dessus du toit`],`Libèrent le sol.`],
+    [`Le plan libre est permis par :`,`des poteaux porteurs`,[`des murs épais`,`l'absence de sol`,`des colonnes grecques en marbre`],`Béton armé.`],
+    [`La fenêtre en longueur est :`,`horizontale`,[`ronde`,`verticale étroite`,`absente`],`Lumière.`],
+    [`L'écoconception vise à :`,`réduire l'impact environnemental`,[`produire plus`,`décorer`,`augmenter les déchets`],`Cycle de vie.`],
+    [`Un matériau biosourcé vient :`,`du vivant`,[`du pétrole`,`du métal`,`des déchets nucléaires`],`Bois, paille, chanvre.`],
+    [`Le réemploi consiste à :`,`réutiliser des éléments`,[`tout jeter`,`tout acheter neuf`,`détruire les bâtiments`],`Économie circulaire.`],
+    [`Un prototype sert à :`,`tester un objet`,[`le vendre`,`le détruire`,`l'exposer au musée`],`Avant la série.`],
+    [`La démarche du designer est :`,`itérative`,[`immédiate`,`sans essai`,`toujours unique et définitive`],`Essais successifs.`],
+    [`Le design se développe avec :`,`l'industrie`,[`la préhistoire`,`le Moyen Âge`,`l'Antiquité romaine`],`Production en série.`],
+    [`Une typographie est :`,`un dessin de caractères`,[`une carte`,`une sculpture`,`un plan d'architecte`],`Police.`],
+    [`L'architecture répond d'abord à :`,`des besoins`,[`des caprices`,`rien`,`uniquement l'envie de décorer`],`Usage.`],
+    [`Le béton armé associe :`,`béton et acier`,[`bois et paille`,`verre et papier`,`marbre et or`],`Résistance.`],
+    [`La Villa Savoye est de :`,`Le Corbusier`,[`Rodin`,`Mondrian`,`Christo et Jeanne-Claude`],`Poissy, 1931.`],
+    [`Une maquette d'architecture :`,`représente un bâtiment en réduction`,[`est un tableau`,`est un logo`,`est une photo`],`Échelle.`],
+    [`Le design peut concerner :`,`un service`,[`seulement les chaises`,`seulement les voitures`,`uniquement les affiches`],`Expérience utilisateur.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-1re-arts-plastiques-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>La spécialité arts plastiques de première en 12 modules : éléments plastiques, couleur, figuration, abstraction, espace, matière et geste, techniques, sculpture, installation, photographie, présentation de l'œuvre, design et architecture. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('1re-arts-plastiques',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Le vocabulaire de l'image</h2><div class=\"cours\"><p>Une œuvre plastique se décrit avec quelques éléments fondamentaux. Le point et la ligne structurent l'image ; la ligne peut être droite, courbe, continue, brisée, et elle conduit le regard. La <b>forme</b> est une surface délimitée ; elle peut être géométrique ou organique.</p><p>La <b>couleur</b> se décrit par sa teinte, sa saturation (intensité) et sa valeur (clair ou foncé). La <b>lumière</b> crée des contrastes de valeurs et donne du volume (modelé, clair-obscur). La <b>texture</b> est l'aspect de la surface, réelle (relief de la matière) ou représentée.</p><p>Enfin la composition organise tous ces éléments dans le format : <b>lignes de force</b>, <b>équilibre</b>, <b>rythme</b>, centre d'intérêt, <b>plans</b> successifs. Analyser une œuvre, c'est nommer ces éléments et dire quels effets ils produisent sur le spectateur.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Les éléments plastiques : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La valeur d'une couleur désigne :</span> <b>son degré de clarté</b> <span class=\"mx\">· Clair ou foncé.</span></li><li><span class=\"mq\">La saturation d'une couleur, c'est :</span> <b>son intensité</b> <span class=\"mx\">· Pure ou grisée.</span></li><li><span class=\"mq\">Une forme organique est :</span> <b>souple et irrégulière</b> <span class=\"mx\">· Inspirée du vivant.</span></li><li><span class=\"mq\">Une diagonale dans une composition suggère :</span> <b>le mouvement</b> <span class=\"mx\">· Dynamisme.</span></li><li><span class=\"mq\">Une ligne horizontale évoque plutôt :</span> <b>le calme</b> <span class=\"mx\">· Stabilité.</span></li><li><span class=\"mq\">La texture est :</span> <b>l'aspect de la surface</b> <span class=\"mx\">· Lisse, rugueuse…</span></li><li><span class=\"mq\">Le clair-obscur joue sur :</span> <b>les contrastes de lumière</b> <span class=\"mx\">· Volume, drame.</span></li><li><span class=\"mq\">Le modelé sert à :</span> <b>suggérer le volume</b> <span class=\"mx\">· Dégradés.</span></li><li><span class=\"mq\">Une composition symétrique produit :</span> <b>un effet d'équilibre</b> <span class=\"mx\">· Ordre.</span></li><li><span class=\"mq\">Le rythme dans une image naît :</span> <b>de la répétition</b> <span class=\"mx\">· Alternances.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Les éléments plastiques : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le premier plan est :</span> <b>la partie la plus proche</b> <span class=\"mx\">· Profondeur.</span></li><li><span class=\"mq\">Les trois étapes de l'analyse :</span> <b>décrire, analyser, interpréter</b> <span class=\"mx\">· Méthode.</span></li><li><span class=\"mq\">Une ligne brisée produit souvent :</span> <b>une tension</b> <span class=\"mx\">· Rupture.</span></li><li><span class=\"mq\">Un centre d'intérêt attire :</span> <b>le regard</b> <span class=\"mx\">· Point focal.</span></li><li><span class=\"mq\">Le format d'une œuvre désigne :</span> <b>ses dimensions et sa forme</b> <span class=\"mx\">· Portrait, paysage…</span></li><li><span class=\"mq\">Un format « à l'italienne » est :</span> <b>plus large que haut</b> <span class=\"mx\">· Horizontal.</span></li><li><span class=\"mq\">Un format « à la française » est :</span> <b>plus haut que large</b> <span class=\"mx\">· Vertical.</span></li><li><span class=\"mq\">Une texture représentée est :</span> <b>imitée par le dessin</b> <span class=\"mx\">· Illusion.</span></li><li><span class=\"mq\">Les lignes de force structurent :</span> <b>la composition</b> <span class=\"mx\">· Organisation.</span></li><li><span class=\"mq\">Une composition asymétrique peut être :</span> <b>équilibrée</b> <span class=\"mx\">· Jeu des masses.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Mélanges, contrastes, effets</h2><div class=\"cours\"><p>En peinture (synthèse <b>soustractive</b>), les couleurs primaires sont le cyan, le magenta et le jaune (traditionnellement bleu, rouge, jaune) ; leurs mélanges deux à deux donnent les secondaires (vert, orange, violet). Avec la lumière (synthèse <b>additive</b>, écrans), les primaires sont rouge, vert et bleu, et leur somme donne du blanc. Sur le cercle chromatique, deux couleurs opposées sont <b>complémentaires</b> : rouge et vert, bleu et orange, jaune et violet ; juxtaposées, elles se renforcent.</p><p>Le chimiste Michel-Eugène Chevreul a formulé au XIXe siècle la loi du <b>contraste simultané</b>, qui a influencé les impressionnistes et les néo-impressionnistes. On distingue les couleurs chaudes (rouge, orange, jaune), qui semblent avancer, et les froides (bleu, vert), qui semblent reculer. Un camaïeu utilise les nuances d'une seule couleur ; un ton rompu est une couleur adoucie par sa complémentaire.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La couleur : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Primaires en synthèse soustractive :</span> <b>cyan, magenta, jaune</b> <span class=\"mx\">· Pigments.</span></li><li><span class=\"mq\">Primaires en synthèse additive :</span> <b>rouge, vert, bleu</b> <span class=\"mx\">· Lumière, écrans.</span></li><li><span class=\"mq\">Complémentaire du rouge :</span> <b>le vert</b> <span class=\"mx\">· Opposée.</span></li><li><span class=\"mq\">Complémentaire du bleu :</span> <b>l'orange</b> <span class=\"mx\">· Opposée.</span></li><li><span class=\"mq\">Complémentaire du jaune :</span> <b>le violet</b> <span class=\"mx\">· Opposée.</span></li><li><span class=\"mq\">Que donnent les trois primaires lumière ensemble ?</span> <b>du blanc</b> <span class=\"mx\">· Synthèse additive.</span></li><li><span class=\"mq\">Qui a formulé la loi du contraste simultané ?</span> <b>Chevreul</b> <span class=\"mx\">· XIXe siècle.</span></li><li><span class=\"mq\">Une couleur chaude semble :</span> <b>avancer</b> <span class=\"mx\">· Effet spatial.</span></li><li><span class=\"mq\">Une couleur froide semble :</span> <b>reculer</b> <span class=\"mx\">· Lointain.</span></li><li><span class=\"mq\">Un camaïeu est :</span> <b>des nuances d'une couleur</b> <span class=\"mx\">· Monochromie nuancée.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La couleur : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Un ton rompu est :</span> <b>une couleur adoucie</b> <span class=\"mx\">· Avec sa complémentaire.</span></li><li><span class=\"mq\">Le pointillisme est associé à :</span> <b>Seurat</b> <span class=\"mx\">· Touches juxtaposées.</span></li><li><span class=\"mq\">Dans le pointillisme, le mélange se fait :</span> <b>dans l'œil</b> <span class=\"mx\">· Mélange optique.</span></li><li><span class=\"mq\">Jaune + cyan (pigments) donnent :</span> <b>du vert</b> <span class=\"mx\">· Secondaire.</span></li><li><span class=\"mq\">Jaune + magenta (pigments) donnent :</span> <b>du rouge-orangé</b> <span class=\"mx\">· Secondaire.</span></li><li><span class=\"mq\">Juxtaposer deux complémentaires :</span> <b>les renforce</b> <span class=\"mx\">· Vibration.</span></li><li><span class=\"mq\">Un monochrome est :</span> <b>une œuvre d'une seule couleur</b> <span class=\"mx\">· Ex. : Klein.</span></li><li><span class=\"mq\">Le bleu breveté par Yves Klein s'appelle :</span> <b>l'IKB</b> <span class=\"mx\">· International Klein Blue.</span></li><li><span class=\"mq\">Le cercle chromatique sert à :</span> <b>organiser les couleurs</b> <span class=\"mx\">· Relations.</span></li><li><span class=\"mq\">Ajouter du blanc à une couleur :</span> <b>l'éclaircit</b> <span class=\"mx\">· Valeur plus claire.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Représenter le réel</h2><div class=\"cours\"><p>La figuration représente des éléments reconnaissables du monde : personnes, objets, paysages. Elle n'est pas toujours une copie fidèle : l'artiste choisit, simplifie, déforme ou idéalise. La mimèsis (imitation) a longtemps été un idéal, illustré par la légende antique de Zeuxis dont les raisins peints auraient trompé des oiseaux.</p><p>Le <b>trompe-l'œil</b> pousse l'illusion au maximum. À l'inverse, la <b>stylisation</b> simplifie les formes, la <b>déformation</b> exagère certains traits (caricature, expressionnisme). Les genres traditionnels classés par l'Académie au XVIIe siècle sont, par ordre d'importance : la peinture d'histoire, le portrait, la scène de genre (vie quotidienne), le paysage, la nature morte.</p><p>L'autoportrait permet à l'artiste de se représenter lui-même et d'interroger son identité.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Figuration et ressemblance : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La figuration représente :</span> <b>des éléments reconnaissables</b> <span class=\"mx\">· Monde visible.</span></li><li><span class=\"mq\">Que signifie mimèsis ?</span> <b>imitation</b> <span class=\"mx\">· Grec.</span></li><li><span class=\"mq\">La légende de Zeuxis évoque des oiseaux trompés par :</span> <b>des raisins peints</b> <span class=\"mx\">· Illusion.</span></li><li><span class=\"mq\">Le trompe-l'œil vise :</span> <b>l'illusion du réel</b> <span class=\"mx\">· Effet de présence.</span></li><li><span class=\"mq\">Idéaliser, c'est :</span> <b>embellir</b> <span class=\"mx\">· Beauté parfaite.</span></li><li><span class=\"mq\">Styliser, c'est :</span> <b>simplifier les formes</b> <span class=\"mx\">· Essentiel.</span></li><li><span class=\"mq\">La caricature repose sur :</span> <b>l'exagération</b> <span class=\"mx\">· Déformation.</span></li><li><span class=\"mq\">Genre le plus prestigieux selon l'Académie :</span> <b>la peinture d'histoire</b> <span class=\"mx\">· Sujets nobles.</span></li><li><span class=\"mq\">Genre le moins prestigieux selon l'Académie :</span> <b>la nature morte</b> <span class=\"mx\">· Objets inanimés.</span></li><li><span class=\"mq\">Une scène de genre montre :</span> <b>la vie quotidienne</b> <span class=\"mx\">· Anonymes.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Figuration et ressemblance : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Une vanité rappelle :</span> <b>la brièveté de la vie</b> <span class=\"mx\">· Memento mori.</span></li><li><span class=\"mq\">Quel objet est typique d'une vanité ?</span> <b>un crâne</b> <span class=\"mx\">· Mort.</span></li><li><span class=\"mq\">Un autoportrait représente :</span> <b>l'artiste lui-même</b> <span class=\"mx\">· Identité.</span></li><li><span class=\"mq\">L'expressionnisme déforme pour :</span> <b>exprimer des émotions</b> <span class=\"mx\">· Début XXe s.</span></li><li><span class=\"mq\">Le réalisme au XIXe siècle est associé à :</span> <b>Courbet</b> <span class=\"mx\">· Un enterrement à Ornans.</span></li><li><span class=\"mq\">Un portrait en pied montre :</span> <b>le corps entier</b> <span class=\"mx\">· De la tête aux pieds.</span></li><li><span class=\"mq\">Un portrait en buste montre :</span> <b>le haut du corps</b> <span class=\"mx\">· Tête et épaules.</span></li><li><span class=\"mq\">L'Académie royale de peinture est fondée en :</span> <b>1648</b> <span class=\"mx\">· Louis XIV.</span></li><li><span class=\"mq\">Figurer, c'est forcément copier :</span> <b>faux</b> <span class=\"mx\">· Choix de l'artiste.</span></li><li><span class=\"mq\">Une nature morte représente :</span> <b>des objets inanimés</b> <span class=\"mx\">· Fruits, vases…</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Quand l'image ne représente plus</h2><div class=\"cours\"><p>L'abstraction renonce à représenter des objets reconnaissables : l'œuvre est faite de formes, de couleurs, de lignes et de matières pour elles-mêmes. Elle apparaît vers 1910-1915 avec plusieurs pionniers : Vassily Kandinsky (abstraction lyrique, liée à la musique et à l'émotion), Kasimir Malévitch (suprématisme, formes géométriques pures), Piet Mondrian (néoplasticisme : lignes noires orthogonales et couleurs primaires). Après 1945, l'expressionnisme abstrait américain privilégie le geste (Jackson Pollock et le dripping) ou les grands champs de couleur (Mark Rothko).</p><p>En France, Pierre Soulages explore le noir et la lumière qu'il reflète (<b>outrenoir</b>). L'abstraction n'est pas « n'importe quoi » : elle repose sur des choix rigoureux de composition, de couleur et de geste.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'abstraction : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'abstraction renonce à :</span> <b>représenter des objets reconnaissables</b> <span class=\"mx\">· Formes pour elles-mêmes.</span></li><li><span class=\"mq\">Vers quelle date apparaît l'abstraction ?</span> <b>vers 1910</b> <span class=\"mx\">· Début XXe s.</span></li><li><span class=\"mq\">Kandinsky associe la peinture à :</span> <b>la musique</b> <span class=\"mx\">· Abstraction lyrique.</span></li><li><span class=\"mq\">Malévitch est le fondateur :</span> <b>du suprématisme</b> <span class=\"mx\">· Formes pures.</span></li><li><span class=\"mq\">Mondrian utilise surtout :</span> <b>des lignes noires et des couleurs primaires</b> <span class=\"mx\">· Néoplasticisme.</span></li><li><span class=\"mq\">Le dripping est associé à :</span> <b>Pollock</b> <span class=\"mx\">· Peinture coulée.</span></li><li><span class=\"mq\">Dans le dripping, la toile est :</span> <b>posée au sol</b> <span class=\"mx\">· L'artiste tourne autour.</span></li><li><span class=\"mq\">Rothko est connu pour :</span> <b>de grands champs de couleur</b> <span class=\"mx\">· Color field.</span></li><li><span class=\"mq\">L'outrenoir est une invention de :</span> <b>Soulages</b> <span class=\"mx\">· Noir et lumière.</span></li><li><span class=\"mq\">L'expressionnisme abstrait naît :</span> <b>aux États-Unis</b> <span class=\"mx\">· Après 1945.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'abstraction : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Une abstraction géométrique utilise :</span> <b>des formes régulières</b> <span class=\"mx\">· Carrés, lignes.</span></li><li><span class=\"mq\">Une abstraction lyrique privilégie :</span> <b>l'émotion et le geste</b> <span class=\"mx\">· Spontanéité.</span></li><li><span class=\"mq\">Hilma af Klint était :</span> <b>suédoise</b> <span class=\"mx\">· Pionnière.</span></li><li><span class=\"mq\">Malévitch a peint un célèbre :</span> <b>carré noir</b> <span class=\"mx\">· 1915.</span></li><li><span class=\"mq\">L'abstraction, c'est « n'importe quoi » :</span> <b>faux</b> <span class=\"mx\">· Choix rigoureux.</span></li><li><span class=\"mq\">Le néoplasticisme est lié à :</span> <b>Mondrian</b> <span class=\"mx\">· De Stijl.</span></li><li><span class=\"mq\">Kandinsky a écrit un livre sur :</span> <b>le spirituel dans l'art</b> <span class=\"mx\">· 1911.</span></li><li><span class=\"mq\">L'abstraction peut exprimer :</span> <b>des émotions</b> <span class=\"mx\">· Sans figurer.</span></li><li><span class=\"mq\">Les orthogonales de Mondrian sont :</span> <b>horizontales et verticales</b> <span class=\"mx\">· Angles droits.</span></li><li><span class=\"mq\">Une œuvre « non figurative » est :</span> <b>abstraite</b> <span class=\"mx\">· Synonyme.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Représenter la profondeur</h2><div class=\"cours\"><p>Représenter un espace en trois dimensions sur une surface plane demande des procédés. La perspective linéaire (ou géométrique) est mise au point à Florence au XVe siècle : Brunelleschi l'expérimente, Alberti la théorise. Les <b>lignes de fuite</b> convergent vers un <b>point de fuite</b> situé sur la <b>ligne d'horizon</b>, à hauteur des yeux du spectateur. La perspective <b>atmosphérique</b> (Léonard de Vinci) rend les lointains plus flous, plus clairs et plus bleutés. D'autres procédés suggèrent la profondeur : superposition des plans, diminution de la taille, étagement vertical.</p><p>D'autres cultures ont utilisé d'autres systèmes : perspective <b>cavalière</b>, perspective inversée des icônes, vue multiple. Au XXe siècle, le <b>cubisme</b> (Picasso, Braque) brise la perspective unique en montrant un objet sous plusieurs angles à la fois.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Perspective et espace : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Où est mise au point la perspective linéaire ?</span> <b>à Florence</b> <span class=\"mx\">· XVe siècle.</span></li><li><span class=\"mq\">Qui théorise la perspective dans un traité ?</span> <b>Alberti</b> <span class=\"mx\">· De pictura.</span></li><li><span class=\"mq\">Les lignes de fuite convergent vers :</span> <b>le point de fuite</b> <span class=\"mx\">· Sur l'horizon.</span></li><li><span class=\"mq\">La ligne d'horizon est située :</span> <b>à hauteur des yeux</b> <span class=\"mx\">· Point de vue.</span></li><li><span class=\"mq\">La perspective atmosphérique rend les lointains :</span> <b>plus flous et bleutés</b> <span class=\"mx\">· Air, distance.</span></li><li><span class=\"mq\">Qui a développé la perspective atmosphérique ?</span> <b>Léonard de Vinci</b> <span class=\"mx\">· Sfumato.</span></li><li><span class=\"mq\">La superposition suggère la profondeur car :</span> <b>un objet en cache un autre</b> <span class=\"mx\">· Devant / derrière.</span></li><li><span class=\"mq\">Un objet lointain est représenté :</span> <b>plus petit</b> <span class=\"mx\">· Diminution.</span></li><li><span class=\"mq\">La perspective cavalière :</span> <b>n'a pas de point de fuite</b> <span class=\"mx\">· Parallèles conservées.</span></li><li><span class=\"mq\">Les icônes byzantines utilisent parfois :</span> <b>une perspective inversée</b> <span class=\"mx\">· Convergence vers le spectateur.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Perspective et espace : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le cubisme montre un objet :</span> <b>sous plusieurs angles</b> <span class=\"mx\">· Picasso, Braque.</span></li><li><span class=\"mq\">Qui est associé au cubisme avec Picasso ?</span> <b>Braque</b> <span class=\"mx\">· Vers 1907-1914.</span></li><li><span class=\"mq\">Une anamorphose est :</span> <b>une image déformée</b> <span class=\"mx\">· Vue sous un angle.</span></li><li><span class=\"mq\">Dans Les Ambassadeurs de Holbein, l'anamorphose cache :</span> <b>un crâne</b> <span class=\"mx\">· Vanité.</span></li><li><span class=\"mq\">Brunelleschi était surtout :</span> <b>architecte</b> <span class=\"mx\">· Coupole de Florence.</span></li><li><span class=\"mq\">Une perspective centrale a :</span> <b>un point de fuite</b> <span class=\"mx\">· Frontale.</span></li><li><span class=\"mq\">L'étagement vertical place les objets lointains :</span> <b>plus haut</b> <span class=\"mx\">· Art médiéval, asiatique.</span></li><li><span class=\"mq\">La perspective est :</span> <b>une convention</b> <span class=\"mx\">· Système parmi d'autres.</span></li><li><span class=\"mq\">Le sfumato consiste à :</span> <b>estomper les contours</b> <span class=\"mx\">· Vaporeux.</span></li><li><span class=\"mq\">Un raccourci représente :</span> <b>un corps vu en profondeur</b> <span class=\"mx\">· Déformation perspective.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>La trace de l'artiste</h2><div class=\"cours\"><p>Une œuvre n'est pas seulement une image : c'est aussi une matière travaillée par un geste avec des outils. La matière peut être lisse et effacée (peinture académique) ou épaisse et visible (<b>empâtement</b>, chez Van Gogh par exemple). Le geste laisse une trace : <b>touche</b>, <b>coulure</b>, <b>griffure</b>, <b>empreinte</b>.</p><p>L'outil le conditionne : pinceau, couteau, brosse, éponge, doigts, mais aussi objets détournés. Au XXe siècle, les artistes ont élargi les matériaux : <b>papier collé</b> (Picasso, Braque), <b>assemblage</b> d'objets, sable, goudron, matériaux de récupération. Le collage introduit des fragments du réel dans l'œuvre. Certains artistes valorisent le hasard ou l'accident (coulures, taches), d'autres une maîtrise extrême.</p><p>On parle d'œuvre « autographe » quand le geste de l'artiste est visible et revendiqué.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Matière, geste, outil : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Un empâtement est :</span> <b>une couche de peinture épaisse</b> <span class=\"mx\">· Matière visible.</span></li><li><span class=\"mq\">Une touche est :</span> <b>la marque du pinceau</b> <span class=\"mx\">· Trace du geste.</span></li><li><span class=\"mq\">Quel peintre est connu pour ses empâtements ?</span> <b>Van Gogh</b> <span class=\"mx\">· Touches épaisses.</span></li><li><span class=\"mq\">Le papier collé apparaît vers :</span> <b>1912</b> <span class=\"mx\">· Picasso, Braque.</span></li><li><span class=\"mq\">Le collage introduit dans l'œuvre :</span> <b>des fragments du réel</b> <span class=\"mx\">· Papiers, objets.</span></li><li><span class=\"mq\">Un assemblage associe :</span> <b>des objets</b> <span class=\"mx\">· Volume.</span></li><li><span class=\"mq\">Une empreinte est une trace laissée :</span> <b>par contact</b> <span class=\"mx\">· Main, objet.</span></li><li><span class=\"mq\">Les mains négatives sont :</span> <b>préhistoriques</b> <span class=\"mx\">· Grottes.</span></li><li><span class=\"mq\">Une coulure résulte :</span> <b>de la peinture qui s'écoule</b> <span class=\"mx\">· Gravité.</span></li><li><span class=\"mq\">Le couteau à peindre permet :</span> <b>d'étaler la matière</b> <span class=\"mx\">· Aplats, empâtements.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Matière, geste, outil : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Une peinture académique a souvent une surface :</span> <b>lisse</b> <span class=\"mx\">· Touche effacée.</span></li><li><span class=\"mq\">Valoriser l'accident, c'est :</span> <b>accepter le hasard</b> <span class=\"mx\">· Coulures, taches.</span></li><li><span class=\"mq\">Un objet détourné est :</span> <b>utilisé autrement</b> <span class=\"mx\">· Changement de fonction.</span></li><li><span class=\"mq\">La griffure est :</span> <b>une trace par grattage</b> <span class=\"mx\">· Incision.</span></li><li><span class=\"mq\">Le geste peut être :</span> <b>lent ou rapide</b> <span class=\"mx\">· Rythme.</span></li><li><span class=\"mq\">Les matériaux de récupération :</span> <b>peuvent devenir œuvre</b> <span class=\"mx\">· Art pauvre, recyclage.</span></li><li><span class=\"mq\">La matière d'une œuvre peut :</span> <b>avoir un sens</b> <span class=\"mx\">· Signifiante.</span></li><li><span class=\"mq\">Le frottage consiste à :</span> <b>frotter un crayon sur une feuille posée sur un relief</b> <span class=\"mx\">· Max Ernst.</span></li><li><span class=\"mq\">L'outil conditionne :</span> <b>la trace</b> <span class=\"mx\">· Pinceau, brosse…</span></li><li><span class=\"mq\">Une œuvre « autographe » montre :</span> <b>la main de l'artiste</b> <span class=\"mx\">· Geste revendiqué.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Peindre, dessiner, graver</h2><div class=\"cours\"><p>Chaque technique a ses possibilités. La <b>fresque</b> est peinte sur un enduit frais à la chaux : les pigments s'y fixent en séchant, ce qui oblige à travailler vite, par zones d'une journée (giornata). La <b>tempera</b> utilise des pigments liés à l'œuf, avant la diffusion de la peinture à l'<b>huile</b> au XVe siècle, notamment en Flandre (Van Eyck) : l'huile sèche lentement, permet des glacis transparents et des retouches. L'<b>aquarelle</b> et la <b>gouache</b> sont des peintures à l'eau, la première transparente, la seconde couvrante.</p><p>L'<b>acrylique</b>, apparue au XXe siècle, sèche vite. Le dessin utilise graphite, fusain, sanguine, encre. La gravure permet de multiplier une image : en <b>taille d'épargne</b> (gravure sur bois, linogravure) on creuse ce qui restera blanc ; en <b>taille-douce</b> (burin, eau-forte) on creuse les traits qui retiendront l'encre.</p><p>La <b>sérigraphie</b> fait passer l'encre à travers un écran.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Les techniques : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La fresque se peint sur :</span> <b>un enduit frais</b> <span class=\"mx\">· Chaux humide.</span></li><li><span class=\"mq\">La tempera utilise comme liant :</span> <b>l'œuf</b> <span class=\"mx\">· Moyen Âge.</span></li><li><span class=\"mq\">La peinture à l'huile se diffuse au XVe siècle en :</span> <b>Flandre</b> <span class=\"mx\">· Van Eyck.</span></li><li><span class=\"mq\">Un glacis est :</span> <b>une couche transparente</b> <span class=\"mx\">· Huile.</span></li><li><span class=\"mq\">L'aquarelle est :</span> <b>transparente</b> <span class=\"mx\">· Peinture à l'eau.</span></li><li><span class=\"mq\">La gouache est :</span> <b>couvrante</b> <span class=\"mx\">· Opaque.</span></li><li><span class=\"mq\">L'acrylique sèche :</span> <b>vite</b> <span class=\"mx\">· XXe siècle.</span></li><li><span class=\"mq\">La sanguine est :</span> <b>un crayon rouge</b> <span class=\"mx\">· Oxyde de fer.</span></li><li><span class=\"mq\">Le fusain est fait :</span> <b>de charbon de bois</b> <span class=\"mx\">· Dessin.</span></li><li><span class=\"mq\">En taille d'épargne, on creuse :</span> <b>les blancs</b> <span class=\"mx\">· Bois, lino.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Les techniques : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">En taille-douce, on creuse :</span> <b>les traits</b> <span class=\"mx\">· Burin, eau-forte.</span></li><li><span class=\"mq\">Dans l'eau-forte, les traits sont creusés par :</span> <b>un acide</b> <span class=\"mx\">· Morsure.</span></li><li><span class=\"mq\">La linogravure est une :</span> <b>taille d'épargne</b> <span class=\"mx\">· Linoléum.</span></li><li><span class=\"mq\">Une estampe est :</span> <b>une image imprimée</b> <span class=\"mx\">· Matrice.</span></li><li><span class=\"mq\">La sérigraphie fait passer l'encre :</span> <b>à travers un écran</b> <span class=\"mx\">· Pochoir.</span></li><li><span class=\"mq\">Quel artiste pop a utilisé la sérigraphie ?</span> <b>Andy Warhol</b> <span class=\"mx\">· Années 1960.</span></li><li><span class=\"mq\">Une « giornata » est :</span> <b>une zone de fresque peinte en un jour</b> <span class=\"mx\">· Enduit frais.</span></li><li><span class=\"mq\">La gravure permet surtout de :</span> <b>multiplier une image</b> <span class=\"mx\">· Tirages.</span></li><li><span class=\"mq\">Rembrandt est connu aussi comme :</span> <b>graveur</b> <span class=\"mx\">· Eaux-fortes.</span></li><li><span class=\"mq\">L'huile permet :</span> <b>des retouches</b> <span class=\"mx\">· Séchage lent.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Modeler, tailler, assembler</h2><div class=\"cours\"><p>La sculpture occupe l'espace réel en trois dimensions. On distingue plusieurs procédés : la <b>taille</b> (enlever de la matière dans un bloc de pierre ou de bois), le <b>modelage</b> (ajouter et façonner une matière souple comme l'argile ou la cire), le <b>moulage</b> (couler un matériau, par exemple le bronze, dans un moule) et l'<b>assemblage</b> (réunir des éléments). Une <b>ronde-bosse</b> se tourne autour et se voit sous tous les angles ; un <b>bas-relief</b> se détache faiblement d'un fond, un <b>haut-relief</b> davantage.</p><p>Le <b>socle</b> sépare traditionnellement l'œuvre de l'espace du spectateur ; au XXe siècle, beaucoup de sculpteurs le suppriment. Le vide peut devenir une forme à part entière. Auguste Rodin renouvelle la sculpture à la fin du XIXe siècle ; Camille Claudel, Brancusi, Giacometti puis les artistes du minimalisme poursuivent ces recherches.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Sculpture et volume : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La taille consiste à :</span> <b>enlever de la matière</b> <span class=\"mx\">· Pierre, bois.</span></li><li><span class=\"mq\">Le modelage consiste à :</span> <b>façonner une matière souple</b> <span class=\"mx\">· Argile, cire.</span></li><li><span class=\"mq\">Le moulage consiste à :</span> <b>couler un matériau dans un moule</b> <span class=\"mx\">· Bronze, plâtre.</span></li><li><span class=\"mq\">Une ronde-bosse :</span> <b>se voit sous tous les angles</b> <span class=\"mx\">· On tourne autour.</span></li><li><span class=\"mq\">Un bas-relief :</span> <b>se détache faiblement du fond</b> <span class=\"mx\">· Faible saillie.</span></li><li><span class=\"mq\">Le socle sert traditionnellement à :</span> <b>séparer l'œuvre du spectateur</b> <span class=\"mx\">· Élévation.</span></li><li><span class=\"mq\">Quel sculpteur renouvelle la sculpture fin XIXe ?</span> <b>Rodin</b> <span class=\"mx\">· Le Penseur.</span></li><li><span class=\"mq\">Camille Claudel était :</span> <b>sculptrice</b> <span class=\"mx\">· La Valse.</span></li><li><span class=\"mq\">Brancusi est connu pour :</span> <b>des formes épurées</b> <span class=\"mx\">· L'Oiseau dans l'espace.</span></li><li><span class=\"mq\">Giacometti sculpte des figures :</span> <b>très étirées</b> <span class=\"mx\">· Silhouettes filiformes.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Sculpture et volume : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La cire perdue sert à :</span> <b>fondre du bronze</b> <span class=\"mx\">· Fonte.</span></li><li><span class=\"mq\">Dans la cire perdue, la cire :</span> <b>fond et s'écoule</b> <span class=\"mx\">· Remplacée par le métal.</span></li><li><span class=\"mq\">Le vide dans une sculpture peut :</span> <b>devenir une forme</b> <span class=\"mx\">· Henry Moore.</span></li><li><span class=\"mq\">L'argile est une matière :</span> <b>souple</b> <span class=\"mx\">· Modelage.</span></li><li><span class=\"mq\">Le marbre se travaille par :</span> <b>taille</b> <span class=\"mx\">· Soustraction.</span></li><li><span class=\"mq\">Un haut-relief :</span> <b>sort fortement du fond</b> <span class=\"mx\">· Forte saillie.</span></li><li><span class=\"mq\">Le minimalisme privilégie :</span> <b>des formes simples</b> <span class=\"mx\">· Années 1960.</span></li><li><span class=\"mq\">Supprimer le socle permet de :</span> <b>partager l'espace du spectateur</b> <span class=\"mx\">· Rapprochement.</span></li><li><span class=\"mq\">Un mobile de Calder est :</span> <b>une sculpture qui bouge</b> <span class=\"mx\">· Équilibre, air.</span></li><li><span class=\"mq\">Le plâtre sert souvent à :</span> <b>des moulages</b> <span class=\"mx\">· Matériau intermédiaire.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>L'œuvre occupe l'espace</h2><div class=\"cours\"><p>Une <b>installation</b> est une œuvre qui organise un espace entier, souvent avec des objets, des matériaux, de la lumière, du son ou de la vidéo. Le spectateur ne la regarde pas de loin : il y entre, la parcourt, en fait l'expérience avec son corps. Une œuvre <b>in situ</b> est conçue pour un lieu précis et tient compte de ses caractéristiques (architecture, histoire, lumière) ; déplacée, elle perd souvent son sens.</p><p>Le <b>land art</b> (à partir des années 1960) intervient dans la nature, avec ses matériaux, parfois de façon <b>éphémère</b> ; les œuvres ne sont souvent connues que par la photographie. L'éphémère interroge la durée et la conservation. Les artistes Christo et Jeanne-Claude ont emballé des monuments, comme le Pont-Neuf à Paris en 1985.</p><p>Daniel Buren a conçu des œuvres in situ avec ses bandes verticales de 8,7 cm.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Installation et in situ : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Une installation :</span> <b>organise un espace entier</b> <span class=\"mx\">· Immersion.</span></li><li><span class=\"mq\">Une œuvre in situ est conçue :</span> <b>pour un lieu précis</b> <span class=\"mx\">· Lien au site.</span></li><li><span class=\"mq\">Le land art intervient :</span> <b>dans la nature</b> <span class=\"mx\">· Années 1960.</span></li><li><span class=\"mq\">Une œuvre éphémère :</span> <b>ne dure pas</b> <span class=\"mx\">· Temporaire.</span></li><li><span class=\"mq\">Quel monument Christo et Jeanne-Claude ont-ils emballé à Paris ?</span> <b>le Pont-Neuf</b> <span class=\"mx\">· 1985.</span></li><li><span class=\"mq\">Les bandes de Daniel Buren mesurent :</span> <b>8,7 cm</b> <span class=\"mx\">· Outil visuel.</span></li><li><span class=\"mq\">Dans une installation, le spectateur :</span> <b>entre dans l'œuvre</b> <span class=\"mx\">· Expérience physique.</span></li><li><span class=\"mq\">Comment connaît-on beaucoup d'œuvres de land art ?</span> <b>par la photographie</b> <span class=\"mx\">· Documentation.</span></li><li><span class=\"mq\">Déplacer une œuvre in situ :</span> <b>lui fait perdre son sens</b> <span class=\"mx\">· Liée au lieu.</span></li><li><span class=\"mq\">Une installation peut utiliser :</span> <b>son, lumière, vidéo</b> <span class=\"mx\">· Multimédia.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Installation et in situ : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le land art utilise souvent :</span> <b>des matériaux naturels</b> <span class=\"mx\">· Pierres, terre.</span></li><li><span class=\"mq\">Andy Goldsworthy crée surtout avec :</span> <b>feuilles, pierres, glace</b> <span class=\"mx\">· Éphémère.</span></li><li><span class=\"mq\">L'éphémère interroge :</span> <b>la durée et la conservation</b> <span class=\"mx\">· Temps.</span></li><li><span class=\"mq\">Le visiteur d'une installation fait l'expérience :</span> <b>avec son corps</b> <span class=\"mx\">· Parcours.</span></li><li><span class=\"mq\">Une œuvre « immersive » :</span> <b>enveloppe le spectateur</b> <span class=\"mx\">· Environnement.</span></li><li><span class=\"mq\">L'architecture d'un lieu peut :</span> <b>inspirer l'œuvre</b> <span class=\"mx\">· In situ.</span></li><li><span class=\"mq\">Un emballage de Christo :</span> <b>transforme la perception d'un monument</b> <span class=\"mx\">· Temporaire.</span></li><li><span class=\"mq\">Spiral Jetty (Smithson) est :</span> <b>une spirale de roches dans un lac</b> <span class=\"mx\">· Land art, 1970.</span></li><li><span class=\"mq\">La notion de « site » désigne :</span> <b>le lieu de l'œuvre</b> <span class=\"mx\">· Contexte.</span></li><li><span class=\"mq\">Une installation peut être :</span> <b>temporaire</b> <span class=\"mx\">· Exposition.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Capturer et construire l'image</h2><div class=\"cours\"><p>La photographie naît dans les années 1820-1830 : Nicéphore <b>Niépce</b> réalise vers 1827 la plus ancienne photographie conservée, puis <b>Daguerre</b> met au point le daguerréotype, présenté en 1839. Le principe repose sur la chambre noire (<b>camera obscura</b>) : la lumière traverse une <b>ouverture</b> et forme une image inversée. En photographie, plusieurs réglages comptent : l'ouverture du diaphragme (qui règle la profondeur de champ), la <b>vitesse</b> d'obturation (qui fige ou rend flou le mouvement) et la sensibilité.</p><p>Le cadrage choisit ce qui est montré et exclu ; le point de vue (<b>plongée</b>, <b>contre-plongée</b>) modifie la perception du sujet. La photographie a longtemps été considérée comme un simple enregistrement, mais elle est aussi un art de la construction : mise en scène, retouche, montage. Elle a libéré la peinture de l'obligation de ressemblance.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La photographie : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui réalise la plus ancienne photographie conservée ?</span> <b>Niépce</b> <span class=\"mx\">· Vers 1827.</span></li><li><span class=\"mq\">Le daguerréotype est présenté en :</span> <b>1839</b> <span class=\"mx\">· Daguerre.</span></li><li><span class=\"mq\">La camera obscura produit une image :</span> <b>inversée</b> <span class=\"mx\">· Chambre noire.</span></li><li><span class=\"mq\">Que signifie « photographie » ?</span> <b>écrire avec la lumière</b> <span class=\"mx\">· Grec.</span></li><li><span class=\"mq\">L'ouverture du diaphragme règle :</span> <b>la profondeur de champ</b> <span class=\"mx\">· Zone de netteté.</span></li><li><span class=\"mq\">Une vitesse d'obturation rapide :</span> <b>fige le mouvement</b> <span class=\"mx\">· 1/1000 s.</span></li><li><span class=\"mq\">Une vitesse lente peut produire :</span> <b>un flou de mouvement</b> <span class=\"mx\">· Filé.</span></li><li><span class=\"mq\">Une plongée montre le sujet :</span> <b>d'en haut</b> <span class=\"mx\">· Écrasé.</span></li><li><span class=\"mq\">Une contre-plongée :</span> <b>grandit le sujet</b> <span class=\"mx\">· Vu d'en bas.</span></li><li><span class=\"mq\">Cadrer, c'est :</span> <b>choisir ce qui est montré</b> <span class=\"mx\">· Hors-champ.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La photographie : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le hors-champ est :</span> <b>ce qui n'est pas montré</b> <span class=\"mx\">· Imaginé.</span></li><li><span class=\"mq\">Cindy Sherman se photographie :</span> <b>dans des rôles divers</b> <span class=\"mx\">· Stéréotypes.</span></li><li><span class=\"mq\">La photographie a libéré la peinture de :</span> <b>l'obligation de ressemblance</b> <span class=\"mx\">· Vers l'abstraction.</span></li><li><span class=\"mq\">Une faible profondeur de champ :</span> <b>rend le fond flou</b> <span class=\"mx\">· Isoler le sujet.</span></li><li><span class=\"mq\">Une photographie peut être :</span> <b>mise en scène</b> <span class=\"mx\">· Construction.</span></li><li><span class=\"mq\">Le photomontage assemble :</span> <b>plusieurs images</b> <span class=\"mx\">· Collage photo.</span></li><li><span class=\"mq\">Un photogramme sans appareil consiste à :</span> <b>poser des objets sur un papier sensible</b> <span class=\"mx\">· Man Ray.</span></li><li><span class=\"mq\">La sensibilité (ISO) règle :</span> <b>la réaction à la lumière</b> <span class=\"mx\">· Faible lumière.</span></li><li><span class=\"mq\">Un tirage est :</span> <b>une épreuve sur papier</b> <span class=\"mx\">· Impression.</span></li><li><span class=\"mq\">Le point de vue en photographie :</span> <b>modifie la perception</b> <span class=\"mx\">· Angle.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Exposition, musée, spectateur</h2><div class=\"cours\"><p>Une œuvre n'existe pleinement que lorsqu'elle est montrée. La présentation comprend le <b>cadre</b>, le <b>socle</b>, l'<b>accrochage</b>, l'éclairage, le <b>cartel</b> (petite étiquette qui donne l'auteur, le titre, la date, la technique, les dimensions) et le parcours de l'exposition. Le <b>commissaire</b> d'exposition choisit les œuvres et construit un propos.</p><p>Le musée, né en Europe aux XVIIIe-XIXe siècles (le Louvre ouvre au public en <b>1793</b>), conserve, étudie et montre les œuvres. Le « <b>white cube</b> », salle blanche et neutre, s'impose au XXe siècle pour isoler l'œuvre. Mais certains artistes contestent ces conventions : ils exposent dans la rue, chez eux, dans des lieux inattendus, ou intègrent le dispositif de présentation à l'œuvre.</p><p>Marcel Duchamp, avec ses <b>ready-made</b> (objets manufacturés choisis et exposés), montre que le lieu et le geste de présenter peuvent faire œuvre.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Présenter l'œuvre : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Un cartel indique :</span> <b>auteur, titre, date, technique</b> <span class=\"mx\">· Étiquette.</span></li><li><span class=\"mq\">Le commissaire d'exposition :</span> <b>construit le propos</b> <span class=\"mx\">· Choix des œuvres.</span></li><li><span class=\"mq\">Le Louvre ouvre au public en :</span> <b>1793</b> <span class=\"mx\">· Révolution.</span></li><li><span class=\"mq\">Le « white cube » est :</span> <b>une salle blanche et neutre</b> <span class=\"mx\">· XXe siècle.</span></li><li><span class=\"mq\">Un ready-made est :</span> <b>un objet manufacturé exposé</b> <span class=\"mx\">· Duchamp.</span></li><li><span class=\"mq\">Fontaine de Duchamp date de :</span> <b>1917</b> <span class=\"mx\">· Urinoir signé.</span></li><li><span class=\"mq\">Le Salon des refusés a lieu en :</span> <b>1863</b> <span class=\"mx\">· Manet.</span></li><li><span class=\"mq\">L'accrochage désigne :</span> <b>la disposition des œuvres</b> <span class=\"mx\">· Mur, hauteur.</span></li><li><span class=\"mq\">Un éclairage dirigé peut :</span> <b>mettre en valeur l'œuvre</b> <span class=\"mx\">· Mise en scène.</span></li><li><span class=\"mq\">Le musée a pour missions :</span> <b>conserver, étudier, montrer</b> <span class=\"mx\">· Patrimoine.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Présenter l'œuvre : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Au Salon du XIXe siècle, les tableaux étaient accrochés :</span> <b>du sol au plafond</b> <span class=\"mx\">· Serrés.</span></li><li><span class=\"mq\">Exposer dans la rue :</span> <b>conteste les conventions</b> <span class=\"mx\">· Street art.</span></li><li><span class=\"mq\">Un socle peut :</span> <b>faire partie de l'œuvre</b> <span class=\"mx\">· Brancusi.</span></li><li><span class=\"mq\">Une vitrine sert à :</span> <b>protéger l'objet</b> <span class=\"mx\">· Fragile.</span></li><li><span class=\"mq\">Le parcours d'exposition :</span> <b>guide la lecture</b> <span class=\"mx\">· Ordre des salles.</span></li><li><span class=\"mq\">Un cadre doré traditionnel :</span> <b>isole et valorise le tableau</b> <span class=\"mx\">· Seuil.</span></li><li><span class=\"mq\">Duchamp montre que :</span> <b>présenter peut faire œuvre</b> <span class=\"mx\">· Choix, lieu.</span></li><li><span class=\"mq\">Une exposition temporaire :</span> <b>dure un temps limité</b> <span class=\"mx\">· Quelques mois.</span></li><li><span class=\"mq\">Une galerie d'art est souvent :</span> <b>un lieu de vente</b> <span class=\"mx\">· Marché de l'art.</span></li><li><span class=\"mq\">Le spectateur, selon Duchamp :</span> <b>achève l'œuvre</b> <span class=\"mx\">· « C'est le regardeur qui fait le tableau. »</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Concevoir objets et espaces</h2><div class=\"cours\"><p>Le design conçoit des objets, des espaces, des images ou des services en associant fonction, forme et fabrication. Il se développe avec l'industrie : produire en série des objets utiles et beaux. Au XXe siècle, l'école du <b>Bauhaus</b> (Allemagne, 1919-1933) réunit artistes, artisans et architectes ; on lui associe l'idée « la forme suit la fonction » (formule de l'architecte américain Louis Sullivan).</p><p>Le design graphique conçoit affiches, logos, typographies. L'architecture organise des espaces habitables : elle répond à des besoins (abri, usage), des contraintes (terrain, matériaux, budget) et propose une esthétique. <b>Le Corbusier</b> formule cinq points de l'architecture moderne (pilotis, toit-terrasse, plan libre, fenêtre en longueur, façade libre).</p><p>Aujourd'hui, le design et l'architecture intègrent les enjeux environnementaux : <b>écoconception</b>, matériaux biosourcés, réemploi.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Design et architecture : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le design associe :</span> <b>fonction, forme et fabrication</b> <span class=\"mx\">· Conception.</span></li><li><span class=\"mq\">Le Bauhaus est une école :</span> <b>allemande</b> <span class=\"mx\">· 1919.</span></li><li><span class=\"mq\">« La forme suit la fonction » est attribuée à :</span> <b>Louis Sullivan</b> <span class=\"mx\">· Architecte.</span></li><li><span class=\"mq\">Le design graphique conçoit :</span> <b>affiches et logos</b> <span class=\"mx\">· Communication.</span></li><li><span class=\"mq\">Combien de points Le Corbusier formule-t-il ?</span> <b>cinq</b> <span class=\"mx\">· Architecture moderne.</span></li><li><span class=\"mq\">Les pilotis surélèvent :</span> <b>le bâtiment</b> <span class=\"mx\">· Libèrent le sol.</span></li><li><span class=\"mq\">Le plan libre est permis par :</span> <b>des poteaux porteurs</b> <span class=\"mx\">· Béton armé.</span></li><li><span class=\"mq\">La fenêtre en longueur est :</span> <b>horizontale</b> <span class=\"mx\">· Lumière.</span></li><li><span class=\"mq\">L'écoconception vise à :</span> <b>réduire l'impact environnemental</b> <span class=\"mx\">· Cycle de vie.</span></li><li><span class=\"mq\">Un matériau biosourcé vient :</span> <b>du vivant</b> <span class=\"mx\">· Bois, paille, chanvre.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Design et architecture : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le réemploi consiste à :</span> <b>réutiliser des éléments</b> <span class=\"mx\">· Économie circulaire.</span></li><li><span class=\"mq\">Un prototype sert à :</span> <b>tester un objet</b> <span class=\"mx\">· Avant la série.</span></li><li><span class=\"mq\">La démarche du designer est :</span> <b>itérative</b> <span class=\"mx\">· Essais successifs.</span></li><li><span class=\"mq\">Le design se développe avec :</span> <b>l'industrie</b> <span class=\"mx\">· Production en série.</span></li><li><span class=\"mq\">Une typographie est :</span> <b>un dessin de caractères</b> <span class=\"mx\">· Police.</span></li><li><span class=\"mq\">L'architecture répond d'abord à :</span> <b>des besoins</b> <span class=\"mx\">· Usage.</span></li><li><span class=\"mq\">Le béton armé associe :</span> <b>béton et acier</b> <span class=\"mx\">· Résistance.</span></li><li><span class=\"mq\">La Villa Savoye est de :</span> <b>Le Corbusier</b> <span class=\"mx\">· Poissy, 1931.</span></li><li><span class=\"mq\">Une maquette d'architecture :</span> <b>représente un bâtiment en réduction</b> <span class=\"mx\">· Échelle.</span></li><li><span class=\"mq\">Le design peut concerner :</span> <b>un service</b> <span class=\"mx\">· Expérience utilisateur.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · Arts plastiques</h2>
+<div>XPert 1re · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

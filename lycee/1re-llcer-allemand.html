@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 1re · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Imaginaires`,`Märchen, Klassik, das Unheimliche, Utopien, Lyrik, Erzählen, Bilder`,7],[`Représentations et expressions de la mémoire`,`Erinnerung, Exil, Ost und West, Wende, Erinnerungsorte`,5]];
+const B=[
+{n:`Märchen und Romantik`,s:`Grimm, Novalis, Eichendorff`,h:`Les frères Jacob et Wilhelm Grimm publient les Kinder- und Hausmärchen (1812-1815) : ils recueillent des contes populaires (Rotkäppchen, Hänsel und Gretel, Schneewittchen, Aschenputtel, Dornröschen). Les frères Grimm commencent aussi le grand dictionnaire allemand (Deutsches Wörterbuch). Le romantisme allemand (Romantik, vers 1795-1835) valorise le rêve, la nuit, la nature, le Moyen Âge et l'imagination. Novalis, Heinrich von Ofterdingen : la « blaue Blume » (fleur bleue), symbole de la nostalgie de l'infini. Joseph von Eichendorff, Aus dem Leben eines Taugenichts (1826) : un jeune vaurien part sur les routes ; la Wanderlust. Clemens Brentano et Achim von Arnim recueillent des chansons populaires (Des Knaben Wunderhorn). Notions : die Sehnsucht (nostalgie, désir d'ailleurs), das Wandern, der Wald, die Nacht. Le conte (Märchen) commence souvent par « Es war einmal » et finit par « Und wenn sie nicht gestorben sind, dann leben sie noch heute ».`,
+ l:[[`Die Brüder Grimm`,`<ul><li><b>Kinder- und Hausmärchen</b> (1812-1815).</li><li><i>Rotkäppchen, Hänsel und Gretel, Schneewittchen, Aschenputtel</i>.</li><li><b>Deutsches Wörterbuch</b>.</li><li>Anfang : <i>Es war einmal…</i></li></ul>`,`Aschenputtel = Cendrillon ; Dornröschen = la Belle au bois dormant.`],
+    [`Die Romantik`,`<ul><li>Vers 1795-1835.</li><li><b>Novalis</b> : die blaue Blume.</li><li><b>Eichendorff</b>, <i>Aus dem Leben eines Taugenichts</i> (1826).</li><li><b>Sehnsucht</b>, Wanderlust, Nacht, Wald.</li></ul>`,`La forêt allemande est un lieu romantique majeur.`,1]],
+ p:[`Zitat`,`<p><i>„Es war einmal ein kleines süßes Mädchen…“</i> (Rotkäppchen)</p>`,`Formule d'ouverture du conte.`],
+ q:[[`Wer hat die Kinder- und Hausmärchen gesammelt?`,`die Brüder Grimm`,[`Goethe und Schiller zusammen in Weimar`,`Hans Christian Andersen`,`Novalis und Eichendorff`],`1812-1815.`],
+    [`Wie beginnt ein typisches Märchen?`,`„Es war einmal…“`,[`„Vor langer Zeit in einer fernen Galaxis…“`,`„Liebe Leserinnen und liebe Leser…“`,`„Heute Morgen in der Stadt…“`],`Formule d'ouverture.`],
+    [`Wie heißt Cendrillon auf Deutsch?`,`Aschenputtel`,[`Dornröschen im Schloss`,`Rotkäppchen`,`Schneewittchen`],`Grimm.`],
+    [`Wie heißt la Belle au bois dormant auf Deutsch?`,`Dornröschen`,[`Aschenputtel in der Küche`,`Rapunzel`,`Frau Holle`],`Grimm.`],
+    [`Wen trifft Rotkäppchen im Wald?`,`den Wolf`,[`einen freundlichen Jäger mit Hund`,`eine Hexe`,`einen Prinzen`],`Le loup.`],
+    [`Wohin werden Hänsel und Gretel geführt?`,`zum Haus einer Hexe`,[`in ein großes Schloss eines Königs`,`ans Meer zu einem Fischer`,`in eine große Stadt`],`Le pain d'épices.`],
+    [`Welches große Wörterbuch haben die Grimms begonnen?`,`das Deutsche Wörterbuch`,[`den ersten Duden für alle deutschen Schulen`,`das Lexikon der Musik`,`den Atlas der Welt`],`Commencé en 1838.`],
+    [`Wann ungefähr war die Romantik?`,`um 1795-1835`,[`um 1500-1550, zur Zeit Luthers`,`um 1900-1920`,`um 1950-1970`],`Romantisme.`],
+    [`Was symbolisiert die blaue Blume bei Novalis?`,`die Sehnsucht nach dem Unendlichen`,[`die Liebe zu Blumen und zum Gartenbau`,`die Farbe der preußischen Uniform`,`den Frühling in den Alpen`],`Heinrich von Ofterdingen.`],
+    [`Wer schrieb „Aus dem Leben eines Taugenichts“?`,`Joseph von Eichendorff`,[`Friedrich Schiller`,`Heinrich Heine`,`Clemens Brentano`],`1826.`],
+    [`Was macht der Taugenichts?`,`er wandert singend in die Welt hinaus`,[`er arbeitet sein Leben lang in einer Mühle`,`er wird ein reicher Bankier in Berlin`,`er studiert Medizin in Wien`],`Wanderlust.`],
+    [`Was bedeutet „die Sehnsucht“?`,`ein tiefes, schmerzliches Verlangen`,[`eine große Freude über ein Geschenk`,`eine schwere Krankheit der Augen`,`eine lange Reise mit dem Zug`],`Notion romantique.`],
+    [`Welche Orte lieben die Romantiker besonders?`,`den Wald und die Nacht`,[`die Fabrik und die moderne Großstadt`,`das Büro und die Bank`,`den Bahnhof und den Hafen`],`Mystère.`],
+    [`Was ist „Des Knaben Wunderhorn“?`,`eine Sammlung von Volksliedern`,[`ein Roman über einen jungen Jäger`,`ein Musikinstrument aus Holz`,`ein Theaterstück von Goethe`],`Brentano, Arnim.`],
+    [`Welche Epoche interessiert die Romantiker besonders?`,`das Mittelalter`,[`die römische Antike in Italien`,`die Industrialisierung`,`die Zukunft`],`Ruines, chevaliers.`],
+    [`Wie endet ein Märchen oft?`,`„…dann leben sie noch heute.“`,[`„…und alle waren sehr traurig.“`,`„…Fortsetzung folgt nächste Woche.“`,`„…das war ein Traum.“`],`Formule finale.`],
+    [`Was bedeutet „wandern“?`,`zu Fuß durch die Natur gehen`,[`mit dem Auto schnell fahren`,`im Haus bleiben und lesen`,`ein Haus bauen`],`Randonnée.`],
+    [`Wie heißt Blanche-Neige auf Deutsch?`,`Schneewittchen`,[`Rotkäppchen mit dem Korb`,`Aschenputtel`,`Rapunzel`],`Grimm.`],
+    [`Was ist ein Märchen?`,`eine fantastische Volkserzählung`,[`ein Bericht über ein echtes Ereignis`,`ein wissenschaftlicher Artikel`,`ein Gedicht über die Liebe`],`Conte.`],
+    [`Aus welchem Land stammen die Brüder Grimm?`,`aus Deutschland (Hessen)`,[`aus Dänemark`,`aus Österreich`,`aus der Schweiz`],`Hanau, Cassel.`]]},
+{n:`Sturm und Drang und Klassik`,s:`Goethe, Schiller, Weimar`,h:`Le Sturm und Drang (vers 1767-1785) exalte le génie, la passion et la révolte contre les règles. Johann Wolfgang von Goethe, Die Leiden des jungen Werthers (1774) : roman épistolaire ; Werther aime Lotte, fiancée à Albert, et se suicide ; énorme succès en Europe. Friedrich Schiller, Die Räuber (1781) : Karl Moor, chef de brigands révolté. Puis la Klassik de Weimar (vers 1786-1805) recherche l'harmonie, l'équilibre et l'humanité, sur le modèle antique. Goethe (1749-1832) : Faust (I : 1808, II : 1832) ; le savant Faust conclut un pacte avec Méphisto (Mephisto) ; Gretchen. Schiller (1759-1805) : Wilhelm Tell (1804), le héros suisse ; Maria Stuart ; Ode an die Freude (mise en musique par Beethoven dans la 9e symphonie, hymne européen). Goethe et Schiller sont amis à Weimar : leur statue commune se trouve devant le théâtre de Weimar.`,
+ l:[[`Sturm und Drang`,`<ul><li>Vers 1767-1785 : génie, passion, révolte.</li><li><b>Goethe</b>, <i>Die Leiden des jungen Werthers</i> (1774).</li><li><b>Schiller</b>, <i>Die Räuber</i> (1781).</li></ul>`,`Werther lance une mode : habit bleu et gilet jaune.`],
+    [`Weimarer Klassik`,`<ul><li>Vers 1786-1805 : harmonie, humanité.</li><li><b>Goethe</b>, <i>Faust</i> : Mephisto, Gretchen.</li><li><b>Schiller</b>, <i>Wilhelm Tell</i>, <i>Ode an die Freude</i>.</li><li>Goethe-Schiller-Denkmal à Weimar.</li></ul>`,`L'Ode an die Freude est l'hymne de l'Union européenne.`,1]],
+ p:[`Zitat`,`<p><i>„Da steh ich nun, ich armer Tor! / Und bin so klug als wie zuvor.“</i> (Faust)</p>`,`Faust, savant désespéré par les limites du savoir.`],
+ q:[[`Wer schrieb „Die Leiden des jungen Werthers“?`,`Goethe`,[`Friedrich Schiller in Jena`,`Lessing`,`Heine`],`1774.`],
+    [`In welcher Form ist der Werther geschrieben?`,`in Briefen`,[`in Versen mit vielen Strophen`,`als Theaterstück`,`als Tagebuch eines Arztes`],`Roman épistolaire.`],
+    [`Wen liebt Werther?`,`Lotte`,[`Gretchen aus der Faust-Tragödie`,`Effi`,`Luise`],`Fiancée à Albert.`],
+    [`Was macht Werther am Ende?`,`er nimmt sich das Leben`,[`er heiratet Lotte in einer großen Kirche`,`er wird ein berühmter Maler`,`er reist nach Amerika`],`Tragique.`],
+    [`Was feiert der Sturm und Drang?`,`das Genie, das Gefühl und die Freiheit`,[`die strenge Ordnung und die Vernunft`,`den Handel und das Geld`,`die Industrie`],`Révolte.`],
+    [`Wer schrieb „Die Räuber“?`,`Friedrich Schiller`,[`Johann Wolfgang von Goethe`,`Heinrich von Kleist`,`Novalis`],`1781.`],
+    [`Wer ist Karl Moor?`,`der Anführer einer Räuberbande`,[`der Vater von Werther in einem Dorf`,`ein König von Preußen`,`ein Arzt in Weimar`],`Die Räuber.`],
+    [`In welcher Stadt arbeiteten Goethe und Schiller zusammen?`,`in Weimar`,[`in Berlin, der Hauptstadt Preußens`,`in München`,`in Hamburg`],`Klassik.`],
+    [`Mit wem schließt Faust einen Pakt?`,`mit Mephisto`,[`mit einem Engel aus dem Himmel`,`mit Gretchen`,`mit Wagner`],`Le diable.`],
+    [`Wie heißt die junge Frau, die Faust verführt?`,`Gretchen`,[`Lotte aus dem Werther-Roman`,`Luise`,`Maria`],`Margarete.`],
+    [`Was sucht Faust?`,`das, was die Welt im Innersten zusammenhält`,[`einen Schatz, der in einem Wald versteckt ist`,`einen Platz im Parlament von Weimar`,`ein neues Haus für seine Familie`],`Soif de savoir.`],
+    [`Wer ist Wilhelm Tell?`,`ein Schweizer Freiheitsheld`,[`ein österreichischer König aus Wien`,`ein Räuber aus Böhmen`,`ein Dichter aus Weimar`],`Schiller, 1804.`],
+    [`Worauf muss Tell schießen?`,`auf einen Apfel auf dem Kopf seines Sohnes`,[`auf eine Glocke auf dem Turm einer Kirche`,`auf einen Bären in den Bergen`,`auf einen Hut auf einer Stange`],`Gessler.`],
+    [`Welches Gedicht von Schiller wurde zur Europahymne?`,`die Ode an die Freude`,[`der Erlkönig mit Musik von Schubert`,`die Loreley`,`die Glocke`],`Beethoven, 9e symphonie.`],
+    [`Wer komponierte die Musik zur Ode an die Freude?`,`Beethoven`,[`Wolfgang Amadeus Mozart`,`Bach`,`Wagner`],`9. Sinfonie.`],
+    [`Was sucht die Weimarer Klassik?`,`Harmonie und Humanität`,[`Chaos, Rausch und Zerstörung`,`Krieg und Ruhm`,`Geld und Macht`],`Modèle antique.`],
+    [`Wann lebte Goethe?`,`von 1749 bis 1832`,[`von 1900 bis 1970, im 20. Jahrhundert`,`von 1564 bis 1616`,`von 1685 bis 1750`],`83 ans.`],
+    [`Was ist ein Briefroman?`,`ein Roman aus Briefen`,[`ein Roman über einen Briefträger und seine Arbeit`,`ein Gedicht`,`ein Brief an den König`],`Ex. : Werther.`],
+    [`Wo steht das berühmte Goethe-Schiller-Denkmal?`,`vor dem Theater in Weimar`,[`vor dem Reichstag in Berlin`,`am Rhein bei Köln`,`in Wien`],`1857.`],
+    [`Welche Antike inspiriert die Klassik?`,`die griechische Antike`,[`die chinesische Antike`,`die ägyptische Antike`,`die Steinzeit`],`Winckelmann.`]]},
+{n:`Das Unheimliche`,s:`Hoffmann, Kafka, Storm, Expressionismus`,h:`L'imaginaire inquiétant traverse la littérature allemande. E. T. A. Hoffmann, Der Sandmann (1816) : Nathanaël est hanté par le marchand de sable Coppelius et tombe amoureux d'une automate, Olimpia. Sigmund Freud analyse ce récit dans Das Unheimliche (1919) : l'inquiétante étrangeté. Franz Kafka (Prague, 1883-1924) : Die Verwandlung (1915), Gregor Samsa se réveille transformé en insecte monstrueux (ungeheueres Ungeziefer) ; Der Process (Josef K. est arrêté sans savoir pourquoi) ; Das Schloss. Le mot « kafkaesk » désigne une situation absurde et oppressante. Theodor Storm, Der Schimmelreiter (1888) : le digue-comte Hauke Haien et le cavalier fantôme sur le cheval blanc, en Frise du Nord. Le film expressionniste : Das Cabinet des Dr. Caligari (1920), Nosferatu de F. W. Murnau (1922). Goethe, Der Erlkönig (1782) : un enfant meurt dans les bras de son père, appelé par le roi des aulnes.`,
+ l:[[`Texte`,`<ul><li><b>E. T. A. Hoffmann</b>, <i>Der Sandmann</i> (1816).</li><li><b>Freud</b>, <i>Das Unheimliche</i> (1919).</li><li><b>Kafka</b>, <i>Die Verwandlung</i> (1915), <i>Der Process</i>.</li><li><b>Storm</b>, <i>Der Schimmelreiter</i> (1888).</li></ul>`,`kafkaesk = absurde et angoissant.`],
+    [`Film`,`<ul><li><i>Das Cabinet des Dr. Caligari</i> (1920).</li><li><b>Murnau</b>, <i>Nosferatu</i> (1922).</li><li>Expressionnisme : décors tordus, ombres.</li><li><b>Goethe</b>, <i>Der Erlkönig</i>.</li></ul>`,`Le cinéma expressionniste a inspiré Hollywood.`,1]],
+ p:[`Zitat`,`<p><i>„Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.“</i></p>`,`Première phrase de Die Verwandlung.`],
+ q:[[`Wer schrieb „Der Sandmann“?`,`E. T. A. Hoffmann`,[`Johann Wolfgang von Goethe`,`Kafka`,`Storm`],`1816.`],
+    [`In wen verliebt sich Nathanael?`,`in eine Automate namens Olimpia`,[`in die Tochter des Bürgermeisters von Prag`,`in eine Hexe aus dem Wald`,`in Lotte`],`Der Sandmann.`],
+    [`Wer analysierte „Der Sandmann“ in „Das Unheimliche“?`,`Sigmund Freud`,[`Karl Marx in seinem Hauptwerk`,`Kant`,`Nietzsche`],`1919.`],
+    [`Was bedeutet „unheimlich“?`,`beunruhigend und fremd`,[`sehr gemütlich und vertraut wie zu Hause`,`lustig`,`langweilig`],`Inquiétant.`],
+    [`Was passiert Gregor Samsa?`,`er wird in ein Ungeziefer verwandelt`,[`er gewinnt viel Geld in einer Lotterie`,`er wird König von Böhmen`,`er verliert sein Gedächtnis`],`Die Verwandlung.`],
+    [`In welcher Stadt lebte Kafka?`,`in Prag`,[`in Wien, der Hauptstadt Österreichs`,`in Berlin`,`in Zürich`],`1883-1924.`],
+    [`Was geschieht Josef K. in „Der Process“?`,`er wird verhaftet, ohne zu wissen warum`,[`er wird zum Richter ernannt und ist stolz`,`er heiratet eine reiche Frau`,`er reist nach Amerika`],`Absurde.`],
+    [`Was bedeutet „kafkaesk“?`,`absurd und bedrohlich`,[`fröhlich, hell und sehr einfach`,`typisch für Prag`,`sehr schnell`],`Adjectif.`],
+    [`Wer schrieb „Der Schimmelreiter“?`,`Theodor Storm`,[`Theodor Fontane aus Neuruppin`,`Thomas Mann`,`Kafka`],`1888.`],
+    [`Wo spielt „Der Schimmelreiter“?`,`an der Nordseeküste`,[`in den Alpen bei München`,`in Berlin`,`in Wien`],`Frise du Nord.`],
+    [`Was ist ein Schimmel?`,`ein weißes Pferd`,[`ein schwarzer Hund aus dem Wald`,`ein Gespenst`,`ein Deich`],`Aussi : moisissure.`],
+    [`Wer schrieb das Gedicht „Der Erlkönig“?`,`Goethe`,[`Friedrich Schiller aus Marbach`,`Heine`,`Rilke`],`1782.`],
+    [`Was passiert am Ende des „Erlkönigs“?`,`das Kind ist tot`,[`das Kind schläft ruhig bei seiner Mutter`,`der Vater lacht`,`der König stirbt`],`« In seinen Armen das Kind war tot. »`],
+    [`Welcher Film ist ein Klassiker des Expressionismus?`,`Das Cabinet des Dr. Caligari`,[`Good Bye, Lenin! aus dem Jahr 2003`,`Lola rennt`,`Das Boot`],`1920.`],
+    [`Wer drehte „Nosferatu“ (1922)?`,`F. W. Murnau`,[`Fritz Lang, der Regisseur von M`,`Wim Wenders`,`Fatih Akin`],`Vampire.`],
+    [`Was ist typisch für expressionistische Filme?`,`verzerrte Kulissen und starke Schatten`,[`helle Farben und fröhliche Musik im Hintergrund`,`echte Landschaften in Farbe`,`Zeichentrick`],`Esthétique.`],
+    [`Was ist ein Ungeziefer?`,`ein ekliges Insekt oder Tier`,[`ein kleiner Garten hinter einem Haus`,`ein Kind`,`ein Geschenk`],`Vermine.`],
+    [`Wie reagiert Gregors Familie auf seine Verwandlung?`,`sie lehnt ihn immer mehr ab`,[`sie feiert ein großes Fest für ihn`,`sie ruft sofort einen Arzt`,`sie zieht ins Ausland`],`Rejet.`],
+    [`Wer ist der Sandmann in Hoffmanns Erzählung?`,`eine Schreckgestalt, die Kindern die Augen stiehlt`,[`ein freundlicher Mann, der Kindern Sand schenkt`,`ein Bäcker aus der Nachbarschaft`,`ein Lehrer`],`Coppelius.`],
+    [`In welcher Sprache schrieb Kafka?`,`auf Deutsch`,[`auf Tschechisch, der Sprache von Prag`,`auf Englisch`,`auf Jiddisch`],`Prague germanophone.`]]},
+{n:`Utopien und Zukunft`,s:`Metropolis, Zeh, Kling`,h:`L'imaginaire allemand pense aussi l'avenir. Fritz Lang, Metropolis (1927) : une ville futuriste où les ouvriers vivent sous terre, au service des maîtres ; la femme-robot (Maschinenmensch) ; « Mittler zwischen Hirn und Händen muss das Herz sein ». Fritz Lang tourne aussi M – Eine Stadt sucht einen Mörder (1931). Juli Zeh, Corpus Delicti (2009) : une dictature sanitaire, « die Methode », où la santé est un devoir ; Mia Holl se révolte. Marc-Uwe Kling, QualityLand (2017) : satire d'un monde gouverné par les algorithmes ; Peter Arbeitsloser reçoit un objet qu'il n'a pas commandé. Les dystopies classiques traduites (Orwell, Huxley) sont aussi lues. Andreas Eschbach (Das Jesus-Video, Herr aller Dinge) est un auteur de science-fiction connu. Vocabulaire : die Zukunft, der Fortschritt, die Überwachung, der Roboter, die künstliche Intelligenz (KI), der Algorithmus, die Freiheit, sich wehren.`,
+ l:[[`Film und Roman`,`<ul><li><b>Fritz Lang</b>, <i>Metropolis</i> (1927).</li><li><b>Juli Zeh</b>, <i>Corpus Delicti</i> (2009).</li><li><b>Marc-Uwe Kling</b>, <i>QualityLand</i> (2017).</li><li><b>Andreas Eschbach</b> : science-fiction.</li></ul>`,`Metropolis : premier film inscrit au registre Mémoire du monde de l'UNESCO.`],
+    [`Wortschatz`,`<ul><li><i>die Zukunft, der Fortschritt</i>.</li><li><i>die Überwachung, der Algorithmus</i>.</li><li><i>die künstliche Intelligenz (KI)</i>.</li><li><i>sich wehren, die Freiheit</i>.</li></ul>`,`KI = IA.`,1]],
+ p:[`Zitat`,`<p><i>„Mittler zwischen Hirn und Händen muss das Herz sein!“</i> (Metropolis)</p>`,`Réconciliation entre patrons (cerveau) et ouvriers (mains).`],
+ q:[[`Wer drehte den Film „Metropolis“?`,`Fritz Lang`,[`Friedrich Wilhelm Murnau`,`Wim Wenders`,`Tom Tykwer`],`1927.`],
+    [`Wo leben die Arbeiter in „Metropolis“?`,`unter der Erde`,[`in schönen Gärten auf den Dächern`,`auf dem Mond`,`am Meer`],`Ville basse.`],
+    [`Was ist der „Maschinenmensch“ in „Metropolis“?`,`ein Roboter in Gestalt einer Frau`,[`ein Arbeiter, der eine Maschine repariert`,`der Chef der Stadt`,`ein Auto`],`Fausse Maria.`],
+    [`Was muss laut „Metropolis“ zwischen Hirn und Händen vermitteln?`,`das Herz`,[`das Geld und die Banken der Stadt`,`die Polizei`,`die Maschine`],`Morale du film.`],
+    [`Wer schrieb „Corpus Delicti“?`,`Juli Zeh`,[`Christa Wolf aus der DDR`,`Herta Müller`,`Jenny Erpenbeck`],`2009.`],
+    [`Was ist in „Corpus Delicti“ eine Pflicht?`,`gesund zu sein`,[`jeden Tag in die Kirche zu gehen`,`ein Auto zu kaufen`,`viel zu reisen`],`Die Methode.`],
+    [`Wer ist Mia Holl?`,`eine Frau, die sich gegen die „Methode“ wehrt`,[`die Präsidentin der Gesundheitsdiktatur`,`ein Roboter aus der Zukunft`,`eine Ärztin aus Wien`],`Héroïne.`],
+    [`Wer schrieb „QualityLand“?`,`Marc-Uwe Kling`,[`Andreas Eschbach aus Ulm`,`Daniel Kehlmann`,`Juli Zeh`],`2017.`],
+    [`Was kritisiert „QualityLand“?`,`die Macht der Algorithmen`,[`die schlechte Qualität deutscher Autos`,`das Wetter in Deutschland`,`die Schule`],`Satire.`],
+    [`Was bekommt Peter Arbeitsloser in „QualityLand“?`,`ein Produkt, das er nicht bestellt hat`,[`einen Brief von der Kanzlerin persönlich`,`ein Haus auf dem Land`,`einen Hund`],`TheShop.`],
+    [`Was bedeutet „die Überwachung“?`,`die ständige Kontrolle von Menschen`,[`ein Fest am Ende der Woche im Dorf`,`ein Wachhund`,`eine Uhr`],`Surveillance.`],
+    [`Was ist KI?`,`künstliche Intelligenz`,[`kleine Industrie in Deutschland`,`Kunst und Idee`,`Kinder-Information`],`IA.`],
+    [`Was bedeutet „der Fortschritt“?`,`die Entwicklung zum Besseren`,[`ein Schritt zurück in die Vergangenheit`,`ein Sportwettbewerb`,`ein Spaziergang`],`Progrès.`],
+    [`Was ist eine Dystopie?`,`eine negative Zukunftsvision`,[`eine perfekte, glückliche Gesellschaft`,`ein historischer Roman`,`ein Märchen`],`Contre-utopie.`],
+    [`Was bedeutet „sich wehren“?`,`Widerstand leisten`,[`sich freundlich bei jemandem bedanken`,`sich ausruhen`,`sich anziehen`],`Se défendre.`],
+    [`Welchen anderen berühmten Film drehte Fritz Lang 1931?`,`M – Eine Stadt sucht einen Mörder`,[`Das Leben der Anderen`,`Lola rennt`,`Das Boot`],`Premier film parlant de Lang.`],
+    [`Was ist ein Algorithmus?`,`eine Folge von Rechenregeln`,[`ein großes Tier aus der Urzeit`,`ein Musikinstrument`,`eine Krankheit`],`Algorithme.`],
+    [`Welcher Autor schreibt deutsche Science-Fiction-Bestseller?`,`Andreas Eschbach`,[`Theodor Fontane aus Neuruppin`,`Heinrich Heine`,`Novalis`],`Das Jesus-Video.`],
+    [`Was bedeutet „die Zukunft“?`,`die Zeit, die kommt`,[`die Zeit, die längst vergangen ist`,`die Gegenwart`,`der Morgen`],`Futur.`],
+    [`Was zeigt eine Utopie?`,`eine ideale Gesellschaft`,[`eine schreckliche Diktatur der Maschinen`,`eine Kriegsszene`,`eine Krankheit`],`Thomas More.`]]},
+{n:`Lyrik`,s:`Heine, Rilke, Gedichtanalyse`,h:`La poésie (Lyrik) allemande offre de grands textes. Heinrich Heine (1797-1856), Die Loreley (1824) : la sirène du Rhin qui, sur son rocher, fait chavirer les bateliers ; Heine allie romantisme et ironie ; exilé à Paris. Rainer Maria Rilke (1875-1926), Der Panther (1902), poème-chose (Dinggedicht) : le regard fatigué du fauve derrière les barreaux. Goethe, Gefunden ; Wandrers Nachtlied (« Über allen Gipfeln ist Ruh »). Bertolt Brecht, poèmes politiques. Analyse : das Gedicht, die Strophe (strophe), der Vers (vers), der Reim (rime) : Paarreim (aabb), Kreuzreim (abab), umarmender Reim (abba). Das lyrische Ich : le « je » lyrique. Figures : die Metapher, der Vergleich (avec wie), die Personifikation, die Alliteration, die Anapher, die Antithese, das Enjambement. Das Sonett : 14 vers (deux quatrains, deux tercets).`,
+ l:[[`Dichter`,`<ul><li><b>Heine</b>, <i>Die Loreley</i> (1824).</li><li><b>Rilke</b>, <i>Der Panther</i> (1902).</li><li><b>Goethe</b>, <i>Wandrers Nachtlied</i>.</li><li><b>Brecht</b> : poésie politique.</li></ul>`,`Heine a vécu à Paris de 1831 à sa mort.`],
+    [`Analyse`,`<ul><li><b>Strophe, Vers, Reim</b>.</li><li><b>Paarreim</b> aabb, <b>Kreuzreim</b> abab, <b>umarmender Reim</b> abba.</li><li><b>Das lyrische Ich</b>.</li><li><b>Metapher, Vergleich, Personifikation, Anapher</b>.</li></ul>`,`Vergleich : avec « wie » ; Metapher : sans.`,1]],
+ p:[`Zitat`,`<p><i>„Ich weiß nicht, was soll es bedeuten, / Dass ich so traurig bin“</i> (Heine, Die Loreley)</p>`,`Mélancolie et légende du Rhin.`],
+ q:[[`Wer schrieb „Die Loreley“?`,`Heinrich Heine`,[`Johann Wolfgang von Goethe`,`Rilke`,`Brecht`],`1824.`],
+    [`Wo sitzt die Loreley?`,`auf einem Felsen am Rhein`,[`auf einem Schiff in der Nordsee`,`in einem Schloss in Bayern`,`im Wald`],`Saint-Goar.`],
+    [`Was passiert den Schiffern?`,`sie gehen unter`,[`sie werden reich und kehren glücklich heim`,`sie singen mit`,`sie schlafen`],`Naufrage.`],
+    [`Wo lebte Heine im Exil?`,`in Paris`,[`in London, der Hauptstadt Englands`,`in Rom`,`in New York`],`1831-1856.`],
+    [`Wer schrieb „Der Panther“?`,`Rainer Maria Rilke`,[`Heinrich Heine aus Düsseldorf`,`Novalis`,`Schiller`],`1902.`],
+    [`Wo befindet sich der Panther?`,`hinter den Stäben eines Käfigs`,[`frei im Dschungel von Indien`,`in einem Zirkus in Wien`,`auf einem Baum`],`Jardin des Plantes.`],
+    [`Was ist ein Dinggedicht?`,`ein Gedicht, das einen Gegenstand oder ein Tier beschreibt`,[`ein Gedicht, das nur aus einem einzigen Wort besteht`,`ein Lied`,`eine Geschichte`],`Rilke.`],
+    [`Was ist eine Strophe?`,`eine Gruppe von Versen`,[`ein einzelnes Wort am Ende eines Verses`,`der Titel`,`der Dichter`],`Strophe.`],
+    [`Welches Reimschema hat ein Kreuzreim?`,`abab`,[`aabb wie bei einem Paarreim`,`abba`,`aaaa`],`Rimes croisées.`],
+    [`Welches Reimschema hat ein Paarreim?`,`aabb`,[`abab wie bei einem Kreuzreim`,`abba`,`abcd`],`Rimes plates.`],
+    [`Welches Reimschema hat ein umarmender Reim?`,`abba`,[`abab wie bei einem Kreuzreim`,`aabb`,`aaab`],`Rimes embrassées.`],
+    [`Was ist das lyrische Ich?`,`die Stimme, die im Gedicht spricht`,[`der Verlag, der das Gedicht druckt`,`der Leser`,`der Lehrer`],`Je lyrique.`],
+    [`Was ist ein Vergleich?`,`ein Bild mit „wie“`,[`ein Bild ohne „wie“, also eine Metapher`,`ein Reim`,`ein Vers`],`Comparaison.`],
+    [`Was ist eine Anapher?`,`die Wiederholung eines Wortes am Versanfang`,[`die Wiederholung eines Lautes am Wortende`,`ein Gegensatz`,`eine Frage`],`Anaphore.`],
+    [`Was ist eine Personifikation?`,`Dinge handeln wie Menschen`,[`ein Gedicht über eine berühmte Person`,`ein Porträt`,`ein Name`],`Personnification.`],
+    [`Wie viele Verse hat ein Sonett?`,`14`,[`12, wie ein Alexandriner Silben hat`,`10`,`16`],`2 quatrains + 2 tercets.`],
+    [`Wie beginnt Goethes „Wandrers Nachtlied“?`,`„Über allen Gipfeln ist Ruh“`,[`„Ich weiß nicht, was soll es bedeuten“`,`„Wer reitet so spät“`,`„Es war einmal“`],`1780.`],
+    [`Was ist ein Enjambement?`,`ein Satz läuft über das Versende hinaus`,[`ein Reim zwischen zwei Strophen`,`ein Titel`,`eine Pause`],`Enjambement.`],
+    [`Was ist eine Antithese?`,`ein Gegensatz`,[`eine Wiederholung am Anfang jedes Verses`,`ein Reim`,`ein Bild`],`Opposition.`],
+    [`Welcher Dichter schrieb vor allem politische Gedichte?`,`Bertolt Brecht`,[`Joseph von Eichendorff`,`Novalis`,`Rilke`],`Engagement.`]]},
+{n:`Erzählen`,s:`Erzähler, Gattungen, Novelle`,h:`Analyser un récit en allemand demande un vocabulaire précis. Der Erzähler : der Ich-Erzähler (à la première personne), der Er-Erzähler / Sie-Erzählerin (troisième personne). Erzählverhalten : auktorial (le narrateur omniscient commente), personal (on voit par les yeux d'un personnage), neutral. Erzählzeit (temps du récit) et erzählte Zeit (temps de l'histoire) ; die Rückblende (retour en arrière), die Vorausdeutung (anticipation). Der innere Monolog, der Bewusstseinsstrom. Gattungen (genres) : der Roman, die Novelle (récit court centré sur une « unerhörte Begebenheit », un événement inouï, selon Goethe), die Kurzgeschichte (nouvelle brève de l'après-guerre, début abrupt, fin ouverte : Wolfgang Borchert, Das Brot), die Parabel (Kafka, Brecht), die Fabel, das Märchen, die Ballade. Der Text handelt von… ; Es geht um… ; Die Hauptfigur heißt…`,
+ l:[[`Erzähler`,`<ul><li><b>Ich-Erzähler</b> / <b>Er-Erzähler</b>.</li><li><b>auktorial</b> : omniscient ; <b>personal</b> : point de vue d'un personnage.</li><li><b>Rückblende</b>, <b>Vorausdeutung</b>.</li><li><b>innerer Monolog</b>.</li></ul>`,`Erzählzeit ≠ erzählte Zeit.`],
+    [`Gattungen`,`<ul><li><b>Novelle</b> : « unerhörte Begebenheit ».</li><li><b>Kurzgeschichte</b> : Borchert, début abrupt, fin ouverte.</li><li><b>Parabel</b> : Kafka, Brecht.</li><li><b>Fabel, Märchen, Ballade</b>.</li></ul>`,`« Es geht um… » : il s'agit de…`,1]],
+ p:[`Beispiel`,`<p><i>Plötzlich wachte sie auf. Es war halb drei.</i> (Borchert, Das Brot)</p>`,`Début abrupt typique de la Kurzgeschichte.`],
+ q:[[`Was ist ein Ich-Erzähler?`,`ein Erzähler, der in der ersten Person erzählt`,[`ein Erzähler, der nie im Text auftaucht und nichts weiß`,`der Autor`,`der Leser`],`« ich ».`],
+    [`Was kann ein auktorialer Erzähler?`,`alles wissen und kommentieren`,[`nur sehen, was eine einzige Figur sieht und fühlt`,`nur sprechen`,`nichts`],`Omniscient.`],
+    [`Was bedeutet personales Erzählverhalten?`,`man sieht die Welt mit den Augen einer Figur`,[`der Erzähler kennt die Gedanken aller Figuren`,`es gibt keine Figur`,`der Leser erzählt`],`Focalisation interne.`],
+    [`Was ist eine Rückblende?`,`ein Sprung in die Vergangenheit`,[`ein Sprung in die Zukunft der Figuren`,`das Ende`,`der Titel`],`Flash-back.`],
+    [`Was ist eine Vorausdeutung?`,`ein Hinweis auf spätere Ereignisse`,[`eine Zusammenfassung des ersten Kapitels`,`ein Bild`,`ein Reim`],`Anticipation.`],
+    [`Was ist der innere Monolog?`,`die direkte Wiedergabe von Gedanken einer Figur`,[`ein Gespräch zwischen zwei Figuren auf der Bühne`,`ein Brief`,`ein Gedicht`],`Monologue intérieur.`],
+    [`Was ist laut Goethe typisch für eine Novelle?`,`eine unerhörte Begebenheit`,[`eine sehr lange Familiengeschichte über drei Generationen`,`ein Reim`,`ein Märchen`],`Événement inouï.`],
+    [`Was ist typisch für eine Kurzgeschichte?`,`ein plötzlicher Anfang und ein offenes Ende`,[`eine lange Einleitung und ein glückliches Ende mit Hochzeit`,`viele Kapitel`,`Verse`],`Après-guerre.`],
+    [`Wer schrieb die Kurzgeschichte „Das Brot“?`,`Wolfgang Borchert`,[`Heinrich Böll aus Köln`,`Kafka`,`Hesse`],`1946.`],
+    [`Was ist eine Parabel?`,`eine Geschichte mit übertragener Bedeutung`,[`eine wahre Reportage über ein Ereignis`,`ein Wörterbuch`,`ein Rezept`],`Ex. : Kafka.`],
+    [`Was ist eine Fabel?`,`eine Geschichte mit Tieren und einer Moral`,[`eine Geschichte ohne Figuren und ohne Handlung`,`ein Lied`,`ein Film`],`Ex. : Lessing.`],
+    [`Was ist eine Ballade?`,`ein erzählendes Gedicht`,[`ein Spaziergang am Sonntag im Park`,`ein Roman`,`eine Oper`],`Ex. : Der Erlkönig.`],
+    [`Was bedeutet „Es geht um…“?`,`Il s'agit de…`,[`Il va bien et il se promène…`,`Il part…`,`Il est l'heure…`],`Expression utile.`],
+    [`Was ist die Hauptfigur?`,`die wichtigste Person der Geschichte`,[`der Verlag, der das Buch veröffentlicht hat`,`der Titel`,`das Ende`],`Protagoniste.`],
+    [`Was ist die erzählte Zeit?`,`die Zeitspanne, über die erzählt wird`,[`die Zeit, die man zum Lesen des Buches braucht`,`die Uhrzeit`,`das Datum`],`Temps de l'histoire.`],
+    [`Was ist die Erzählzeit?`,`die Zeit, die man zum Lesen braucht`,[`die Jahre, über die die ganze Geschichte berichtet`,`der Geburtstag`,`die Epoche`],`Temps du récit.`],
+    [`Was bedeutet „die Handlung“?`,`die Abfolge der Ereignisse`,[`ein Geschäft in der Innenstadt`,`eine Hand`,`ein Ort`],`L'intrigue.`],
+    [`Was ist ein Roman?`,`ein langer Prosatext`,[`ein kurzes Gedicht mit vier Versen`,`ein Theaterstück`,`ein Lied`],`Roman.`],
+    [`Was ist der Schauplatz?`,`der Ort der Handlung`,[`die wichtigste Figur des ganzen Romans`,`der Autor`,`das Ende`],`Lieu.`],
+    [`Wer ist Autor vieler Parabeln?`,`Franz Kafka`,[`Joseph von Eichendorff`,`Novalis`,`Heine`],`Vor dem Gesetz.`]]},
+{n:`Kunst und Bild`,s:`Friedrich, Expressionismus, Bauhaus`,h:`L'image est un support essentiel de l'épreuve. Albrecht Dürer (1471-1528), peintre de la Renaissance à Nuremberg : autoportraits, gravures, le lièvre (Feldhase). Caspar David Friedrich (1774-1840), peintre romantique : Der Wanderer über dem Nebelmeer (vers 1818), le personnage vu de dos (Rückenfigur) face à l'immensité ; Kreidefelsen auf Rügen. L'expressionnisme : groupe Die Brücke (Dresde, 1905, Ernst Ludwig Kirchner) et Der Blaue Reiter (Munich, 1911, Wassily Kandinsky, Franz Marc et ses chevaux bleus). Le Bauhaus, école d'art et de design fondée par Walter Gropius à Weimar en 1919, puis Dessau : fonctionnalisme. Otto Dix et George Grosz : critique sociale (Neue Sachlichkeit). En 1937, les nazis exposent l'« art dégénéré » (Entartete Kunst). Décrire une image : im Vordergrund, im Hintergrund, in der Mitte, links, rechts, oben, unten ; das Bild zeigt… ; die Farben sind…`,
+ l:[[`Maler`,`<ul><li><b>Dürer</b> : Renaissance, Nuremberg.</li><li><b>C. D. Friedrich</b>, <i>Der Wanderer über dem Nebelmeer</i>.</li><li><b>Die Brücke</b> (Kirchner) ; <b>Der Blaue Reiter</b> (Kandinsky, Marc).</li><li><b>Bauhaus</b> (Gropius, 1919).</li></ul>`,`Rückenfigur : personnage vu de dos.`],
+    [`Bildbeschreibung`,`<ul><li><i>im Vordergrund, im Hintergrund, in der Mitte</i>.</li><li><i>links, rechts, oben, unten</i>.</li><li><i>Das Bild zeigt… Es wirkt…</i></li><li><i>Die Farben sind warm / kalt / hell / dunkel</i>.</li></ul>`,`Décrire, puis interpréter.`,1]],
+ p:[`Beispiel`,`<p><i>Im Vordergrund steht ein Mann auf einem Felsen. Im Hintergrund sieht man Berge im Nebel.</i></p>`,`Friedrich, Der Wanderer über dem Nebelmeer.`],
+ q:[[`Wer malte „Der Wanderer über dem Nebelmeer“?`,`Caspar David Friedrich`,[`Albrecht Dürer`,`Kandinsky`,`Kirchner`],`Vers 1818.`],
+    [`Was ist eine Rückenfigur?`,`eine Figur, die man von hinten sieht`,[`eine Figur, die direkt in die Augen des Betrachters schaut`,`ein Tier`,`ein Baum`],`Friedrich.`],
+    [`Zu welcher Epoche gehört Caspar David Friedrich?`,`zur Romantik`,[`zur Renaissance wie Albrecht Dürer`,`zum Bauhaus`,`zum Pop-Art`],`Romantisme.`],
+    [`Wer malte den berühmten „Feldhasen“?`,`Albrecht Dürer`,[`Caspar David Friedrich aus Greifswald`,`Franz Marc`,`Otto Dix`],`1502.`],
+    [`In welcher Stadt lebte Dürer?`,`in Nürnberg`,[`in Dresden, der Stadt der Brücke`,`in Weimar`,`in Berlin`],`Renaissance.`],
+    [`Welche Künstlergruppe wurde 1905 in Dresden gegründet?`,`Die Brücke`,[`Der Blaue Reiter in München`,`Das Bauhaus`,`Die Gruppe 47`],`Kirchner.`],
+    [`Wer gehörte zum „Blauen Reiter“?`,`Kandinsky und Franz Marc`,[`Dürer und Holbein`,`Goethe und Schiller`,`Brecht und Weill`],`Munich, 1911.`],
+    [`Was malte Franz Marc oft?`,`blaue Pferde`,[`Porträts von Königen und Fürsten`,`Städte`,`Maschinen`],`Couleurs symboliques.`],
+    [`Wer gründete das Bauhaus?`,`Walter Gropius`,[`Wassily Kandinsky aus Moskau`,`Marc Klee`,`Otto Dix`],`1919.`],
+    [`Wo wurde das Bauhaus gegründet?`,`in Weimar`,[`in Dresden, der Stadt der Brücke`,`in Wien`,`in Köln`],`Puis Dessau.`],
+    [`Was ist typisch für das Bauhaus?`,`einfache, funktionale Formen`,[`viele Verzierungen und goldene Ornamente`,`Märchenfiguren`,`Ruinen`],`Design.`],
+    [`Was war die Ausstellung „Entartete Kunst“ (1937)?`,`eine Nazi-Ausstellung gegen moderne Kunst`,[`eine Ausstellung von Kinderzeichnungen in Wien`,`ein Museum`,`ein Preis`],`Propagande.`],
+    [`Welche Maler kritisierten die Gesellschaft der Weimarer Republik?`,`Otto Dix und George Grosz`,[`Caspar David Friedrich und Runge`,`Dürer und Cranach`,`Marc und Macke`],`Neue Sachlichkeit.`],
+    [`Was bedeutet „im Vordergrund“?`,`vorne im Bild`,[`ganz hinten in der Landschaft`,`oben`,`außerhalb`],`Premier plan.`],
+    [`Was bedeutet „im Hintergrund“?`,`hinten im Bild`,[`vorne, nahe beim Betrachter`,`unten`,`im Titel`],`Arrière-plan.`],
+    [`Wie beginnt man eine Bildbeschreibung?`,`„Das Bild zeigt…“`,[`„Ich habe keine Meinung zu diesem Bild…“`,`„Es war einmal…“`,`„Tschüss…“`],`Présentation.`],
+    [`Was bedeutet „Die Farben wirken kalt“?`,`es dominieren Blau- und Grautöne`,[`es dominieren Rot- und Orangetöne`,`es gibt keine Farben`,`die Farben sind nass`],`Couleurs froides.`],
+    [`Was malte Kandinsky später vor allem?`,`abstrakte Bilder`,[`realistische Porträts seiner Familie`,`Landschaften`,`Tiere`],`Abstraction.`],
+    [`Wer war ein bekannter Maler der „Brücke“?`,`Ernst Ludwig Kirchner`,[`Caspar David Friedrich`,`Albrecht Dürer`,`Marc Klee`],`Expressionnisme.`],
+    [`Was malte Friedrich auf Rügen?`,`Kreidefelsen`,[`Industriegebiete mit vielen Fabriken`,`Tiere`,`Schlösser`],`Kreidefelsen auf Rügen.`]]},
+{n:`Erinnerung`,s:`Celan, Böll, Grass, Schlink, Gedenkorte`,h:`Après 1945, l'Allemagne doit affronter son passé (Vergangenheitsbewältigung). Marc Celan, Todesfuge (1948) : « Schwarze Milch der Frühe », « der Tod ist ein Meister aus Deutschland ». La Gruppe 47 (fondée en 1947 par Hans Werner Richter) renouvelle la littérature : Trümmerliteratur (littérature des ruines), Heinrich Böll (prix Nobel 1972 ; Die verlorene Ehre der Katharina Blum, 1974), Günter Grass (Die Blechtrommel, 1959 : Oskar Matzerath refuse de grandir ; prix Nobel 1999). Bernhard Schlink, Der Vorleser (1995) : Michael Berg découvre que Hanna, son ancienne amante, était gardienne de camp. Gestes et lieux de mémoire : le Kniefall de Willy Brandt à Varsovie (1970) ; le Mémorial aux Juifs assassinés d'Europe à Berlin (2005, Peter Eisenman) ; les Stolpersteine de Gunter Demnig (pavés de laiton devant les maisons des victimes, depuis les années 1990). Vocabulaire : die Erinnerung, das Gedächtnis, die Schuld, das Mahnmal, die Gedenkstätte, verdrängen.`,
+ l:[[`Literatur`,`<ul><li><b>Celan</b>, <i>Todesfuge</i>.</li><li><b>Gruppe 47</b>, Trümmerliteratur.</li><li><b>Böll</b> (Nobel 1972), <b>Grass</b> (Nobel 1999).</li><li><b>Schlink</b>, <i>Der Vorleser</i> (1995).</li></ul>`,`Vergangenheitsbewältigung : travail sur le passé.`],
+    [`Gedenken`,`<ul><li><b>Kniefall</b> de Willy Brandt (1970).</li><li><b>Holocaust-Mahnmal</b> (2005).</li><li><b>Stolpersteine</b> (Gunter Demnig).</li><li><i>die Schuld, verdrängen, das Mahnmal</i>.</li></ul>`,`Plus de 100 000 Stolpersteine en Europe.`,1]],
+ p:[`Zitat`,`<p><i>„Schwarze Milch der Frühe wir trinken sie abends“</i> (Celan, Todesfuge)</p>`,`Oxymore et répétition, comme une fugue musicale.`],
+ q:[[`Wer schrieb die „Todesfuge“?`,`Marc Celan`,[`Bertolt Brecht im Exil in Dänemark`,`Rilke`,`Benn`],`1948.`],
+    [`Welche Metapher eröffnet die „Todesfuge“?`,`„Schwarze Milch der Frühe“`,[`„Über allen Gipfeln ist Ruh“`,`„Es war einmal“`,`„Ich weiß nicht, was soll es bedeuten“`],`Oxymore.`],
+    [`Was bedeutet „Vergangenheitsbewältigung“?`,`die Auseinandersetzung mit der NS-Vergangenheit`,[`das Vergessen aller Ereignisse der Geschichte`,`die Planung der Zukunft`,`ein Fest`],`Travail de mémoire.`],
+    [`Wann wurde die Gruppe 47 gegründet?`,`1947`,[`1933, zu Beginn der Diktatur`,`1968`,`1989`],`Hans Werner Richter.`],
+    [`Was ist Trümmerliteratur?`,`Literatur über die zerstörte Nachkriegszeit`,[`Literatur über den Bau neuer Hochhäuser`,`Märchen`,`Science-Fiction`],`Littérature des ruines.`],
+    [`Wann erhielt Heinrich Böll den Nobelpreis?`,`1972`,[`1999, wie Günter Grass`,`1929`,`2009`],`Littérature.`],
+    [`Wer schrieb „Die verlorene Ehre der Katharina Blum“?`,`Heinrich Böll`,[`Günter Grass aus Danzig`,`Schlink`,`Celan`],`1974, presse à scandale.`],
+    [`Wer schrieb „Die Blechtrommel“?`,`Günter Grass`,[`Heinrich Böll aus Köln`,`Siegfried Lenz`,`Martin Walser`],`1959.`],
+    [`Was beschließt Oskar Matzerath?`,`nicht mehr zu wachsen`,[`ein berühmter Pianist in Paris zu werden`,`zu heiraten`,`zu fliehen`],`À trois ans.`],
+    [`Wann erhielt Günter Grass den Nobelpreis?`,`1999`,[`1972, wie Heinrich Böll`,`1929`,`2019`],`Littérature.`],
+    [`Wer schrieb „Der Vorleser“?`,`Bernhard Schlink`,[`Günter Grass aus Danzig`,`Böll`,`Kehlmann`],`1995.`],
+    [`Was entdeckt Michael Berg über Hanna?`,`dass sie KZ-Aufseherin war`,[`dass sie eine berühmte Schauspielerin war`,`dass sie seine Tante ist`,`dass sie reich ist`],`Procès.`],
+    [`Welches Geheimnis hat Hanna im „Vorleser“?`,`sie kann nicht lesen`,[`sie hat einen Schatz im Garten versteckt`,`sie ist Amerikanerin`,`sie ist Ärztin`],`Analphabétisme.`],
+    [`Wo kniete Willy Brandt 1970 nieder?`,`in Warschau`,[`in Berlin vor dem Brandenburger Tor`,`in Paris`,`in Moskau`],`Monument du ghetto.`],
+    [`Was sind Stolpersteine?`,`Gedenktafeln aus Messing im Gehweg`,[`große Steine, über die Autos fahren`,`Spielsteine`,`Edelsteine`],`Gunter Demnig.`],
+    [`Wer erfand die Stolpersteine?`,`Gunter Demnig`,[`Peter Eisenman, der Architekt`,`Willy Brandt`,`Günter Grass`],`Artiste.`],
+    [`Was ist das Holocaust-Mahnmal in Berlin?`,`ein Feld aus 2711 Betonstelen`,[`ein großes Museum über die Kunst der Romantik`,`ein Park`,`ein Turm`],`2005.`],
+    [`Was bedeutet „verdrängen“?`,`etwas Unangenehmes aus dem Bewusstsein schieben`,[`etwas sehr genau im Gedächtnis behalten`,`etwas kaufen`,`etwas malen`],`Refouler.`],
+    [`Was bedeutet „das Mahnmal“?`,`ein Denkmal, das warnt und erinnert`,[`ein Gemälde in einem Wohnzimmer`,`eine Mahlzeit`,`ein Grab`],`Mémorial.`],
+    [`Was bedeutet „die Schuld“?`,`die Verantwortung für ein Unrecht`,[`die Freude über einen großen Erfolg`,`die Schule`,`das Glück`],`Culpabilité.`]]},
+{n:`Kunst im Exil`,s:`Bücherverbrennung, Thomas Mann, Seghers, Weiße Rose`,h:`Sous le nazisme, l'art libre est persécuté. Le 10 mai 1933, à Berlin (Opernplatz, aujourd'hui Bebelplatz) et dans de nombreuses villes universitaires, des étudiants brûlent les livres d'auteurs juifs, marxistes ou pacifistes (Heine, Kästner, Freud, Marx, Tucholsky…). Heine avait écrit en 1821 : « Dort, wo man Bücher verbrennt, verbrennt man auch am Ende Menschen. » Beaucoup d'artistes s'exilent : Thomas Mann (prix Nobel 1929 pour Buddenbrooks, 1901 ; Der Zauberberg, 1924) part en Suisse puis aux États-Unis et parle aux Allemands par la BBC (« Deutsche Hörer! ») ; Bertolt Brecht ; Anna Seghers (Das siebte Kreuz, 1942 ; Transit, 1944) ; Klaus Mann (Mephisto, 1936). Exilliteratur. Résistance : la Rose blanche (Weiße Rose) à Munich, Hans et Sophie Scholl, tracts (Flugblätter) en 1942-1943, exécutés en février 1943. En 1937, l'exposition « Entartete Kunst » ridiculise l'art moderne.`,
+ l:[[`1933`,`<ul><li><b>10. Mai 1933</b> : Bücherverbrennung.</li><li><b>Heine</b> : « …verbrennt man auch am Ende Menschen ».</li><li><b>Entartete Kunst</b> (1937).</li></ul>`,`Au Bebelplatz, un monument montre des étagères vides sous terre.`],
+    [`Exil und Widerstand`,`<ul><li><b>Thomas Mann</b> : Nobel 1929, <i>Deutsche Hörer!</i></li><li><b>Anna Seghers</b>, <i>Das siebte Kreuz</i>, <i>Transit</i>.</li><li><b>Klaus Mann</b>, <i>Mephisto</i>.</li><li><b>Weiße Rose</b> : Hans et Sophie Scholl.</li></ul>`,`Exilliteratur : littérature de l'exil (1933-1945).`,1]],
+ p:[`Zitat`,`<p><i>„Dort, wo man Bücher verbrennt, verbrennt man auch am Ende Menschen.“</i> (Heine, 1821)</p>`,`Phrase prophétique.`],
+ q:[[`Wann fand die Bücherverbrennung in Berlin statt?`,`am 10. Mai 1933`,[`am 9. November 1938, in der Pogromnacht`,`am 1. September 1939`,`am 8. Mai 1945`],`Opernplatz.`],
+    [`Wer schrieb „Dort, wo man Bücher verbrennt, verbrennt man auch am Ende Menschen“?`,`Heinrich Heine`,[`Thomas Mann im amerikanischen Exil`,`Brecht`,`Kästner`],`1821, Almansor.`],
+    [`Wie heißt der Platz der Bücherverbrennung heute?`,`Bebelplatz`,[`Alexanderplatz am Fernsehturm`,`Potsdamer Platz`,`Marienplatz`],`Berlin.`],
+    [`Wofür erhielt Thomas Mann 1929 den Nobelpreis?`,`vor allem für „Buddenbrooks“`,[`für ein Gedicht über die Liebe in Venedig`,`für den Frieden`,`für Physik`],`Roman de 1901.`],
+    [`Wohin ging Thomas Mann ins Exil?`,`in die Schweiz und in die USA`,[`nach Russland und später nach China`,`nach Italien`,`nirgendwohin`],`Californie.`],
+    [`Wie hießen Thomas Manns Radioreden?`,`„Deutsche Hörer!“`,[`„Wir sind das Volk!“`,`„Ich bin ein Berliner!“`,`„Wir schaffen das!“`],`BBC, 1940-1945.`],
+    [`Wer schrieb „Das siebte Kreuz“?`,`Anna Seghers`,[`Christa Wolf aus Landsberg`,`Juli Zeh`,`Herta Müller`],`1942.`],
+    [`Wovon handelt „Das siebte Kreuz“?`,`von der Flucht von sieben KZ-Häftlingen`,[`von sieben Brüdern, die ein Schloss bauen`,`von einer Kirche`,`von einem Märchen`],`Un seul survit.`],
+    [`Wer schrieb den Roman „Mephisto“?`,`Klaus Mann`,[`Thomas Mann, sein berühmter Vater`,`Goethe`,`Brecht`],`1936.`],
+    [`Was war die „Weiße Rose“?`,`eine studentische Widerstandsgruppe`,[`eine Blumenausstellung in München`,`ein Roman`,`eine Partei der Nazis`],`Munich.`],
+    [`Wer gehörte zur „Weißen Rose“?`,`Hans und Sophie Scholl`,[`Thomas und Klaus Mann`,`Goethe und Schiller`,`die Brüder Grimm`],`Exécutés en 1943.`],
+    [`Was verteilte die „Weiße Rose“?`,`Flugblätter`,[`Brot und Kleidung an arme Familien`,`Waffen`,`Geld`],`Tracts.`],
+    [`Was war die Ausstellung „Entartete Kunst“?`,`eine Nazi-Propagandaschau gegen moderne Kunst`,[`eine Ausstellung zu Ehren der Expressionisten`,`ein Museum für Kinder`,`ein Wettbewerb`],`1937.`],
+    [`Was ist Exilliteratur?`,`Literatur von Autoren, die fliehen mussten`,[`Literatur über Reisen in exotische Länder`,`Kinderbücher`,`Zeitungen`],`1933-1945.`],
+    [`Wer schrieb „Transit“?`,`Anna Seghers`,[`Stefan Zweig aus Wien`,`Kafka`,`Böll`],`Marseille, 1940.`],
+    [`Wo spielt „Transit“?`,`in Marseille`,[`in Berlin, im Regierungsviertel`,`in Wien`,`in New York`],`Exilés en attente.`],
+    [`Wann wurden Hans und Sophie Scholl hingerichtet?`,`im Februar 1943`,[`im Mai 1945, kurz vor Kriegsende`,`im Jahr 1933`,`nie`],`Munich.`],
+    [`Wessen Bücher wurden 1933 verbrannt?`,`Bücher jüdischer, linker und pazifistischer Autoren`,[`Bücher über Mathematik und Physik`,`nur Märchen`,`nur Kochbücher`],`Heine, Kästner, Freud…`],
+    [`Welches Denkmal erinnert am Bebelplatz an die Bücherverbrennung?`,`eine unterirdische leere Bibliothek`,[`eine große Statue von Adolf Hitler`,`ein Brunnen`,`ein Turm`],`Micha Ullman, 1995.`],
+    [`Welcher Roman von Thomas Mann spielt in einem Sanatorium?`,`Der Zauberberg`,[`Buddenbrooks in Lübeck`,`Tod in Venedig`,`Doktor Faustus`],`1924, Davos.`]]},
+{n:`Ost und West`,s:`Mauer, DDR, Wende im Film und Roman`,h:`La division de l'Allemagne (1949-1990) a produit des œuvres de rencontre entre Est et Ouest. Le mur de Berlin est construit le 13 août 1961 et tombe le 9 novembre 1989 ; réunification le 3 octobre 1990. Christa Wolf, Der geteilte Himmel (1963) : Rita et Manfred sont séparés par la construction du Mur. Thomas Brussig, Am kürzeren Ende der Sonnenallee (1999) : jeunesse à Berlin-Est avec humour. Films : Good Bye, Lenin! (Wolfgang Becker, 2003) : Alex cache la chute du Mur à sa mère, fervente socialiste, sortie du coma ; Das Leben der Anderen (Florian Henckel von Donnersmarck, 2006, Oscar) : un agent de la Stasi espionne un écrivain et change. La Stasi : police politique de la RDA. L'Ostalgie : nostalgie de la vie quotidienne en RDA (Trabant, Ampelmännchen). Vocabulaire : die Mauer, die Grenze, der Mauerfall, die Wende, die Wiedervereinigung, die Flucht, die DDR, die BRD.`,
+ l:[[`Daten`,`<ul><li><b>13. August 1961</b> : construction du Mur.</li><li><b>9. November 1989</b> : Mauerfall.</li><li><b>3. Oktober 1990</b> : Wiedervereinigung.</li><li><b>Stasi</b> : police politique de la DDR.</li></ul>`,`Die Wende : le tournant de 1989-1990.`],
+    [`Werke`,`<ul><li><b>Christa Wolf</b>, <i>Der geteilte Himmel</i> (1963).</li><li><b>Brussig</b>, <i>Sonnenallee</i> (1999).</li><li><i>Good Bye, Lenin!</i> (2003).</li><li><i>Das Leben der Anderen</i> (2006).</li><li><b>Ostalgie</b> : Trabi, Ampelmännchen.</li></ul>`,`Das Leben der Anderen : Oscar du meilleur film étranger 2007.`,1]],
+ p:[`Zitat`,`<p><i>„Den Himmel wenigstens können sie nicht zerteilen.“</i> (Der geteilte Himmel)</p>`,`Manfred ; Rita répond : « Der Himmel teilt sich zuallererst. »`],
+ q:[[`Wann wurde die Berliner Mauer gebaut?`,`am 13. August 1961`,[`am 9. November 1989, als sie fiel`,`am 8. Mai 1945`,`am 3. Oktober 1990`],`Construction.`],
+    [`Wann fiel die Mauer?`,`am 9. November 1989`,[`am 13. August 1961, mitten im Sommer`,`am 1. Januar 2000`,`am 17. Juni 1953`],`Mauerfall.`],
+    [`Wann ist der Tag der Deutschen Einheit?`,`am 3. Oktober`,[`am 9. November, dem Tag des Mauerfalls`,`am 1. Mai`,`am 14. Juli`],`1990.`],
+    [`Was war die Stasi?`,`die Geheimpolizei der DDR`,[`die Fußballmannschaft von Ost-Berlin`,`eine Zeitung`,`eine Partei`],`Ministerium für Staatssicherheit.`],
+    [`Wer schrieb „Der geteilte Himmel“?`,`Christa Wolf`,[`Juli Zeh aus Bonn`,`Herta Müller`,`Erpenbeck`],`1963.`],
+    [`Was trennt Rita und Manfred?`,`der Bau der Mauer`,[`ein Streit über die Hochzeitsfeier`,`eine Krankheit`,`das Meer`],`1961.`],
+    [`Was verheimlicht Alex in „Good Bye, Lenin!“?`,`den Fall der Mauer`,[`seine Hochzeit mit einer Krankenschwester`,`seinen Job`,`sein Alter`],`Pour sa mère.`],
+    [`Warum verheimlicht Alex den Mauerfall?`,`seine Mutter darf sich nicht aufregen`,[`er will nach Amerika auswandern`,`er hat es vergessen`,`er ist Spion`],`Sortie du coma.`],
+    [`Wovon handelt „Das Leben der Anderen“?`,`ein Stasi-Agent überwacht einen Schriftsteller`,[`ein Junge reist mit seinem Freund in einem Lada`,`ein Märchen`,`ein Krieg`],`2006.`],
+    [`Welchen Preis gewann „Das Leben der Anderen“?`,`den Oscar`,[`den Nobelpreis für Literatur in Stockholm`,`die Goldene Palme`,`keinen`],`2007.`],
+    [`Was ist „Ostalgie“?`,`Nostalgie nach dem Alltag in der DDR`,[`die Liebe zu Reisen in den Fernen Osten`,`eine Krankheit`,`ein Getränk`],`Ost + Nostalgie.`],
+    [`Was ist ein Trabi?`,`ein Auto aus der DDR`,[`ein Zug, der Ost- und West-Berlin verband`,`ein Hund`,`ein Lied`],`Trabant.`],
+    [`Was ist das Ampelmännchen?`,`die Figur auf Ost-Berliner Fußgängerampeln`,[`ein Polizist, der den Verkehr regelt`,`ein Spielzeug`,`ein Politiker`],`Symbole d'Ostalgie.`],
+    [`Was bedeutet „die Wende“?`,`der politische Umbruch von 1989-1990`,[`eine Kurve auf einer Straße in den Bergen`,`ein Wetterwechsel`,`ein Tanz`],`Le tournant.`],
+    [`Was bedeutet „die Wiedervereinigung“?`,`die deutsche Einheit von 1990`,[`die Teilung Deutschlands im Jahr 1949`,`eine Hochzeit`,`ein Fest`],`Réunification.`],
+    [`Was bedeutet DDR?`,`Deutsche Demokratische Republik`,[`Deutsche Doppelte Regierung`,`Demokratischer Deutscher Rat`,`Deutsches Dorf-Radio`],`RDA.`],
+    [`Was bedeutet BRD?`,`Bundesrepublik Deutschland`,[`Berliner Republik Deutschland`,`Bayerische Rheinland-Demokratie`,`Bund der Regionen Deutschlands`],`RFA.`],
+    [`Wer schrieb „Am kürzeren Ende der Sonnenallee“?`,`Thomas Brussig`,[`Christa Wolf aus Landsberg`,`Kästner`,`Grass`],`1999.`],
+    [`Wo spielt „Sonnenallee“?`,`in Ost-Berlin an der Mauer`,[`in München am Englischen Garten`,`in Wien`,`in Hamburg`],`Rue coupée par le Mur.`],
+    [`Was bedeutet „die Flucht“?`,`das Fliehen aus einem Land`,[`die Ankunft in einem neuen Hotel`,`ein Flug`,`ein Fluss`],`Fuite.`]]},
+{n:`Mauerfall und Wende`,s:`Leipzig, 9. November, Einheit`,h:`La révolution pacifique de 1989 met fin à la RDA. Les manifestations du lundi (Montagsdemonstrationen) à Leipzig, parties de l'église Saint-Nicolas (Nikolaikirche), rassemblent des dizaines de milliers de personnes ; slogan « Wir sind das Volk! », puis « Wir sind ein Volk! ». Le 9 novembre 1989, Günter Schabowski annonce par erreur en conférence de presse que les nouvelles règles de voyage s'appliquent « sofort, unverzüglich » : les Berlinois de l'Est se pressent aux postes-frontières, le Mur s'ouvre. Réunification le 3 octobre 1990 (chancelier Helmut Kohl). Repères antérieurs : soulèvement du 17 juin 1953 ; John F. Kennedy à Berlin-Ouest (1963) : « Ich bin ein Berliner » ; Wolf Biermann, chanteur déchu de sa nationalité (ausgebürgert) en 1976 ; Ronald Reagan (1987) : « Tear down this wall! ». Littérature : Uwe Tellkamp, Der Turm (2008) ; Eugen Ruge, In Zeiten des abnehmenden Lichts (2011). Après 1990 : la Treuhand privatise les entreprises de l'Est, chômage, sentiment de déclassement.`,
+ l:[[`1989`,`<ul><li><b>Montagsdemonstrationen</b>, Leipzig, Nikolaikirche.</li><li><i>Wir sind das Volk! → Wir sind ein Volk!</i></li><li><b>Schabowski</b> : « sofort, unverzüglich ».</li><li><b>3. Oktober 1990</b> : Einheit (Helmut Kohl).</li></ul>`,`Révolution pacifique (friedliche Revolution).`],
+    [`Vorher und nachher`,`<ul><li><b>17. Juni 1953</b> : soulèvement.</li><li><b>Kennedy</b> 1963 : « Ich bin ein Berliner ».</li><li><b>Biermann</b> ausgebürgert 1976.</li><li><b>Treuhand</b> ; <b>Tellkamp</b>, <i>Der Turm</i>.</li></ul>`,`Checkpoint Charlie : point de passage pour les étrangers.`,1]],
+ p:[`Zitat`,`<p><i>„Das tritt nach meiner Kenntnis… ist das sofort, unverzüglich.“</i> (Schabowski, 9.11.1989)</p>`,`Une phrase hésitante qui ouvre le Mur.`],
+ q:[[`In welcher Stadt fanden die Montagsdemonstrationen statt?`,`in Leipzig`,[`in München, der Hauptstadt Bayerns`,`in Bonn`,`in Hamburg`],`1989.`],
+    [`Von welcher Kirche gingen sie aus?`,`von der Nikolaikirche`,[`vom Kölner Dom am Rhein`,`von der Frauenkirche in München`,`vom Berliner Dom`],`Prières pour la paix.`],
+    [`Welcher Slogan wurde in Leipzig gerufen?`,`„Wir sind das Volk!“`,[`„Wir schaffen das!“`,`„Ich bin ein Berliner!“`,`„Deutsche Hörer!“`],`Souveraineté populaire.`],
+    [`Wie veränderte sich der Slogan später?`,`„Wir sind ein Volk!“`,[`„Wir sind die Regierung von Bonn!“`,`„Wir sind müde!“`,`„Wir gehen nach Hause!“`],`Vers l'unité.`],
+    [`Wer kündigte am 9. November 1989 die Reisefreiheit an?`,`Günter Schabowski`,[`Erich Honecker, der langjährige Staatschef`,`Helmut Kohl`,`Willy Brandt`],`Conférence de presse.`],
+    [`Was sagte Schabowski auf die Frage „ab wann“?`,`„sofort, unverzüglich“`,[`„in zehn Jahren, vielleicht später“`,`„nie“`,`„morgen früh“`],`Erreur historique.`],
+    [`Wer war Bundeskanzler bei der Wiedervereinigung?`,`Helmut Kohl`,[`Willy Brandt, der Kanzler der Ostpolitik`,`Angela Merkel`,`Konrad Adenauer`],`1982-1998.`],
+    [`Was geschah am 17. Juni 1953?`,`ein Volksaufstand in der DDR`,[`die Gründung der Bundesrepublik in Bonn`,`der Mauerbau`,`die Einheit`],`Réprimé par les chars soviétiques.`],
+    [`Was sagte Kennedy 1963 in Berlin?`,`„Ich bin ein Berliner.“`,[`„Wir sind das Volk und wir bleiben hier.“`,`„Tear down this wall!“`,`„Wir schaffen das.“`],`26 juin 1963.`],
+    [`Wer sagte 1987 „Tear down this wall!“?`,`Ronald Reagan`,[`John F. Kennedy bei seinem Besuch in Berlin`,`Gorbatschow`,`Helmut Kohl`],`Porte de Brandebourg.`],
+    [`Was passierte 1976 mit Wolf Biermann?`,`er wurde aus der DDR ausgebürgert`,[`er wurde Präsident der DDR und regierte lange`,`er heiratete`,`er gewann den Nobelpreis`],`Pendant une tournée à l'Ouest.`],
+    [`Was war Checkpoint Charlie?`,`ein Grenzübergang in Berlin`,[`ein Café für amerikanische Soldaten in Bonn`,`ein Spion`,`ein Film`],`Friedrichstraße.`],
+    [`Was war die Treuhand?`,`die Behörde, die DDR-Betriebe privatisierte`,[`die Polizei der DDR, die alle überwachte`,`eine Bank in der Schweiz`,`eine Partei`],`Après 1990.`],
+    [`Wer schrieb „Der Turm“?`,`Uwe Tellkamp`,[`Christa Wolf aus Landsberg`,`Brussig`,`Grass`],`2008, Dresde.`],
+    [`Wie nennt man die Ereignisse von 1989 in der DDR?`,`die friedliche Revolution`,[`den Dreißigjährigen Krieg in Mitteleuropa`,`die Reformation`,`die Aufklärung`],`Sans violence.`],
+    [`Wer schrieb „In Zeiten des abnehmenden Lichts“?`,`Eugen Ruge`,[`Thomas Brussig aus Ost-Berlin`,`Ingo Schulze`,`Christa Wolf`],`Deutscher Buchpreis 2011.`],
+    [`Was bedeutet „ausgebürgert“?`,`die Staatsbürgerschaft verloren`,[`zum Bürgermeister einer Stadt gewählt`,`ausgezogen`,`ausgeschlafen`],`Déchu de nationalité.`],
+    [`Was bedeutet „die Reisefreiheit“?`,`das Recht, frei ins Ausland zu reisen`,[`ein kostenloses Zugticket für Studenten`,`ein Feiertag`,`ein Pass`],`Revendication majeure.`],
+    [`Wie lange stand die Berliner Mauer?`,`28 Jahre`,[`45 Jahre, von Kriegsende bis zur Einheit`,`5 Jahre`,`100 Jahre`],`1961-1989.`],
+    [`Was bedeutet „die Einheit“?`,`die Vereinigung zu einem Staat`,[`die Teilung in zwei verschiedene Länder`,`eine Zahl`,`ein Verein`],`Unité.`]]},
+{n:`Erinnerungsorte`,s:`Denkmäler, Gedenkstätten, Geschichte im Stadtbild`,h:`Un lieu de mémoire (Erinnerungsort, notion de Pierre Nora reprise par Étienne François et Hagen Schulze) est un lieu, un monument ou un symbole où une société se souvient de son histoire. En Allemagne, l'histoire tourmentée du XIXe et du XXe siècle a laissé de nombreux lieux de ce type. La Paulskirche de Francfort rappelle le premier Parlement élu de toute l'Allemagne (1848-1849), symbole de l'espérance démocratique. Le Hermannsdenkmal et le Völkerschlachtdenkmal de Leipzig (1913) témoignent du nationalisme du XIXe siècle. Le Reichstag de Berlin, incendié en 1933, en partie détruit en 1945, est restauré avec une coupole de verre (Norman Foster, 1999) qui symbolise la transparence de la démocratie. La porte de Brandebourg, longtemps bloquée par le Mur, est devenue l'emblème de la réunification. Les anciens camps de concentration (Dachau, Buchenwald, Bergen-Belsen) sont des Gedenkstätten où l'on transmet la mémoire des victimes du nazisme ; Nuremberg rappelle à la fois les congrès nazis et le procès de 1945-1946. À Berlin, le Mémorial aux Juifs assassinés d'Europe (Holocaust-Mahnmal, 2005) et la Topographie de la terreur informent les visiteurs ; la Gedenkstätte Berliner Mauer, Bernauer Straße, conserve un fragment du Mur. La Frauenkirche de Dresde, détruite en 1945 et reconstruite en 2005, est devenue un symbole de réconciliation. Ces lieux montrent que la mémoire est un débat permanent : que montrer, comment nommer, que reconstruire ?`,
+ l:[[`Orte`,`<ul><li><b>Paulskirche</b> (1848) : démocratie.</li><li><b>Reichstag</b> et sa coupole (1999).</li><li><b>Brandenburger Tor</b> : réunification.</li><li><b>Frauenkirche</b> de Dresde : réconciliation.</li></ul>`,`<i>das Denkmal, die Gedenkstätte, das Mahnmal, erinnern an</i>.`],
+    [`Gedenken`,`<ul><li>KZ-Gedenkstätten : Dachau, Buchenwald.</li><li><b>Holocaust-Mahnmal</b> (2005).</li><li><b>Bernauer Straße</b> : Gedenkstätte Berliner Mauer.</li><li>Nürnberg : congrès nazis et procès.</li></ul>`,`Mahnmal : monument qui avertit, pas qui glorifie.`,1]],
+ p:[`Wortschatz`,`<p><i>Das Denkmal erinnert an die Opfer. – Die Gedenkstätte informiert über die Geschichte. – Man darf nicht vergessen.</i></p>`,`Erinnern an + accusatif.`],
+ q:[[`Was ist ein Erinnerungsort?`,`ein Ort, an dem man sich an Geschichte erinnert`,[`ein Freizeitpark`,`ein Bahnhof`,`ein Einkaufszentrum`],`Lieu de mémoire.`],
+    [`Wo tagte 1848 das erste gesamtdeutsche Parlament?`,`in der Paulskirche`,[`im Reichstag`,`in Weimar`,`in Bonn`],`Francfort.`],
+    [`Was symbolisiert die Glaskuppel des Reichstags?`,`die Transparenz der Demokratie`,[`den Krieg`,`die Monarchie`,`die Industrie`],`Norman Foster, 1999.`],
+    [`Wann brannte der Reichstag?`,`1933`,[`1848`,`1989`,`1914`],`Prétexte à la répression nazie.`],
+    [`Wofür steht heute das Brandenburger Tor?`,`für die Wiedervereinigung`,[`für die Teilung`,`für das Kaiserreich`,`für den Fußball`],`Longtemps bloqué par le Mur.`],
+    [`Was ist eine Gedenkstätte?`,`ein Ort des Gedenkens und der Information`,[`ein Hotel`,`ein Stadion`,`eine Schule`],`Mémorial.`],
+    [`Welches KZ liegt bei München?`,`Dachau`,[`Buchenwald`,`Bergen-Belsen`,`Sachsenhausen`],`Ouvert en 1933.`],
+    [`Welches KZ liegt bei Weimar?`,`Buchenwald`,[`Dachau`,`Neuengamme`,`Ravensbrück`],`Proche de la ville de Goethe.`],
+    [`Wann wurde das Holocaust-Mahnmal eröffnet?`,`2005`,[`1945`,`1970`,`1989`],`Peter Eisenman.`],
+    [`Was bedeutet „Mahnmal“?`,`ein Denkmal, das warnt`,[`ein Siegesdenkmal`,`ein Grabstein`,`ein Museum für Kunst`],`Mahnen : avertir.`],
+    [`Wo befindet sich die Gedenkstätte Berliner Mauer?`,`an der Bernauer Straße`,[`am Alexanderplatz`,`in Potsdam`,`in Hamburg`],`Fragment du Mur.`],
+    [`Wann wurde die Dresdner Frauenkirche wieder eröffnet?`,`2005`,[`1945`,`1961`,`1990`],`Reconstruite.`],
+    [`Wofür steht die Frauenkirche heute?`,`für Versöhnung`,[`für Krieg`,`für Teilung`,`für Industrie`],`Réconciliation.`],
+    [`Was erinnert in Nürnberg an 1945-1946?`,`der Prozess gegen NS-Verbrecher`,[`ein Fußballspiel`,`die Krönung eines Kaisers`,`die Wende`],`Procès de Nuremberg.`],
+    [`Welches Denkmal steht in Leipzig?`,`das Völkerschlachtdenkmal`,[`das Hermannsdenkmal`,`die Siegessäule`,`das Brandenburger Tor`],`1813, inauguré 1913.`],
+    [`Welche Ausstellung in Berlin zeigt die NS-Verbrechen?`,`die Topographie des Terrors`,[`die Museumsinsel`,`das Pergamonmuseum`,`die Berlinale`],`Ancien siège de la Gestapo.`],
+    [`Wie sagt man « se souvenir de » auf Deutsch?`,`sich erinnern an`,[`vergessen`,`warten auf`,`denken über`],`+ accusatif.`],
+    [`Wer prägte den Begriff « lieux de mémoire »?`,`Pierre Nora`,[`Goethe`,`Kant`,`Brecht`],`Historien français.`],
+    [`Was ist ein Stolperstein?`,`eine kleine Gedenktafel im Pflaster`,[`ein Spielzeug`,`ein Grenzstein`,`ein Meilenstein`],`Gunter Demnig.`],
+    [`Was zeigen Erinnerungsorte?`,`dass Erinnerung eine Debatte bleibt`,[`dass Geschichte vorbei ist`,`dass man alles vergessen soll`,`nur schöne Momente`],`Mémoire vivante.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-1re-llcer-allemand-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Toute la spécialité langues, littératures et cultures étrangères en allemand de première en 12 modules, autour des deux thématiques du programme : Imaginaires, et Représentations et expressions de la mémoire. Questions en allemand, explications en français. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('1re-llcer-allemand',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Grimm, Novalis, Eichendorff</h2><div class=\"cours\"><p>Les frères Jacob et Wilhelm Grimm publient les <b>Kinder- und Hausmärchen</b> (1812-1815) : ils recueillent des contes populaires (Rotkäppchen, Hänsel und Gretel, Schneewittchen, Aschenputtel, Dornröschen). Les frères Grimm commencent aussi le grand dictionnaire allemand (<b>Deutsches Wörterbuch</b>). Le romantisme allemand (Romantik, vers 1795-1835) valorise le rêve, la nuit, la nature, le Moyen Âge et l'imagination.</p><p>Novalis, Heinrich von Ofterdingen : la « blaue Blume » (fleur bleue), symbole de la nostalgie de l'infini. Joseph von <b>Eichendorff</b>, Aus dem Leben eines Taugenichts (1826) : un jeune vaurien part sur les routes ; la Wanderlust. Clemens Brentano et Achim von Arnim recueillent des chansons populaires (Des Knaben Wunderhorn).</p><p>Notions : die <b>Sehnsucht</b> (nostalgie, désir d'ailleurs), das Wandern, der Wald, die Nacht. Le conte (Märchen) commence souvent par « Es war einmal » et finit par « Und wenn sie nicht gestorben sind, dann leben sie noch heute ».</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Märchen und Romantik : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wer hat die Kinder- und Hausmärchen gesammelt?</span> <b>die Brüder Grimm</b> <span class=\"mx\">· 1812-1815.</span></li><li><span class=\"mq\">Wie beginnt ein typisches Märchen?</span> <b>„Es war einmal…“</b> <span class=\"mx\">· Formule d'ouverture.</span></li><li><span class=\"mq\">Wie heißt Cendrillon auf Deutsch?</span> <b>Aschenputtel</b> <span class=\"mx\">· Grimm.</span></li><li><span class=\"mq\">Wie heißt la Belle au bois dormant auf Deutsch?</span> <b>Dornröschen</b> <span class=\"mx\">· Grimm.</span></li><li><span class=\"mq\">Wen trifft Rotkäppchen im Wald?</span> <b>den Wolf</b> <span class=\"mx\">· Le loup.</span></li><li><span class=\"mq\">Wohin werden Hänsel und Gretel geführt?</span> <b>zum Haus einer Hexe</b> <span class=\"mx\">· Le pain d'épices.</span></li><li><span class=\"mq\">Welches große Wörterbuch haben die Grimms begonnen?</span> <b>das Deutsche Wörterbuch</b> <span class=\"mx\">· Commencé en 1838.</span></li><li><span class=\"mq\">Wann ungefähr war die Romantik?</span> <b>um 1795-1835</b> <span class=\"mx\">· Romantisme.</span></li><li><span class=\"mq\">Was symbolisiert die blaue Blume bei Novalis?</span> <b>die Sehnsucht nach dem Unendlichen</b> <span class=\"mx\">· Heinrich von Ofterdingen.</span></li><li><span class=\"mq\">Wer schrieb „Aus dem Leben eines Taugenichts“?</span> <b>Joseph von Eichendorff</b> <span class=\"mx\">· 1826.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Märchen und Romantik : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was macht der Taugenichts?</span> <b>er wandert singend in die Welt hinaus</b> <span class=\"mx\">· Wanderlust.</span></li><li><span class=\"mq\">Was bedeutet „die Sehnsucht“?</span> <b>ein tiefes, schmerzliches Verlangen</b> <span class=\"mx\">· Notion romantique.</span></li><li><span class=\"mq\">Welche Orte lieben die Romantiker besonders?</span> <b>den Wald und die Nacht</b> <span class=\"mx\">· Mystère.</span></li><li><span class=\"mq\">Was ist „Des Knaben Wunderhorn“?</span> <b>eine Sammlung von Volksliedern</b> <span class=\"mx\">· Brentano, Arnim.</span></li><li><span class=\"mq\">Welche Epoche interessiert die Romantiker besonders?</span> <b>das Mittelalter</b> <span class=\"mx\">· Ruines, chevaliers.</span></li><li><span class=\"mq\">Wie endet ein Märchen oft?</span> <b>„…dann leben sie noch heute.“</b> <span class=\"mx\">· Formule finale.</span></li><li><span class=\"mq\">Was bedeutet „wandern“?</span> <b>zu Fuß durch die Natur gehen</b> <span class=\"mx\">· Randonnée.</span></li><li><span class=\"mq\">Wie heißt Blanche-Neige auf Deutsch?</span> <b>Schneewittchen</b> <span class=\"mx\">· Grimm.</span></li><li><span class=\"mq\">Was ist ein Märchen?</span> <b>eine fantastische Volkserzählung</b> <span class=\"mx\">· Conte.</span></li><li><span class=\"mq\">Aus welchem Land stammen die Brüder Grimm?</span> <b>aus Deutschland (Hessen)</b> <span class=\"mx\">· Hanau, Cassel.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Goethe, Schiller, Weimar</h2><div class=\"cours\"><p>Le Sturm und Drang (vers 1767-1785) exalte le génie, la passion et la révolte contre les règles. Johann Wolfgang von <b>Goethe</b>, Die Leiden des jungen Werthers (1774) : roman épistolaire ; Werther aime Lotte, fiancée à Albert, et se suicide ; énorme succès en Europe. Friedrich <b>Schiller</b>, Die Räuber (1781) : Karl Moor, chef de brigands révolté.</p><p>Puis la Klassik de Weimar (vers 1786-1805) recherche l'harmonie, l'équilibre et l'humanité, sur le modèle antique. Goethe (1749-1832) : Faust (I : 1808, II : 1832) ; le savant Faust conclut un pacte avec Méphisto (Mephisto) ; Gretchen. Schiller (1759-1805) : Wilhelm Tell (1804), le héros suisse ; Maria Stuart ; Ode an die Freude (mise en musique par Beethoven dans la 9e symphonie, hymne européen).</p><p>Goethe et Schiller sont amis à Weimar : leur statue commune se trouve devant le théâtre de Weimar.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Sturm und Drang und Klassik : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wer schrieb „Die Leiden des jungen Werthers“?</span> <b>Goethe</b> <span class=\"mx\">· 1774.</span></li><li><span class=\"mq\">In welcher Form ist der Werther geschrieben?</span> <b>in Briefen</b> <span class=\"mx\">· Roman épistolaire.</span></li><li><span class=\"mq\">Wen liebt Werther?</span> <b>Lotte</b> <span class=\"mx\">· Fiancée à Albert.</span></li><li><span class=\"mq\">Was macht Werther am Ende?</span> <b>er nimmt sich das Leben</b> <span class=\"mx\">· Tragique.</span></li><li><span class=\"mq\">Was feiert der Sturm und Drang?</span> <b>das Genie, das Gefühl und die Freiheit</b> <span class=\"mx\">· Révolte.</span></li><li><span class=\"mq\">Wer schrieb „Die Räuber“?</span> <b>Friedrich Schiller</b> <span class=\"mx\">· 1781.</span></li><li><span class=\"mq\">Wer ist Karl Moor?</span> <b>der Anführer einer Räuberbande</b> <span class=\"mx\">· Die Räuber.</span></li><li><span class=\"mq\">In welcher Stadt arbeiteten Goethe und Schiller zusammen?</span> <b>in Weimar</b> <span class=\"mx\">· Klassik.</span></li><li><span class=\"mq\">Mit wem schließt Faust einen Pakt?</span> <b>mit Mephisto</b> <span class=\"mx\">· Le diable.</span></li><li><span class=\"mq\">Wie heißt die junge Frau, die Faust verführt?</span> <b>Gretchen</b> <span class=\"mx\">· Margarete.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Sturm und Drang und Klassik : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was sucht Faust?</span> <b>das, was die Welt im Innersten zusammenhält</b> <span class=\"mx\">· Soif de savoir.</span></li><li><span class=\"mq\">Wer ist Wilhelm Tell?</span> <b>ein Schweizer Freiheitsheld</b> <span class=\"mx\">· Schiller, 1804.</span></li><li><span class=\"mq\">Worauf muss Tell schießen?</span> <b>auf einen Apfel auf dem Kopf seines Sohnes</b> <span class=\"mx\">· Gessler.</span></li><li><span class=\"mq\">Welches Gedicht von Schiller wurde zur Europahymne?</span> <b>die Ode an die Freude</b> <span class=\"mx\">· Beethoven, 9e symphonie.</span></li><li><span class=\"mq\">Wer komponierte die Musik zur Ode an die Freude?</span> <b>Beethoven</b> <span class=\"mx\">· 9. Sinfonie.</span></li><li><span class=\"mq\">Was sucht die Weimarer Klassik?</span> <b>Harmonie und Humanität</b> <span class=\"mx\">· Modèle antique.</span></li><li><span class=\"mq\">Wann lebte Goethe?</span> <b>von 1749 bis 1832</b> <span class=\"mx\">· 83 ans.</span></li><li><span class=\"mq\">Was ist ein Briefroman?</span> <b>ein Roman aus Briefen</b> <span class=\"mx\">· Ex. : Werther.</span></li><li><span class=\"mq\">Wo steht das berühmte Goethe-Schiller-Denkmal?</span> <b>vor dem Theater in Weimar</b> <span class=\"mx\">· 1857.</span></li><li><span class=\"mq\">Welche Antike inspiriert die Klassik?</span> <b>die griechische Antike</b> <span class=\"mx\">· Winckelmann.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Hoffmann, Kafka, Storm, Expressionismus</h2><div class=\"cours\"><p>L'imaginaire inquiétant traverse la littérature allemande. <b>E. T. A. Hoffmann</b>, Der Sandmann (1816) : Nathanaël est hanté par le marchand de sable Coppelius et tombe amoureux d'une automate, Olimpia. Sigmund <b>Freud</b> analyse ce récit dans Das Unheimliche (1919) : l'inquiétante étrangeté.</p><p>Franz <b>Kafka</b> (Prague, 1883-1924) : Die Verwandlung (1915), Gregor Samsa se réveille transformé en insecte monstrueux (ungeheueres Ungeziefer) ; Der Process (Josef K. est arrêté sans savoir pourquoi) ; Das Schloss. Le mot « kafkaesk » désigne une situation absurde et oppressante. Theodor <b>Storm</b>, Der Schimmelreiter (1888) : le digue-comte Hauke Haien et le cavalier fantôme sur le cheval blanc, en Frise du Nord.</p><p>Le film expressionniste : Das Cabinet des Dr. Caligari (1920), Nosferatu de F. W. <b>Murnau</b> (1922). <b>Goethe</b>, Der Erlkönig (1782) : un enfant meurt dans les bras de son père, appelé par le roi des aulnes.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Das Unheimliche : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wer schrieb „Der Sandmann“?</span> <b>E. T. A. Hoffmann</b> <span class=\"mx\">· 1816.</span></li><li><span class=\"mq\">In wen verliebt sich Nathanael?</span> <b>in eine Automate namens Olimpia</b> <span class=\"mx\">· Der Sandmann.</span></li><li><span class=\"mq\">Wer analysierte „Der Sandmann“ in „Das Unheimliche“?</span> <b>Sigmund Freud</b> <span class=\"mx\">· 1919.</span></li><li><span class=\"mq\">Was bedeutet „unheimlich“?</span> <b>beunruhigend und fremd</b> <span class=\"mx\">· Inquiétant.</span></li><li><span class=\"mq\">Was passiert Gregor Samsa?</span> <b>er wird in ein Ungeziefer verwandelt</b> <span class=\"mx\">· Die Verwandlung.</span></li><li><span class=\"mq\">In welcher Stadt lebte Kafka?</span> <b>in Prag</b> <span class=\"mx\">· 1883-1924.</span></li><li><span class=\"mq\">Was geschieht Josef K. in „Der Process“?</span> <b>er wird verhaftet, ohne zu wissen warum</b> <span class=\"mx\">· Absurde.</span></li><li><span class=\"mq\">Was bedeutet „kafkaesk“?</span> <b>absurd und bedrohlich</b> <span class=\"mx\">· Adjectif.</span></li><li><span class=\"mq\">Wer schrieb „Der Schimmelreiter“?</span> <b>Theodor Storm</b> <span class=\"mx\">· 1888.</span></li><li><span class=\"mq\">Wo spielt „Der Schimmelreiter“?</span> <b>an der Nordseeküste</b> <span class=\"mx\">· Frise du Nord.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Das Unheimliche : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was ist ein Schimmel?</span> <b>ein weißes Pferd</b> <span class=\"mx\">· Aussi : moisissure.</span></li><li><span class=\"mq\">Wer schrieb das Gedicht „Der Erlkönig“?</span> <b>Goethe</b> <span class=\"mx\">· 1782.</span></li><li><span class=\"mq\">Was passiert am Ende des „Erlkönigs“?</span> <b>das Kind ist tot</b> <span class=\"mx\">· « In seinen Armen das Kind war tot. »</span></li><li><span class=\"mq\">Welcher Film ist ein Klassiker des Expressionismus?</span> <b>Das Cabinet des Dr. Caligari</b> <span class=\"mx\">· 1920.</span></li><li><span class=\"mq\">Wer drehte „Nosferatu“ (1922)?</span> <b>F. W. Murnau</b> <span class=\"mx\">· Vampire.</span></li><li><span class=\"mq\">Was ist typisch für expressionistische Filme?</span> <b>verzerrte Kulissen und starke Schatten</b> <span class=\"mx\">· Esthétique.</span></li><li><span class=\"mq\">Was ist ein Ungeziefer?</span> <b>ein ekliges Insekt oder Tier</b> <span class=\"mx\">· Vermine.</span></li><li><span class=\"mq\">Wie reagiert Gregors Familie auf seine Verwandlung?</span> <b>sie lehnt ihn immer mehr ab</b> <span class=\"mx\">· Rejet.</span></li><li><span class=\"mq\">Wer ist der Sandmann in Hoffmanns Erzählung?</span> <b>eine Schreckgestalt, die Kindern die Augen stiehlt</b> <span class=\"mx\">· Coppelius.</span></li><li><span class=\"mq\">In welcher Sprache schrieb Kafka?</span> <b>auf Deutsch</b> <span class=\"mx\">· Prague germanophone.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Metropolis, Zeh, Kling</h2><div class=\"cours\"><p>L'imaginaire allemand pense aussi l'avenir. <b>Fritz Lang</b>, Metropolis (1927) : une ville futuriste où les ouvriers vivent sous terre, au service des maîtres ; la femme-robot (Maschinenmensch) ; « Mittler zwischen Hirn und Händen muss das Herz sein ». Fritz Lang tourne aussi M – Eine Stadt sucht einen Mörder (1931).</p><p>Juli Zeh, Corpus Delicti (2009) : une dictature sanitaire, « die Methode », où la santé est un devoir ; Mia Holl se révolte. <b>Marc-Uwe Kling</b>, QualityLand (2017) : satire d'un monde gouverné par les algorithmes ; Peter Arbeitsloser reçoit un objet qu'il n'a pas commandé. Les dystopies classiques traduites (Orwell, Huxley) sont aussi lues.</p><p>Andreas Eschbach (Das Jesus-Video, Herr aller Dinge) est un auteur de science-fiction connu. Vocabulaire : die Zukunft, der Fortschritt, die Überwachung, der Roboter, die künstliche Intelligenz (KI), der Algorithmus, die Freiheit, sich wehren.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Utopien und Zukunft : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wer drehte den Film „Metropolis“?</span> <b>Fritz Lang</b> <span class=\"mx\">· 1927.</span></li><li><span class=\"mq\">Wo leben die Arbeiter in „Metropolis“?</span> <b>unter der Erde</b> <span class=\"mx\">· Ville basse.</span></li><li><span class=\"mq\">Was ist der „Maschinenmensch“ in „Metropolis“?</span> <b>ein Roboter in Gestalt einer Frau</b> <span class=\"mx\">· Fausse Maria.</span></li><li><span class=\"mq\">Was muss laut „Metropolis“ zwischen Hirn und Händen vermitteln?</span> <b>das Herz</b> <span class=\"mx\">· Morale du film.</span></li><li><span class=\"mq\">Wer schrieb „Corpus Delicti“?</span> <b>Juli Zeh</b> <span class=\"mx\">· 2009.</span></li><li><span class=\"mq\">Was ist in „Corpus Delicti“ eine Pflicht?</span> <b>gesund zu sein</b> <span class=\"mx\">· Die Methode.</span></li><li><span class=\"mq\">Wer ist Mia Holl?</span> <b>eine Frau, die sich gegen die „Methode“ wehrt</b> <span class=\"mx\">· Héroïne.</span></li><li><span class=\"mq\">Wer schrieb „QualityLand“?</span> <b>Marc-Uwe Kling</b> <span class=\"mx\">· 2017.</span></li><li><span class=\"mq\">Was kritisiert „QualityLand“?</span> <b>die Macht der Algorithmen</b> <span class=\"mx\">· Satire.</span></li><li><span class=\"mq\">Was bekommt Peter Arbeitsloser in „QualityLand“?</span> <b>ein Produkt, das er nicht bestellt hat</b> <span class=\"mx\">· TheShop.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Utopien und Zukunft : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was bedeutet „die Überwachung“?</span> <b>die ständige Kontrolle von Menschen</b> <span class=\"mx\">· Surveillance.</span></li><li><span class=\"mq\">Was ist KI?</span> <b>künstliche Intelligenz</b></li><li><span class=\"mq\">Was bedeutet „der Fortschritt“?</span> <b>die Entwicklung zum Besseren</b> <span class=\"mx\">· Progrès.</span></li><li><span class=\"mq\">Was ist eine Dystopie?</span> <b>eine negative Zukunftsvision</b> <span class=\"mx\">· Contre-utopie.</span></li><li><span class=\"mq\">Was bedeutet „sich wehren“?</span> <b>Widerstand leisten</b> <span class=\"mx\">· Se défendre.</span></li><li><span class=\"mq\">Welchen anderen berühmten Film drehte Fritz Lang 1931?</span> <b>M – Eine Stadt sucht einen Mörder</b> <span class=\"mx\">· Premier film parlant de Lang.</span></li><li><span class=\"mq\">Was ist ein Algorithmus?</span> <b>eine Folge von Rechenregeln</b> <span class=\"mx\">· Algorithme.</span></li><li><span class=\"mq\">Welcher Autor schreibt deutsche Science-Fiction-Bestseller?</span> <b>Andreas Eschbach</b> <span class=\"mx\">· Das Jesus-Video.</span></li><li><span class=\"mq\">Was bedeutet „die Zukunft“?</span> <b>die Zeit, die kommt</b> <span class=\"mx\">· Futur.</span></li><li><span class=\"mq\">Was zeigt eine Utopie?</span> <b>eine ideale Gesellschaft</b> <span class=\"mx\">· Thomas More.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Heine, Rilke, Gedichtanalyse</h2><div class=\"cours\"><p>La poésie (Lyrik) allemande offre de grands textes. Heinrich <b>Heine</b> (1797-1856), Die Loreley (1824) : la sirène du Rhin qui, sur son rocher, fait chavirer les bateliers ; Heine allie romantisme et ironie ; exilé à Paris. Rainer Maria <b>Rilke</b> (1875-1926), Der Panther (1902), poème-chose (Dinggedicht) : le regard fatigué du fauve derrière les barreaux.</p><p>Goethe, Gefunden ; Wandrers Nachtlied (« Über allen Gipfeln ist Ruh »). Bertolt <b>Brecht</b>, poèmes politiques. Analyse : das Gedicht, die Strophe (strophe), der Vers (vers), der Reim (rime) : <b>Paarreim</b> (aabb), <b>Kreuzreim</b> (abab), <b>umarmender Reim</b> (abba).</p><p>Das lyrische Ich : le « je » lyrique. Figures : die Metapher, der Vergleich (avec wie), die Personifikation, die Alliteration, die Anapher, die Antithese, das Enjambement. Das Sonett : 14 vers (deux quatrains, deux tercets).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Lyrik : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wer schrieb „Die Loreley“?</span> <b>Heinrich Heine</b> <span class=\"mx\">· 1824.</span></li><li><span class=\"mq\">Wo sitzt die Loreley?</span> <b>auf einem Felsen am Rhein</b> <span class=\"mx\">· Saint-Goar.</span></li><li><span class=\"mq\">Was passiert den Schiffern?</span> <b>sie gehen unter</b> <span class=\"mx\">· Naufrage.</span></li><li><span class=\"mq\">Wo lebte Heine im Exil?</span> <b>in Paris</b> <span class=\"mx\">· 1831-1856.</span></li><li><span class=\"mq\">Wer schrieb „Der Panther“?</span> <b>Rainer Maria Rilke</b> <span class=\"mx\">· 1902.</span></li><li><span class=\"mq\">Wo befindet sich der Panther?</span> <b>hinter den Stäben eines Käfigs</b> <span class=\"mx\">· Jardin des Plantes.</span></li><li><span class=\"mq\">Was ist ein Dinggedicht?</span> <b>ein Gedicht, das einen Gegenstand oder ein Tier beschreibt</b> <span class=\"mx\">· Rilke.</span></li><li><span class=\"mq\">Was ist eine Strophe?</span> <b>eine Gruppe von Versen</b></li><li><span class=\"mq\">Welches Reimschema hat ein Kreuzreim?</span> <b>abab</b> <span class=\"mx\">· Rimes croisées.</span></li><li><span class=\"mq\">Welches Reimschema hat ein Paarreim?</span> <b>aabb</b> <span class=\"mx\">· Rimes plates.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Lyrik : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Welches Reimschema hat ein umarmender Reim?</span> <b>abba</b> <span class=\"mx\">· Rimes embrassées.</span></li><li><span class=\"mq\">Was ist das lyrische Ich?</span> <b>die Stimme, die im Gedicht spricht</b> <span class=\"mx\">· Je lyrique.</span></li><li><span class=\"mq\">Was ist ein Vergleich?</span> <b>ein Bild mit „wie“</b> <span class=\"mx\">· Comparaison.</span></li><li><span class=\"mq\">Was ist eine Anapher?</span> <b>die Wiederholung eines Wortes am Versanfang</b> <span class=\"mx\">· Anaphore.</span></li><li><span class=\"mq\">Was ist eine Personifikation?</span> <b>Dinge handeln wie Menschen</b> <span class=\"mx\">· Personnification.</span></li><li><span class=\"mq\">Wie viele Verse hat ein Sonett?</span> <b>14</b> <span class=\"mx\">· 2 quatrains + 2 tercets.</span></li><li><span class=\"mq\">Wie beginnt Goethes „Wandrers Nachtlied“?</span> <b>„Über allen Gipfeln ist Ruh“</b> <span class=\"mx\">· 1780.</span></li><li><span class=\"mq\">Was ist ein Enjambement?</span> <b>ein Satz läuft über das Versende hinaus</b></li><li><span class=\"mq\">Was ist eine Antithese?</span> <b>ein Gegensatz</b> <span class=\"mx\">· Opposition.</span></li><li><span class=\"mq\">Welcher Dichter schrieb vor allem politische Gedichte?</span> <b>Bertolt Brecht</b> <span class=\"mx\">· Engagement.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Erzähler, Gattungen, Novelle</h2><div class=\"cours\"><p>Analyser un récit en allemand demande un vocabulaire précis. Der Erzähler : der <b>Ich-Erzähler</b> (à la première personne), der <b>Er-Erzähler</b> / Sie-Erzählerin (troisième personne). Erzählverhalten : <b>auktorial</b> (le narrateur omniscient commente), <b>personal</b> (on voit par les yeux d'un personnage), neutral.</p><p>Erzählzeit (temps du récit) et erzählte Zeit (temps de l'histoire) ; die <b>Rückblende</b> (retour en arrière), die <b>Vorausdeutung</b> (anticipation). Der innere Monolog, der Bewusstseinsstrom. Gattungen (genres) : der Roman, die <b>Novelle</b> (récit court centré sur une « unerhörte Begebenheit », un événement inouï, selon Goethe), die <b>Kurzgeschichte</b> (nouvelle brève de l'après-guerre, début abrupt, fin ouverte : Wolfgang Borchert, Das Brot), die <b>Parabel</b> (Kafka, Brecht), die Fabel, das Märchen, die Ballade.</p><p>Der Text handelt von… ; Es geht um… ; Die Hauptfigur heißt…</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Erzählen : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was ist ein Ich-Erzähler?</span> <b>ein Erzähler, der in der ersten Person erzählt</b></li><li><span class=\"mq\">Was kann ein auktorialer Erzähler?</span> <b>alles wissen und kommentieren</b> <span class=\"mx\">· Omniscient.</span></li><li><span class=\"mq\">Was bedeutet personales Erzählverhalten?</span> <b>man sieht die Welt mit den Augen einer Figur</b> <span class=\"mx\">· Focalisation interne.</span></li><li><span class=\"mq\">Was ist eine Rückblende?</span> <b>ein Sprung in die Vergangenheit</b> <span class=\"mx\">· Flash-back.</span></li><li><span class=\"mq\">Was ist eine Vorausdeutung?</span> <b>ein Hinweis auf spätere Ereignisse</b> <span class=\"mx\">· Anticipation.</span></li><li><span class=\"mq\">Was ist der innere Monolog?</span> <b>die direkte Wiedergabe von Gedanken einer Figur</b> <span class=\"mx\">· Monologue intérieur.</span></li><li><span class=\"mq\">Was ist laut Goethe typisch für eine Novelle?</span> <b>eine unerhörte Begebenheit</b> <span class=\"mx\">· Événement inouï.</span></li><li><span class=\"mq\">Was ist typisch für eine Kurzgeschichte?</span> <b>ein plötzlicher Anfang und ein offenes Ende</b> <span class=\"mx\">· Après-guerre.</span></li><li><span class=\"mq\">Wer schrieb die Kurzgeschichte „Das Brot“?</span> <b>Wolfgang Borchert</b> <span class=\"mx\">· 1946.</span></li><li><span class=\"mq\">Was ist eine Parabel?</span> <b>eine Geschichte mit übertragener Bedeutung</b> <span class=\"mx\">· Ex. : Kafka.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Erzählen : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was ist eine Fabel?</span> <b>eine Geschichte mit Tieren und einer Moral</b> <span class=\"mx\">· Ex. : Lessing.</span></li><li><span class=\"mq\">Was ist eine Ballade?</span> <b>ein erzählendes Gedicht</b> <span class=\"mx\">· Ex. : Der Erlkönig.</span></li><li><span class=\"mq\">Was bedeutet „Es geht um…“?</span> <b>Il s'agit de…</b> <span class=\"mx\">· Expression utile.</span></li><li><span class=\"mq\">Was ist die Hauptfigur?</span> <b>die wichtigste Person der Geschichte</b> <span class=\"mx\">· Protagoniste.</span></li><li><span class=\"mq\">Was ist die erzählte Zeit?</span> <b>die Zeitspanne, über die erzählt wird</b> <span class=\"mx\">· Temps de l'histoire.</span></li><li><span class=\"mq\">Was ist die Erzählzeit?</span> <b>die Zeit, die man zum Lesen braucht</b> <span class=\"mx\">· Temps du récit.</span></li><li><span class=\"mq\">Was bedeutet „die Handlung“?</span> <b>die Abfolge der Ereignisse</b> <span class=\"mx\">· L'intrigue.</span></li><li><span class=\"mq\">Was ist ein Roman?</span> <b>ein langer Prosatext</b></li><li><span class=\"mq\">Was ist der Schauplatz?</span> <b>der Ort der Handlung</b> <span class=\"mx\">· Lieu.</span></li><li><span class=\"mq\">Wer ist Autor vieler Parabeln?</span> <b>Franz Kafka</b> <span class=\"mx\">· Vor dem Gesetz.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Friedrich, Expressionismus, Bauhaus</h2><div class=\"cours\"><p>L'image est un support essentiel de l'épreuve. Albrecht <b>Dürer</b> (1471-1528), peintre de la Renaissance à Nuremberg : autoportraits, gravures, le lièvre (Feldhase). Caspar David Friedrich (1774-1840), peintre romantique : Der Wanderer über dem Nebelmeer (vers 1818), le personnage vu de dos (Rückenfigur) face à l'immensité ; Kreidefelsen auf Rügen.</p><p>L'expressionnisme : groupe <b>Die Brücke</b> (Dresde, 1905, Ernst Ludwig Kirchner) et <b>Der Blaue Reiter</b> (Munich, 1911, Wassily Kandinsky, Franz Marc et ses chevaux bleus). Le <b>Bauhaus</b>, école d'art et de design fondée par Walter Gropius à Weimar en 1919, puis Dessau : fonctionnalisme. Otto Dix et George Grosz : critique sociale (Neue Sachlichkeit).</p><p>En 1937, les nazis exposent l'« art dégénéré » (Entartete Kunst). Décrire une image : im Vordergrund, im Hintergrund, in der Mitte, links, rechts, oben, unten ; das Bild zeigt… ; die Farben sind…</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Kunst und Bild : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wer malte „Der Wanderer über dem Nebelmeer“?</span> <b>Caspar David Friedrich</b> <span class=\"mx\">· Vers 1818.</span></li><li><span class=\"mq\">Was ist eine Rückenfigur?</span> <b>eine Figur, die man von hinten sieht</b> <span class=\"mx\">· Friedrich.</span></li><li><span class=\"mq\">Zu welcher Epoche gehört Caspar David Friedrich?</span> <b>zur Romantik</b> <span class=\"mx\">· Romantisme.</span></li><li><span class=\"mq\">Wer malte den berühmten „Feldhasen“?</span> <b>Albrecht Dürer</b> <span class=\"mx\">· 1502.</span></li><li><span class=\"mq\">In welcher Stadt lebte Dürer?</span> <b>in Nürnberg</b> <span class=\"mx\">· Renaissance.</span></li><li><span class=\"mq\">Welche Künstlergruppe wurde 1905 in Dresden gegründet?</span> <b>Die Brücke</b> <span class=\"mx\">· Kirchner.</span></li><li><span class=\"mq\">Wer gehörte zum „Blauen Reiter“?</span> <b>Kandinsky und Franz Marc</b> <span class=\"mx\">· Munich, 1911.</span></li><li><span class=\"mq\">Was malte Franz Marc oft?</span> <b>blaue Pferde</b> <span class=\"mx\">· Couleurs symboliques.</span></li><li><span class=\"mq\">Wer gründete das Bauhaus?</span> <b>Walter Gropius</b> <span class=\"mx\">· 1919.</span></li><li><span class=\"mq\">Wo wurde das Bauhaus gegründet?</span> <b>in Weimar</b> <span class=\"mx\">· Puis Dessau.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Kunst und Bild : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was ist typisch für das Bauhaus?</span> <b>einfache, funktionale Formen</b> <span class=\"mx\">· Design.</span></li><li><span class=\"mq\">Was war die Ausstellung „Entartete Kunst“ (1937)?</span> <b>eine Nazi-Ausstellung gegen moderne Kunst</b> <span class=\"mx\">· Propagande.</span></li><li><span class=\"mq\">Welche Maler kritisierten die Gesellschaft der Weimarer Republik?</span> <b>Otto Dix und George Grosz</b> <span class=\"mx\">· Neue Sachlichkeit.</span></li><li><span class=\"mq\">Was bedeutet „im Vordergrund“?</span> <b>vorne im Bild</b> <span class=\"mx\">· Premier plan.</span></li><li><span class=\"mq\">Was bedeutet „im Hintergrund“?</span> <b>hinten im Bild</b> <span class=\"mx\">· Arrière-plan.</span></li><li><span class=\"mq\">Wie beginnt man eine Bildbeschreibung?</span> <b>„Das Bild zeigt…“</b> <span class=\"mx\">· Présentation.</span></li><li><span class=\"mq\">Was bedeutet „Die Farben wirken kalt“?</span> <b>es dominieren Blau- und Grautöne</b> <span class=\"mx\">· Couleurs froides.</span></li><li><span class=\"mq\">Was malte Kandinsky später vor allem?</span> <b>abstrakte Bilder</b> <span class=\"mx\">· Abstraction.</span></li><li><span class=\"mq\">Wer war ein bekannter Maler der „Brücke“?</span> <b>Ernst Ludwig Kirchner</b> <span class=\"mx\">· Expressionnisme.</span></li><li><span class=\"mq\">Was malte Friedrich auf Rügen?</span> <b>Kreidefelsen</b> <span class=\"mx\">· Kreidefelsen auf Rügen.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Celan, Böll, Grass, Schlink, Gedenkorte</h2><div class=\"cours\"><p>Après 1945, l'Allemagne doit affronter son passé (Vergangenheitsbewältigung). Marc <b>Celan</b>, Todesfuge (1948) : « Schwarze Milch der Frühe », « der Tod ist ein Meister aus Deutschland ». La <b>Gruppe 47</b> (fondée en 1947 par Hans Werner Richter) renouvelle la littérature : Trümmerliteratur (littérature des ruines), Heinrich <b>Böll</b> (prix Nobel 1972 ; Die verlorene Ehre der Katharina Blum, 1974), Günter <b>Grass</b> (Die Blechtrommel, 1959 : Oskar Matzerath refuse de grandir ; prix Nobel 1999).</p><p>Bernhard <b>Schlink</b>, Der Vorleser (1995) : Michael Berg découvre que Hanna, son ancienne amante, était gardienne de camp. Gestes et lieux de mémoire : le <b>Kniefall</b> de Willy Brandt à Varsovie (1970) ; le Mémorial aux Juifs assassinés d'Europe à Berlin (2005, Peter Eisenman) ; les <b>Stolpersteine</b> de Gunter Demnig (pavés de laiton devant les maisons des victimes, depuis les années 1990). Vocabulaire : die Erinnerung, das Gedächtnis, die Schuld, das Mahnmal, die Gedenkstätte, verdrängen.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Erinnerung : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wer schrieb die „Todesfuge“?</span> <b>Marc Celan</b> <span class=\"mx\">· 1948.</span></li><li><span class=\"mq\">Welche Metapher eröffnet die „Todesfuge“?</span> <b>„Schwarze Milch der Frühe“</b> <span class=\"mx\">· Oxymore.</span></li><li><span class=\"mq\">Was bedeutet „Vergangenheitsbewältigung“?</span> <b>die Auseinandersetzung mit der NS-Vergangenheit</b> <span class=\"mx\">· Travail de mémoire.</span></li><li><span class=\"mq\">Wann wurde die Gruppe 47 gegründet?</span> <b>1947</b> <span class=\"mx\">· Hans Werner Richter.</span></li><li><span class=\"mq\">Was ist Trümmerliteratur?</span> <b>Literatur über die zerstörte Nachkriegszeit</b> <span class=\"mx\">· Littérature des ruines.</span></li><li><span class=\"mq\">Wann erhielt Heinrich Böll den Nobelpreis?</span> <b>1972</b> <span class=\"mx\">· Littérature.</span></li><li><span class=\"mq\">Wer schrieb „Die verlorene Ehre der Katharina Blum“?</span> <b>Heinrich Böll</b> <span class=\"mx\">· 1974, presse à scandale.</span></li><li><span class=\"mq\">Wer schrieb „Die Blechtrommel“?</span> <b>Günter Grass</b> <span class=\"mx\">· 1959.</span></li><li><span class=\"mq\">Was beschließt Oskar Matzerath?</span> <b>nicht mehr zu wachsen</b> <span class=\"mx\">· À trois ans.</span></li><li><span class=\"mq\">Wann erhielt Günter Grass den Nobelpreis?</span> <b>1999</b> <span class=\"mx\">· Littérature.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Erinnerung : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wer schrieb „Der Vorleser“?</span> <b>Bernhard Schlink</b> <span class=\"mx\">· 1995.</span></li><li><span class=\"mq\">Was entdeckt Michael Berg über Hanna?</span> <b>dass sie KZ-Aufseherin war</b> <span class=\"mx\">· Procès.</span></li><li><span class=\"mq\">Welches Geheimnis hat Hanna im „Vorleser“?</span> <b>sie kann nicht lesen</b> <span class=\"mx\">· Analphabétisme.</span></li><li><span class=\"mq\">Wo kniete Willy Brandt 1970 nieder?</span> <b>in Warschau</b> <span class=\"mx\">· Monument du ghetto.</span></li><li><span class=\"mq\">Was sind Stolpersteine?</span> <b>Gedenktafeln aus Messing im Gehweg</b> <span class=\"mx\">· Gunter Demnig.</span></li><li><span class=\"mq\">Wer erfand die Stolpersteine?</span> <b>Gunter Demnig</b> <span class=\"mx\">· Artiste.</span></li><li><span class=\"mq\">Was ist das Holocaust-Mahnmal in Berlin?</span> <b>ein Feld aus 2711 Betonstelen</b> <span class=\"mx\">· 2005.</span></li><li><span class=\"mq\">Was bedeutet „verdrängen“?</span> <b>etwas Unangenehmes aus dem Bewusstsein schieben</b> <span class=\"mx\">· Refouler.</span></li><li><span class=\"mq\">Was bedeutet „das Mahnmal“?</span> <b>ein Denkmal, das warnt und erinnert</b> <span class=\"mx\">· Mémorial.</span></li><li><span class=\"mq\">Was bedeutet „die Schuld“?</span> <b>die Verantwortung für ein Unrecht</b> <span class=\"mx\">· Culpabilité.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Bücherverbrennung, Thomas Mann, Seghers, Weiße Rose</h2><div class=\"cours\"><p>Sous le nazisme, l'art libre est persécuté. Le 10 mai 1933, à Berlin (Opernplatz, aujourd'hui Bebelplatz) et dans de nombreuses villes universitaires, des étudiants brûlent les livres d'auteurs juifs, marxistes ou pacifistes (<b>Heine</b>, Kästner, Freud, Marx, Tucholsky…). Heine avait écrit en 1821 : « Dort, wo man Bücher verbrennt, verbrennt man auch am Ende Menschen. » Beaucoup d'artistes s'exilent : <b>Thomas Mann</b> (prix Nobel 1929 pour Buddenbrooks, 1901 ; Der Zauberberg, 1924) part en Suisse puis aux États-Unis et parle aux Allemands par la BBC (« Deutsche Hörer! ») ; Bertolt Brecht ; <b>Anna Seghers</b> (Das siebte Kreuz, 1942 ; Transit, 1944) ; <b>Klaus Mann</b> (Mephisto, 1936).</p><p>Exilliteratur. Résistance : la Rose blanche (<b>Weiße Rose</b>) à Munich, Hans et Sophie Scholl, tracts (Flugblätter) en 1942-1943, exécutés en février 1943. En 1937, l'exposition « <b>Entartete Kunst</b> » ridiculise l'art moderne.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Kunst im Exil : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wann fand die Bücherverbrennung in Berlin statt?</span> <b>am 10. Mai 1933</b> <span class=\"mx\">· Opernplatz.</span></li><li><span class=\"mq\">Wer schrieb „Dort, wo man Bücher verbrennt, verbrennt man auch am Ende Menschen“?</span> <b>Heinrich Heine</b> <span class=\"mx\">· 1821, Almansor.</span></li><li><span class=\"mq\">Wie heißt der Platz der Bücherverbrennung heute?</span> <b>Bebelplatz</b> <span class=\"mx\">· Berlin.</span></li><li><span class=\"mq\">Wofür erhielt Thomas Mann 1929 den Nobelpreis?</span> <b>vor allem für „Buddenbrooks“</b> <span class=\"mx\">· Roman de 1901.</span></li><li><span class=\"mq\">Wohin ging Thomas Mann ins Exil?</span> <b>in die Schweiz und in die USA</b> <span class=\"mx\">· Californie.</span></li><li><span class=\"mq\">Wie hießen Thomas Manns Radioreden?</span> <b>„Deutsche Hörer!“</b> <span class=\"mx\">· BBC, 1940-1945.</span></li><li><span class=\"mq\">Wer schrieb „Das siebte Kreuz“?</span> <b>Anna Seghers</b> <span class=\"mx\">· 1942.</span></li><li><span class=\"mq\">Wovon handelt „Das siebte Kreuz“?</span> <b>von der Flucht von sieben KZ-Häftlingen</b> <span class=\"mx\">· Un seul survit.</span></li><li><span class=\"mq\">Wer schrieb den Roman „Mephisto“?</span> <b>Klaus Mann</b> <span class=\"mx\">· 1936.</span></li><li><span class=\"mq\">Was war die „Weiße Rose“?</span> <b>eine studentische Widerstandsgruppe</b> <span class=\"mx\">· Munich.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Kunst im Exil : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wer gehörte zur „Weißen Rose“?</span> <b>Hans und Sophie Scholl</b> <span class=\"mx\">· Exécutés en 1943.</span></li><li><span class=\"mq\">Was verteilte die „Weiße Rose“?</span> <b>Flugblätter</b> <span class=\"mx\">· Tracts.</span></li><li><span class=\"mq\">Was war die Ausstellung „Entartete Kunst“?</span> <b>eine Nazi-Propagandaschau gegen moderne Kunst</b> <span class=\"mx\">· 1937.</span></li><li><span class=\"mq\">Was ist Exilliteratur?</span> <b>Literatur von Autoren, die fliehen mussten</b> <span class=\"mx\">· 1933-1945.</span></li><li><span class=\"mq\">Wer schrieb „Transit“?</span> <b>Anna Seghers</b> <span class=\"mx\">· Marseille, 1940.</span></li><li><span class=\"mq\">Wo spielt „Transit“?</span> <b>in Marseille</b> <span class=\"mx\">· Exilés en attente.</span></li><li><span class=\"mq\">Wann wurden Hans und Sophie Scholl hingerichtet?</span> <b>im Februar 1943</b> <span class=\"mx\">· Munich.</span></li><li><span class=\"mq\">Wessen Bücher wurden 1933 verbrannt?</span> <b>Bücher jüdischer, linker und pazifistischer Autoren</b> <span class=\"mx\">· Heine, Kästner, Freud…</span></li><li><span class=\"mq\">Welches Denkmal erinnert am Bebelplatz an die Bücherverbrennung?</span> <b>eine unterirdische leere Bibliothek</b> <span class=\"mx\">· Micha Ullman, 1995.</span></li><li><span class=\"mq\">Welcher Roman von Thomas Mann spielt in einem Sanatorium?</span> <b>Der Zauberberg</b> <span class=\"mx\">· 1924, Davos.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Mauer, DDR, Wende im Film und Roman</h2><div class=\"cours\"><p>La division de l'Allemagne (1949-1990) a produit des œuvres de rencontre entre Est et Ouest. Le mur de Berlin est construit le 13 août 1961 et tombe le 9 novembre 1989 ; réunification le 3 octobre 1990. <b>Christa Wolf</b>, Der geteilte Himmel (1963) : Rita et Manfred sont séparés par la construction du Mur.</p><p>Thomas <b>Brussig</b>, Am kürzeren Ende der Sonnenallee (1999) : jeunesse à Berlin-Est avec humour. Films : Good Bye, Lenin! (Wolfgang Becker, 2003) : Alex cache la chute du Mur à sa mère, fervente socialiste, sortie du coma ; Das Leben der Anderen (Florian Henckel von Donnersmarck, 2006, Oscar) : un agent de la <b>Stasi</b> espionne un écrivain et change. La Stasi : police politique de la RDA.</p><p>L'<b>Ostalgie</b> : nostalgie de la vie quotidienne en RDA (Trabant, Ampelmännchen). Vocabulaire : die Mauer, die Grenze, der Mauerfall, die Wende, die Wiedervereinigung, die Flucht, die DDR, die BRD.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Ost und West : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wann wurde die Berliner Mauer gebaut?</span> <b>am 13. August 1961</b> <span class=\"mx\">· Construction.</span></li><li><span class=\"mq\">Wann fiel die Mauer?</span> <b>am 9. November 1989</b> <span class=\"mx\">· Mauerfall.</span></li><li><span class=\"mq\">Wann ist der Tag der Deutschen Einheit?</span> <b>am 3. Oktober</b> <span class=\"mx\">· 1990.</span></li><li><span class=\"mq\">Was war die Stasi?</span> <b>die Geheimpolizei der DDR</b> <span class=\"mx\">· Ministerium für Staatssicherheit.</span></li><li><span class=\"mq\">Wer schrieb „Der geteilte Himmel“?</span> <b>Christa Wolf</b> <span class=\"mx\">· 1963.</span></li><li><span class=\"mq\">Was trennt Rita und Manfred?</span> <b>der Bau der Mauer</b> <span class=\"mx\">· 1961.</span></li><li><span class=\"mq\">Was verheimlicht Alex in „Good Bye, Lenin!“?</span> <b>den Fall der Mauer</b> <span class=\"mx\">· Pour sa mère.</span></li><li><span class=\"mq\">Warum verheimlicht Alex den Mauerfall?</span> <b>seine Mutter darf sich nicht aufregen</b> <span class=\"mx\">· Sortie du coma.</span></li><li><span class=\"mq\">Wovon handelt „Das Leben der Anderen“?</span> <b>ein Stasi-Agent überwacht einen Schriftsteller</b> <span class=\"mx\">· 2006.</span></li><li><span class=\"mq\">Welchen Preis gewann „Das Leben der Anderen“?</span> <b>den Oscar</b> <span class=\"mx\">· 2007.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Ost und West : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was ist „Ostalgie“?</span> <b>Nostalgie nach dem Alltag in der DDR</b> <span class=\"mx\">· Ost + Nostalgie.</span></li><li><span class=\"mq\">Was ist ein Trabi?</span> <b>ein Auto aus der DDR</b> <span class=\"mx\">· Trabant.</span></li><li><span class=\"mq\">Was ist das Ampelmännchen?</span> <b>die Figur auf Ost-Berliner Fußgängerampeln</b> <span class=\"mx\">· Symbole d'Ostalgie.</span></li><li><span class=\"mq\">Was bedeutet „die Wende“?</span> <b>der politische Umbruch von 1989-1990</b> <span class=\"mx\">· Le tournant.</span></li><li><span class=\"mq\">Was bedeutet „die Wiedervereinigung“?</span> <b>die deutsche Einheit von 1990</b> <span class=\"mx\">· Réunification.</span></li><li><span class=\"mq\">Was bedeutet DDR?</span> <b>Deutsche Demokratische Republik</b> <span class=\"mx\">· RDA.</span></li><li><span class=\"mq\">Was bedeutet BRD?</span> <b>Bundesrepublik Deutschland</b> <span class=\"mx\">· RFA.</span></li><li><span class=\"mq\">Wer schrieb „Am kürzeren Ende der Sonnenallee“?</span> <b>Thomas Brussig</b> <span class=\"mx\">· 1999.</span></li><li><span class=\"mq\">Wo spielt „Sonnenallee“?</span> <b>in Ost-Berlin an der Mauer</b> <span class=\"mx\">· Rue coupée par le Mur.</span></li><li><span class=\"mq\">Was bedeutet „die Flucht“?</span> <b>das Fliehen aus einem Land</b> <span class=\"mx\">· Fuite.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Leipzig, 9. November, Einheit</h2><div class=\"cours\"><p>La révolution pacifique de 1989 met fin à la RDA. Les manifestations du lundi (<b>Montagsdemonstrationen</b>) à Leipzig, parties de l'église Saint-Nicolas (Nikolaikirche), rassemblent des dizaines de milliers de personnes ; slogan « Wir sind das Volk! », puis « Wir sind ein Volk! ». Le 9 novembre 1989, Günter <b>Schabowski</b> annonce par erreur en conférence de presse que les nouvelles règles de voyage s'appliquent « sofort, unverzüglich » : les Berlinois de l'Est se pressent aux postes-frontières, le Mur s'ouvre.</p><p>Réunification le 3 octobre 1990 (chancelier Helmut Kohl). Repères antérieurs : soulèvement du 17 juin 1953 ; John F. <b>Kennedy</b> à Berlin-Ouest (1963) : « Ich bin ein Berliner » ; Wolf <b>Biermann</b>, chanteur déchu de sa nationalité (ausgebürgert) en 1976 ; Ronald Reagan (1987) : « Tear down this wall! ». Littérature : Uwe <b>Tellkamp</b>, Der Turm (2008) ; Eugen Ruge, In Zeiten des abnehmenden Lichts (2011).</p><p>Après 1990 : la <b>Treuhand</b> privatise les entreprises de l'Est, chômage, sentiment de déclassement.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Mauerfall und Wende : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">In welcher Stadt fanden die Montagsdemonstrationen statt?</span> <b>in Leipzig</b> <span class=\"mx\">· 1989.</span></li><li><span class=\"mq\">Von welcher Kirche gingen sie aus?</span> <b>von der Nikolaikirche</b> <span class=\"mx\">· Prières pour la paix.</span></li><li><span class=\"mq\">Welcher Slogan wurde in Leipzig gerufen?</span> <b>„Wir sind das Volk!“</b> <span class=\"mx\">· Souveraineté populaire.</span></li><li><span class=\"mq\">Wie veränderte sich der Slogan später?</span> <b>„Wir sind ein Volk!“</b> <span class=\"mx\">· Vers l'unité.</span></li><li><span class=\"mq\">Wer kündigte am 9. November 1989 die Reisefreiheit an?</span> <b>Günter Schabowski</b> <span class=\"mx\">· Conférence de presse.</span></li><li><span class=\"mq\">Was sagte Schabowski auf die Frage „ab wann“?</span> <b>„sofort, unverzüglich“</b> <span class=\"mx\">· Erreur historique.</span></li><li><span class=\"mq\">Wer war Bundeskanzler bei der Wiedervereinigung?</span> <b>Helmut Kohl</b> <span class=\"mx\">· 1982-1998.</span></li><li><span class=\"mq\">Was geschah am 17. Juni 1953?</span> <b>ein Volksaufstand in der DDR</b> <span class=\"mx\">· Réprimé par les chars soviétiques.</span></li><li><span class=\"mq\">Was sagte Kennedy 1963 in Berlin?</span> <b>„Ich bin ein Berliner.“</b> <span class=\"mx\">· 26 juin 1963.</span></li><li><span class=\"mq\">Wer sagte 1987 „Tear down this wall!“?</span> <b>Ronald Reagan</b> <span class=\"mx\">· Porte de Brandebourg.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Mauerfall und Wende : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was passierte 1976 mit Wolf Biermann?</span> <b>er wurde aus der DDR ausgebürgert</b> <span class=\"mx\">· Pendant une tournée à l'Ouest.</span></li><li><span class=\"mq\">Was war Checkpoint Charlie?</span> <b>ein Grenzübergang in Berlin</b> <span class=\"mx\">· Friedrichstraße.</span></li><li><span class=\"mq\">Was war die Treuhand?</span> <b>die Behörde, die DDR-Betriebe privatisierte</b> <span class=\"mx\">· Après 1990.</span></li><li><span class=\"mq\">Wer schrieb „Der Turm“?</span> <b>Uwe Tellkamp</b> <span class=\"mx\">· 2008, Dresde.</span></li><li><span class=\"mq\">Wie nennt man die Ereignisse von 1989 in der DDR?</span> <b>die friedliche Revolution</b> <span class=\"mx\">· Sans violence.</span></li><li><span class=\"mq\">Wer schrieb „In Zeiten des abnehmenden Lichts“?</span> <b>Eugen Ruge</b> <span class=\"mx\">· Deutscher Buchpreis 2011.</span></li><li><span class=\"mq\">Was bedeutet „ausgebürgert“?</span> <b>die Staatsbürgerschaft verloren</b> <span class=\"mx\">· Déchu de nationalité.</span></li><li><span class=\"mq\">Was bedeutet „die Reisefreiheit“?</span> <b>das Recht, frei ins Ausland zu reisen</b> <span class=\"mx\">· Revendication majeure.</span></li><li><span class=\"mq\">Wie lange stand die Berliner Mauer?</span> <b>28 Jahre</b> <span class=\"mx\">· 1961-1989.</span></li><li><span class=\"mq\">Was bedeutet „die Einheit“?</span> <b>die Vereinigung zu einem Staat</b> <span class=\"mx\">· Unité.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Denkmäler, Gedenkstätten, Geschichte im Stadtbild</h2><div class=\"cours\"><p>Un lieu de mémoire (Erinnerungsort, notion de Pierre Nora reprise par Étienne François et Hagen Schulze) est un lieu, un monument ou un symbole où une société se souvient de son histoire. En Allemagne, l'histoire tourmentée du XIXe et du XXe siècle a laissé de nombreux lieux de ce type. La <b>Paulskirche</b> de Francfort rappelle le premier Parlement élu de toute l'Allemagne (1848-1849), symbole de l'espérance démocratique.</p><p>Le Hermannsdenkmal et le Völkerschlachtdenkmal de Leipzig (1913) témoignent du nationalisme du XIXe siècle. Le <b>Reichstag</b> de Berlin, incendié en 1933, en partie détruit en 1945, est restauré avec une coupole de verre (Norman Foster, 1999) qui symbolise la transparence de la démocratie. La porte de Brandebourg, longtemps bloquée par le Mur, est devenue l'emblème de la réunification.</p><p>Les anciens camps de concentration (Dachau, Buchenwald, Bergen-Belsen) sont des Gedenkstätten où l'on transmet la mémoire des victimes du nazisme ; Nuremberg rappelle à la fois les congrès nazis et le procès de 1945-1946. À Berlin, le Mémorial aux Juifs assassinés d'Europe (<b>Holocaust-Mahnmal</b>, 2005) et la Topographie de la terreur informent les visiteurs ; la Gedenkstätte Berliner Mauer, <b>Bernauer Straße</b>, conserve un fragment du Mur. La <b>Frauenkirche</b> de Dresde, détruite en 1945 et reconstruite en 2005, est devenue un symbole de réconciliation.</p><p>Ces lieux montrent que la mémoire est un débat permanent : que montrer, comment nommer, que reconstruire ?</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Erinnerungsorte : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Was ist ein Erinnerungsort?</span> <b>ein Ort, an dem man sich an Geschichte erinnert</b> <span class=\"mx\">· Lieu de mémoire.</span></li><li><span class=\"mq\">Wo tagte 1848 das erste gesamtdeutsche Parlament?</span> <b>in der Paulskirche</b> <span class=\"mx\">· Francfort.</span></li><li><span class=\"mq\">Was symbolisiert die Glaskuppel des Reichstags?</span> <b>die Transparenz der Demokratie</b> <span class=\"mx\">· Norman Foster, 1999.</span></li><li><span class=\"mq\">Wann brannte der Reichstag?</span> <b>1933</b> <span class=\"mx\">· Prétexte à la répression nazie.</span></li><li><span class=\"mq\">Wofür steht heute das Brandenburger Tor?</span> <b>für die Wiedervereinigung</b> <span class=\"mx\">· Longtemps bloqué par le Mur.</span></li><li><span class=\"mq\">Was ist eine Gedenkstätte?</span> <b>ein Ort des Gedenkens und der Information</b> <span class=\"mx\">· Mémorial.</span></li><li><span class=\"mq\">Welches KZ liegt bei München?</span> <b>Dachau</b> <span class=\"mx\">· Ouvert en 1933.</span></li><li><span class=\"mq\">Welches KZ liegt bei Weimar?</span> <b>Buchenwald</b> <span class=\"mx\">· Proche de la ville de Goethe.</span></li><li><span class=\"mq\">Wann wurde das Holocaust-Mahnmal eröffnet?</span> <b>2005</b> <span class=\"mx\">· Peter Eisenman.</span></li><li><span class=\"mq\">Was bedeutet „Mahnmal“?</span> <b>ein Denkmal, das warnt</b> <span class=\"mx\">· Mahnen : avertir.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Erinnerungsorte : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Wo befindet sich die Gedenkstätte Berliner Mauer?</span> <b>an der Bernauer Straße</b> <span class=\"mx\">· Fragment du Mur.</span></li><li><span class=\"mq\">Wann wurde die Dresdner Frauenkirche wieder eröffnet?</span> <b>2005</b> <span class=\"mx\">· Reconstruite.</span></li><li><span class=\"mq\">Wofür steht die Frauenkirche heute?</span> <b>für Versöhnung</b> <span class=\"mx\">· Réconciliation.</span></li><li><span class=\"mq\">Was erinnert in Nürnberg an 1945-1946?</span> <b>der Prozess gegen NS-Verbrecher</b> <span class=\"mx\">· Procès de Nuremberg.</span></li><li><span class=\"mq\">Welches Denkmal steht in Leipzig?</span> <b>das Völkerschlachtdenkmal</b> <span class=\"mx\">· 1813, inauguré 1913.</span></li><li><span class=\"mq\">Welche Ausstellung in Berlin zeigt die NS-Verbrechen?</span> <b>die Topographie des Terrors</b> <span class=\"mx\">· Ancien siège de la Gestapo.</span></li><li><span class=\"mq\">Wie sagt man « se souvenir de » auf Deutsch?</span> <b>sich erinnern an</b> <span class=\"mx\">· + accusatif.</span></li><li><span class=\"mq\">Wer prägte den Begriff « lieux de mémoire »?</span> <b>Pierre Nora</b> <span class=\"mx\">· Historien français.</span></li><li><span class=\"mq\">Was ist ein Stolperstein?</span> <b>eine kleine Gedenktafel im Pflaster</b> <span class=\"mx\">· Gunter Demnig.</span></li><li><span class=\"mq\">Was zeigen Erinnerungsorte?</span> <b>dass Erinnerung eine Debatte bleibt</b> <span class=\"mx\">· Mémoire vivante.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · LLCER allemand</h2>
+<div>XPert 1re · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

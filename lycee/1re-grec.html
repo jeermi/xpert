@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 1re · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Langue`,`Alphabet, déclinaisons, verbe, syntaxe`,4],[`Textes et thèmes`,`Cité, utopies, justice, amour, mythes, Homère`,6],[`Histoire et héritage`,`Histoire grecque, étymologie`,2]];
+const B=[
+{n:`L'alphabet grec`,s:`Lettres, esprits, accents`,h:`L'alphabet grec compte 24 lettres, d'alpha (α) à oméga (ω) ; le mot « alphabet » vient de ses deux premières lettres. Certaines lettres n'existent pas en latin : thêta θ (th), phi φ (ph), khi χ (kh), psi ψ (ps), êta η (ê long), oméga ω (ô long). Le sigma s'écrit σ dans le mot et ς en fin de mot. Toute voyelle initiale porte un esprit : doux (᾿, rien à prononcer) ou rude (῾, prononcé h) : ὁ = ho. Trois accents marquent la hauteur de la voix : aigu, grave, circonflexe. On translittère en alphabet latin : φιλοσοφία → philosophia. Les Grecs ont emprunté l'alphabet aux Phéniciens (VIIIe siècle av. J.-C.) en ajoutant les voyelles.`,
+ l:[[`Lettres particulières`,`<ul><li><b>θ</b> thêta : th ; <b>φ</b> phi : ph ; <b>χ</b> khi : kh.</li><li><b>ψ</b> psi : ps ; <b>ξ</b> xi : x.</li><li><b>η</b> êta : ê long ; <b>ω</b> oméga : ô long.</li><li><b>σ / ς</b> : sigma (ς en fin de mot).</li></ul>`,`Ο micron = « petit o », Ω méga = « grand o ».`],
+    [`Esprits et accents`,`<ul><li><b>Esprit doux</b> ᾿ : rien.</li><li><b>Esprit rude</b> ῾ : h.</li><li><b>Accents</b> : aigu, grave, circonflexe.</li><li>Le <b>iota souscrit</b> : ᾳ, ῃ, ῳ.</li></ul>`,`Ἑλλάς (Hellas) : la Grèce, avec un esprit rude.`,1]],
+ p:[`D'où vient l'alphabet ?`,`<p>Les Grecs ont adapté l'écriture des <b>Phéniciens</b>, qui ne notait que les consonnes, en y ajoutant les voyelles. L'alphabet grec a donné l'alphabet latin (par les Étrusques) et l'alphabet cyrillique.</p>`,`Aleph (bœuf) → alpha ; beth (maison) → bêta.`],
+ q:[[`Combien de lettres compte l'alphabet grec ?`,`24`,[`26`,`22`,`32, comme l'alphabet cyrillique russe`],`D'alpha à oméga.`],
+    [`D'où vient le mot « alphabet » ?`,`des deux premières lettres grecques`,[`d'un roi phénicien`,`du latin alba, l'aube, car on écrivait le matin`,`d'un mot arabe signifiant écriture`],`Alpha + bêta.`],
+    [`Quelle est la dernière lettre de l'alphabet grec ?`,`oméga`,[`zêta`,`psi`,`upsilon`],`Ω, ω.`],
+    [`Comment translittère-t-on θ ?`,`th`,[`t`,`d`,`ps`],`Thêta.`],
+    [`Comment translittère-t-on φ ?`,`ph`,[`f simple`,`b`,`p`],`Phi : philosophie.`],
+    [`Comment translittère-t-on χ ?`,`kh ou ch`,[`x`,`k simple`,`h`],`Khi : chronologie.`],
+    [`Comment translittère-t-on ψ ?`,`ps`,[`ph`,`s`,`y`],`Psi : psychologie.`],
+    [`Que note la lettre η ?`,`un ê long`,[`un n`,`un h`,`un i bref, comme dans iota`],`Êta.`],
+    [`Que signifie « oméga » ?`,`grand o`,[`petit o`,`dernier`,`o long fermé et pointu`],`Ô-méga.`],
+    [`Comment s'écrit le sigma en fin de mot ?`,`ς`,[`σ`,`Σ`,`ζ`],`Sigma final.`],
+    [`Que note l'esprit rude ?`,`une aspiration, un h`,[`rien`,`un accent tonique`,`une voyelle longue`],`ὁ = ho.`],
+    [`Que note l'esprit doux ?`,`rien à prononcer`,[`un h`,`une voyelle longue`,`un accent de hauteur aigu`],`Seulement écrit.`],
+    [`Sur quelles lettres trouve-t-on un esprit ?`,`sur les voyelles initiales et le rhô`,[`sur toutes les consonnes`,`sur la dernière lettre de chaque mot de la phrase`,`seulement sur les noms propres`],`Ῥόδος : Rhodes.`],
+    [`Combien d'accents compte le grec ?`,`trois`,[`deux`,`un`,`cinq`],`Aigu, grave, circonflexe.`],
+    [`À qui les Grecs ont-ils emprunté leur alphabet ?`,`aux Phéniciens`,[`aux Égyptiens`,`aux Romains`,`aux Perses, au moment des guerres médiques`],`VIIIe siècle av. J.-C.`],
+    [`Qu'ont ajouté les Grecs à l'alphabet phénicien ?`,`les voyelles`,[`les consonnes`,`les chiffres`,`les accents`],`Révolution graphique.`],
+    [`Quel alphabet dérive aussi du grec ?`,`le cyrillique`,[`l'arabe`,`l'hébreu`,`le chinois`],`Saints Cyrille et Méthode.`],
+    [`Comment translittérer « φιλοσοφία » ?`,`philosophia`,[`filosofia`,`pilosopia`,`phylosophya`],`Ph pour φ.`],
+    [`Quelle lettre grecque correspond à notre « d » ?`,`delta`,[`thêta`,`bêta`,`lambda`],`Δ, δ.`],
+    [`Qu'est-ce que le iota souscrit ?`,`un petit iota écrit sous une voyelle`,[`une lettre muette en fin de mot`,`un accent placé au-dessus des consonnes doubles`,`un esprit`],`ᾳ, ῃ, ῳ.`]]},
+{n:`Les déclinaisons`,s:`Article, cinq cas, trois déclinaisons`,h:`Le grec ancien a cinq cas (pas d'ablatif) : nominatif, vocatif, accusatif, génitif, datif ; le génitif et le datif assument les emplois de l'ablatif latin. Il a trois genres et un article défini : ὁ (masculin), ἡ (féminin), τό (neutre), qui se décline : τοῦ, τῷ, τόν… Trois déclinaisons : 1re (surtout féminins en -α ou -η : ἡ χώρα, le pays ; ἡ τιμή, l'honneur), 2e (masculins en -ος : ὁ λόγος, la parole ; neutres en -ον : τὸ δῶρον, le cadeau), 3e (thèmes en consonne : ὁ φύλαξ, φύλακος, le gardien ; τὸ σῶμα, σώματος, le corps). Le dictionnaire donne le nominatif, le génitif et l'article. Les adjectifs s'accordent : ὁ ἀγαθὸς ἀνήρ, l'homme bon.`,
+ l:[[`L'article`,`<ul><li><b>ὁ, ἡ, τό</b> : le, la, le (neutre).</li><li>Génitif : τοῦ, τῆς, τοῦ.</li><li>Datif : τῷ, τῇ, τῷ.</li><li>Accusatif : τόν, τήν, τό.</li></ul>`,`L'article indique le genre, le nombre et le cas : un guide précieux.`],
+    [`Les trois déclinaisons`,`<ul><li><b>1re</b> : ἡ χώρα, ἡ τιμή.</li><li><b>2e</b> : ὁ λόγος, τὸ δῶρον.</li><li><b>3e</b> : ὁ φύλαξ, -ακος ; τὸ σῶμα, -ατος.</li><li>Cinq cas : pas d'ablatif.</li></ul>`,`Le grec a aussi un duel (pour deux êtres), rare.`,1]],
+ p:[`Le neutre pluriel`,`<p>Comme en latin, le neutre a le même nominatif et accusatif, et un pluriel en <b>-α</b> : τὰ δῶρα. Particularité : un sujet neutre pluriel s'accorde avec un verbe au <b>singulier</b> (τὰ ζῷα τρέχει : les animaux courent).</p>`,`Τὰ βιβλία : les livres.`],
+ q:[[`Combien de cas compte le grec ancien ?`,`cinq`,[`six`,`quatre`,`sept, avec l'instrumental et le locatif`],`Pas d'ablatif.`],
+    [`Quel cas latin n'existe pas en grec ?`,`l'ablatif`,[`le génitif`,`le datif`,`le vocatif`],`Remplacé par génitif et datif.`],
+    [`Quel est l'article masculin nominatif singulier ?`,`ὁ`,[`ἡ`,`τό`,`τοῦ`],`Ho.`],
+    [`Quel est l'article féminin nominatif singulier ?`,`ἡ`,[`ὁ`,`τό`,`τῆς`],`Hê.`],
+    [`Quel est l'article neutre ?`,`τό`,[`ὁ`,`ἡ`,`τῷ`],`To.`],
+    [`À quel cas est « τοῦ » ?`,`au génitif`,[`au datif`,`à l'accusatif`,`au nominatif pluriel`],`Masculin ou neutre singulier.`],
+    [`À quel cas est « τῷ » ?`,`au datif`,[`au génitif`,`à l'accusatif`,`au vocatif`],`Iota souscrit.`],
+    [`Que signifie « ὁ λόγος » ?`,`la parole, la raison`,[`le lieu`,`la loi`,`le logement des soldats`],`2e déclinaison.`],
+    [`À quelle déclinaison appartient « ἡ τιμή » ?`,`1re`,[`2e`,`3e`,`elle est indéclinable`],`Féminin en -η.`],
+    [`À quelle déclinaison appartient « τὸ δῶρον » ?`,`2e`,[`1re`,`3e`,`4e`],`Neutre en -ον.`],
+    [`Que signifie « τὸ δῶρον » ?`,`le cadeau`,[`la porte`,`le dos`,`le dormeur`],`Dorothée : don de Dieu.`],
+    [`Quel est le génitif de « τὸ σῶμα » ?`,`σώματος`,[`σώμου`,`σώμης`,`σώματι`],`3e déclinaison.`],
+    [`Que signifie « τὸ σῶμα » ?`,`le corps`,[`le sommeil`,`la somme`,`le signe`],`Somatique.`],
+    [`Que signifie « ἡ χώρα » ?`,`le pays`,[`le chœur`,`la couleur`,`le cœur`],`1re déclinaison.`],
+    [`Avec quoi s'accorde un sujet neutre pluriel ?`,`un verbe au singulier`,[`un verbe au pluriel`,`un verbe au duel`,`un verbe à l'infinitif`],`Règle célèbre.`],
+    [`Qu'est-ce que le duel ?`,`un nombre pour deux êtres`,[`un combat`,`un cas`,`un temps du passé`],`Rare, surtout chez Homère.`],
+    [`Que donne le dictionnaire pour un nom ?`,`nominatif, génitif, article`,[`seulement le nominatif`,`le pluriel`,`la traduction latine`],`Φύλαξ, -ακος, ὁ.`],
+    [`Que signifie « ὁ φύλαξ » ?`,`le gardien`,[`la phalange`,`le philosophe`,`la feuille`],`Prophylaxie.`],
+    [`Comment dire « l'homme bon » ?`,`ὁ ἀγαθὸς ἀνήρ`,[`ἡ ἀγαθὴ ἀνήρ`,`τὸ ἀγαθόν ἀνήρ`,`ὁ κακὸς ἀνήρ`],`Accord en genre.`],
+    [`Que signifie « τὰ βιβλία » ?`,`les livres`,[`la Bible seule`,`les bibliothèques`,`le livre`],`Neutre pluriel.`]]},
+{n:`Le verbe grec`,s:`Présent, imparfait, aoriste, εἰμί`,h:`Le verbe grec possède trois voix : active, moyenne (le sujet agit pour lui-même ou sur lui-même) et passive. Modèle : λύω, je délie. Présent actif : λύω, λύεις, λύει, λύομεν, λύετε, λύουσι(ν). L'imparfait prend un augment ἐ- devant le radical : ἔλυον (je déliais). Le futur ajoute un sigma : λύσω. L'aoriste, temps du récit, exprime une action ponctuelle : ἔλυσα (je déliai). Le verbe être : εἰμί, εἶ, ἐστί(ν), ἐσμέν, ἐστέ, εἰσί(ν) ; imparfait ἦν. Les verbes contractes (τιμάω → τιμῶ, honorer ; ποιέω → ποιῶ, faire) contractent leurs voyelles. Le dictionnaire donne la 1re personne du présent : λύω.`,
+ l:[[`Les temps`,`<ul><li><b>Présent</b> : λύω, λύεις, λύει…</li><li><b>Imparfait</b> : augment + radical : ἔλυον.</li><li><b>Futur</b> : sigma : λύσω.</li><li><b>Aoriste</b> : ἔλυσα (passé ponctuel).</li></ul>`,`L'augment est la marque du passé à l'indicatif.`],
+    [`Voix et verbe être`,`<ul><li><b>Actif</b>, <b>moyen</b>, <b>passif</b>.</li><li>Moyen : λύομαι, je me délie / je délie pour moi.</li><li><b>Εἰμί</b> : εἰμί, εἶ, ἐστί, ἐσμέν, ἐστέ, εἰσί.</li><li>Imparfait : ἦν.</li></ul>`,`Λύω : d'où analyse (ἀνάλυσις, décomposition).`,1]],
+ p:[`L'aoriste`,`<p>L'aoriste exprime une action vue globalement, sans durée : c'est le temps des événements dans un récit (traduit par un passé simple). L'imparfait, lui, présente une action qui dure ou se répète.</p>`,`Ἔγραψα : j'écrivis ; ἔγραφον : j'écrivais.`],
+ q:[[`Combien de voix a le verbe grec ?`,`trois`,[`deux`,`une`,`quatre, avec la voix déponente`],`Active, moyenne, passive.`],
+    [`Qu'exprime la voix moyenne ?`,`le sujet agit pour lui-même ou sur lui-même`,[`une action à moitié faite`,`une action subie par le sujet, de la part d'un autre`,`une action au futur`],`Λύομαι.`],
+    [`Que signifie « λύω » ?`,`je délie`,[`je lis`,`je lutte`,`je luis`],`Analyse.`],
+    [`Quelle est la 3e personne du singulier de « λύω » ?`,`λύει`,[`λύεις`,`λύομεν`,`λύουσι`],`Il délie.`],
+    [`Quelle est la 3e personne du pluriel de « λύω » ?`,`λύουσι(ν)`,[`λύετε`,`λύει`,`λύομεν`],`Ils délient.`],
+    [`Qu'est-ce que l'augment ?`,`un ἐ- placé devant le radical au passé`,[`une terminaison du futur`,`un accent aigu placé à la fin des verbes au futur`,`un suffixe qui marque le pluriel`],`Ἔλυον.`],
+    [`Que signifie « ἔλυον » ?`,`je déliais`,[`je délie`,`je délierai`,`je déliai`],`Imparfait.`],
+    [`Quelle lettre marque le futur ?`,`le sigma`,[`le thêta`,`l'augment`,`le kappa`],`Λύσω.`],
+    [`Quel temps exprime une action ponctuelle du récit ?`,`l'aoriste`,[`l'imparfait`,`le présent`,`le futur`],`Passé simple.`],
+    [`Que signifie « ἔλυσα » ?`,`je déliai`,[`je déliais`,`je délierai`,`je suis délié`],`Aoriste.`],
+    [`Que signifie « ἐστί » ?`,`il est`,[`il était`,`nous sommes`,`c'est l'est`],`Εἰμί.`],
+    [`Que signifie « εἰσί » ?`,`ils sont`,[`il est`,`vous êtes`,`ils entrent`],`3e personne du pluriel.`],
+    [`Que signifie « ἦν » ?`,`il était`,[`il est`,`il sera`,`ils sont`],`Imparfait de εἰμί.`],
+    [`Qu'est-ce qu'un verbe contracte ?`,`un verbe dont les voyelles se contractent`,[`un verbe signé par deux personnes dans un contrat`,`un verbe irrégulier sans présent`,`un verbe court`],`Τιμάω → τιμῶ.`],
+    [`Que signifie « ποιέω » ?`,`faire`,[`peindre`,`pouvoir`,`poursuivre`],`Poème, poésie.`],
+    [`Que signifie « τιμάω » ?`,`honorer`,[`craindre`,`timbrer`,`tirer`],`Timothée.`],
+    [`Quelle forme le dictionnaire donne-t-il pour un verbe ?`,`la 1re personne du présent`,[`l'infinitif`,`l'aoriste`,`la 3e personne`],`Λύω.`],
+    [`Que signifie « γράφω » ?`,`j'écris`,[`je grave seulement`,`je grimpe`,`je gratte`],`Graphie, géographie.`],
+    [`Quelle différence entre aoriste et imparfait ?`,`l'aoriste est ponctuel, l'imparfait dure`,[`aucune, ce sont deux noms pour le même temps du passé`,`l'aoriste est un futur`,`l'imparfait est ponctuel`],`Aspect.`],
+    [`Quel mot français vient de « λύω » ?`,`analyse`,[`lyre`,`lune`,`lycée`],`Ἀνάλυσις.`]]},
+{n:`Syntaxe et particules`,s:`Article, μέν/δέ, négations, participe`,h:`La phrase grecque a ses outils propres. L'article peut substantiver n'importe quel mot : τὸ καλόν (le beau), οἱ πολλοί (la foule). Les particules structurent le discours : μέν… δέ (d'un côté… de l'autre) opposent deux termes ; γάρ (car) explique ; οὖν (donc) conclut ; καί signifie « et » ou « même ». Deux négations : οὐ (οὐκ, οὐχ) pour les faits, μή pour la volonté, la défense ou l'hypothèse. Le participe est très employé : avec l'article, il équivaut à une relative (ὁ λέγων, celui qui parle) ; seul, il exprime une circonstance (temps, cause). Le génitif absolu correspond à l'ablatif absolu latin. Comme en latin, on trouve des propositions infinitives après les verbes de pensée.`,
+ l:[[`Particules`,`<ul><li><b>μέν… δέ</b> : d'une part… d'autre part.</li><li><b>γάρ</b> : car.</li><li><b>οὖν</b> : donc.</li><li><b>καί</b> : et, même ; <b>ἀλλά</b> : mais.</li></ul>`,`Γάρ et δέ sont toujours en 2e position.`],
+    [`Négations et participe`,`<ul><li><b>οὐ</b> : négation des faits.</li><li><b>μή</b> : défense, volonté, hypothèse.</li><li><b>ὁ λέγων</b> : celui qui parle.</li><li><b>Génitif absolu</b> = ablatif absolu latin.</li></ul>`,`Οὐκ devant voyelle, οὐχ devant esprit rude.`,1]],
+ p:[`Substantiver avec l'article`,`<p>L'article transforme adjectifs, infinitifs ou adverbes en noms : <b>τὸ ἀγαθόν</b> (le bien), <b>τὸ φιλοσοφεῖν</b> (le fait de philosopher), <b>οἱ νῦν</b> (les gens d'aujourd'hui).</p>`,`Οἱ πολλοί : le grand nombre, la foule.`],
+ q:[[`Que signifie « μέν… δέ » ?`,`d'une part… d'autre part`,[`mais… car`,`et… et`,`ni… ni, pour une double négation`],`Opposition.`],
+    [`Que signifie « γάρ » ?`,`car`,[`donc`,`mais`,`garde`],`Explication.`],
+    [`Que signifie « οὖν » ?`,`donc`,[`un`,`car`,`où`],`Conclusion.`],
+    [`Que signifie « καί » ?`,`et, même`,[`mais`,`ou`,`car, parce que`],`Coordination.`],
+    [`Que signifie « ἀλλά » ?`,`mais`,[`aller`,`autre`,`ailleurs`],`Opposition.`],
+    [`Quelle négation sert pour les faits ?`,`οὐ`,[`μή`,`ἀλλά`,`οὖν`],`Οὐκ, οὐχ.`],
+    [`Quelle négation sert pour une défense ?`,`μή`,[`οὐ`,`γάρ`,`δέ`],`Ne fais pas.`],
+    [`Quand écrit-on « οὐχ » ?`,`devant un esprit rude`,[`devant une consonne`,`en fin de phrase`,`devant un esprit doux seulement`],`Aspiration.`],
+    [`Que signifie « ὁ λέγων » ?`,`celui qui parle`,[`la légende`,`le lecteur seul`,`il parlait`],`Participe substantivé.`],
+    [`À quoi correspond le génitif absolu ?`,`à l'ablatif absolu latin`,[`au génitif latin`,`au vocatif`,`au datif d'agent`],`Circonstance.`],
+    [`Que signifie « τὸ καλόν » ?`,`le beau`,[`la cale`,`le calme`,`la belle femme`],`Adjectif substantivé.`],
+    [`Que signifie « οἱ πολλοί » ?`,`la foule, le grand nombre`,[`les polices`,`les cités`,`les politiciens`],`Πολύς : nombreux.`],
+    [`Que signifie « τὸ ἀγαθόν » ?`,`le bien`,[`l'agate`,`l'ange`,`le bon homme`],`Ἀγαθός : bon.`],
+    [`Que signifie « τὸ φιλοσοφεῖν » ?`,`le fait de philosopher`,[`le philosophe`,`la philosophie grecque en général`,`le sophiste`],`Infinitif substantivé.`],
+    [`Où se placent γάρ et δέ ?`,`en deuxième position`,[`en tête de phrase`,`en fin de phrase`,`n'importe où sans règle`],`Postpositifs.`],
+    [`Que peut exprimer un participe seul ?`,`une circonstance (temps, cause)`,[`un ordre`,`un souhait`,`une question`],`Apposé.`],
+    [`Que signifie « ἤ » ?`,`ou, que (comparaison)`,[`et`,`il est`,`hé !`],`Ἤ… ἤ : ou bien… ou bien.`],
+    [`Que signifie « ὅτι » ?`,`que, parce que`,[`où`,`quand`,`si`],`Conjonction.`],
+    [`Que signifie « εἰ » ?`,`si`,[`il est`,`et`,`oui`],`Hypothèse.`],
+    [`Que signifie « ὡς » ?`,`comme`,[`ou`,`où`,`os`],`Comparaison, but.`]]},
+{n:`La cité athénienne`,s:`Démocratie, institutions, citoyens`,h:`La polis est une communauté de citoyens. Athènes invente la démocratie (δῆμος, le peuple ; κράτος, le pouvoir). Solon (594) abolit l'esclavage pour dettes ; Clisthène (508) répartit les citoyens en dix tribus et fonde la démocratie. Les institutions : l'ecclésia (assemblée de tous les citoyens, sur la Pnyx), la boulè (conseil des Cinq-Cents, tirés au sort), l'héliée (tribunal populaire), les dix stratèges (élus, chefs militaires). L'ostracisme permet d'exiler pour dix ans un homme jugé dangereux, en écrivant son nom sur un tesson (ostrakon). Périclès (Ve siècle) instaure le misthos (indemnité) et fait construire le Parthénon. Seuls les hommes adultes, nés de parents athéniens, sont citoyens : femmes, métèques (étrangers) et esclaves sont exclus.`,
+ l:[[`Les institutions`,`<ul><li><b>Ecclésia</b> : assemblée sur la Pnyx.</li><li><b>Boulè</b> : 500 membres tirés au sort.</li><li><b>Héliée</b> : tribunal populaire.</li><li><b>Stratèges</b> : 10, élus.</li><li><b>Ostracisme</b> : exil de 10 ans.</li></ul>`,`Démocratie : δῆμος (peuple) + κράτος (pouvoir).`],
+    [`Les grands réformateurs`,`<ul><li><b>Solon</b> (594) : fin de l'esclavage pour dettes.</li><li><b>Clisthène</b> (508) : dix tribus, démocratie.</li><li><b>Périclès</b> : misthos, Parthénon.</li><li>Exclus : femmes, métèques, esclaves.</li></ul>`,`Environ 40 000 citoyens au Ve siècle.`,1]],
+ p:[`Le tirage au sort`,`<p>Les Athéniens jugent le tirage au sort plus démocratique que l'élection, qui favorise les riches et les orateurs. Seuls les stratèges, qui demandent une compétence militaire, sont élus.</p>`,`Le klérotèrion : machine à tirer au sort les jurés.`],
+ q:[[`Que signifie « δῆμος » ?`,`le peuple`,[`le pouvoir`,`le démon`,`la maison des citoyens`],`Démocratie.`],
+    [`Que signifie « κράτος » ?`,`le pouvoir`,[`le peuple`,`le cratère`,`la crainte`],`-cratie.`],
+    [`Que désigne la « polis » ?`,`la cité-État`,[`la police`,`la politesse`,`un temple`],`Politique.`],
+    [`Qui fonde la démocratie athénienne en 508 ?`,`Clisthène`,[`Solon`,`Périclès`,`Socrate, le philosophe`],`Dix tribus.`],
+    [`Quelle réforme fait Solon ?`,`il abolit l'esclavage pour dettes`,[`il crée l'ostracisme`,`il construit le Parthénon`,`il fonde Sparte`],`594 av. J.-C.`],
+    [`Qu'est-ce que l'ecclésia ?`,`l'assemblée des citoyens`,[`une église`,`un tribunal`,`le conseil des anciens de Sparte`],`Sur la Pnyx.`],
+    [`Combien de membres compte la boulè ?`,`500`,[`100`,`10`,`6000, autant que les héliastes`],`Tirés au sort.`],
+    [`Qu'est-ce que l'héliée ?`,`le tribunal populaire`,[`le temple du soleil`,`l'assemblée`,`l'armée`],`Héliastes.`],
+    [`Comment sont choisis les stratèges ?`,`ils sont élus`,[`tirés au sort`,`héréditaires`,`nommés par le roi`],`Compétence militaire.`],
+    [`Combien de stratèges y a-t-il ?`,`dix`,[`deux`,`cinq`,`cent`],`Un par tribu.`],
+    [`Qu'est-ce que l'ostracisme ?`,`l'exil de dix ans voté par les citoyens`,[`la peine de mort`,`un sport pratiqué par les jeunes Athéniens au gymnase`,`l'élection des stratèges`],`Ostrakon : tesson.`],
+    [`Sur quoi écrit-on le nom lors de l'ostracisme ?`,`sur un tesson de poterie`,[`sur du papyrus`,`sur une tablette de cire`,`sur une huître`],`Ostrakon.`],
+    [`Qu'est-ce que le misthos ?`,`une indemnité pour participer à la vie civique`,[`un mythe raconté aux enfants pendant les fêtes religieuses`,`un impôt`,`un temple`],`Périclès.`],
+    [`Quel monument Périclès fait-il construire ?`,`le Parthénon`,[`le Colisée`,`le phare d'Alexandrie`,`le temple d'Apollon à Delphes`],`Acropole.`],
+    [`Qui est exclu de la citoyenneté ?`,`les femmes, les métèques et les esclaves`,[`les paysans`,`les pauvres`,`les marins et les paysans qui n'avaient pas de terre`],`Démocratie restreinte.`],
+    [`Qu'est-ce qu'un métèque ?`,`un étranger résidant à Athènes`,[`un esclave`,`un citoyen`,`un météorologue`],`Pas de droits politiques.`],
+    [`Pourquoi le tirage au sort ?`,`il est jugé plus démocratique que l'élection`,[`il est plus rapide et coûte moins cher à organiser`,`il plaît aux dieux uniquement`,`il évite de compter`],`Égalité.`],
+    [`Où se réunit l'ecclésia ?`,`sur la colline de la Pnyx`,[`sur l'Acropole`,`à l'agora`,`au théâtre de Dionysos`],`Athènes.`],
+    [`Qu'est-ce que l'agora ?`,`la place publique`,[`un temple`,`une peur`,`un théâtre`],`Agoraphobie.`],
+    [`Quand vit Périclès ?`,`au Ve siècle av. J.-C.`,[`au VIIIe siècle av. J.-C.`,`au Ier siècle`,`au IIIe siècle apr. J.-C.`],`Mort en 429.`]]},
+{n:`Sparte et les cités idéales`,s:`Lycurgue, Platon, Atlantide`,h:`Sparte s'oppose à Athènes : cité guerrière, gouvernée par deux rois, une gérousia (conseil de 28 anciens) et cinq éphores. Lycurgue, législateur légendaire, aurait fixé ses lois. Les citoyens (homoioi, les « égaux ») vivent pour l'armée ; les hilotes, paysans asservis, cultivent la terre. L'éducation (agogè) forme dès sept ans des soldats endurants. Le « laconisme » (parler bref) vient de la Laconie. Les philosophes ont rêvé de cités idéales : Platon, dans La République, imagine une cité juste gouvernée par des philosophes, et décrit dans le Timée et le Critias l'Atlantide, île engloutie. Aristote, dans Les Politiques, compare les constitutions : monarchie, aristocratie, démocratie, et leurs déviations (tyrannie, oligarchie, démagogie).`,
+ l:[[`Sparte`,`<ul><li><b>Deux rois</b>, <b>gérousia</b>, <b>éphores</b>.</li><li><b>Lycurgue</b> : législateur.</li><li><b>Homoioi</b> : citoyens-soldats.</li><li><b>Hilotes</b> : paysans asservis.</li><li><b>Agogè</b> : éducation militaire.</li></ul>`,`Laconique : bref, comme les Spartiates (Laconie).`],
+    [`Les modèles philosophiques`,`<ul><li><b>Platon</b>, <i>République</i> : philosophes-rois.</li><li><b>Atlantide</b> : <i>Timée</i>, <i>Critias</i>.</li><li><b>Aristote</b>, <i>Politiques</i> : l'homme est un animal politique.</li><li>Bonnes constitutions et déviations.</li></ul>`,`Allégorie de la caverne : République, livre VII.`,1]],
+ p:[`L'allégorie de la caverne`,`<p>Des prisonniers enchaînés ne voient que des ombres projetées sur un mur et les prennent pour la réalité. Le philosophe est celui qui sort, découvre la lumière du soleil, puis revient libérer les autres.</p>`,`Image de l'éducation et de la vérité.`],
+ q:[[`Combien de rois gouvernent Sparte ?`,`deux`,[`un`,`trois`,`aucun, c'est une démocratie`],`Deux dynasties.`],
+    [`Qui serait le législateur de Sparte ?`,`Lycurgue`,[`Solon`,`Clisthène`,`Dracon, célèbre pour sa sévérité`],`Légendaire.`],
+    [`Qui sont les hilotes ?`,`des paysans asservis`,[`des citoyens`,`des prêtres`,`des soldats d'élite`],`Cultivent les terres.`],
+    [`Comment s'appelle l'éducation spartiate ?`,`l'agogè`,[`la paideia`,`l'agora`,`l'éphébie`],`Dès 7 ans.`],
+    [`Que signifie « laconique » ?`,`bref, concis`,[`lent`,`lacustre`,`bavard et prétentieux`],`De la Laconie.`],
+    [`Que sont les éphores ?`,`des magistrats élus de Sparte`,[`des rois`,`des esclaves`,`des athlètes`],`Cinq.`],
+    [`Que signifie « homoioi » ?`,`les égaux`,[`les hommes`,`les homonymes`,`les homosexuels`],`Citoyens spartiates.`],
+    [`Qui gouverne la cité idéale de Platon ?`,`des philosophes`,[`des guerriers`,`des marchands`,`un tyran`],`Philosophes-rois.`],
+    [`Dans quelle œuvre Platon décrit-il l'Atlantide ?`,`le Timée et le Critias`,[`la République`,`l'Iliade`,`le Banquet`],`Île engloutie.`],
+    [`Que voient les prisonniers de la caverne ?`,`des ombres`,[`le soleil`,`les dieux`,`d'autres prisonniers libres`],`Allégorie.`],
+    [`Que symbolise la sortie de la caverne ?`,`l'accès à la vérité par la philosophie`,[`l'évasion`,`la mort, seule délivrance possible pour les prisonniers`,`le voyage`],`Éducation.`],
+    [`Qui a dit que l'homme est un animal politique ?`,`Aristote`,[`Platon`,`Socrate`,`Périclès`],`Politiques.`],
+    [`Quelle est la déviation de la monarchie selon Aristote ?`,`la tyrannie`,[`l'oligarchie`,`la démagogie`,`l'aristocratie`],`Un seul, pour lui-même.`],
+    [`Quelle est la déviation de l'aristocratie ?`,`l'oligarchie`,[`la tyrannie`,`la démocratie`,`l'anarchie`],`Pouvoir de quelques riches.`],
+    [`Que signifie « aristocratie » ?`,`le pouvoir des meilleurs`,[`le pouvoir des riches`,`le pouvoir d'Aristote`,`le pouvoir de l'armée`],`Ἄριστος : le meilleur.`],
+    [`Que signifie « oligarchie » ?`,`le pouvoir d'un petit nombre`,[`le pouvoir des olives`,`le pouvoir d'un seul`,`le pouvoir de tous`],`Ὀλίγοι : peu nombreux.`],
+    [`Que signifie « monarchie » ?`,`le pouvoir d'un seul`,[`le pouvoir des moines`,`le pouvoir de l'argent`,`le pouvoir des mères`],`Μόνος : seul.`],
+    [`Quel combat a rendu célèbres 300 Spartiates ?`,`les Thermopyles`,[`Marathon`,`Salamine`,`Troie`],`480 av. J.-C., Léonidas.`],
+    [`Quel roi spartiate meurt aux Thermopyles ?`,`Léonidas`,[`Lycurgue`,`Ménélas`,`Agamemnon`],`Contre les Perses.`],
+    [`Combien de membres compte la gérousia ?`,`28 anciens (et les deux rois)`,[`500`,`10`,`300`],`Plus de 60 ans.`]]},
+{n:`Justice des dieux, justice des hommes`,s:`Antigone, Orestie, Socrate`,h:`Les Grecs opposent la justice divine (θέμις, l'ordre voulu par les dieux ; δίκη, la justice) et les lois humaines (νόμος). Dans Antigone de Sophocle (442), l'héroïne enterre son frère Polynice malgré l'interdiction du roi Créon : elle oppose les lois non écrites des dieux au décret humain, et en meurt. Dans l'Orestie d'Eschyle (458), Oreste venge son père Agamemnon en tuant sa mère Clytemnestre ; poursuivi par les Érinyes, il est jugé à Athènes par l'Aréopage, et Athéna fait pencher la balance : la vengeance laisse place au tribunal, les Érinyes deviennent les Euménides (les Bienveillantes). En 399, Socrate est condamné à boire la ciguë pour impiété et corruption de la jeunesse (Platon, Apologie de Socrate, Criton).`,
+ l:[[`Tragédies de la justice`,`<ul><li><b>Antigone</b> (Sophocle) : lois des dieux contre décret de Créon.</li><li><b>Orestie</b> (Eschyle) : de la vengeance au procès.</li><li><b>Érinyes</b> → <b>Euménides</b>.</li><li><b>Aréopage</b> : tribunal d'Athènes.</li></ul>`,`Δίκη : la justice ; ἀδικία : l'injustice.`],
+    [`Le procès de Socrate`,`<ul><li><b>399 av. J.-C.</b> : accusé d'impiété et de corrompre la jeunesse.</li><li>Condamné à boire la <b>ciguë</b>.</li><li><b>Apologie</b> : sa défense (Platon).</li><li><b>Criton</b> : il refuse de s'évader, par respect des lois.</li></ul>`,`Apologie = discours de défense (pas « éloge »).`,1]],
+ p:[`Θέμις et νόμος`,`<p>Thémis, déesse, incarne l'ordre éternel voulu par les dieux ; le <b>nomos</b> est la loi établie par les hommes, qui peut varier d'une cité à l'autre. Les sophistes opposent nomos et physis (la nature).</p>`,`Autonomie : se donner sa propre loi (αὐτός + νόμος).`],
+ q:[[`Pourquoi Antigone désobéit-elle à Créon ?`,`pour enterrer son frère selon les lois divines`,[`pour prendre le pouvoir`,`par amour pour Hémon, le fils de Créon, qui veut la quitter`,`pour venger son père Œdipe`],`Sophocle, 442.`],
+    [`Quel frère Antigone veut-elle enterrer ?`,`Polynice`,[`Étéocle`,`Oreste`,`Hémon, son fiancé`],`Interdit de sépulture.`],
+    [`Qui a écrit Antigone ?`,`Sophocle`,[`Eschyle`,`Euripide`,`Aristophane`],`442 av. J.-C.`],
+    [`Qui a écrit l'Orestie ?`,`Eschyle`,[`Sophocle`,`Homère`,`Platon`],`Trilogie, 458.`],
+    [`Qui Oreste tue-t-il pour venger son père ?`,`sa mère Clytemnestre`,[`son oncle Créon`,`Hélène`,`Ménélas, le roi de Sparte`],`Matricide.`],
+    [`Qui poursuit Oreste ?`,`les Érinyes`,[`les Muses`,`les Parques`,`les Amazones`],`Déesses de la vengeance.`],
+    [`Que deviennent les Érinyes à la fin de l'Orestie ?`,`les Euménides, les Bienveillantes`,[`des statues`,`des Muses`,`des étoiles dans le ciel`],`Apaisées par Athéna.`],
+    [`Quel tribunal juge Oreste ?`,`l'Aréopage`,[`l'héliée`,`l'ecclésia`,`la boulè`],`Fondé par Athéna.`],
+    [`Que montre l'Orestie ?`,`le passage de la vengeance au procès`,[`la fondation de Sparte`,`la guerre de Troie vue par les femmes captives`,`le retour d'Ulysse`],`Naissance de la justice civique.`],
+    [`Que signifie « δίκη » ?`,`la justice`,[`le dictionnaire`,`la dette`,`le doigt`],`Syndic.`],
+    [`Que signifie « νόμος » ?`,`la loi, l'usage`,[`le nom`,`le nombre`,`le nomade qui voyage`],`Autonomie.`],
+    [`Qui est Thémis ?`,`la déesse de l'ordre et de la justice`,[`la déesse de l'amour`,`une Érinye chargée de poursuivre les criminels jusqu'aux Enfers`,`la mère d'Achille`],`Balance.`],
+    [`En quelle année Socrate est-il condamné ?`,`399 av. J.-C.`,[`508 av. J.-C.`,`44 av. J.-C.`,`429 av. J.-C.`],`Athènes.`],
+    [`De quoi Socrate est-il accusé ?`,`d'impiété et de corrompre la jeunesse`,[`de vol d'argent dans le trésor du temple d'Athéna`,`de trahison au profit des Perses`,`de meurtre`],`Mélétos l'accuse.`],
+    [`Comment meurt Socrate ?`,`en buvant la ciguë`,[`par l'épée`,`en exil`,`noyé dans le Pirée`],`Poison.`],
+    [`Que signifie « Apologie » de Socrate ?`,`son discours de défense`,[`son éloge funèbre`,`ses excuses`,`un recueil de fables`],`Ἀπολογία.`],
+    [`Pourquoi Socrate refuse-t-il de s'évader dans le Criton ?`,`par respect des lois`,[`par peur`,`il est trop vieux`,`ses amis l'ont trahi`],`Prosopopée des Lois.`],
+    [`Qu'opposent les sophistes à la loi (nomos) ?`,`la nature (physis)`,[`la religion`,`la poésie`,`la guerre`],`Débat du Ve siècle.`],
+    [`Que signifie « autonomie » ?`,`se donner sa propre loi`,[`aller seul en voiture`,`avoir un nom à soi`,`ne dépendre de personne pour manger`],`Αὐτός + νόμος.`],
+    [`Qui fait pencher la balance en faveur d'Oreste ?`,`Athéna`,[`Zeus`,`Apollon`,`Héra`],`Voix décisive.`]]},
+{n:`Amour, amours`,s:`Sappho, Éros, le Banquet`,h:`Les Grecs distinguent plusieurs amours : ἔρως (le désir passionné), φιλία (l'amitié, l'affection), ἀγάπη (l'amour bienveillant, repris par les chrétiens). Éros est un dieu puissant, parfois primordial, parfois fils d'Aphrodite. Sappho de Lesbos (vers 600 av. J.-C.), « la dixième Muse », décrit les effets physiques de la passion : feu sous la peau, voix brisée, pâleur. Dans le Banquet de Platon, des convives font l'éloge d'Éros ; Aristophane raconte le mythe des êtres doubles coupés en deux par Zeus, qui cherchent leur moitié ; Socrate, rapportant les paroles de Diotime, montre que l'amour s'élève de la beauté des corps à la beauté en soi. Les mythes racontent aussi des amours tragiques : Orphée et Eurydice, Pâris et Hélène, Phèdre et Hippolyte.`,
+ l:[[`Les mots de l'amour`,`<ul><li><b>Ἔρως</b> : désir, passion.</li><li><b>Φιλία</b> : amitié, affection.</li><li><b>Ἀγάπη</b> : amour bienveillant.</li><li><b>Aphrodite</b> : déesse de l'amour, née de l'écume.</li></ul>`,`Philanthrope : qui aime les hommes.`],
+    [`Le Banquet de Platon`,`<ul><li>Éloges successifs d'Éros.</li><li><b>Aristophane</b> : les êtres coupés en deux.</li><li><b>Diotime</b> : l'échelle de l'amour vers le Beau.</li><li><b>Alcibiade</b> arrive ivre et fait l'éloge de Socrate.</li></ul>`,`Amour platonique : l'amour qui s'élève au-delà des corps.`,1]],
+ p:[`Sappho`,`<p>Poétesse de l'île de Lesbos, Sappho écrit des poèmes lyriques chantés avec la lyre. Il n'en reste que des fragments. Platon l'aurait appelée « la dixième Muse ». Elle a donné son nom à la strophe saphique.</p>`,`Lyrique : chanté avec la lyre.`],
+ q:[[`Que désigne « ἔρως » ?`,`le désir passionné`,[`l'amitié`,`la guerre`,`l'erreur d'un héros tragique`],`Érotique.`],
+    [`Que désigne « φιλία » ?`,`l'amitié, l'affection`,[`la passion`,`la philosophie`,`la file d'attente`],`Philanthrope.`],
+    [`Quel mot grec les chrétiens reprennent-ils pour l'amour ?`,`ἀγάπη`,[`ἔρως`,`φιλία`,`στοργή`],`Agapè.`],
+    [`De quelle île vient Sappho ?`,`Lesbos`,[`Crète`,`Rhodes`,`Ithaque, l'île d'Ulysse`],`Vers 600 av. J.-C.`],
+    [`Comment Platon aurait-il appelé Sappho ?`,`la dixième Muse`,[`la reine des poètes`,`la première femme`,`la voix d'Aphrodite`],`Hommage.`],
+    [`Que décrit Sappho dans ses poèmes d'amour ?`,`les effets physiques de la passion`,[`les batailles de Troie racontées du point de vue des femmes`,`les lois de la cité`,`la vie des dieux de l'Olympe`],`Feu, pâleur, voix brisée.`],
+    [`Que signifie « lyrique » à l'origine ?`,`chanté avec la lyre`,[`très émouvant`,`écrit en prose`,`récité au théâtre`],`Λύρα.`],
+    [`De quoi Aphrodite est-elle née selon Hésiode ?`,`de l'écume de la mer`,[`de la tête de Zeus`,`d'un œuf`,`de la terre`],`Ἀφρός : écume.`],
+    [`Dans le Banquet, quel personnage raconte le mythe des êtres coupés en deux ?`,`Aristophane`,[`Socrate`,`Alcibiade`,`Agathon, l'hôte du banquet`],`Chercher sa moitié.`],
+    [`Qui a coupé en deux les êtres doubles ?`,`Zeus`,[`Éros`,`Apollon`,`Héphaïstos`],`Pour affaiblir les hommes.`],
+    [`Qui enseigne à Socrate la nature de l'amour ?`,`Diotime`,[`Sappho`,`Xanthippe`,`Aspasie`],`Prêtresse de Mantinée.`],
+    [`Vers quoi s'élève l'amour selon Diotime ?`,`vers la beauté en soi`,[`vers la richesse`,`vers le mariage`,`vers les plaisirs du corps seulement`],`Échelle de l'amour.`],
+    [`Qui arrive ivre à la fin du Banquet ?`,`Alcibiade`,[`Socrate`,`Aristophane`,`Platon`],`Éloge de Socrate.`],
+    [`Que signifie « amour platonique » aujourd'hui ?`,`un amour sans relation charnelle`,[`un amour malheureux`,`un amour pour Platon`,`un amour entre philosophes uniquement`],`Sens dérivé.`],
+    [`Quelle héroïne aime son beau-fils Hippolyte ?`,`Phèdre`,[`Médée`,`Antigone`,`Pénélope`],`Euripide, puis Racine.`],
+    [`Qui enlève Hélène ?`,`Pâris`,[`Ménélas`,`Achille`,`Hector`],`Cause de la guerre de Troie.`],
+    [`Pourquoi Orphée perd-il Eurydice ?`,`il se retourne pour la regarder`,[`il chante faux et Hadès se met en colère contre lui`,`elle refuse de le suivre`,`Hadès la garde de force`],`Interdit de se retourner.`],
+    [`De qui Éros est-il souvent le fils ?`,`d'Aphrodite`,[`d'Héra`,`d'Athéna`,`de Déméter`],`Cupidon chez les Romains.`],
+    [`Que signifie « philanthrope » ?`,`qui aime les hommes`,[`qui aime les chevaux`,`qui aime la sagesse`,`qui collectionne les timbres`],`Φίλος + ἄνθρωπος.`],
+    [`Qu'est-ce qu'un banquet (symposion) ?`,`une réunion où l'on boit et discute`,[`un tribunal où l'on juge les crimes commis pendant la nuit`,`un sacrifice`,`un concours sportif`],`Συμπόσιον : boire ensemble.`]]},
+{n:`Dieux et héros`,s:`Olympe, Héraclès, Thésée`,h:`Les douze Olympiens règnent depuis l'Olympe : Zeus (roi, foudre), Héra (mariage), Poséidon (mer, trident), Déméter (moissons), Athéna (sagesse, née tout armée de la tête de Zeus), Apollon (lumière, arts, oracle de Delphes), Artémis (chasse), Arès (guerre), Aphrodite (amour), Héphaïstos (forge), Hermès (messager), Dionysos (vin, théâtre) — Hadès règne sous terre. Avant eux, les Titans (Cronos) ont été vaincus. Les héros sont des demi-dieux : Héraclès accomplit douze travaux (lion de Némée, hydre de Lerne…) ; Thésée tue le Minotaure dans le labyrinthe grâce au fil d'Ariane ; Persée décapite Méduse ; Jason conquiert la Toison d'or avec les Argonautes ; Prométhée vole le feu pour les hommes et est enchaîné sur le Caucase.`,
+ l:[[`L'Olympe`,`<ul><li><b>Zeus</b> : foudre ; <b>Héra</b> : mariage.</li><li><b>Poséidon</b> : trident ; <b>Athéna</b> : chouette, sagesse.</li><li><b>Apollon</b> : Delphes ; <b>Artémis</b> : chasse.</li><li><b>Hermès</b> : messager ; <b>Dionysos</b> : vin, théâtre.</li></ul>`,`Cronos dévorait ses enfants ; Zeus lui échappa.`],
+    [`Les héros`,`<ul><li><b>Héraclès</b> : douze travaux.</li><li><b>Thésée</b> : le Minotaure, le fil d'Ariane.</li><li><b>Persée</b> : Méduse.</li><li><b>Jason</b> : Toison d'or.</li><li><b>Prométhée</b> : le feu volé.</li></ul>`,`Héros = souvent fils d'un dieu et d'une mortelle.`,1]],
+ p:[`Prométhée`,`<p>Le Titan Prométhée vole le feu aux dieux pour le donner aux hommes. Zeus le fait enchaîner sur le Caucase, où un aigle lui dévore le foie, qui repousse chaque nuit. Héraclès finit par le délivrer.</p>`,`Prométhéen : qui veut égaler les dieux par la technique.`],
+ q:[[`Combien y a-t-il d'Olympiens ?`,`douze`,[`sept`,`neuf, comme les Muses`,`vingt`],`Dodécathéon.`],
+    [`Quel attribut porte Poséidon ?`,`le trident`,[`la foudre`,`le caducée`,`l'arc d'argent`],`Dieu de la mer.`],
+    [`Comment naît Athéna ?`,`tout armée de la tête de Zeus`,[`de l'écume`,`d'un œuf`,`de la cuisse de Zeus`],`Sagesse.`],
+    [`Quel oiseau accompagne Athéna ?`,`la chouette`,[`l'aigle`,`le paon`,`le cygne`],`Symbole d'Athènes.`],
+    [`Où se trouve l'oracle d'Apollon ?`,`à Delphes`,[`à Olympie`,`à Athènes`,`à Sparte, près du fleuve`],`La Pythie.`],
+    [`De quoi Dionysos est-il le dieu ?`,`du vin et du théâtre`,[`de la guerre`,`de la mer`,`de la chasse`],`Bacchus.`],
+    [`Quel Titan dévorait ses enfants ?`,`Cronos`,[`Atlas`,`Prométhée`,`Océan`],`Zeus lui échappa.`],
+    [`Combien de travaux accomplit Héraclès ?`,`douze`,[`sept`,`dix`,`vingt-quatre`],`Pour expier.`],
+    [`Quel monstre à plusieurs têtes Héraclès affronte-t-il ?`,`l'hydre de Lerne`,[`le Minotaure`,`Méduse`,`Cerbère, le chien des Enfers`],`Les têtes repoussent.`],
+    [`Qui tue le Minotaure ?`,`Thésée`,[`Héraclès`,`Persée`,`Jason`],`Crète.`],
+    [`Qui aide Thésée à sortir du labyrinthe ?`,`Ariane, avec son fil`,[`Médée`,`Dédale en personne`,`Athéna, avec son bouclier`],`Fille de Minos.`],
+    [`Qui décapite Méduse ?`,`Persée`,[`Thésée`,`Ulysse`,`Achille`],`Avec un bouclier-miroir.`],
+    [`Que cherche Jason ?`,`la Toison d'or`,[`le feu`,`la pomme d'or`,`l'anneau de Gygès`],`Avec les Argonautes.`],
+    [`Qu'a volé Prométhée ?`,`le feu`,[`la foudre de Zeus`,`l'ambroisie`,`le trident`],`Pour les hommes.`],
+    [`Quel châtiment subit Prométhée ?`,`un aigle lui dévore le foie`,[`il pousse un rocher`,`il a faim et soif`,`il est changé en pierre`],`Sur le Caucase.`],
+    [`Qui règne sur les Enfers ?`,`Hadès`,[`Arès`,`Hermès`,`Héphaïstos`],`Sous terre.`],
+    [`Quel dieu est le messager des dieux ?`,`Hermès`,[`Apollon`,`Arès`,`Éole, le maître des vents`],`Sandales ailées.`],
+    [`De quoi Déméter est-elle la déesse ?`,`des moissons`,[`de l'amour`,`de la chasse`,`du foyer`],`Cérès.`],
+    [`Que signifie « prométhéen » ?`,`qui veut égaler les dieux par la technique`,[`qui promet beaucoup`,`qui craint le feu et refuse toute forme de progrès technique`,`qui vit dans le Caucase`],`Adjectif.`],
+    [`Qu'est-ce qu'un héros dans la mythologie ?`,`souvent un demi-dieu`,[`un dieu de l'Olympe`,`un monstre`,`un roi sans ascendance divine`],`Héraclès, fils de Zeus.`]]},
+{n:`Homère`,s:`Iliade, Odyssée`,h:`Homère, poète aveugle selon la tradition (VIIIe siècle av. J.-C.), est l'auteur de deux épopées fondatrices, en hexamètres dactyliques, chacune en 24 chants. L'Iliade raconte quelques semaines de la guerre de Troie : la colère d'Achille, privé de sa captive Briséis par Agamemnon, qui se retire du combat ; la mort de son ami Patrocle tué par Hector ; la vengeance d'Achille qui tue Hector et traîne son corps ; enfin Priam venant supplier Achille de lui rendre le corps de son fils. L'Odyssée raconte le retour d'Ulysse à Ithaque, qui dure dix ans : le Cyclope Polyphème, Circé, les Sirènes, Calypso, la descente aux Enfers ; à son retour, il massacre les prétendants qui assiégeaient Pénélope. Les épopées étaient récitées par des aèdes. Elles emploient des épithètes homériques : « Achille aux pieds légers », « Aurore aux doigts de rose ».`,
+ l:[[`L'Iliade`,`<ul><li>Sujet : la <b>colère d'Achille</b>.</li><li><b>Patrocle</b> tué par <b>Hector</b>.</li><li>Achille tue Hector.</li><li><b>Priam</b> supplie Achille.</li></ul>`,`L'Iliade ne raconte pas le cheval de Troie.`,1],
+    [`L'Odyssée`,`<ul><li>Retour d'<b>Ulysse</b> à Ithaque (10 ans).</li><li><b>Polyphème</b>, <b>Circé</b>, <b>Sirènes</b>, <b>Calypso</b>.</li><li><b>Pénélope</b> et sa toile.</li><li>Massacre des <b>prétendants</b>.</li></ul>`,`Une odyssée : un long voyage plein d'aventures.`]],
+ p:[`Les épithètes homériques`,`<p>Formules fixes accolées aux noms : « Achille aux pieds légers », « Athéna aux yeux pers », « Ulysse aux mille ruses ». Elles aidaient l'aède à improviser et à mémoriser.</p>`,`Aède : poète chanteur.`],
+ q:[[`Combien de chants compte l'Iliade ?`,`24`,[`12`,`10`,`48, avec l'Odyssée`],`Comme l'Odyssée.`],
+    [`Quel est le sujet de l'Iliade ?`,`la colère d'Achille`,[`le retour d'Ulysse`,`la fondation de Rome`,`le cheval de Troie`],`Premier mot : la colère.`],
+    [`Pourquoi Achille se retire-t-il du combat ?`,`Agamemnon lui a pris Briséis`,[`il est blessé au talon`,`sa mère le lui interdit`,`il a peur d'Hector`],`Offense.`],
+    [`Qui tue Patrocle ?`,`Hector`,[`Achille`,`Pâris`,`Agamemnon`],`Ami d'Achille.`],
+    [`Qui vient supplier Achille de rendre le corps d'Hector ?`,`Priam`,[`Andromaque`,`Hécube`,`Pâris, son frère`],`Roi de Troie.`],
+    [`L'Iliade raconte-t-elle le cheval de Troie ?`,`non`,[`oui, au chant I`,`oui, au dernier chant`,`oui, c'est son sujet principal`],`Évoqué dans l'Odyssée.`],
+    [`Où Ulysse veut-il rentrer ?`,`à Ithaque`,[`à Troie`,`à Sparte`,`en Crète`],`Son royaume.`],
+    [`Combien de temps dure le retour d'Ulysse ?`,`dix ans`,[`un an`,`vingt ans`,`trois mois`],`Après dix ans de guerre.`],
+    [`Quel Cyclope Ulysse aveugle-t-il ?`,`Polyphème`,[`Cyclopès`,`Argos`,`Talos, le géant de bronze`],`« Personne ».`],
+    [`Quel nom Ulysse donne-t-il au Cyclope ?`,`Personne`,[`Ulysse`,`Odysseus`,`Rien du tout`],`Ruse.`],
+    [`Que fait Circé aux compagnons d'Ulysse ?`,`elle les change en porcs`,[`elle les tue`,`elle les endort cent ans`,`elle les change en pierre`],`Magicienne.`],
+    [`Comment Ulysse résiste-t-il aux Sirènes ?`,`il se fait attacher au mât`,[`il se bouche les yeux`,`il chante plus fort`,`il change de route`],`Cire dans les oreilles des marins.`],
+    [`Que tisse Pénélope ?`,`une toile qu'elle défait chaque nuit`,[`une voile pour le navire qui ramènera Ulysse de Troie`,`un tapis pour Ulysse`,`le linceul d'Hector`],`Pour retarder les prétendants.`],
+    [`Que fait Ulysse aux prétendants ?`,`il les massacre`,[`il les invite`,`il leur pardonne`,`il les chasse de l'île sans violence`],`Avec Télémaque.`],
+    [`Qui est le fils d'Ulysse ?`,`Télémaque`,[`Achille`,`Patrocle`,`Néoptolème`],`Il part à sa recherche.`],
+    [`Qu'est-ce qu'un aède ?`,`un poète chanteur`,[`un soldat`,`un prêtre`,`un aide de camp`],`Ἀοιδός.`],
+    [`Qu'est-ce qu'une épithète homérique ?`,`une formule fixe accolée à un nom`,[`un chant entier consacré à un seul héros de la guerre`,`une épée`,`une erreur de copie`],`« Aux pieds légers ».`],
+    [`Comment Homère qualifie-t-il l'Aurore ?`,`aux doigts de rose`,[`aux yeux pers`,`aux pieds légers`,`aux mille ruses`],`Ῥοδοδάκτυλος.`],
+    [`En quel vers sont écrites les épopées d'Homère ?`,`l'hexamètre dactylique`,[`l'alexandrin`,`le distique élégiaque`,`la prose`],`Six pieds.`],
+    [`Quelle nymphe retient Ulysse sept ans ?`,`Calypso`,[`Circé`,`Nausicaa`,`Pénélope`],`Île d'Ogygie.`]]},
+{n:`Histoire grecque`,s:`Guerres médiques, Péloponnèse, Alexandre`,h:`Les cités grecques se dressent contre l'Empire perse lors des guerres médiques : victoire athénienne à Marathon (490), sacrifice des Spartiates aux Thermopyles (480), victoire navale de Salamine (480) grâce à Thémistocle. Hérodote, « père de l'histoire », les raconte. Athènes domine ensuite la ligue de Délos et vit son âge d'or sous Périclès. La guerre du Péloponnèse (431-404) oppose Athènes et Sparte ; Sparte l'emporte. Thucydide en écrit l'histoire, avec un souci de vérité. Au IVe siècle, Philippe II de Macédoine soumet la Grèce (Chéronée, 338). Son fils Alexandre le Grand, élève d'Aristote, conquiert l'Empire perse jusqu'à l'Indus et fonde Alexandrie ; à sa mort (323), commence l'époque hellénistique.`,
+ l:[[`Le Ve siècle`,`<ul><li><b>Marathon</b> (490), <b>Salamine</b> (480).</li><li><b>Hérodote</b> : père de l'histoire.</li><li><b>Ligue de Délos</b> : domination athénienne.</li><li><b>Guerre du Péloponnèse</b> (431-404), <b>Thucydide</b>.</li></ul>`,`Le marathon commémore le coureur de 490.`],
+    [`Alexandre`,`<ul><li><b>Philippe II</b> : victoire de Chéronée (338).</li><li><b>Alexandre</b> (356-323) : élève d'Aristote.</li><li>Conquête de la Perse, de l'Égypte, jusqu'à l'Indus.</li><li>Fonde <b>Alexandrie</b>.</li></ul>`,`Époque hellénistique : 323-31 av. J.-C.`,1]],
+ p:[`Hérodote et Thucydide`,`<p>Hérodote enquête (ἱστορία signifie « enquête ») sur les guerres médiques et sur les peuples, avec curiosité pour les récits merveilleux. Thucydide, général athénien, analyse la guerre du Péloponnèse en cherchant les causes profondes : il veut faire une « acquisition pour toujours ».</p>`,`Histoire vient de ἱστορία : enquête.`],
+ q:[[`Contre qui les Grecs mènent-ils les guerres médiques ?`,`les Perses`,[`les Romains`,`les Égyptiens`,`les Macédoniens d'Alexandre`],`Mèdes = Perses.`],
+    [`Quelle bataille Athènes gagne-t-elle en 490 ?`,`Marathon`,[`Salamine`,`Thermopyles`,`Chéronée`],`Contre Darius.`],
+    [`Quelle bataille navale est gagnée en 480 ?`,`Salamine`,[`Marathon`,`Actium`,`Lépante`],`Thémistocle.`],
+    [`Qui est le « père de l'histoire » ?`,`Hérodote`,[`Thucydide`,`Homère`,`Xénophon, élève de Socrate`],`Enquêtes.`],
+    [`Que signifie « ἱστορία » ?`,`l'enquête`,[`l'histoire racontée aux enfants`,`le mensonge`,`le passé`],`D'où « histoire ».`],
+    [`Qui domine la ligue de Délos ?`,`Athènes`,[`Sparte`,`Thèbes`,`Corinthe`],`Contre les Perses.`],
+    [`Quelles cités s'affrontent dans la guerre du Péloponnèse ?`,`Athènes et Sparte`,[`Athènes et Troie`,`Sparte et Rome`,`Thèbes et Corinthe`],`431-404.`],
+    [`Qui gagne la guerre du Péloponnèse ?`,`Sparte`,[`Athènes`,`la Perse directement`,`Thèbes`],`404.`],
+    [`Qui a écrit l'histoire de la guerre du Péloponnèse ?`,`Thucydide`,[`Hérodote`,`Plutarque`,`Polybe`],`Général athénien.`],
+    [`Quel roi de Macédoine soumet la Grèce ?`,`Philippe II`,[`Alexandre`,`Darius`,`Léonidas`],`Chéronée, 338.`],
+    [`Qui fut le précepteur d'Alexandre ?`,`Aristote`,[`Platon`,`Socrate`,`Diogène`],`Pendant trois ans.`],
+    [`Jusqu'où s'étendent les conquêtes d'Alexandre ?`,`jusqu'à l'Indus`,[`jusqu'à Rome`,`jusqu'en Chine`,`jusqu'en Espagne`],`Inde.`],
+    [`Quelle ville Alexandre fonde-t-il en Égypte ?`,`Alexandrie`,[`Le Caire`,`Memphis`,`Thèbes`],`331.`],
+    [`Quand meurt Alexandre ?`,`en 323 av. J.-C.`,[`en 490 av. J.-C.`,`en 44 av. J.-C.`,`en 404 av. J.-C.`],`À Babylone, à 32 ans.`],
+    [`Comment s'appelle l'époque après Alexandre ?`,`l'époque hellénistique`,[`l'époque archaïque`,`l'époque classique`,`l'époque byzantine`],`323-31.`],
+    [`Que commémore la course du marathon ?`,`le messager de la victoire de Marathon`,[`une fuite`,`les Jeux olympiques de 490`,`une course de chars`],`42 km.`],
+    [`Qui commande la flotte grecque à Salamine ?`,`Thémistocle`,[`Périclès`,`Léonidas`,`Miltiade`],`Ruse.`],
+    [`Quel roi perse envahit la Grèce en 480 ?`,`Xerxès`,[`Darius`,`Cyrus`,`Cambyse`],`Fils de Darius.`],
+    [`Que veut faire Thucydide avec son œuvre ?`,`une acquisition pour toujours`,[`un divertissement`,`un poème`,`un éloge de Sparte`],`Κτῆμα ἐς αἰεί.`],
+    [`Qu'est-ce que le siècle de Périclès ?`,`l'âge d'or d'Athènes au Ve siècle`,[`la chute d'Athènes`,`un siècle de guerre civile`,`le règne d'Alexandre`],`Parthénon, théâtre.`]]},
+{n:`Les mots grecs du français`,s:`Racines savantes`,h:`Le français a puisé dans le grec une grande partie de son vocabulaire savant, scientifique et technique. Quelques racines : λόγος (parole, science : biologie), φίλος (ami : philosophie), σοφία (sagesse), γράφω (écrire : graphie), βίος (vie), χρόνος (temps : chronologie), γῆ (terre : géographie), ὕδωρ (eau : hydraulique), ἵππος (cheval : hippodrome), δῆμος (peuple), πόλις (cité), ψυχή (âme : psychologie), τῆλε (loin : téléphone), φωνή (voix), μικρός (petit), μέγας (grand), αὐτός (soi-même), θεός (dieu), ἄνθρωπος (homme), νόσος/πάθος (maladie, souffrance : pathologie). Préfixes : ἀ- privatif (anonyme), ἀντί (contre), ἐπί (sur), ὑπέρ (au-dessus), ὑπό (sous), σύν (avec : sympathie).`,
+ l:[[`Racines fréquentes`,`<ul><li><b>λόγος</b> : parole, étude.</li><li><b>γράφω</b> : écrire.</li><li><b>βίος</b> : vie ; <b>χρόνος</b> : temps.</li><li><b>γῆ</b> : terre ; <b>ὕδωρ</b> : eau.</li><li><b>ψυχή</b> : âme ; <b>πάθος</b> : souffrance.</li></ul>`,`Hippopotame : cheval (ἵππος) du fleuve (ποταμός).`],
+    [`Préfixes`,`<ul><li><b>ἀ-</b> privatif : athée, anonyme.</li><li><b>ἀντί</b> : contre (antidote).</li><li><b>ὑπέρ</b> : au-dessus (hypertension).</li><li><b>ὑπό</b> : sous (hypothermie).</li><li><b>σύν</b> : avec (synthèse, sympathie).</li></ul>`,`Hyper (trop) ≠ hypo (pas assez).`,1]],
+ p:[`Former un mot savant`,`<p>On assemble deux racines : <b>chrono-mètre</b> (mesure du temps), <b>géo-graphie</b> (description de la terre), <b>thermo-mètre</b>, <b>ortho-graphe</b> (écriture correcte). Les sciences inventent encore des mots grecs : dinosaure (terrible lézard), cybernétique (art de piloter).</p>`,`Δεινός : terrible ; σαῦρος : lézard.`],
+ q:[[`Que signifie « λόγος » dans « biologie » ?`,`l'étude, la science`,[`le logement`,`le logo`,`la longueur`],`Étude de la vie.`],
+    [`Que signifie « φίλος » ?`,`ami`,[`fil`,`fils`,`philtre`],`Philosophie.`],
+    [`Que signifie « βίος » ?`,`la vie`,[`le bois`,`le bien`,`la bile`],`Biologie.`],
+    [`Que signifie « χρόνος » ?`,`le temps`,[`la couronne`,`la couleur`,`le chrome`],`Chronologie.`],
+    [`Que signifie « γῆ » ?`,`la terre`,[`le gel`,`le géant`,`la gêne`],`Géographie.`],
+    [`Que signifie « ὕδωρ » ?`,`l'eau`,[`l'hydre`,`l'odeur`,`l'heure`],`Hydraulique.`],
+    [`Que signifie « ἵππος » ?`,`le cheval`,[`le hippie`,`la hanche`,`l'hippopotame`],`Hippodrome.`],
+    [`Que signifie « hippopotame » ?`,`cheval du fleuve`,[`gros cheval`,`animal d'Afrique`,`cheval de mer`],`Ποταμός : fleuve.`],
+    [`Que signifie « ψυχή » ?`,`l'âme`,[`la psyché, miroir`,`le corps`,`la peur`],`Psychologie.`],
+    [`Que signifie « τῆλε » ?`,`loin`,[`toile`,`tête`,`télé`],`Téléphone, télescope.`],
+    [`Que signifie le préfixe « ἀ- » dans « athée » ?`,`sans, privé de`,[`avant`,`avec`,`vers`],`A privatif.`],
+    [`Que signifie « anonyme » ?`,`sans nom`,[`ancien nom`,`un nom inventé`,`avec deux noms`],`Ὄνομα : nom.`],
+    [`Que signifie « hyper » ?`,`au-dessus, trop`,[`sous, pas assez`,`contre`,`avec`],`Hypertension.`],
+    [`Que signifie « hypo » ?`,`sous, pas assez`,[`au-dessus`,`à côté`,`cheval`],`Hypothermie.`],
+    [`Que signifie « σύν » dans « sympathie » ?`,`avec`,[`sans`,`son`,`soleil`],`Souffrir avec.`],
+    [`Que signifie « dinosaure » ?`,`terrible lézard`,[`grand animal`,`lézard du désert`,`ancien dragon`],`Δεινός σαῦρος.`],
+    [`Que signifie « orthographe » ?`,`écriture correcte`,[`écriture droite`,`écriture ancienne`,`dessin de lettres`],`Ὀρθός : droit, correct.`],
+    [`Que signifie « ἄνθρωπος » ?`,`l'homme, l'être humain`,[`l'ancêtre`,`l'animal`,`le monstre`],`Anthropologie.`],
+    [`Que signifie « θεός » ?`,`dieu`,[`thé`,`théâtre`,`thèse`],`Théologie, athée.`],
+    [`Que signifie « μικρός » ?`,`petit`,[`micro`,`grand`,`moyen`],`Microscope.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-1re-grec-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Toute la spécialité langues, littératures et cultures de l'Antiquité (grec ancien) de première en 12 modules : l'alphabet et la langue, la cité, la justice, l'amour, les dieux et les héros, Homère, l'histoire grecque et les mots grecs du français. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('1re-grec',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Lettres, esprits, accents</h2><div class=\"cours\"><p>L'alphabet grec compte 24 lettres, d'alpha (α) à oméga (ω) ; le mot « alphabet » vient de ses deux premières lettres. Certaines lettres n'existent pas en latin : thêta θ (th), phi φ (ph), khi χ (kh), psi ψ (ps), êta η (ê long), oméga ω (ô long). Le sigma s'écrit σ dans le mot et ς en fin de mot.</p><p>Toute voyelle initiale porte un esprit : doux (᾿, rien à prononcer) ou rude (῾, prononcé h) : ὁ = ho. Trois <b>accents</b> marquent la hauteur de la voix : aigu, grave, circonflexe. On translittère en alphabet latin : φιλοσοφία → philosophia.</p><p>Les Grecs ont emprunté l'alphabet aux Phéniciens (VIIIe siècle av. J.-C.) en ajoutant les voyelles.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'alphabet grec : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de lettres compte l'alphabet grec ?</span> <b>24</b> <span class=\"mx\">· D'alpha à oméga.</span></li><li><span class=\"mq\">D'où vient le mot « alphabet » ?</span> <b>des deux premières lettres grecques</b> <span class=\"mx\">· Alpha + bêta.</span></li><li><span class=\"mq\">Quelle est la dernière lettre de l'alphabet grec ?</span> <b>oméga</b></li><li><span class=\"mq\">Comment translittère-t-on θ ?</span> <b>th</b> <span class=\"mx\">· Thêta.</span></li><li><span class=\"mq\">Comment translittère-t-on φ ?</span> <b>ph</b> <span class=\"mx\">· Phi : philosophie.</span></li><li><span class=\"mq\">Comment translittère-t-on χ ?</span> <b>kh ou ch</b> <span class=\"mx\">· Khi : chronologie.</span></li><li><span class=\"mq\">Comment translittère-t-on ψ ?</span> <b>ps</b> <span class=\"mx\">· Psi : psychologie.</span></li><li><span class=\"mq\">Que note la lettre η ?</span> <b>un ê long</b> <span class=\"mx\">· Êta.</span></li><li><span class=\"mq\">Que signifie « oméga » ?</span> <b>grand o</b> <span class=\"mx\">· Ô-méga.</span></li><li><span class=\"mq\">Comment s'écrit le sigma en fin de mot ?</span> <b>ς</b> <span class=\"mx\">· Sigma final.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'alphabet grec : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que note l'esprit rude ?</span> <b>une aspiration, un h</b> <span class=\"mx\">· ὁ = ho.</span></li><li><span class=\"mq\">Que note l'esprit doux ?</span> <b>rien à prononcer</b> <span class=\"mx\">· Seulement écrit.</span></li><li><span class=\"mq\">Sur quelles lettres trouve-t-on un esprit ?</span> <b>sur les voyelles initiales et le rhô</b> <span class=\"mx\">· Ῥόδος : Rhodes.</span></li><li><span class=\"mq\">Combien d'accents compte le grec ?</span> <b>trois</b> <span class=\"mx\">· Aigu, grave, circonflexe.</span></li><li><span class=\"mq\">À qui les Grecs ont-ils emprunté leur alphabet ?</span> <b>aux Phéniciens</b> <span class=\"mx\">· VIIIe siècle av. J.-C.</span></li><li><span class=\"mq\">Qu'ont ajouté les Grecs à l'alphabet phénicien ?</span> <b>les voyelles</b> <span class=\"mx\">· Révolution graphique.</span></li><li><span class=\"mq\">Quel alphabet dérive aussi du grec ?</span> <b>le cyrillique</b> <span class=\"mx\">· Saints Cyrille et Méthode.</span></li><li><span class=\"mq\">Comment translittérer « φιλοσοφία » ?</span> <b>philosophia</b> <span class=\"mx\">· Ph pour φ.</span></li><li><span class=\"mq\">Quelle lettre grecque correspond à notre « d » ?</span> <b>delta</b></li><li><span class=\"mq\">Qu'est-ce que le iota souscrit ?</span> <b>un petit iota écrit sous une voyelle</b></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Article, cinq cas, trois déclinaisons</h2><div class=\"cours\"><p>Le grec ancien a cinq cas (pas d'ablatif) : nominatif, vocatif, accusatif, génitif, datif ; le génitif et le datif assument les emplois de l'ablatif latin. Il a trois genres et un article défini : ὁ (masculin), ἡ (féminin), τό (neutre), qui se décline : τοῦ, τῷ, τόν… Trois déclinaisons : <b>1re</b> (surtout féminins en -α ou -η : ἡ χώρα, le pays ; ἡ τιμή, l'honneur), 2e (masculins en -ος : ὁ λόγος, la parole ; neutres en -ον : τὸ δῶρον, le cadeau), 3e (thèmes en consonne : ὁ φύλαξ, φύλακος, le gardien ; τὸ σῶμα, σώματος, le corps).</p><p>Le dictionnaire donne le nominatif, le génitif et l'article. Les adjectifs s'accordent : ὁ ἀγαθὸς ἀνήρ, l'homme bon.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Les déclinaisons : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de cas compte le grec ancien ?</span> <b>cinq</b> <span class=\"mx\">· Pas d'ablatif.</span></li><li><span class=\"mq\">Quel cas latin n'existe pas en grec ?</span> <b>l'ablatif</b> <span class=\"mx\">· Remplacé par génitif et datif.</span></li><li><span class=\"mq\">Quel est l'article masculin nominatif singulier ?</span> <b>ὁ</b></li><li><span class=\"mq\">Quel est l'article féminin nominatif singulier ?</span> <b>ἡ</b></li><li><span class=\"mq\">Quel est l'article neutre ?</span> <b>τό</b></li><li><span class=\"mq\">À quel cas est « τοῦ » ?</span> <b>au génitif</b> <span class=\"mx\">· Masculin ou neutre singulier.</span></li><li><span class=\"mq\">À quel cas est « τῷ » ?</span> <b>au datif</b> <span class=\"mx\">· Iota souscrit.</span></li><li><span class=\"mq\">Que signifie « ὁ λόγος » ?</span> <b>la parole, la raison</b> <span class=\"mx\">· 2e déclinaison.</span></li><li><span class=\"mq\">À quelle déclinaison appartient « ἡ τιμή » ?</span> <b>1re</b> <span class=\"mx\">· Féminin en -η.</span></li><li><span class=\"mq\">À quelle déclinaison appartient « τὸ δῶρον » ?</span> <b>2e</b> <span class=\"mx\">· Neutre en -ον.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Les déclinaisons : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « τὸ δῶρον » ?</span> <b>le cadeau</b> <span class=\"mx\">· Dorothée : don de Dieu.</span></li><li><span class=\"mq\">Quel est le génitif de « τὸ σῶμα » ?</span> <b>σώματος</b> <span class=\"mx\">· 3e déclinaison.</span></li><li><span class=\"mq\">Que signifie « τὸ σῶμα » ?</span> <b>le corps</b> <span class=\"mx\">· Somatique.</span></li><li><span class=\"mq\">Que signifie « ἡ χώρα » ?</span> <b>le pays</b> <span class=\"mx\">· 1re déclinaison.</span></li><li><span class=\"mq\">Avec quoi s'accorde un sujet neutre pluriel ?</span> <b>un verbe au singulier</b> <span class=\"mx\">· Règle célèbre.</span></li><li><span class=\"mq\">Qu'est-ce que le duel ?</span> <b>un nombre pour deux êtres</b> <span class=\"mx\">· Rare, surtout chez Homère.</span></li><li><span class=\"mq\">Que donne le dictionnaire pour un nom ?</span> <b>nominatif, génitif, article</b></li><li><span class=\"mq\">Que signifie « ὁ φύλαξ » ?</span> <b>le gardien</b> <span class=\"mx\">· Prophylaxie.</span></li><li><span class=\"mq\">Comment dire « l'homme bon » ?</span> <b>ὁ ἀγαθὸς ἀνήρ</b> <span class=\"mx\">· Accord en genre.</span></li><li><span class=\"mq\">Que signifie « τὰ βιβλία » ?</span> <b>les livres</b> <span class=\"mx\">· Neutre pluriel.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Présent, imparfait, aoriste, εἰμί</h2><div class=\"cours\"><p>Le verbe grec possède trois voix : active, moyenne (le sujet agit pour lui-même ou sur lui-même) et passive. Modèle : λύω, je délie. <b>Présent</b> <b>actif</b> : λύω, λύεις, λύει, λύομεν, λύετε, λύουσι(ν).</p><p>L'<b>imparfait</b> prend un augment ἐ- devant le radical : ἔλυον (je déliais). Le <b>futur</b> ajoute un sigma : λύσω. L'<b>aoriste</b>, temps du récit, exprime une action ponctuelle : ἔλυσα (je déliai).</p><p>Le verbe être : <b>εἰμί</b>, εἶ, ἐστί(ν), ἐσμέν, ἐστέ, εἰσί(ν) ; imparfait ἦν. Les verbes contractes (τιμάω → τιμῶ, honorer ; ποιέω → ποιῶ, faire) contractent leurs voyelles. Le dictionnaire donne la 1re personne du présent : λύω.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le verbe grec : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de voix a le verbe grec ?</span> <b>trois</b> <span class=\"mx\">· Active, moyenne, passive.</span></li><li><span class=\"mq\">Qu'exprime la voix moyenne ?</span> <b>le sujet agit pour lui-même ou sur lui-même</b></li><li><span class=\"mq\">Que signifie « λύω » ?</span> <b>je délie</b> <span class=\"mx\">· Analyse.</span></li><li><span class=\"mq\">Quelle est la 3e personne du singulier de « λύω » ?</span> <b>λύει</b> <span class=\"mx\">· Il délie.</span></li><li><span class=\"mq\">Quelle est la 3e personne du pluriel de « λύω » ?</span> <b>λύουσι(ν)</b> <span class=\"mx\">· Ils délient.</span></li><li><span class=\"mq\">Qu'est-ce que l'augment ?</span> <b>un ἐ- placé devant le radical au passé</b></li><li><span class=\"mq\">Que signifie « ἔλυον » ?</span> <b>je déliais</b> <span class=\"mx\">· Imparfait.</span></li><li><span class=\"mq\">Quelle lettre marque le futur ?</span> <b>le sigma</b></li><li><span class=\"mq\">Quel temps exprime une action ponctuelle du récit ?</span> <b>l'aoriste</b> <span class=\"mx\">· Passé simple.</span></li><li><span class=\"mq\">Que signifie « ἔλυσα » ?</span> <b>je déliai</b> <span class=\"mx\">· Aoriste.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le verbe grec : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « ἐστί » ?</span> <b>il est</b></li><li><span class=\"mq\">Que signifie « εἰσί » ?</span> <b>ils sont</b> <span class=\"mx\">· 3e personne du pluriel.</span></li><li><span class=\"mq\">Que signifie « ἦν » ?</span> <b>il était</b> <span class=\"mx\">· Imparfait de εἰμί.</span></li><li><span class=\"mq\">Qu'est-ce qu'un verbe contracte ?</span> <b>un verbe dont les voyelles se contractent</b></li><li><span class=\"mq\">Que signifie « ποιέω » ?</span> <b>faire</b> <span class=\"mx\">· Poème, poésie.</span></li><li><span class=\"mq\">Que signifie « τιμάω » ?</span> <b>honorer</b> <span class=\"mx\">· Timothée.</span></li><li><span class=\"mq\">Quelle forme le dictionnaire donne-t-il pour un verbe ?</span> <b>la 1re personne du présent</b></li><li><span class=\"mq\">Que signifie « γράφω » ?</span> <b>j'écris</b> <span class=\"mx\">· Graphie, géographie.</span></li><li><span class=\"mq\">Quelle différence entre aoriste et imparfait ?</span> <b>l'aoriste est ponctuel, l'imparfait dure</b> <span class=\"mx\">· Aspect.</span></li><li><span class=\"mq\">Quel mot français vient de « λύω » ?</span> <b>analyse</b></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Article, μέν/δέ, négations, participe</h2><div class=\"cours\"><p>La phrase grecque a ses outils propres. L'article peut substantiver n'importe quel mot : τὸ καλόν (le beau), οἱ πολλοί (la foule). Les particules structurent le discours : <b>μέν… δέ</b> (d'un côté… de l'autre) opposent deux termes ; <b>γάρ</b> (car) explique ; <b>οὖν</b> (donc) conclut ; <b>καί</b> signifie « et » ou « même ».</p><p>Deux négations : οὐ (οὐκ, οὐχ) pour les faits, μή pour la volonté, la défense ou l'hypothèse. Le participe est très employé : avec l'article, il équivaut à une relative (<b>ὁ λέγων</b>, celui qui parle) ; seul, il exprime une circonstance (temps, cause). Le <b>génitif absolu</b> correspond à l'ablatif absolu latin.</p><p>Comme en latin, on trouve des propositions infinitives après les verbes de pensée.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Syntaxe et particules : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « μέν… δέ » ?</span> <b>d'une part… d'autre part</b> <span class=\"mx\">· Opposition.</span></li><li><span class=\"mq\">Que signifie « γάρ » ?</span> <b>car</b> <span class=\"mx\">· Explication.</span></li><li><span class=\"mq\">Que signifie « οὖν » ?</span> <b>donc</b> <span class=\"mx\">· Conclusion.</span></li><li><span class=\"mq\">Que signifie « καί » ?</span> <b>et, même</b> <span class=\"mx\">· Coordination.</span></li><li><span class=\"mq\">Que signifie « ἀλλά » ?</span> <b>mais</b> <span class=\"mx\">· Opposition.</span></li><li><span class=\"mq\">Quelle négation sert pour les faits ?</span> <b>οὐ</b></li><li><span class=\"mq\">Quelle négation sert pour une défense ?</span> <b>μή</b> <span class=\"mx\">· Ne fais pas.</span></li><li><span class=\"mq\">Quand écrit-on « οὐχ » ?</span> <b>devant un esprit rude</b> <span class=\"mx\">· Aspiration.</span></li><li><span class=\"mq\">Que signifie « ὁ λέγων » ?</span> <b>celui qui parle</b> <span class=\"mx\">· Participe substantivé.</span></li><li><span class=\"mq\">À quoi correspond le génitif absolu ?</span> <b>à l'ablatif absolu latin</b> <span class=\"mx\">· Circonstance.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Syntaxe et particules : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « τὸ καλόν » ?</span> <b>le beau</b> <span class=\"mx\">· Adjectif substantivé.</span></li><li><span class=\"mq\">Que signifie « οἱ πολλοί » ?</span> <b>la foule, le grand nombre</b> <span class=\"mx\">· Πολύς : nombreux.</span></li><li><span class=\"mq\">Que signifie « τὸ ἀγαθόν » ?</span> <b>le bien</b> <span class=\"mx\">· Ἀγαθός : bon.</span></li><li><span class=\"mq\">Que signifie « τὸ φιλοσοφεῖν » ?</span> <b>le fait de philosopher</b> <span class=\"mx\">· Infinitif substantivé.</span></li><li><span class=\"mq\">Où se placent γάρ et δέ ?</span> <b>en deuxième position</b> <span class=\"mx\">· Postpositifs.</span></li><li><span class=\"mq\">Que peut exprimer un participe seul ?</span> <b>une circonstance (temps, cause)</b> <span class=\"mx\">· Apposé.</span></li><li><span class=\"mq\">Que signifie « ἤ » ?</span> <b>ou, que (comparaison)</b> <span class=\"mx\">· Ἤ… ἤ : ou bien… ou bien.</span></li><li><span class=\"mq\">Que signifie « ὅτι » ?</span> <b>que, parce que</b> <span class=\"mx\">· Conjonction.</span></li><li><span class=\"mq\">Que signifie « εἰ » ?</span> <b>si</b> <span class=\"mx\">· Hypothèse.</span></li><li><span class=\"mq\">Que signifie « ὡς » ?</span> <b>comme</b> <span class=\"mx\">· Comparaison, but.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Démocratie, institutions, citoyens</h2><div class=\"cours\"><p>La polis est une communauté de citoyens. Athènes invente la démocratie (δῆμος, le peuple ; κράτος, le pouvoir). <b>Solon</b> (594) abolit l'esclavage pour dettes ; <b>Clisthène</b> (508) répartit les citoyens en dix tribus et fonde la démocratie.</p><p>Les institutions : l'<b>ecclésia</b> (assemblée de tous les citoyens, sur la Pnyx), la <b>boulè</b> (conseil des Cinq-Cents, tirés au sort), l'<b>héliée</b> (tribunal populaire), les dix <b>stratèges</b> (élus, chefs militaires). L'<b>ostracisme</b> permet d'exiler pour dix ans un homme jugé dangereux, en écrivant son nom sur un tesson (ostrakon). <b>Périclès</b> (Ve siècle) instaure le misthos (indemnité) et fait construire le Parthénon.</p><p>Seuls les hommes adultes, nés de parents athéniens, sont citoyens : femmes, métèques (étrangers) et esclaves sont exclus.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La cité athénienne : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « δῆμος » ?</span> <b>le peuple</b> <span class=\"mx\">· Démocratie.</span></li><li><span class=\"mq\">Que signifie « κράτος » ?</span> <b>le pouvoir</b> <span class=\"mx\">· -cratie.</span></li><li><span class=\"mq\">Que désigne la « polis » ?</span> <b>la cité-État</b> <span class=\"mx\">· Politique.</span></li><li><span class=\"mq\">Qui fonde la démocratie athénienne en 508 ?</span> <b>Clisthène</b> <span class=\"mx\">· Dix tribus.</span></li><li><span class=\"mq\">Quelle réforme fait Solon ?</span> <b>il abolit l'esclavage pour dettes</b> <span class=\"mx\">· 594 av. J.-C.</span></li><li><span class=\"mq\">Qu'est-ce que l'ecclésia ?</span> <b>l'assemblée des citoyens</b> <span class=\"mx\">· Sur la Pnyx.</span></li><li><span class=\"mq\">Combien de membres compte la boulè ?</span> <b>500</b> <span class=\"mx\">· Tirés au sort.</span></li><li><span class=\"mq\">Qu'est-ce que l'héliée ?</span> <b>le tribunal populaire</b> <span class=\"mx\">· Héliastes.</span></li><li><span class=\"mq\">Comment sont choisis les stratèges ?</span> <b>ils sont élus</b> <span class=\"mx\">· Compétence militaire.</span></li><li><span class=\"mq\">Combien de stratèges y a-t-il ?</span> <b>dix</b> <span class=\"mx\">· Un par tribu.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La cité athénienne : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qu'est-ce que l'ostracisme ?</span> <b>l'exil de dix ans voté par les citoyens</b> <span class=\"mx\">· Ostrakon : tesson.</span></li><li><span class=\"mq\">Sur quoi écrit-on le nom lors de l'ostracisme ?</span> <b>sur un tesson de poterie</b> <span class=\"mx\">· Ostrakon.</span></li><li><span class=\"mq\">Qu'est-ce que le misthos ?</span> <b>une indemnité pour participer à la vie civique</b> <span class=\"mx\">· Périclès.</span></li><li><span class=\"mq\">Quel monument Périclès fait-il construire ?</span> <b>le Parthénon</b> <span class=\"mx\">· Acropole.</span></li><li><span class=\"mq\">Qui est exclu de la citoyenneté ?</span> <b>les femmes, les métèques et les esclaves</b> <span class=\"mx\">· Démocratie restreinte.</span></li><li><span class=\"mq\">Qu'est-ce qu'un métèque ?</span> <b>un étranger résidant à Athènes</b> <span class=\"mx\">· Pas de droits politiques.</span></li><li><span class=\"mq\">Pourquoi le tirage au sort ?</span> <b>il est jugé plus démocratique que l'élection</b> <span class=\"mx\">· Égalité.</span></li><li><span class=\"mq\">Où se réunit l'ecclésia ?</span> <b>sur la colline de la Pnyx</b> <span class=\"mx\">· Athènes.</span></li><li><span class=\"mq\">Qu'est-ce que l'agora ?</span> <b>la place publique</b> <span class=\"mx\">· Agoraphobie.</span></li><li><span class=\"mq\">Quand vit Périclès ?</span> <b>au Ve siècle av. J.-C.</b> <span class=\"mx\">· Mort en 429.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Lycurgue, Platon, Atlantide</h2><div class=\"cours\"><p>Sparte s'oppose à Athènes : cité guerrière, gouvernée par <b>deux rois</b>, une <b>gérousia</b> (conseil de 28 anciens) et cinq <b>éphores</b>. <b>Lycurgue</b>, législateur légendaire, aurait fixé ses lois. Les citoyens (<b>homoioi</b>, les « égaux ») vivent pour l'armée ; les <b>hilotes</b>, paysans asservis, cultivent la terre.</p><p>L'éducation (<b>agogè</b>) forme dès sept ans des soldats endurants. Le « laconisme » (parler bref) vient de la Laconie. Les philosophes ont rêvé de cités idéales : <b>Platon</b>, dans La République, imagine une cité juste gouvernée par des philosophes, et décrit dans le Timée et le Critias l'<b>Atlantide</b>, île engloutie.</p><p>Aristote, dans Les Politiques, compare les constitutions : monarchie, aristocratie, démocratie, et leurs déviations (tyrannie, oligarchie, démagogie).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Sparte et les cités idéales : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de rois gouvernent Sparte ?</span> <b>deux</b> <span class=\"mx\">· Deux dynasties.</span></li><li><span class=\"mq\">Qui serait le législateur de Sparte ?</span> <b>Lycurgue</b> <span class=\"mx\">· Légendaire.</span></li><li><span class=\"mq\">Qui sont les hilotes ?</span> <b>des paysans asservis</b> <span class=\"mx\">· Cultivent les terres.</span></li><li><span class=\"mq\">Comment s'appelle l'éducation spartiate ?</span> <b>l'agogè</b> <span class=\"mx\">· Dès 7 ans.</span></li><li><span class=\"mq\">Que signifie « laconique » ?</span> <b>bref, concis</b> <span class=\"mx\">· De la Laconie.</span></li><li><span class=\"mq\">Que sont les éphores ?</span> <b>des magistrats élus de Sparte</b> <span class=\"mx\">· Cinq.</span></li><li><span class=\"mq\">Que signifie « homoioi » ?</span> <b>les égaux</b> <span class=\"mx\">· Citoyens spartiates.</span></li><li><span class=\"mq\">Qui gouverne la cité idéale de Platon ?</span> <b>des philosophes</b> <span class=\"mx\">· Philosophes-rois.</span></li><li><span class=\"mq\">Dans quelle œuvre Platon décrit-il l'Atlantide ?</span> <b>le Timée et le Critias</b> <span class=\"mx\">· Île engloutie.</span></li><li><span class=\"mq\">Que voient les prisonniers de la caverne ?</span> <b>des ombres</b> <span class=\"mx\">· Allégorie.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Sparte et les cités idéales : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que symbolise la sortie de la caverne ?</span> <b>l'accès à la vérité par la philosophie</b> <span class=\"mx\">· Éducation.</span></li><li><span class=\"mq\">Qui a dit que l'homme est un animal politique ?</span> <b>Aristote</b> <span class=\"mx\">· Politiques.</span></li><li><span class=\"mq\">Quelle est la déviation de la monarchie selon Aristote ?</span> <b>la tyrannie</b> <span class=\"mx\">· Un seul, pour lui-même.</span></li><li><span class=\"mq\">Quelle est la déviation de l'aristocratie ?</span> <b>l'oligarchie</b> <span class=\"mx\">· Pouvoir de quelques riches.</span></li><li><span class=\"mq\">Que signifie « aristocratie » ?</span> <b>le pouvoir des meilleurs</b> <span class=\"mx\">· Ἄριστος : le meilleur.</span></li><li><span class=\"mq\">Que signifie « oligarchie » ?</span> <b>le pouvoir d'un petit nombre</b> <span class=\"mx\">· Ὀλίγοι : peu nombreux.</span></li><li><span class=\"mq\">Que signifie « monarchie » ?</span> <b>le pouvoir d'un seul</b></li><li><span class=\"mq\">Quel combat a rendu célèbres 300 Spartiates ?</span> <b>les Thermopyles</b> <span class=\"mx\">· 480 av. J.-C., Léonidas.</span></li><li><span class=\"mq\">Quel roi spartiate meurt aux Thermopyles ?</span> <b>Léonidas</b> <span class=\"mx\">· Contre les Perses.</span></li><li><span class=\"mq\">Combien de membres compte la gérousia ?</span> <b>28 anciens (et les deux rois)</b> <span class=\"mx\">· Plus de 60 ans.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Antigone, Orestie, Socrate</h2><div class=\"cours\"><p>Les Grecs opposent la justice divine (θέμις, l'ordre voulu par les dieux ; δίκη, la justice) et les lois humaines (νόμος). Dans <b>Antigone</b> de Sophocle (442), l'héroïne enterre son frère Polynice malgré l'interdiction du roi Créon : elle oppose les lois non écrites des dieux au décret humain, et en meurt. Dans l'<b>Orestie</b> d'Eschyle (458), Oreste venge son père Agamemnon en tuant sa mère Clytemnestre ; poursuivi par les <b>Érinyes</b>, il est jugé à Athènes par l'<b>Aréopage</b>, et Athéna fait pencher la balance : la vengeance laisse place au tribunal, les Érinyes deviennent les <b>Euménides</b> (les Bienveillantes).</p><p>En 399, Socrate est condamné à boire la <b>ciguë</b> pour impiété et corruption de la jeunesse (Platon, <b>Apologie</b> de Socrate, <b>Criton</b>).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Justice des dieux, justice des hommes : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Pourquoi Antigone désobéit-elle à Créon ?</span> <b>pour enterrer son frère selon les lois divines</b> <span class=\"mx\">· Sophocle, 442.</span></li><li><span class=\"mq\">Quel frère Antigone veut-elle enterrer ?</span> <b>Polynice</b> <span class=\"mx\">· Interdit de sépulture.</span></li><li><span class=\"mq\">Qui a écrit Antigone ?</span> <b>Sophocle</b> <span class=\"mx\">· 442 av. J.-C.</span></li><li><span class=\"mq\">Qui a écrit l'Orestie ?</span> <b>Eschyle</b> <span class=\"mx\">· Trilogie, 458.</span></li><li><span class=\"mq\">Qui Oreste tue-t-il pour venger son père ?</span> <b>sa mère Clytemnestre</b> <span class=\"mx\">· Matricide.</span></li><li><span class=\"mq\">Qui poursuit Oreste ?</span> <b>les Érinyes</b> <span class=\"mx\">· Déesses de la vengeance.</span></li><li><span class=\"mq\">Que deviennent les Érinyes à la fin de l'Orestie ?</span> <b>les Euménides, les Bienveillantes</b> <span class=\"mx\">· Apaisées par Athéna.</span></li><li><span class=\"mq\">Quel tribunal juge Oreste ?</span> <b>l'Aréopage</b> <span class=\"mx\">· Fondé par Athéna.</span></li><li><span class=\"mq\">Que montre l'Orestie ?</span> <b>le passage de la vengeance au procès</b> <span class=\"mx\">· Naissance de la justice civique.</span></li><li><span class=\"mq\">Que signifie « δίκη » ?</span> <b>la justice</b> <span class=\"mx\">· Syndic.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Justice des dieux, justice des hommes : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « νόμος » ?</span> <b>la loi, l'usage</b> <span class=\"mx\">· Autonomie.</span></li><li><span class=\"mq\">Qui est Thémis ?</span> <b>la déesse de l'ordre et de la justice</b> <span class=\"mx\">· Balance.</span></li><li><span class=\"mq\">En quelle année Socrate est-il condamné ?</span> <b>399 av. J.-C.</b> <span class=\"mx\">· Athènes.</span></li><li><span class=\"mq\">De quoi Socrate est-il accusé ?</span> <b>d'impiété et de corrompre la jeunesse</b> <span class=\"mx\">· Mélétos l'accuse.</span></li><li><span class=\"mq\">Comment meurt Socrate ?</span> <b>en buvant la ciguë</b> <span class=\"mx\">· Poison.</span></li><li><span class=\"mq\">Que signifie « Apologie » de Socrate ?</span> <b>son discours de défense</b></li><li><span class=\"mq\">Pourquoi Socrate refuse-t-il de s'évader dans le Criton ?</span> <b>par respect des lois</b> <span class=\"mx\">· Prosopopée des Lois.</span></li><li><span class=\"mq\">Qu'opposent les sophistes à la loi (nomos) ?</span> <b>la nature (physis)</b> <span class=\"mx\">· Débat du Ve siècle.</span></li><li><span class=\"mq\">Que signifie « autonomie » ?</span> <b>se donner sa propre loi</b></li><li><span class=\"mq\">Qui fait pencher la balance en faveur d'Oreste ?</span> <b>Athéna</b> <span class=\"mx\">· Voix décisive.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Sappho, Éros, le Banquet</h2><div class=\"cours\"><p>Les Grecs distinguent plusieurs amours : <b>ἔρως</b> (le désir passionné), <b>φιλία</b> (l'amitié, l'affection), <b>ἀγάπη</b> (l'amour bienveillant, repris par les chrétiens). Éros est un dieu puissant, parfois primordial, parfois fils d'<b>Aphrodite</b>. Sappho de Lesbos (vers 600 av. J.-C.), « la dixième Muse », décrit les effets physiques de la passion : feu sous la peau, voix brisée, pâleur.</p><p>Dans le Banquet de Platon, des convives font l'éloge d'Éros ; <b>Aristophane</b> raconte le mythe des êtres doubles coupés en deux par Zeus, qui cherchent leur moitié ; Socrate, rapportant les paroles de <b>Diotime</b>, montre que l'amour s'élève de la beauté des corps à la beauté en soi. Les mythes racontent aussi des amours tragiques : Orphée et Eurydice, Pâris et Hélène, Phèdre et Hippolyte.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Amour, amours : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que désigne « ἔρως » ?</span> <b>le désir passionné</b> <span class=\"mx\">· Érotique.</span></li><li><span class=\"mq\">Que désigne « φιλία » ?</span> <b>l'amitié, l'affection</b> <span class=\"mx\">· Philanthrope.</span></li><li><span class=\"mq\">Quel mot grec les chrétiens reprennent-ils pour l'amour ?</span> <b>ἀγάπη</b> <span class=\"mx\">· Agapè.</span></li><li><span class=\"mq\">De quelle île vient Sappho ?</span> <b>Lesbos</b> <span class=\"mx\">· Vers 600 av. J.-C.</span></li><li><span class=\"mq\">Comment Platon aurait-il appelé Sappho ?</span> <b>la dixième Muse</b> <span class=\"mx\">· Hommage.</span></li><li><span class=\"mq\">Que décrit Sappho dans ses poèmes d'amour ?</span> <b>les effets physiques de la passion</b> <span class=\"mx\">· Feu, pâleur, voix brisée.</span></li><li><span class=\"mq\">Que signifie « lyrique » à l'origine ?</span> <b>chanté avec la lyre</b></li><li><span class=\"mq\">De quoi Aphrodite est-elle née selon Hésiode ?</span> <b>de l'écume de la mer</b></li><li><span class=\"mq\">Dans le Banquet, quel personnage raconte le mythe des êtres coupés en deux ?</span> <b>Aristophane</b> <span class=\"mx\">· Chercher sa moitié.</span></li><li><span class=\"mq\">Qui a coupé en deux les êtres doubles ?</span> <b>Zeus</b> <span class=\"mx\">· Pour affaiblir les hommes.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Amour, amours : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui enseigne à Socrate la nature de l'amour ?</span> <b>Diotime</b> <span class=\"mx\">· Prêtresse de Mantinée.</span></li><li><span class=\"mq\">Vers quoi s'élève l'amour selon Diotime ?</span> <b>vers la beauté en soi</b> <span class=\"mx\">· Échelle de l'amour.</span></li><li><span class=\"mq\">Qui arrive ivre à la fin du Banquet ?</span> <b>Alcibiade</b> <span class=\"mx\">· Éloge de Socrate.</span></li><li><span class=\"mq\">Que signifie « amour platonique » aujourd'hui ?</span> <b>un amour sans relation charnelle</b> <span class=\"mx\">· Sens dérivé.</span></li><li><span class=\"mq\">Quelle héroïne aime son beau-fils Hippolyte ?</span> <b>Phèdre</b> <span class=\"mx\">· Euripide, puis Racine.</span></li><li><span class=\"mq\">Qui enlève Hélène ?</span> <b>Pâris</b> <span class=\"mx\">· Cause de la guerre de Troie.</span></li><li><span class=\"mq\">Pourquoi Orphée perd-il Eurydice ?</span> <b>il se retourne pour la regarder</b> <span class=\"mx\">· Interdit de se retourner.</span></li><li><span class=\"mq\">De qui Éros est-il souvent le fils ?</span> <b>d'Aphrodite</b> <span class=\"mx\">· Cupidon chez les Romains.</span></li><li><span class=\"mq\">Que signifie « philanthrope » ?</span> <b>qui aime les hommes</b></li><li><span class=\"mq\">Qu'est-ce qu'un banquet (symposion) ?</span> <b>une réunion où l'on boit et discute</b> <span class=\"mx\">· Συμπόσιον : boire ensemble.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Olympe, Héraclès, Thésée</h2><div class=\"cours\"><p>Les douze Olympiens règnent depuis l'Olympe : <b>Zeus</b> (roi, foudre), <b>Héra</b> (mariage), <b>Poséidon</b> (mer, trident), Déméter (moissons), <b>Athéna</b> (sagesse, née tout armée de la tête de Zeus), <b>Apollon</b> (lumière, arts, oracle de Delphes), <b>Artémis</b> (chasse), Arès (guerre), Aphrodite (amour), Héphaïstos (forge), <b>Hermès</b> (messager), <b>Dionysos</b> (vin, théâtre) — Hadès règne sous terre. Avant eux, les Titans (Cronos) ont été vaincus. Les héros sont des demi-dieux : <b>Héraclès</b> accomplit douze travaux (lion de Némée, hydre de Lerne…) ; <b>Thésée</b> tue le Minotaure dans le labyrinthe grâce au fil d'Ariane ; <b>Persée</b> décapite Méduse ; <b>Jason</b> conquiert la Toison d'or avec les Argonautes ; <b>Prométhée</b> vole le feu pour les hommes et est enchaîné sur le Caucase.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Dieux et héros : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien y a-t-il d'Olympiens ?</span> <b>douze</b> <span class=\"mx\">· Dodécathéon.</span></li><li><span class=\"mq\">Quel attribut porte Poséidon ?</span> <b>le trident</b> <span class=\"mx\">· Dieu de la mer.</span></li><li><span class=\"mq\">Comment naît Athéna ?</span> <b>tout armée de la tête de Zeus</b> <span class=\"mx\">· Sagesse.</span></li><li><span class=\"mq\">Quel oiseau accompagne Athéna ?</span> <b>la chouette</b> <span class=\"mx\">· Symbole d'Athènes.</span></li><li><span class=\"mq\">Où se trouve l'oracle d'Apollon ?</span> <b>à Delphes</b> <span class=\"mx\">· La Pythie.</span></li><li><span class=\"mq\">De quoi Dionysos est-il le dieu ?</span> <b>du vin et du théâtre</b> <span class=\"mx\">· Bacchus.</span></li><li><span class=\"mq\">Quel Titan dévorait ses enfants ?</span> <b>Cronos</b> <span class=\"mx\">· Zeus lui échappa.</span></li><li><span class=\"mq\">Combien de travaux accomplit Héraclès ?</span> <b>douze</b> <span class=\"mx\">· Pour expier.</span></li><li><span class=\"mq\">Quel monstre à plusieurs têtes Héraclès affronte-t-il ?</span> <b>l'hydre de Lerne</b> <span class=\"mx\">· Les têtes repoussent.</span></li><li><span class=\"mq\">Qui tue le Minotaure ?</span> <b>Thésée</b> <span class=\"mx\">· Crète.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Dieux et héros : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui aide Thésée à sortir du labyrinthe ?</span> <b>Ariane, avec son fil</b> <span class=\"mx\">· Fille de Minos.</span></li><li><span class=\"mq\">Qui décapite Méduse ?</span> <b>Persée</b> <span class=\"mx\">· Avec un bouclier-miroir.</span></li><li><span class=\"mq\">Que cherche Jason ?</span> <b>la Toison d'or</b> <span class=\"mx\">· Avec les Argonautes.</span></li><li><span class=\"mq\">Qu'a volé Prométhée ?</span> <b>le feu</b> <span class=\"mx\">· Pour les hommes.</span></li><li><span class=\"mq\">Quel châtiment subit Prométhée ?</span> <b>un aigle lui dévore le foie</b> <span class=\"mx\">· Sur le Caucase.</span></li><li><span class=\"mq\">Qui règne sur les Enfers ?</span> <b>Hadès</b> <span class=\"mx\">· Sous terre.</span></li><li><span class=\"mq\">Quel dieu est le messager des dieux ?</span> <b>Hermès</b> <span class=\"mx\">· Sandales ailées.</span></li><li><span class=\"mq\">De quoi Déméter est-elle la déesse ?</span> <b>des moissons</b> <span class=\"mx\">· Cérès.</span></li><li><span class=\"mq\">Que signifie « prométhéen » ?</span> <b>qui veut égaler les dieux par la technique</b> <span class=\"mx\">· Adjectif.</span></li><li><span class=\"mq\">Qu'est-ce qu'un héros dans la mythologie ?</span> <b>souvent un demi-dieu</b> <span class=\"mx\">· Héraclès, fils de Zeus.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Iliade, Odyssée</h2><div class=\"cours\"><p>Homère, poète aveugle selon la tradition (VIIIe siècle av. J.-C.), est l'auteur de deux épopées fondatrices, en hexamètres dactyliques, chacune en 24 chants. L'Iliade raconte quelques semaines de la guerre de Troie : la <b>colère d'Achille</b>, privé de sa captive Briséis par Agamemnon, qui se retire du combat ; la mort de son ami <b>Patrocle</b> tué par <b>Hector</b> ; la vengeance d'Achille qui tue Hector et traîne son corps ; enfin <b>Priam</b> venant supplier Achille de lui rendre le corps de son fils. L'Odyssée raconte le retour d'<b>Ulysse</b> à Ithaque, qui dure dix ans : le Cyclope <b>Polyphème</b>, <b>Circé</b>, les <b>Sirènes</b>, <b>Calypso</b>, la descente aux Enfers ; à son retour, il massacre les <b>prétendants</b> qui assiégeaient <b>Pénélope</b>.</p><p>Les épopées étaient récitées par des aèdes. Elles emploient des épithètes homériques : « Achille aux pieds légers », « Aurore aux doigts de rose ».</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Homère : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de chants compte l'Iliade ?</span> <b>24</b> <span class=\"mx\">· Comme l'Odyssée.</span></li><li><span class=\"mq\">Quel est le sujet de l'Iliade ?</span> <b>la colère d'Achille</b> <span class=\"mx\">· Premier mot : la colère.</span></li><li><span class=\"mq\">Pourquoi Achille se retire-t-il du combat ?</span> <b>Agamemnon lui a pris Briséis</b> <span class=\"mx\">· Offense.</span></li><li><span class=\"mq\">Qui tue Patrocle ?</span> <b>Hector</b> <span class=\"mx\">· Ami d'Achille.</span></li><li><span class=\"mq\">Qui vient supplier Achille de rendre le corps d'Hector ?</span> <b>Priam</b> <span class=\"mx\">· Roi de Troie.</span></li><li><span class=\"mq\">L'Iliade raconte-t-elle le cheval de Troie ?</span> <b>non</b> <span class=\"mx\">· Évoqué dans l'Odyssée.</span></li><li><span class=\"mq\">Où Ulysse veut-il rentrer ?</span> <b>à Ithaque</b> <span class=\"mx\">· Son royaume.</span></li><li><span class=\"mq\">Combien de temps dure le retour d'Ulysse ?</span> <b>dix ans</b> <span class=\"mx\">· Après dix ans de guerre.</span></li><li><span class=\"mq\">Quel Cyclope Ulysse aveugle-t-il ?</span> <b>Polyphème</b> <span class=\"mx\">· « Personne ».</span></li><li><span class=\"mq\">Quel nom Ulysse donne-t-il au Cyclope ?</span> <b>Personne</b> <span class=\"mx\">· Ruse.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Homère : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que fait Circé aux compagnons d'Ulysse ?</span> <b>elle les change en porcs</b> <span class=\"mx\">· Magicienne.</span></li><li><span class=\"mq\">Comment Ulysse résiste-t-il aux Sirènes ?</span> <b>il se fait attacher au mât</b> <span class=\"mx\">· Cire dans les oreilles des marins.</span></li><li><span class=\"mq\">Que tisse Pénélope ?</span> <b>une toile qu'elle défait chaque nuit</b> <span class=\"mx\">· Pour retarder les prétendants.</span></li><li><span class=\"mq\">Que fait Ulysse aux prétendants ?</span> <b>il les massacre</b> <span class=\"mx\">· Avec Télémaque.</span></li><li><span class=\"mq\">Qui est le fils d'Ulysse ?</span> <b>Télémaque</b> <span class=\"mx\">· Il part à sa recherche.</span></li><li><span class=\"mq\">Qu'est-ce qu'un aède ?</span> <b>un poète chanteur</b></li><li><span class=\"mq\">Qu'est-ce qu'une épithète homérique ?</span> <b>une formule fixe accolée à un nom</b> <span class=\"mx\">· « Aux pieds légers ».</span></li><li><span class=\"mq\">Comment Homère qualifie-t-il l'Aurore ?</span> <b>aux doigts de rose</b></li><li><span class=\"mq\">En quel vers sont écrites les épopées d'Homère ?</span> <b>l'hexamètre dactylique</b> <span class=\"mx\">· Six pieds.</span></li><li><span class=\"mq\">Quelle nymphe retient Ulysse sept ans ?</span> <b>Calypso</b> <span class=\"mx\">· Île d'Ogygie.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Guerres médiques, Péloponnèse, Alexandre</h2><div class=\"cours\"><p>Les cités grecques se dressent contre l'Empire perse lors des guerres médiques : victoire athénienne à <b>Marathon</b> (490), sacrifice des Spartiates aux Thermopyles (480), victoire navale de <b>Salamine</b> (480) grâce à Thémistocle. <b>Hérodote</b>, « père de l'histoire », les raconte. Athènes domine ensuite la <b>ligue de Délos</b> et vit son âge d'or sous Périclès. La <b>guerre du Péloponnèse</b> (431-404) oppose Athènes et Sparte ; Sparte l'emporte.</p><p>Thucydide en écrit l'histoire, avec un souci de vérité. Au IVe siècle, <b>Philippe II</b> de Macédoine soumet la Grèce (Chéronée, 338). Son fils <b>Alexandre</b> le Grand, élève d'Aristote, conquiert l'Empire perse jusqu'à l'Indus et fonde <b>Alexandrie</b> ; à sa mort (323), commence l'époque hellénistique.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Histoire grecque : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Contre qui les Grecs mènent-ils les guerres médiques ?</span> <b>les Perses</b> <span class=\"mx\">· Mèdes = Perses.</span></li><li><span class=\"mq\">Quelle bataille Athènes gagne-t-elle en 490 ?</span> <b>Marathon</b> <span class=\"mx\">· Contre Darius.</span></li><li><span class=\"mq\">Quelle bataille navale est gagnée en 480 ?</span> <b>Salamine</b> <span class=\"mx\">· Thémistocle.</span></li><li><span class=\"mq\">Qui est le « père de l'histoire » ?</span> <b>Hérodote</b> <span class=\"mx\">· Enquêtes.</span></li><li><span class=\"mq\">Que signifie « ἱστορία » ?</span> <b>l'enquête</b> <span class=\"mx\">· D'où « histoire ».</span></li><li><span class=\"mq\">Qui domine la ligue de Délos ?</span> <b>Athènes</b> <span class=\"mx\">· Contre les Perses.</span></li><li><span class=\"mq\">Quelles cités s'affrontent dans la guerre du Péloponnèse ?</span> <b>Athènes et Sparte</b> <span class=\"mx\">· 431-404.</span></li><li><span class=\"mq\">Qui gagne la guerre du Péloponnèse ?</span> <b>Sparte</b> <span class=\"mx\">· 404.</span></li><li><span class=\"mq\">Qui a écrit l'histoire de la guerre du Péloponnèse ?</span> <b>Thucydide</b> <span class=\"mx\">· Général athénien.</span></li><li><span class=\"mq\">Quel roi de Macédoine soumet la Grèce ?</span> <b>Philippe II</b> <span class=\"mx\">· Chéronée, 338.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Histoire grecque : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui fut le précepteur d'Alexandre ?</span> <b>Aristote</b> <span class=\"mx\">· Pendant trois ans.</span></li><li><span class=\"mq\">Jusqu'où s'étendent les conquêtes d'Alexandre ?</span> <b>jusqu'à l'Indus</b> <span class=\"mx\">· Inde.</span></li><li><span class=\"mq\">Quelle ville Alexandre fonde-t-il en Égypte ?</span> <b>Alexandrie</b> <span class=\"mx\">· 331.</span></li><li><span class=\"mq\">Quand meurt Alexandre ?</span> <b>en 323 av. J.-C.</b> <span class=\"mx\">· À Babylone, à 32 ans.</span></li><li><span class=\"mq\">Comment s'appelle l'époque après Alexandre ?</span> <b>l'époque hellénistique</b> <span class=\"mx\">· 323-31.</span></li><li><span class=\"mq\">Que commémore la course du marathon ?</span> <b>le messager de la victoire de Marathon</b> <span class=\"mx\">· 42 km.</span></li><li><span class=\"mq\">Qui commande la flotte grecque à Salamine ?</span> <b>Thémistocle</b> <span class=\"mx\">· Ruse.</span></li><li><span class=\"mq\">Quel roi perse envahit la Grèce en 480 ?</span> <b>Xerxès</b> <span class=\"mx\">· Fils de Darius.</span></li><li><span class=\"mq\">Que veut faire Thucydide avec son œuvre ?</span> <b>une acquisition pour toujours</b></li><li><span class=\"mq\">Qu'est-ce que le siècle de Périclès ?</span> <b>l'âge d'or d'Athènes au Ve siècle</b> <span class=\"mx\">· Parthénon, théâtre.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Racines savantes</h2><div class=\"cours\"><p>Le français a puisé dans le grec une grande partie de son vocabulaire savant, scientifique et technique. Quelques racines : <b>λόγος</b> (parole, science : biologie), φίλος (ami : philosophie), σοφία (sagesse), <b>γράφω</b> (écrire : graphie), <b>βίος</b> (vie), <b>χρόνος</b> (temps : chronologie), γῆ (terre : géographie), <b>ὕδωρ</b> (eau : hydraulique), ἵππος (cheval : hippodrome), δῆμος (peuple), πόλις (cité), <b>ψυχή</b> (âme : psychologie), τῆλε (loin : téléphone), φωνή (voix), μικρός (petit), μέγας (grand), αὐτός (soi-même), θεός (dieu), ἄνθρωπος (homme), νόσος/πάθος (maladie, souffrance : pathologie). Préfixes : ἀ- privatif (anonyme), <b>ἀντί</b> (contre), ἐπί (sur), <b>ὑπέρ</b> (au-dessus), <b>ὑπό</b> (sous), <b>σύν</b> (avec : sympathie).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Les mots grecs du français : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « λόγος » dans « biologie » ?</span> <b>l'étude, la science</b> <span class=\"mx\">· Étude de la vie.</span></li><li><span class=\"mq\">Que signifie « φίλος » ?</span> <b>ami</b> <span class=\"mx\">· Philosophie.</span></li><li><span class=\"mq\">Que signifie « βίος » ?</span> <b>la vie</b> <span class=\"mx\">· Biologie.</span></li><li><span class=\"mq\">Que signifie « χρόνος » ?</span> <b>le temps</b> <span class=\"mx\">· Chronologie.</span></li><li><span class=\"mq\">Que signifie « γῆ » ?</span> <b>la terre</b> <span class=\"mx\">· Géographie.</span></li><li><span class=\"mq\">Que signifie « ὕδωρ » ?</span> <b>l'eau</b> <span class=\"mx\">· Hydraulique.</span></li><li><span class=\"mq\">Que signifie « ἵππος » ?</span> <b>le cheval</b> <span class=\"mx\">· Hippodrome.</span></li><li><span class=\"mq\">Que signifie « hippopotame » ?</span> <b>cheval du fleuve</b></li><li><span class=\"mq\">Que signifie « ψυχή » ?</span> <b>l'âme</b> <span class=\"mx\">· Psychologie.</span></li><li><span class=\"mq\">Que signifie « τῆλε » ?</span> <b>loin</b> <span class=\"mx\">· Téléphone, télescope.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Les mots grecs du français : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie le préfixe « ἀ- » dans « athée » ?</span> <b>sans, privé de</b> <span class=\"mx\">· A privatif.</span></li><li><span class=\"mq\">Que signifie « anonyme » ?</span> <b>sans nom</b></li><li><span class=\"mq\">Que signifie « hyper » ?</span> <b>au-dessus, trop</b> <span class=\"mx\">· Hypertension.</span></li><li><span class=\"mq\">Que signifie « hypo » ?</span> <b>sous, pas assez</b> <span class=\"mx\">· Hypothermie.</span></li><li><span class=\"mq\">Que signifie « σύν » dans « sympathie » ?</span> <b>avec</b> <span class=\"mx\">· Souffrir avec.</span></li><li><span class=\"mq\">Que signifie « dinosaure » ?</span> <b>terrible lézard</b></li><li><span class=\"mq\">Que signifie « orthographe » ?</span> <b>écriture correcte</b> <span class=\"mx\">· Ὀρθός : droit, correct.</span></li><li><span class=\"mq\">Que signifie « ἄνθρωπος » ?</span> <b>l'homme, l'être humain</b> <span class=\"mx\">· Anthropologie.</span></li><li><span class=\"mq\">Que signifie « θεός » ?</span> <b>dieu</b> <span class=\"mx\">· Théologie, athée.</span></li><li><span class=\"mq\">Que signifie « μικρός » ?</span> <b>petit</b> <span class=\"mx\">· Microscope.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · LLCA grec</h2>
+<div>XPert 1re · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 1re · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[['Imaginaires','Gothique, utopies, fantasy, poésie, science-fiction, récit',6],['Rencontres','Amour, autre, différence, théâtre, poésie, image',6]];
+const B=[
+{n:`Gothic fiction`,s:`Imaginaires effrayants : Walpole, Shelley, Stoker, Poe`,h:`Le roman gothique naît en Angleterre avec The Castle of Otranto d'Horace Walpole (1764). Ses ingrédients : château en ruine, souterrains, nuit, orage, surnaturel, héroïne persécutée, secret de famille. Mary Shelley publie Frankenstein; or, The Modern Prometheus en 1818 : Victor Frankenstein donne vie à une créature qu'il rejette ; le roman est raconté par lettres (Robert Walton) et récits enchâssés. Robert Louis Stevenson, Strange Case of Dr Jekyll and Mr Hyde (1886) : le double, la face cachée de l'homme victorien. Bram Stoker, Dracula (1897) : roman épistolaire (lettres, journaux intimes). Edgar Allan Poe, auteur américain (The Fall of the House of Usher, The Tell-Tale Heart, The Raven) : terreur psychologique, narrateur peu fiable. Notions : the uncanny (l'inquiétante étrangeté), suspense, terror versus horror.`,
+ l:[[`Key works`,`<ul><li><b>Horace Walpole</b>, <i>The Castle of Otranto</i> (1764) : premier roman gothique.</li><li><b>Mary Shelley</b>, <i>Frankenstein</i> (1818).</li><li><b>R. L. Stevenson</b>, <i>Dr Jekyll and Mr Hyde</i> (1886).</li><li><b>Bram Stoker</b>, <i>Dracula</i> (1897).</li><li><b>Edgar Allan Poe</b> : <i>The Tell-Tale Heart</i>, <i>The Raven</i>.</li></ul>`,`Frankenstein est le nom du savant, pas de la créature.`],
+    [`Gothic vocabulary`,`<ul><li><i>a haunted castle, a dungeon, a ghost, a curse</i>.</li><li><i>eerie, creepy, uncanny, gloomy, spine-chilling</i>.</li><li><b>Unreliable narrator</b> : narrateur dont on doute.</li><li><b>Epistolary novel</b> : roman par lettres.</li><li><b>The double</b> : le double, le reflet inquiétant.</li></ul>`,`Terror suggère et fait attendre ; horror montre et dégoûte.`,1]],
+ p:[`Quote`,`<p><i>“Beware; for I am fearless, and therefore powerful.”</i> (the creature, Frankenstein)</p>`,`La créature menace son créateur : le thème de la responsabilité du savant.`],
+ q:[[`Who wrote Frankenstein?`,`Mary Shelley`,[`Bram Stoker`,`Jane Austen`,`Emily Brontë`],`1818.`],
+    [`In the novel, who is Frankenstein?`,`the scientist who creates the creature`,[`the creature brought back to life by a scientist`,`the captain who sails towards the North Pole`,`the vampire who lives in a castle in Transylvania`],`Victor Frankenstein.`],
+    [`What is the subtitle of Frankenstein?`,`The Modern Prometheus`,[`The Vampire's Return`,`A Tale of Two Cities`,`The Last Man on the Frozen Sea`],`Prométhée vole le feu des dieux.`],
+    [`Which novel is often called the first Gothic novel?`,`The Castle of Otranto`,[`Pride and Prejudice`,`The Pilgrim's Progress to the Hills`,`Treasure Island`],`Walpole, 1764.`],
+    [`Who wrote Dracula?`,`Bram Stoker`,[`Mary Shelley`,`Edgar Allan Poe`,`Oscar Wilde`],`1897.`],
+    [`Dracula is an epistolary novel. What does it mean?`,`it is told through letters and diaries`,[`it is told by a single narrator in verse`,`it is written as a play in five acts`,`it is made only of short poems`],`Lettres, journaux, articles.`],
+    [`What theme is central in Dr Jekyll and Mr Hyde?`,`the double, the dark side of a man`,[`a love story between two families`,`a sea voyage around the world`,`a family feud over an old Scottish farm`],`Le double.`],
+    [`Edgar Allan Poe was…`,`an American writer`,[`a Scottish poet`,`an Irish playwright`,`a Welsh painter`],`Baltimore, Boston.`],
+    [`Which poem did Poe write?`,`The Raven`,[`Daffodils`,`The Tyger`,`If—`],`« Nevermore ».`],
+    [`What is an unreliable narrator?`,`a narrator whose account we cannot fully trust`,[`a narrator who never says a single word`,`a narrator who always tells the whole truth`,`a narrator who is also the author's editor`],`Ex. : The Tell-Tale Heart.`],
+    [`What does “eerie” mean?`,`strange and frightening`,[`bright and cheerful`,`sweet, gentle and very comforting`,`calm and boring`],`Inquiétant.`],
+    [`What does “uncanny” describe?`,`something familiar that becomes disturbing`,[`something completely new and perfectly harmless`,`something that happens every single day`,`something funny that makes people laugh`],`L'inquiétante étrangeté.`],
+    [`What is a typical Gothic setting?`,`a ruined castle at night`,[`a sunny beach in summer`,`a busy modern office`,`a crowded seaside fair in broad daylight`],`Ruines, souterrains, orage.`],
+    [`What is the difference between terror and horror?`,`terror suggests, horror shows`,[`terror is funny, horror is sad`,`they mean exactly the same thing`,`terror is real, horror is a dream`],`Distinction d'Ann Radcliffe.`],
+    [`In Frankenstein, why does the creature become violent?`,`because it is rejected by its creator and by people`,[`because it was born as a vampire in the mountains`,`because it wants to become king of England`,`because it hates music and poetry`],`La solitude et le rejet.`],
+    [`What is a “dungeon”?`,`an underground prison`,[`a wooden bridge over a frozen river`,`a kind of ghost`,`a secret letter`],`Cachot.`],
+    [`Which word means “a person who comes back from the dead”?`,`a ghost`,[`a witness`,`a guest`,`a hero`],`Fantôme.`],
+    [`Who is the narrator of the frame story in Frankenstein?`,`Robert Walton, an explorer`,[`Count Dracula, a vampire`,`Mr Hyde, a criminal`,`Sherlock Holmes, a detective`],`Ses lettres à sa sœur.`],
+    [`What does “spine-chilling” mean?`,`terrifying`,[`relaxing`,`hilarious`,`soothing and slightly sleepy`],`Qui glace le sang.`],
+    [`In which century did the Gothic novel appear?`,`the 18th century`,[`the 15th century`,`the 20th century`,`the 21st century`],`1764.`]]},
+{n:`Utopias and dystopias`,s:`More, Swift, Orwell, Huxley, Atwood`,h:`Utopia, livre de Thomas More (1516), invente le mot : u-topos, le « non-lieu », une île à la société parfaite. Jonathan Swift, Gulliver's Travels (1726) : voyages satiriques. La dystopie (contre-utopie) imagine une société cauchemardesque, souvent totalitaire, pour avertir le lecteur. Aldous Huxley, Brave New World (1932) : bonheur artificiel, castes produites en laboratoire, drogue (soma). George Orwell, Nineteen Eighty-Four (1949) : Big Brother, surveillance permanente (telescreens), novlangue (Newspeak), Ministère de la Vérité qui réécrit le passé, « doublethink ». Ray Bradbury, Fahrenheit 451 (1953) : les pompiers brûlent les livres. Margaret Atwood (Canada), The Handmaid's Tale (1985) : la république de Gilead asservit les femmes. Lois Lowry, The Giver ; Suzanne Collins, The Hunger Games : dystopies pour adolescents.`,
+ l:[[`Utopia`,`<ul><li><b>Thomas More</b>, <i>Utopia</i> (1516) : u-topos, « nulle part ».</li><li>Société idéale, souvent sur une île.</li><li><b>Swift</b>, <i>Gulliver's Travels</i> (1726) : satire.</li></ul>`,`Toute utopie peut cacher une dystopie.`],
+    [`Dystopia`,`<ul><li><b>Huxley</b>, <i>Brave New World</i> (1932) : soma, castes.</li><li><b>Orwell</b>, <i>1984</i> (1949) : Big Brother, Newspeak, doublethink.</li><li><b>Bradbury</b>, <i>Fahrenheit 451</i> (1953) : autodafés.</li><li><b>Atwood</b>, <i>The Handmaid's Tale</i> (1985) : Gilead.</li><li>Vocabulary : <i>surveillance, propaganda, conformity, rebellion</i>.</li></ul>`,`451 °F : température à laquelle le papier s'enflamme.`,1]],
+ p:[`Quote`,`<p><i>“War is peace. Freedom is slavery. Ignorance is strength.”</i> (Orwell, 1984)</p>`,`Les slogans du Parti illustrent le doublethink.`],
+ q:[[`Who invented the word “utopia”?`,`Thomas More`,[`George Orwell`,`William Shakespeare`,`Aldous Huxley`],`1516.`],
+    [`What does “utopia” literally mean in Greek?`,`no place`,[`good king`,`great island`,`new world`],`U-topos.`],
+    [`What is a dystopia?`,`a nightmarish society that warns the reader`,[`a perfect society where everyone is happy`,`a medieval kingdom ruled by a fair king`,`a scientific report on the future of cities`],`Contre-utopie.`],
+    [`Who wrote Nineteen Eighty-Four?`,`George Orwell`,[`Aldous Huxley`,`Ray Bradbury`,`H. G. Wells`],`1949.`],
+    [`Who is the symbol of surveillance in 1984?`,`Big Brother`,[`Little Sister`,`Uncle Sam`,`Mr Hyde`],`« Big Brother is watching you. »`],
+    [`What is Newspeak in 1984?`,`a reduced language that limits thought`,[`a newspaper sold in every street of London`,`a television channel that shows only sport`,`a foreign language spoken by the rebels`],`Novlangue.`],
+    [`What does “doublethink” mean?`,`believing two contradictory ideas at once`,[`thinking twice before making a decision`,`forgetting everything one learnt the day before`,`writing a book with a co-author`],`Ex. : War is peace.`],
+    [`In 1984, what does the Ministry of Truth do?`,`it rewrites the past`,[`it teaches children`,`it organises the national football league`,`it cures diseases`],`Propagande.`],
+    [`Who wrote Brave New World?`,`Aldous Huxley`,[`George Orwell`,`Margaret Atwood`,`Jonathan Swift`],`1932.`],
+    [`What is soma in Brave New World?`,`a drug that keeps people happy`,[`a secret police force`,`a forbidden book`,`a novel that everybody is forced to read`],`Bonheur chimique.`],
+    [`In Fahrenheit 451, what do firemen do?`,`they burn books`,[`they put out fires`,`they write books`,`they sell books`],`Ray Bradbury.`],
+    [`Why is the novel called Fahrenheit 451?`,`it is the temperature at which paper burns`,[`it is the number of books in the library`,`it is the year when the story takes place`,`it is the name of the main character`],`451 °F ≈ 233 °C.`],
+    [`Who wrote The Handmaid's Tale?`,`Margaret Atwood`,[`Elizabeth Gaskell`,`Virginia Woolf`,`Toni Morrison`],`Canadienne, 1985.`],
+    [`What is the name of the state in The Handmaid's Tale?`,`Gilead`,[`Oceania`,`Utopia`,`Panem`],`Théocratie.`],
+    [`What country is Margaret Atwood from?`,`Canada`,[`Ireland`,`Australia`,`Scotland`],`Toronto.`],
+    [`Who wrote Gulliver's Travels?`,`Jonathan Swift`,[`Daniel Defoe`,`Charles Dickens`,`Lewis Carroll`],`1726, satire.`],
+    [`In which dystopia do teenagers fight in an arena?`,`The Hunger Games`,[`Brave New World`,`The Chronicles of the Sea`,`Robinson Crusoe`],`Suzanne Collins, Panem.`],
+    [`What is the purpose of most dystopias?`,`to warn readers about dangers of the present`,[`to describe the author's perfect holiday`,`to teach readers how to cook properly`,`to tell the true story of a king`],`Fonction d'alerte.`],
+    [`What does “conformity” mean?`,`behaving like everyone else`,[`refusing every rule`,`living alone on an island`,`travelling alone across the whole country`],`Conformisme.`],
+    [`What are the telescreens in 1984?`,`screens that watch and broadcast at once`,[`old cinemas where people watch films`,`telephones used only by the rebels`,`telescopes used to observe the stars`],`Surveillance.`]]},
+{n:`Fantasy and nonsense`,s:`Carroll, Tolkien, Lewis, Rowling`,h:`L'imagination créatrice invente des mondes. Lewis Carroll, Alice's Adventures in Wonderland (1865) et Through the Looking-Glass : le nonsense, jeux de mots, logique absurde (le Chapelier fou, le Chat du Cheshire, la Reine de cœur). Edward Lear, poèmes absurdes (limericks). J. M. Barrie, Peter Pan (1904) : Neverland, l'enfant qui ne veut pas grandir. J. R. R. Tolkien, The Hobbit (1937) et The Lord of the Rings (1954-1955) : la Terre du Milieu (Middle-earth), langues inventées, quête de l'anneau. C. S. Lewis, The Chronicles of Narnia : on entre dans Narnia par une armoire. J. K. Rowling, Harry Potter (1997-2007). Notions : secondary world (monde secondaire), quest, the hero's journey, the fantastic (hésitation entre naturel et surnaturel), the marvellous (le merveilleux accepté).`,
+ l:[[`Key works`,`<ul><li><b>Lewis Carroll</b>, <i>Alice's Adventures in Wonderland</i> (1865).</li><li><b>J. M. Barrie</b>, <i>Peter Pan</i> (1904).</li><li><b>J. R. R. Tolkien</b>, <i>The Hobbit</i>, <i>The Lord of the Rings</i>.</li><li><b>C. S. Lewis</b>, <i>The Chronicles of Narnia</i>.</li><li><b>J. K. Rowling</b>, <i>Harry Potter</i>.</li></ul>`,`Tolkien était professeur de langues anciennes à Oxford.`],
+    [`Key notions`,`<ul><li><b>Nonsense</b> : absurde ludique, jeux de mots.</li><li><b>Limerick</b> : poème comique de 5 vers (AABBA).</li><li><b>Secondary world</b> : monde inventé cohérent.</li><li><b>Quest</b> : quête, épreuves, retour.</li><li><b>The marvellous</b> : surnaturel accepté sans surprise.</li></ul>`,`Dans le fantastique, le lecteur hésite ; dans le merveilleux, il accepte.`,1]],
+ p:[`Quote`,`<p><i>“We're all mad here.”</i> (the Cheshire Cat, Alice in Wonderland)</p>`,`Le nonsense renverse la logique ordinaire.`],
+ q:[[`Who wrote Alice's Adventures in Wonderland?`,`Lewis Carroll`,[`Beatrix Potter`,`J. M. Barrie`,`Edward Lear`],`1865.`],
+    [`How does Alice enter Wonderland?`,`she falls down a rabbit hole`,[`she opens a magic wardrobe`,`she takes a train at a station`,`she flies with a boy who never grows up`],`Le terrier du Lapin blanc.`],
+    [`Which character smiles and disappears in Alice?`,`the Cheshire Cat`,[`the Mad Hatter`,`the White Rabbit`,`the Queen of Hearts`],`Il ne reste que le sourire.`],
+    [`What does the Queen of Hearts often shout?`,`“Off with their heads!”`,[`“Play it again, my dear friend!”`,`“To be or not to be!”`,`“Elementary!”`],`Tyrannie absurde.`],
+    [`What is nonsense literature?`,`playful writing based on absurd logic and wordplay`,[`serious writing based on scientific experiments`,`historical writing based on true events`,`religious writing based on prayers`],`Carroll, Lear.`],
+    [`What is a limerick?`,`a funny five-line poem`,[`a solemn hymn sung in old cathedrals`,`a sad love sonnet`,`a type of short novel`],`AABBA.`],
+    [`Who wrote Peter Pan?`,`J. M. Barrie`,[`J. R. R. Tolkien`,`Lewis Carroll`,`Roald Dahl`],`1904.`],
+    [`What is special about Peter Pan?`,`he never grows up`,[`he is a famous detective`,`he lives on the moon`,`he is a talking cat`],`Neverland.`],
+    [`What is the name of Tolkien's invented world?`,`Middle-earth`,[`the Kingdom of Oz`,`Neverland`,`Wonderland`],`Terre du Milieu.`],
+    [`What must Frodo do in The Lord of the Rings?`,`destroy the One Ring`,[`find a lost treasure`,`marry a princess`,`kill a giant spider`],`Mont du Destin.`],
+    [`Who is the hero of The Hobbit?`,`Bilbo Baggins`,[`Frodo Baggins`,`Harry Potter`,`Peter Pan`],`1937.`],
+    [`What was Tolkien's job?`,`a professor of languages at Oxford`,[`a doctor in a London hospital`,`a gardener in a castle in the Scottish Highlands`,`a journalist for a newspaper`],`Philologue.`],
+    [`How do children enter Narnia in the first book?`,`through a wardrobe`,[`through a mirror`,`down a rabbit hole`,`by a train`],`The Lion, the Witch and the Wardrobe.`],
+    [`Who wrote The Chronicles of Narnia?`,`C. S. Lewis`,[`Lewis Carroll`,`J. K. Rowling`,`Philip Pullman`],`Ami de Tolkien.`],
+    [`What is a “secondary world”?`,`a complete invented world with its own rules`,[`a second planet discovered by astronomers`,`the second chapter of a fantasy book`,`the real world seen from a new angle`],`Notion de Tolkien.`],
+    [`What is a quest?`,`a long search for something important`,[`a quick question asked in class`,`a fight between two knights at a royal tournament`,`a type of medieval castle`],`Le schéma héroïque.`],
+    [`In the marvellous, the supernatural is…`,`accepted as normal`,[`always explained by science`,`never mentioned at all`,`considered a lie`],`Contes de fées.`],
+    [`In the fantastic, the reader…`,`hesitates between natural and supernatural explanations`,[`knows from the start that everything is a dream`,`accepts every talking animal without question`,`reads only stories about space travel`],`Hésitation.`],
+    [`Which school does Harry Potter attend?`,`Hogwarts`,[`Saint Mary's Grammar`,`Oxford`,`Narnia`],`J. K. Rowling.`],
+    [`What does “wordplay” mean?`,`a clever use of words for fun`,[`a dictionary of rare words`,`a game played on a board`,`a carefully written letter of apology`],`Jeux de mots.`]]},
+{n:`Romantic imagination`,s:`Blake, Wordsworth, Coleridge, Keats`,h:`Le romantisme anglais (fin XVIIIe - début XIXe siècle) place l'imagination au cœur de la création. William Blake, Songs of Innocence and of Experience (1789-1794) : The Lamb, The Tyger, visions et critique de la société industrielle. William Wordsworth et Samuel Taylor Coleridge publient ensemble les Lyrical Ballads (1798) : langage simple, nature, émotion. Wordsworth : la poésie est « the spontaneous overflow of powerful feelings », « emotion recollected in tranquillity » ; poème « I Wandered Lonely as a Cloud » (les jonquilles, daffodils). Coleridge : The Rime of the Ancient Mariner (l'albatros tué), Kubla Khan (rêve sous opium). Deuxième génération : Lord Byron, Percy Bysshe Shelley (Ozymandias), John Keats (Ode to a Nightingale, « A thing of beauty is a joy for ever »). Notions : the sublime (beauté grandiose et effrayante de la nature), nature, the self, rêve.`,
+ l:[[`First generation`,`<ul><li><b>William Blake</b> : <i>The Lamb</i>, <i>The Tyger</i>.</li><li><b>Wordsworth & Coleridge</b>, <i>Lyrical Ballads</i> (1798).</li><li>Wordsworth : <i>I Wandered Lonely as a Cloud</i>.</li><li>Coleridge : <i>The Rime of the Ancient Mariner</i>, <i>Kubla Khan</i>.</li></ul>`,`« Spontaneous overflow of powerful feelings » : définition de la poésie par Wordsworth.`],
+    [`Second generation`,`<ul><li><b>Lord Byron</b> : héros byronien, rebelle.</li><li><b>P. B. Shelley</b> : <i>Ozymandias</i>.</li><li><b>John Keats</b> : odes, beauté.</li><li><b>The sublime</b> : grandeur effrayante de la nature.</li></ul>`,`Mary Shelley était l'épouse de Percy Shelley.`,1]],
+ p:[`Quote`,`<p><i>“Tyger Tyger, burning bright, / In the forests of the night”</i> (Blake)</p>`,`Le tigre : la puissance créatrice et inquiétante.`],
+ q:[[`Which collection did Wordsworth and Coleridge publish together?`,`Lyrical Ballads`,[`Songs of Innocence`,`Paradise Lost`,`Leaves of Grass`],`1798.`],
+    [`Who wrote “The Tyger”?`,`William Blake`,[`Alfred Lord Tennyson`,`Lord Byron`,`Robert Burns`],`Songs of Experience.`],
+    [`What flowers does Wordsworth see in his famous poem?`,`daffodils`,[`snowdrops`,`tulips`,`lilies`],`I Wandered Lonely as a Cloud.`],
+    [`How did Wordsworth define poetry?`,`the spontaneous overflow of powerful feelings`,[`a strict exercise in logic and grammar`,`a way to describe scientific discoveries`,`a song written only for kings and queens`],`Préface des Lyrical Ballads.`],
+    [`What does the Ancient Mariner kill?`,`an albatross`,[`a whale`,`a tiger`,`a nightingale`],`Malédiction.`],
+    [`Who wrote “Kubla Khan”?`,`Samuel Taylor Coleridge`,[`William Wordsworth`,`Gerard Manley Hopkins`,`William Blake`],`Poème du rêve.`],
+    [`What is the sublime?`,`the grand and frightening beauty of nature`,[`a sweet dessert served at Christmas`,`the smallest detail of a painting`,`a rule of grammar in old English`],`Burke, 1757.`],
+    [`Who wrote “Ozymandias”?`,`Percy Bysshe Shelley`,[`Mary Shelley`,`Thomas Hardy, the novelist`,`Lord Byron`],`La chute des puissants.`],
+    [`What is “Ozymandias” about?`,`the ruins of a once powerful king's statue`,[`a love story between two young poets`,`a walk in the hills of the Lake District`,`a ship lost in the icy southern seas`],`Vanité du pouvoir.`],
+    [`Which poet wrote odes such as “Ode to a Nightingale”?`,`John Keats`,[`William Blake`,`Lord Byron`,`Robert Burns`],`1819.`],
+    [`Complete Keats: “A thing of beauty is…”`,`a joy for ever`,[`a dream at night`,`a gift of God`,`a song of love`],`Endymion.`],
+    [`What is a Byronic hero?`,`a dark, rebellious and passionate hero`,[`a cheerful hero who always obeys the law`,`a hero who is a talking animal`,`a hero who never feels emotions`],`Lord Byron.`],
+    [`Which region inspired Wordsworth?`,`the Lake District`,[`the Scottish islands`,`the city of London`,`the coast of Cornwall`],`Les Lakes.`],
+    [`What do the Romantics value most?`,`imagination, emotion and nature`,[`reason, order and city life`,`money, trade and industry`,`discipline, obedience and respect for kings`],`Contre le rationalisme.`],
+    [`In Blake's poems, the lamb symbolises…`,`innocence`,[`anger`,`wealth`,`strength`],`Songs of Innocence.`],
+    [`What did many Romantics criticise?`,`the effects of the Industrial Revolution`,[`the invention of the printing press`,`the discovery of the American continent`,`the use of the English language`],`Villes noires, misère.`],
+    [`Mary Shelley was the wife of…`,`Percy Bysshe Shelley`,[`Samuel Taylor Coleridge`,`John Keats`,`William Blake`],`Frankenstein, 1818.`],
+    [`What is an ode?`,`a lyric poem addressing someone or something`,[`a short funny poem with five lines`,`a story told in prose with chapters`,`a play written for the theatre`],`Poème lyrique.`],
+    [`Complete Wordsworth: “emotion recollected in…”`,`tranquillity`,[`a noisy crowd`,`darkness`,`society`],`Le souvenir apaisé.`],
+    [`Which Scottish poet wrote “Auld Lang Syne”?`,`Robert Burns`,[`Walter Scott`,`Lord Byron`,`John Keats`],`Préromantique.`]]},
+{n:`Science fiction`,s:`Wells, Asimov, Dick, Clarke, Ishiguro`,h:`La science-fiction imagine les conséquences de la science et de la technique. Frankenstein (1818) est souvent présenté comme le premier roman de science-fiction. H. G. Wells : The Time Machine (1895, voyage dans le temps, les Eloi et les Morlocks), The Invisible Man (1897), The War of the Worlds (1898, invasion martienne). Isaac Asimov, I, Robot (1950) : les Trois lois de la robotique. Arthur C. Clarke, 2001: A Space Odyssey (1968) avec l'ordinateur HAL 9000. Philip K. Dick, Do Androids Dream of Electric Sheep? (1968), adapté au cinéma sous le titre Blade Runner. Kazuo Ishiguro (prix Nobel 2017), Never Let Me Go (2005) : des clones élevés pour donner leurs organes ; Klara and the Sun (2021) : une « amie artificielle ». La série Black Mirror interroge les technologies numériques. Notions : anticipation, artificial intelligence, transhumanism, the robot, ethical dilemma.`,
+ l:[[`Classics`,`<ul><li><b>H. G. Wells</b> : <i>The Time Machine</i>, <i>The War of the Worlds</i>.</li><li><b>Isaac Asimov</b> : <i>I, Robot</i>, Three Laws of Robotics.</li><li><b>Arthur C. Clarke</b> : <i>2001: A Space Odyssey</i>, HAL 9000.</li><li><b>Philip K. Dick</b> : <i>Do Androids Dream of Electric Sheep?</i></li></ul>`,`Blade Runner (1982) adapte le roman de Philip K. Dick.`],
+    [`Today`,`<ul><li><b>Kazuo Ishiguro</b> : <i>Never Let Me Go</i>, <i>Klara and the Sun</i>.</li><li><i>Black Mirror</i> : technologies et société.</li><li>Vocabulary : <i>AI, android, clone, cyborg, spaceship, to colonise</i>.</li><li><b>Ethical dilemma</b> : dilemme moral.</li></ul>`,`La SF parle souvent davantage du présent que du futur.`,1]],
+ p:[`The First Law`,`<p><i>“A robot may not injure a human being or, through inaction, allow a human being to come to harm.”</i> (Asimov)</p>`,`Les trois lois structurent les nouvelles d'I, Robot.`],
+ q:[[`Who wrote The Time Machine?`,`H. G. Wells`,[`Jules Verne`,`Isaac Asimov`,`George Orwell`],`1895.`],
+    [`Which novel describes a Martian invasion?`,`The War of the Worlds`,[`The Time Machine`,`A Journey to the Centre of the Earth`,`Never Let Me Go`],`Wells, 1898.`],
+    [`Which novel is often called the first science-fiction novel?`,`Frankenstein`,[`Dracula`,`Robinson Crusoe`,`Hamlet`],`Mary Shelley, 1818.`],
+    [`Who formulated the Three Laws of Robotics?`,`Isaac Asimov`,[`Arthur C. Clarke`,`H. G. Wells`,`Philip K. Dick`],`I, Robot.`],
+    [`What does the First Law of Robotics say?`,`a robot may not injure a human being`,[`a robot must always obey its own wishes`,`a robot must protect its own existence first`,`a robot may never speak to a human being`],`Priorité à l'humain.`],
+    [`What is HAL 9000?`,`the computer in 2001: A Space Odyssey`,[`the robot hero of I, Robot`,`the time machine in Wells's novel`,`the spaceship in The War of the Worlds`],`Clarke et Kubrick.`],
+    [`Which film adapts Do Androids Dream of Electric Sheep??`,`Blade Runner`,[`Star Wars`,`The Matrix`,`Close Encounters`],`1982.`],
+    [`Who wrote Never Let Me Go?`,`Kazuo Ishiguro`,[`Margaret Atwood`,`Ian McEwan`,`Zadie Smith`],`2005.`],
+    [`Who are the main characters of Never Let Me Go?`,`clones raised to donate their organs`,[`robots who want to become human`,`aliens who land in an English village`,`time travellers from the distant future`],`Hailsham.`],
+    [`Kazuo Ishiguro received…`,`the Nobel Prize in Literature`,[`an Oscar for best film`,`the Booker Prize for Fiction`,`a gold medal in sport`],`2017.`],
+    [`In Klara and the Sun, Klara is…`,`an artificial friend`,[`a robot police officer`,`a time traveller`,`a Martian soldier`],`Une IA.`],
+    [`What is an android?`,`a robot that looks like a human`,[`a planet far away from the sun`,`a type of spaceship engine`,`an animal from another world`],`Androïde.`],
+    [`What is a cyborg?`,`a being that is part human, part machine`,[`a computer that has no screen at all`,`an alien that lives under the sea`,`a scientist who studies robots`],`Organisme cybernétique.`],
+    [`What does AI stand for?`,`artificial intelligence`,[`automatic invention`,`advanced internet`,`all-terrain inspection`],`IA.`],
+    [`What does the series Black Mirror explore?`,`the dark side of new technologies`,[`the history of English kings`,`the daily life of farmers in medieval villages`,`cooking recipes from Britain`],`Anthologie.`],
+    [`In The Time Machine, the Eloi and the Morlocks are…`,`two future human races`,[`two rival robot factories`,`two planets near Mars`,`two scientists in London`],`Critique sociale.`],
+    [`What is an ethical dilemma?`,`a difficult choice between moral values`,[`an easy decision with only one answer`,`a scientific law about gravity`,`a mistake in a computer program`],`Ex. : cloner un humain ?`],
+    [`What does “to colonise” mean in SF?`,`to settle on another planet`,[`to destroy a spaceship`,`to repair a robot`,`to send a message to aliens from Earth`],`Coloniser.`],
+    [`Science fiction often speaks about…`,`the anxieties of the present`,[`only the distant past`,`only cooking`,`the lives of kings in the Middle Ages`],`Miroir du présent.`],
+    [`What is transhumanism?`,`the idea of improving humans with technology`,[`the study of ancient human languages`,`the transport of humans by train`,`a religion of the Middle Ages`],`Homme augmenté.`]]},
+{n:`Telling a story`,s:`Narrateur, point de vue, genres`,h:`Analyser un récit en anglais demande un vocabulaire précis. The narrator : first-person narrator (« I »), third-person narrator ; omniscient narrator (sait tout, entre dans toutes les têtes), limited point of view (focalisation interne). Stream of consciousness : flux de conscience (Virginia Woolf, Mrs Dalloway ; James Joyce, Ulysses). Free indirect speech : discours indirect libre. Structure : plot (intrigue), setting (cadre), characters (protagonist, antagonist), climax (point culminant), twist (rebondissement), flashback, foreshadowing (annonce), open ending. Genres : novel, short story, novella, play, poem, essay, autobiography, memoir. Tonalités : ironic, humorous, tragic, pathetic, satirical. Le commentaire se dit « literary analysis » ou « commentary ».`,
+ l:[[`Narration`,`<ul><li><b>First-person</b> / <b>third-person</b> narrator.</li><li><b>Omniscient</b> : sait tout.</li><li><b>Stream of consciousness</b> : Woolf, Joyce.</li><li><b>Free indirect speech</b> : pensées sans guillemets.</li></ul>`,`Mrs Dalloway (1925) suit une seule journée à Londres.`],
+    [`Structure and tone`,`<ul><li><b>Plot, setting, protagonist, antagonist</b>.</li><li><b>Climax, twist, flashback, foreshadowing</b>.</li><li><b>Open ending</b> : fin ouverte.</li><li>Tones : <i>ironic, satirical, tragic, humorous</i>.</li></ul>`,`Foreshadowing annonce discrètement la suite.`,1]],
+ p:[`Exemple`,`<p><i>“Mrs Dalloway said she would buy the flowers herself.”</i> (Woolf, first sentence)</p>`,`Troisième personne, mais on entre aussitôt dans les pensées du personnage.`],
+ q:[[`What is a first-person narrator?`,`a narrator who says “I”`,[`a narrator who is never named`,`a narrator who is a god`,`the first character to speak`],`Narrateur-personnage.`],
+    [`What can an omniscient narrator do?`,`know the thoughts of all the characters`,[`only describe what one character sees`,`speak only in dialogue without description`,`tell the story backwards from the end`],`Point de vue de Dieu.`],
+    [`What is stream of consciousness?`,`a technique that follows a character's flow of thoughts`,[`a river that runs through the setting of a novel`,`a strict chronological summary of events`,`a list of all the characters at the beginning`],`Woolf, Joyce.`],
+    [`Who wrote Mrs Dalloway?`,`Virginia Woolf`,[`Jane Austen`,`Mary Shelley`,`Agatha Christie`],`1925.`],
+    [`Who wrote Ulysses (1922)?`,`James Joyce`,[`Oscar Wilde`,`Samuel Beckett`,`W. B. Yeats`],`Dublin, une journée.`],
+    [`What is the plot?`,`the sequence of events in a story`,[`the place where the story happens`,`the person who writes the story`,`the cover of the book`],`L'intrigue.`],
+    [`What is the setting?`,`the time and place of the story`,[`the main character of the story`,`the moral lesson of the story`,`the title of the story`],`Le cadre.`],
+    [`What is the protagonist?`,`the main character`,[`the narrator's enemy`,`the reader`,`the publisher`],`Héros.`],
+    [`What is the antagonist?`,`the character who opposes the hero`,[`the character who helps the hero`,`the narrator of the story`,`the friend who tells the story to the reader`],`L'opposant.`],
+    [`What is the climax?`,`the moment of highest tension`,[`the first page of a novel`,`the description of the weather`,`the list of chapters`],`Point culminant.`],
+    [`What is a flashback?`,`a scene from an earlier time`,[`a scene from the future`,`a final scene of the story`,`a lightning bolt on the cover of the book`],`Retour en arrière.`],
+    [`What is foreshadowing?`,`a hint of what will happen later`,[`a summary of what happened before`,`a shadow drawn on the cover`,`the last sentence of the book`],`Annonce.`],
+    [`What is a twist?`,`an unexpected turn in the plot`,[`a dance in a musical`,`a quiet description of the countryside`,`a long description`],`Rebondissement.`],
+    [`What is an open ending?`,`an ending that leaves questions unanswered`,[`an ending where everyone gets married`,`an ending written by the readers`,`an ending at the start of the book`],`Fin ouverte.`],
+    [`What is a short story?`,`a brief work of fiction in prose`,[`a long poem divided into cantos`,`a play performed in one act`,`a true account of the author's life`],`Nouvelle.`],
+    [`What is a memoir?`,`an account of the author's own memories`,[`a novel about imaginary creatures`,`a dictionary of difficult words`,`a collection of the author's favourite recipes`],`Mémoires.`],
+    [`What is free indirect speech?`,`a character's thoughts given without quotation marks`,[`a dialogue written between quotation marks`,`a speech given for free in a public square`,`a letter sent from one character to another`],`Discours indirect libre.`],
+    [`A satirical tone aims to…`,`mock and criticise`,[`praise and admire`,`frighten the reader`,`teach grammar`],`Swift, Orwell.`],
+    [`What is a novella?`,`a story longer than a short story but shorter than a novel`,[`a new novel just published this year`,`a novel written by a young author`,`a novel translated from Spanish`],`Ex. : Animal Farm.`],
+    [`What does “ironic” mean?`,`saying the opposite of what one means`,[`being completely sincere`,`being very polite to older people`,`being made of iron`],`Ironie.`]]},
+{n:`Love and friendship`,s:`Shakespeare, Austen, Brontë, Forster`,h:`Les rencontres amoureuses et amicales sont au cœur de la littérature anglophone. William Shakespeare, Romeo and Juliet (vers 1595) : amour impossible entre deux familles ennemies de Vérone, les Montaigu (Montagues) et les Capulet (Capulets) ; la scène du balcon. Les Sonnets de Shakespeare (« Shall I compare thee to a summer's day? »). Jane Austen, Pride and Prejudice (1813) : Elizabeth Bennet et Mr Darcy surmontent orgueil et préjugés ; ironie et critique du mariage d'intérêt. Charlotte Brontë, Jane Eyre (1847) : une gouvernante et Mr Rochester. Emily Brontë, Wuthering Heights (1847) : passion destructrice entre Heathcliff et Catherine. E. M. Forster, A Room with a View. L'amitié : Of Mice and Men de John Steinbeck (1937) : George et Lennie, deux ouvriers agricoles. Vocabulary : to fall in love, a crush, to break up, soulmate, loyalty, a bond.`,
+ l:[[`Love stories`,`<ul><li><b>Shakespeare</b>, <i>Romeo and Juliet</i> : Montagues vs Capulets.</li><li><b>Jane Austen</b>, <i>Pride and Prejudice</i> (1813).</li><li><b>Charlotte Brontë</b>, <i>Jane Eyre</i> (1847).</li><li><b>Emily Brontë</b>, <i>Wuthering Heights</i> (1847).</li></ul>`,`« Star-crossed lovers » : des amants nés sous une mauvaise étoile.`],
+    [`Friendship`,`<ul><li><b>Steinbeck</b>, <i>Of Mice and Men</i> : George et Lennie.</li><li>Vocabulary : <i>a bond, loyalty, to trust, a soulmate</i>.</li><li><i>to fall in love, to break up, a crush</i>.</li></ul>`,`Lennie, très fort mais simple d'esprit, rêve d'élever des lapins.`,1]],
+ p:[`Quote`,`<p><i>“It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.”</i> (Austen)</p>`,`Première phrase ironique de Pride and Prejudice.`],
+ q:[[`In Romeo and Juliet, which families are enemies?`,`the Montagues and the Capulets`,[`the Bennets and the Darcys`,`the Lintons and the Earnshaws`,`the Tudors and the Stuarts`],`Vérone.`],
+    [`Where does Romeo and Juliet take place?`,`in Verona`,[`in London`,`in Venice`,`in Paris`],`Italie.`],
+    [`What does “star-crossed lovers” mean?`,`lovers doomed by fate`,[`lovers who study astronomy`,`lovers who live far apart`,`lovers who never meet`],`Prologue.`],
+    [`Complete the sonnet: “Shall I compare thee to a…”`,`summer's day`,[`winter's night`,`rose in bloom`,`morning star`],`Sonnet 18.`],
+    [`Who wrote Pride and Prejudice?`,`Jane Austen`,[`Charlotte Brontë`,`Mary Shelley`,`George Eliot`],`1813.`],
+    [`Who are the lovers in Pride and Prejudice?`,`Elizabeth Bennet and Mr Darcy`,[`Jane Eyre and Mr Rochester`,`Catherine and Heathcliff`,`Tess Durbeyfield and Angel Clare`],`Orgueil et préjugés.`],
+    [`What does Austen criticise with irony?`,`marriage for money and social rank`,[`the invention of the steam engine`,`the cruelty of pirates at sea`,`the war against Napoleon in Spain`],`Satire sociale.`],
+    [`Who wrote Jane Eyre?`,`Charlotte Brontë`,[`Emily Brontë`,`Elizabeth Gaskell`,`Virginia Woolf`],`1847.`],
+    [`What is Jane Eyre's job at Thornfield?`,`a governess`,[`a teacher of music and dance`,`a nurse`,`a singer`],`Gouvernante.`],
+    [`Who wrote Wuthering Heights?`,`Emily Brontë`,[`Charlotte Brontë`,`Anne Austen`,`Mary Shelley`],`1847.`],
+    [`Who loves Catherine in Wuthering Heights?`,`Heathcliff`,[`Mr Darcy`,`Mr Rochester`,`Romeo`],`Passion destructrice.`],
+    [`Who wrote Of Mice and Men?`,`John Steinbeck`,[`Ernest Hemingway`,`Mark Twain`,`F. Scott Fitzgerald`],`1937.`],
+    [`Who are the two friends in Of Mice and Men?`,`George and Lennie`,[`Tom and Huck`,`Holmes and Watson`,`Frodo and Sam`],`Ouvriers agricoles.`],
+    [`What does Lennie dream of?`,`tending rabbits on their own farm`,[`becoming a famous Hollywood actor`,`travelling to Europe by ship`,`becoming the boss of the ranch`],`Le rêve américain.`],
+    [`What does “a crush” mean?`,`a sudden, often secret attraction`,[`a car accident in the street`,`a long and happy marriage`,`a fight between two friends`],`Béguin.`],
+    [`What does “to break up” mean?`,`to end a relationship`,[`to start a relationship`,`to get married`,`to fall asleep`],`Rompre.`],
+    [`What is a soulmate?`,`a person who perfectly understands you`,[`a person who works on a ship`,`a person who sells souls`,`a person you meet once`],`Âme sœur.`],
+    [`What does “loyalty” mean?`,`staying faithful to someone`,[`being very rich`,`being a member of the royal family`,`telling lies`],`Fidélité.`],
+    [`Where is the famous scene where Romeo speaks to Juliet at night?`,`under her balcony`,[`in a church`,`in a crowded market square`,`in a forest`],`Acte II.`],
+    [`What kind of ending does Romeo and Juliet have?`,`tragic`,[`comic`,`happy`,`unresolved and ambiguous`],`Les deux amants meurent.`]]},
+{n:`Encountering the other`,s:`Defoe, Conrad, Forster, Kipling`,h:`La rencontre de l'autre, dans le contexte colonial, est un grand thème. Daniel Defoe, Robinson Crusoe (1719) : naufragé sur une île, Robinson rencontre un indigène qu'il appelle Friday et dont il fait son serviteur ; vision coloniale. Joseph Conrad, Heart of Darkness (1899) : Marlow remonte le fleuve Congo à la recherche de Kurtz ; critique ambiguë du colonialisme (« The horror! The horror! »). Rudyard Kipling, The Jungle Book (1894), Kim ; le poème « The White Man's Burden » (1899) défend l'impérialisme. E. M. Forster, A Passage to India (1924) : incompréhension entre Anglais et Indiens, les grottes de Marabar. Chinua Achebe (Nigeria), Things Fall Apart (1958) : réponse africaine à la vision coloniale. Notions : the Other, otherness, exoticism, stereotype, the British Empire, postcolonial literature.`,
+ l:[[`Colonial encounters`,`<ul><li><b>Defoe</b>, <i>Robinson Crusoe</i> (1719) : Friday.</li><li><b>Conrad</b>, <i>Heart of Darkness</i> (1899) : Marlow, Kurtz.</li><li><b>Kipling</b> : <i>The Jungle Book</i>, <i>Kim</i>.</li><li><b>Forster</b>, <i>A Passage to India</i> (1924).</li></ul>`,`L'Empire britannique couvrait un quart des terres émergées vers 1920.`],
+    [`Postcolonial voices`,`<ul><li><b>Chinua Achebe</b>, <i>Things Fall Apart</i> (1958).</li><li><b>Postcolonial literature</b> : l'histoire racontée par les colonisés.</li><li>Vocabulary : <i>otherness, stereotype, exoticism, empire</i>.</li></ul>`,`Achebe a critiqué l'image de l'Afrique chez Conrad.`,1]],
+ p:[`Quote`,`<p><i>“The horror! The horror!”</i> (Kurtz, Heart of Darkness)</p>`,`Les derniers mots de Kurtz restent énigmatiques.`],
+ q:[[`Who wrote Robinson Crusoe?`,`Daniel Defoe`,[`Jonathan Swift`,`Joseph Conrad`,`Robert L. Stevenson`],`1719.`],
+    [`What name does Robinson give to the man he saves?`,`Friday`,[`Sunday`,`Monday`,`Saturday`],`Le jour de la rencontre.`],
+    [`What relationship does Robinson impose on Friday?`,`master and servant`,[`teacher and student`,`father and son`,`king and queen`],`Vision coloniale.`],
+    [`Who wrote Heart of Darkness?`,`Joseph Conrad`,[`Rudyard Kipling`,`E. M. Forster`,`Chinua Achebe`],`1899.`],
+    [`Which river does Marlow travel up?`,`the Congo`,[`the Thames`,`the Nile`,`the Ganges`],`Afrique centrale.`],
+    [`Who is Marlow looking for?`,`Kurtz`,[`Friday`,`Mowgli`,`Gulliver`],`Agent de l'ivoire.`],
+    [`What are Kurtz's last words?`,`“The horror! The horror!”`,[`“Land ahoy! Land ahoy, captain!”`,`“Off with his head!”`,`“To be or not to be!”`],`Énigme.`],
+    [`Who wrote The Jungle Book?`,`Rudyard Kipling`,[`Joseph Conrad`,`Lewis Carroll`,`Robert Louis Stevenson`],`1894.`],
+    [`Which poem by Kipling defends imperialism?`,`The White Man's Burden`,[`The Lady of Shalott`,`Ozymandias`,`The Tyger`],`1899.`],
+    [`Who wrote A Passage to India?`,`E. M. Forster`,[`Rudyard Kipling`,`George Orwell`,`Salman Rushdie`],`1924.`],
+    [`What does A Passage to India show?`,`misunderstanding between the British and Indians`,[`a happy friendship without any conflict`,`a journey to the moon with Indian scientists`,`the history of the Indian railways`],`Marabar Caves.`],
+    [`Who wrote Things Fall Apart?`,`Chinua Achebe`,[`Wole Soyinka`,`Nelson Mandela`,`Joseph Conrad`],`1958.`],
+    [`Which country is Chinua Achebe from?`,`Nigeria`,[`India`,`South Africa`,`Kenya`],`Ibo.`],
+    [`What is postcolonial literature?`,`literature by writers from former colonies`,[`literature written before the colonies existed`,`letters sent by colonial governors`,`novels about the post office`],`Ex. : Achebe, Rushdie.`],
+    [`What is otherness?`,`the quality of being different from oneself`,[`the quality of being exactly the same`,`a synonym of brotherhood`,`a type of narrator`],`Altérité.`],
+    [`What is a stereotype?`,`a fixed and simplified idea about a group`,[`a sound system used in theatres`,`a precise scientific observation`,`a portrait painted from life`],`Cliché.`],
+    [`What is exoticism?`,`fascination for faraway, foreign places`,[`fear of going out of the house`,`interest in one's own family`,`a method for learning several languages fast`],`Exotisme.`],
+    [`Who is Mowgli?`,`a boy raised by wolves`,[`a sailor on a ship`,`a Victorian detective`,`a young sailor who sails to the Indies`],`The Jungle Book.`],
+    [`Where does Robinson Crusoe live for many years?`,`on a desert island`,[`in a London prison`,`in a castle`,`in the jungle of India`],`28 ans.`],
+    [`Around 1920, the British Empire covered about…`,`a quarter of the world's land`,[`half of the world's land`,`a tenth of Europe only`,`only the island of Great Britain itself`],`Apogée.`]]},
+{n:`Facing difference`,s:`Lee, Morrison, Ellison, Smith, Thomas`,h:`La confrontation à la différence interroge le racisme et l'exclusion. Harper Lee, To Kill a Mockingbird (1960) : en Alabama, dans les années 1930, l'avocat Atticus Finch défend Tom Robinson, un homme noir accusé à tort ; le récit est fait par sa fille Scout ; tuer un oiseau moqueur, c'est détruire un innocent. Ralph Ellison, Invisible Man (1952) : un narrateur noir que la société refuse de voir. Toni Morrison (prix Nobel 1993), Beloved (1987) : la mémoire de l'esclavage. Maya Angelou, I Know Why the Caged Bird Sings (1969). Zadie Smith, White Teeth (2000) : le Londres multiculturel. Angie Thomas, The Hate U Give (2017) : une adolescente témoin d'une bavure policière. Contexte : ségrégation, lois Jim Crow, mouvement des droits civiques (Rosa Parks, Martin Luther King). Vocabulary : prejudice, discrimination, segregation, civil rights, to fit in, an outcast.`,
+ l:[[`Key works`,`<ul><li><b>Harper Lee</b>, <i>To Kill a Mockingbird</i> (1960).</li><li><b>Ralph Ellison</b>, <i>Invisible Man</i> (1952).</li><li><b>Toni Morrison</b>, <i>Beloved</i> (1987).</li><li><b>Zadie Smith</b>, <i>White Teeth</i> (2000).</li><li><b>Angie Thomas</b>, <i>The Hate U Give</i> (2017).</li></ul>`,`Atticus Finch est devenu un modèle d'intégrité.`],
+    [`Vocabulary`,`<ul><li><i>prejudice, discrimination, racism</i>.</li><li><i>segregation, Jim Crow laws, civil rights</i>.</li><li><i>an outcast, to fit in, to stand out</i>.</li><li><i>tolerance, empathy, to walk in someone's shoes</i>.</li></ul>`,`« You never really understand a person until you climb into his skin and walk around in it. » (Atticus)`,1]],
+ p:[`Quote`,`<p><i>“Mockingbirds don't do one thing but make music for us to enjoy… That's why it's a sin to kill a mockingbird.”</i></p>`,`L'oiseau moqueur symbolise l'innocent.`],
+ q:[[`Who wrote To Kill a Mockingbird?`,`Harper Lee`,[`Toni Morrison`,`Maya Angelou`,`John Steinbeck`],`1960.`],
+    [`Who narrates To Kill a Mockingbird?`,`Scout, a young girl`,[`Atticus, the lawyer`,`Tom, the accused`,`the judge`],`Regard d'enfant.`],
+    [`What is Atticus Finch's job?`,`a lawyer`,[`a teacher`,`a doctor`,`a sheriff`],`Avocat.`],
+    [`In the novel, killing a mockingbird symbolises…`,`destroying an innocent being`,[`winning an important trial`,`becoming an adult`,`leaving the South`],`Péché.`],
+    [`In which state is To Kill a Mockingbird set?`,`Alabama`,[`New York`,`California`,`Texas`],`Maycomb.`],
+    [`What is the subject of Invisible Man by Ralph Ellison?`,`a Black man whom society refuses to see`,[`a scientist who becomes truly invisible`,`a ghost who haunts an old mansion`,`a spy who works for the government`],`1952.`],
+    [`Who wrote Beloved?`,`Toni Morrison`,[`Alice Walker`,`Gwendolyn Brooks`,`Maya Angelou`],`1987.`],
+    [`Beloved deals with…`,`the memory of slavery`,[`the conquest of space`,`the life of a king`,`a sea voyage`],`Prix Pulitzer.`],
+    [`Toni Morrison won the Nobel Prize in…`,`1993`,[`1950`,`2010`,`1901`],`Première autrice noire lauréate.`],
+    [`Who wrote I Know Why the Caged Bird Sings?`,`Maya Angelou`,[`Toni Morrison`,`Zadie Smith`,`Angie Thomas`],`1969, autobiographie.`],
+    [`What does White Teeth by Zadie Smith describe?`,`multicultural London`,[`the American West`,`a remote farm in nineteenth-century Wales`,`Victorian Scotland`],`2000.`],
+    [`What is The Hate U Give about?`,`a teenager who witnesses a police shooting`,[`a boy who goes to a school for wizards`,`a girl who travels to a magic land`,`a family that wins the lottery`],`Angie Thomas.`],
+    [`What were the Jim Crow laws?`,`laws enforcing racial segregation in the US South`,[`laws protecting birds in American forests`,`laws about farming in the Middle West`,`laws giving all citizens the right to vote`],`Abolies dans les années 1960.`],
+    [`Who refused to give up her bus seat in 1955?`,`Rosa Parks`,[`Maya Angelou`,`Harriet Tubman`,`Michelle Obama`],`Montgomery.`],
+    [`What does “prejudice” mean?`,`an opinion formed without knowledge`,[`a decision taken by a court`,`a gift given to a friend`,`a rule that every team must follow in sport`],`Préjugé.`],
+    [`What is an outcast?`,`a person rejected by society`,[`a famous film actor`,`the most popular student in a school`,`a new neighbour`],`Paria.`],
+    [`What does “to fit in” mean?`,`to be accepted by a group`,[`to try on new clothes`,`to change one's style to look very different`,`to become famous`],`S'intégrer.`],
+    [`What does “empathy” mean?`,`the ability to share someone's feelings`,[`the ability to run very fast`,`the fear of the dark`,`a type of illness`],`Empathie.`],
+    [`What does “to walk in someone's shoes” mean?`,`to imagine another person's situation`,[`to borrow someone's shoes`,`to go for a walk together`,`to follow someone in the street`],`Se mettre à la place.`],
+    [`What did the civil rights movement fight for?`,`equal rights for African Americans`,[`lower taxes for rich families`,`the independence of Canada`,`the end of the monarchy`],`Années 1950-1960.`]]},
+{n:`Shakespeare and the stage`,s:`Tragédies, comédies, vocabulaire du théâtre`,h:`William Shakespeare (1564-1616), né à Stratford-upon-Avon, écrit pour le Globe Theatre à Londres, sous Élisabeth Ire puis Jacques Ier. Tragédies : Romeo and Juliet, Hamlet (« To be, or not to be: that is the question »), Macbeth (ambition, les trois sorcières, Lady Macbeth), Othello (jalousie, Iago), King Lear. Comédies : A Midsummer Night's Dream, Much Ado About Nothing, Twelfth Night. Pièces historiques : Richard III, Henry V. Il écrit surtout en blank verse (pentamètre iambique non rimé). Vocabulary : a play, a playwright, an act, a scene, stage directions, a soliloquy (monologue intérieur dit seul en scène), an aside (aparté), dramatic irony (le spectateur sait ce que le personnage ignore), the audience, to rehearse. Théâtre moderne : Oscar Wilde (The Importance of Being Earnest), Samuel Beckett (Waiting for Godot), Arthur Miller (Death of a Salesman), Tennessee Williams.`,
+ l:[[`Shakespeare`,`<ul><li>1564-1616, <b>Stratford-upon-Avon</b>, <b>Globe Theatre</b>.</li><li>Tragédies : <i>Hamlet, Macbeth, Othello, King Lear</i>.</li><li>Comédies : <i>A Midsummer Night's Dream, Twelfth Night</i>.</li><li><b>Blank verse</b> : pentamètre iambique non rimé.</li></ul>`,`Environ 37 pièces et 154 sonnets.`],
+    [`Theatre words`,`<ul><li><b>Playwright</b> : auteur dramatique.</li><li><b>Soliloquy</b> : un personnage seul exprime ses pensées.</li><li><b>Aside</b> : réplique au public, non entendue des autres.</li><li><b>Dramatic irony</b> : le public sait, le personnage non.</li><li><b>Stage directions</b> : didascalies.</li></ul>`,`Waiting for Godot (Beckett) : théâtre de l'absurde.`,1]],
+ p:[`Quote`,`<p><i>“All the world's a stage, / And all the men and women merely players.”</i> (As You Like It)</p>`,`Le theatrum mundi : la vie comme théâtre.`],
+ q:[[`Where was Shakespeare born?`,`Stratford-upon-Avon`,[`Canterbury in Kent`,`Oxford`,`Edinburgh`],`1564.`],
+    [`In which theatre were many of his plays performed?`,`the Globe`,[`the Odeon`,`the Old Vic`,`the Royal Albert Hall`],`Londres.`],
+    [`Which play contains “To be, or not to be”?`,`Hamlet`,[`Macbeth`,`Othello`,`King Lear`],`Acte III.`],
+    [`Who meets three witches at the beginning of a play?`,`Macbeth`,[`Hamlet`,`Romeo`,`Othello`],`Prophéties.`],
+    [`What is the main theme of Macbeth?`,`ambition`,[`friendship`,`travel`,`humour`],`Et la culpabilité.`],
+    [`Who manipulates Othello?`,`Iago`,[`Horatio`,`Banquo`,`Mercutio`],`Jalousie.`],
+    [`Which of these is a comedy by Shakespeare?`,`A Midsummer Night's Dream`,[`King Lear`,`Macbeth`,`Titus Andronicus`],`Fées et amoureux.`],
+    [`What is a playwright?`,`a person who writes plays`,[`a person who builds theatres`,`a person who sells tickets`,`an actor who plays kings`],`Dramaturge.`],
+    [`What is a soliloquy?`,`a speech in which a character alone reveals his thoughts`,[`a dialogue between two characters on the stage`,`a song performed by the whole cast at the end`,`a short scene without any words at all`],`Ex. : To be or not to be.`],
+    [`What is an aside?`,`a remark to the audience that others don't hear`,[`a scene that takes place behind the stage`,`a character who never speaks during the play`,`a long description of the setting`],`Aparté.`],
+    [`What is dramatic irony?`,`when the audience knows something the character doesn't`,[`when the actors laugh during a tragic scene`,`when a play ends with a happy wedding`,`when the playwright plays the main role`],`Ironie dramatique.`],
+    [`What are stage directions?`,`instructions about movements and setting`,[`the main lines spoken by actors`,`the price of the tickets`,`the list of theatres`],`Didascalies.`],
+    [`What is blank verse?`,`unrhymed iambic pentameter`,[`a poem with no words at all`,`rhymed lines of eight syllables`,`prose written in capital letters`],`Vers blanc.`],
+    [`Under which queen did Shakespeare begin his career?`,`Elizabeth I`,[`Victoria`,`Mary Stuart`,`Anne`],`Époque élisabéthaine.`],
+    [`Who wrote Waiting for Godot?`,`Samuel Beckett`,[`Oscar Wilde`,`Arthur Miller`,`George Bernard Shaw`],`1953, absurde.`],
+    [`Who wrote The Importance of Being Earnest?`,`Oscar Wilde`,[`William Shakespeare`,`Samuel Beckett`,`Tennessee Williams`],`1895, comédie.`],
+    [`Who wrote Death of a Salesman?`,`Arthur Miller`,[`Tennessee Williams`,`Eugene O'Neill`,`Harold Pinter`],`1949, rêve américain.`],
+    [`What does “to rehearse” mean?`,`to practise a play before the performance`,[`to buy a ticket for a show`,`to write a new play`,`to clap at the end`],`Répéter.`],
+    [`Complete: “All the world's a…”`,`stage`,[`dream`,`game`,`book`],`As You Like It.`],
+    [`How many sonnets did Shakespeare write?`,`154`,[`14`,`37`,`500`],`Publiés en 1609.`]]},
+{n:`Reading poetry`,s:`Rythme, rimes, figures de style`,h:`Analyser un poème en anglais demande quelques outils. A stanza (strophe) ; a line (vers) ; a couplet (deux vers rimés), a quatrain (quatre vers). Le rythme anglais repose sur les syllabes accentuées : l'iamb (non accentuée + accentuée, da-DUM) ; l'iambic pentameter compte cinq iambes. Le sonnet compte 14 vers : le sonnet shakespearien a trois quatrains et un couplet final (ABAB CDCD EFEF GG). Free verse : vers libre (Walt Whitman, Leaves of Grass). Sonorités : rhyme, alliteration (répétition d'une consonne), assonance (répétition d'une voyelle), onomatopoeia. Figures : simile (comparaison avec like ou as), metaphor, personification, oxymoron, hyperbole, enjambment (le sens déborde sur le vers suivant), refrain. Poètes à connaître : Emily Dickinson, Walt Whitman, Robert Frost (The Road Not Taken), Langston Hughes (Harlem Renaissance), Seamus Heaney, Carol Ann Duffy.`,
+ l:[[`Form`,`<ul><li><b>Stanza, line, couplet, quatrain</b>.</li><li><b>Iambic pentameter</b> : 5 × da-DUM.</li><li><b>Shakespearean sonnet</b> : ABAB CDCD EFEF GG.</li><li><b>Free verse</b> : Whitman.</li></ul>`,`Le couplet final d'un sonnet apporte souvent la chute.`],
+    [`Figures`,`<ul><li><b>Simile</b> : comparaison avec like / as.</li><li><b>Metaphor</b>, <b>personification</b>, <b>oxymoron</b>.</li><li><b>Alliteration</b> : consonnes ; <b>assonance</b> : voyelles.</li><li><b>Enjambment</b> : la phrase passe au vers suivant.</li></ul>`,`« My love is like a red, red rose » (Burns) : simile.`,1]],
+ p:[`Quote`,`<p><i>“Two roads diverged in a wood, and I— / I took the one less traveled by.”</i> (Frost)</p>`,`Métaphore du choix de vie.`],
+ q:[[`What is a stanza?`,`a group of lines in a poem`,[`a single word in a poem`,`a pause between two words in a line`,`the author's signature`],`Strophe.`],
+    [`What is a couplet?`,`two rhyming lines`,[`four rhyming lines`,`a married couple`,`a short play`],`Distique.`],
+    [`How many lines are there in a sonnet?`,`14`,[`12`,`10`,`16`],`Shakespeare, Pétrarque.`],
+    [`What is the rhyme scheme of a Shakespearean sonnet?`,`ABAB CDCD EFEF GG`,[`AABB CCDD EEFF GG`,`ABBA ABBA CDE CDE`,`AAAA BBBB CCCC DD`],`3 quatrains + 1 couplet.`],
+    [`What is an iamb?`,`an unstressed syllable followed by a stressed one`,[`a stressed syllable followed by two unstressed ones`,`a line of poetry with no rhythm at all`,`a word that rhymes with every other word`],`da-DUM.`],
+    [`How many feet are there in a pentameter?`,`five`,[`four`,`six`,`ten`],`Penta = 5.`],
+    [`What is free verse?`,`poetry without regular rhyme or metre`,[`poetry that can be read for free`,`poetry with strict rhymes in every line`,`poetry written only by children`],`Whitman.`],
+    [`Who wrote Leaves of Grass?`,`Walt Whitman`,[`Robert Frost`,`Emily Dickinson`,`Langston Hughes`],`1855.`],
+    [`What is a simile?`,`a comparison using “like” or “as”`,[`a comparison without any linking word`,`a repetition of the same consonant`,`a word that imitates a sound`],`Ex. : like a red rose.`],
+    [`What is a metaphor?`,`an implicit comparison without “like” or “as”`,[`a comparison that uses the word “like”`,`a poem with exactly fourteen lines`,`a list of rhymes at the end`],`Ex. : Life is a journey.`],
+    [`What is personification?`,`giving human qualities to a thing or animal`,[`writing a poem about a real person`,`describing the author's own face`,`using the first person “I”`],`Ex. : the wind whispers.`],
+    [`What is alliteration?`,`the repetition of a consonant sound`,[`the repetition of a vowel sound`,`the repetition of a whole line`,`a word that sounds like a noise`],`Ex. : Peter Piper picked…`],
+    [`What is an oxymoron?`,`two opposite words put together`,[`a very long sentence`,`a type of rhyme`,`a poem written in honour of a hero`],`Ex. : sweet sorrow.`],
+    [`What is enjambment?`,`a sentence that runs on into the next line`,[`a rhyme between two lines`,`a pause in the middle of a line`,`a title in capital letters`],`Enjambement.`],
+    [`What is an onomatopoeia?`,`a word that imitates a sound`,[`a word with two meanings`,`a word from Greek`,`a sentence that has no verb at all`],`Ex. : buzz.`],
+    [`What is hyperbole?`,`deliberate exaggeration`,[`a soft understatement`,`a type of stanza`,`a gentle way of saying unpleasant things`],`Ex. : I've told you a million times.`],
+    [`Who wrote “The Road Not Taken”?`,`Robert Frost`,[`Walt Whitman`,`Seamus Heaney`,`W. B. Yeats`],`1916.`],
+    [`Langston Hughes was a major figure of…`,`the Harlem Renaissance`,[`the Romantic movement`,`the Elizabethan age`,`the Victorian era`],`Années 1920.`],
+    [`Which American poet lived a secluded life and wrote short poems with dashes?`,`Emily Dickinson`,[`Sylvia Plath`,`Maya Angelou`,`Carol Ann Duffy`],`Amherst.`],
+    [`Which Irish poet won the Nobel Prize in 1995?`,`Seamus Heaney`,[`William Butler Yeats`,`Oscar Wilde`,`Bram Stoker`],`Digging.`]]},
+{n:`Analysing images and films`,s:`Peinture, photographie, cinéma`,h:`L'épreuve de LLCER fait aussi étudier des documents iconographiques. Décrire une image : in the foreground (au premier plan), in the background (à l'arrière-plan), in the middle ground, on the left / right, in the centre, at the top / bottom. Le cadrage au cinéma : long shot (plan d'ensemble), medium shot (plan moyen), close-up (gros plan), extreme close-up ; high-angle shot (plongée) et low-angle shot (contre-plongée) ; tracking shot (travelling), pan (panoramique), voice-over (voix off), soundtrack. Peintres : J. M. W. Turner (lumière, tempêtes), John Constable (paysages), les préraphaélites (Ophelia de Millais), Edward Hopper (solitude urbaine, Nighthawks), Andy Warhol (pop art), David Hockney, Banksy (street art). Photographie : Dorothea Lange (Migrant Mother, Grande Dépression). Le cinéma adapte souvent la littérature : on parle d'adaptation.`,
+ l:[[`Describing an image`,`<ul><li><i>in the foreground / background</i>.</li><li><i>on the left, on the right, in the centre</i>.</li><li><i>The picture shows… It seems that… It reminds me of…</i></li><li>Colours : <i>warm, cold, bright, dark</i>.</li></ul>`,`On décrit d'abord, puis on interprète.`],
+    [`Film vocabulary`,`<ul><li><b>Long shot, medium shot, close-up</b>.</li><li><b>High-angle / low-angle shot</b>.</li><li><b>Tracking shot, pan</b>.</li><li><b>Voice-over, soundtrack</b>.</li><li>Artists : <i>Turner, Hopper, Warhol, Banksy, Dorothea Lange</i>.</li></ul>`,`Une contre-plongée grandit le personnage.`,1]],
+ p:[`Exemple`,`<p><i>In the foreground, a woman sits alone at a counter. In the background, the empty street is dark.</i> (Hopper, Nighthawks)</p>`,`La solitude urbaine.`],
+ q:[[`What does “in the foreground” mean?`,`at the front of the picture`,[`at the back of the picture`,`at the top of the frame`,`outside the picture`],`Premier plan.`],
+    [`What does “in the background” mean?`,`at the back of the picture`,[`at the front of the picture`,`under the picture`,`in the title of the picture`],`Arrière-plan.`],
+    [`What is a close-up?`,`a shot that shows a face or detail in large size`,[`a shot that shows a whole landscape from far away`,`the last scene of a film before the credits`,`a scene filmed with the camera turned off`],`Gros plan.`],
+    [`What is a long shot?`,`a shot showing a character in a wide setting`,[`a shot that lasts more than one hour`,`a very close view of an eye`,`a camera that shoots the audience`],`Plan d'ensemble.`],
+    [`What is a low-angle shot?`,`a shot taken from below the subject`,[`a shot taken from above the subject`,`a shot with very little light`,`a shot of the floor only`],`Contre-plongée.`],
+    [`What effect does a low-angle shot often create?`,`the character looks powerful`,[`the character looks small`,`the character disappears`,`the scene becomes silent`],`Domination.`],
+    [`What effect does a high-angle shot often create?`,`the character looks weak or vulnerable`,[`the character looks taller and stronger`,`the film becomes black and white`,`the music becomes much louder`],`Plongée.`],
+    [`What is a voice-over?`,`a voice heard without the speaker being seen`,[`a singer who performs during the credits`,`an actor who speaks too loudly`,`a voice that imitates an animal`],`Voix off.`],
+    [`What is a soundtrack?`,`the music of a film`,[`the path of a train`,`the script of a film`,`the cinema ticket`],`Bande originale.`],
+    [`What is a tracking shot?`,`a shot where the camera moves alongside the action`,[`a shot that stays completely still for a minute`,`a shot of railway tracks in the countryside`,`a shot filmed by a security camera`],`Travelling.`],
+    [`Who painted Nighthawks?`,`Edward Hopper`,[`Andy Warhol`,`J. M. W. Turner`,`David Hockney`],`1942.`],
+    [`What does Hopper often depict?`,`urban loneliness`,[`happy crowds`,`ancient battles`,`fantasy creatures`],`Solitude.`],
+    [`Which British painter is famous for storms and light?`,`J. M. W. Turner`,[`Andy Warhol`,`Thomas Gainsborough`,`Edward Hopper`],`Romantisme.`],
+    [`Andy Warhol is associated with…`,`pop art`,[`street art`,`cubism`,`impressionism`],`Campbell's Soup Cans.`],
+    [`Banksy is famous for…`,`street art`,[`romantic landscapes`,`religious paintings`,`royal portraits`],`Anonyme.`],
+    [`Who took the photograph Migrant Mother?`,`Dorothea Lange`,[`Annie Leibovitz`,`Robert Capa`,`Diane Arbus`],`1936.`],
+    [`Migrant Mother shows the effects of…`,`the Great Depression`,[`the Second World War`,`the gold rush`,`the space race`],`Années 1930.`],
+    [`Who painted Ophelia, a Pre-Raphaelite work?`,`John Everett Millais`,[`J. M. W. Turner`,`John Constable`,`William Hogarth, the engraver`],`Personnage d'Hamlet.`],
+    [`What is a film adaptation?`,`a film based on a book or a play`,[`a film that has no script`,`a documentary filmed in a real place`,`a short advertising film`],`Adaptation.`],
+    [`How should you start analysing an image?`,`by describing it before interpreting it`,[`by giving your opinion in one word`,`by guessing the price of the work`,`by comparing it at once with another picture`],`Méthode.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-1re-llcer-anglais-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Toute la spécialité langues, littératures et cultures étrangères en anglais de première en 12 modules, autour des deux thématiques du programme : Imaginaires et Rencontres. Questions en anglais, explications en français. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('1re-llcer-anglais',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Imaginaires effrayants : Walpole, Shelley, Stoker, Poe</h2><div class=\"cours\"><p>Le roman gothique naît en Angleterre avec The Castle of Otranto d'<b>Horace Walpole</b> (1764). Ses ingrédients : château en ruine, souterrains, nuit, orage, surnaturel, héroïne persécutée, secret de famille. <b>Mary Shelley</b> publie Frankenstein; or, The Modern Prometheus en 1818 : Victor Frankenstein donne vie à une créature qu'il rejette ; le roman est raconté par lettres (Robert Walton) et récits enchâssés. Robert Louis Stevenson, Strange Case of Dr Jekyll and Mr Hyde (1886) : le double, la face cachée de l'homme victorien.</p><p>Bram Stoker, Dracula (1897) : roman épistolaire (lettres, journaux intimes). <b>Edgar Allan Poe</b>, auteur américain (The Fall of the House of Usher, The Tell-Tale Heart, The Raven) : terreur psychologique, narrateur peu fiable. Notions : the uncanny (l'inquiétante étrangeté), suspense, terror versus horror.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Gothic fiction : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who wrote Frankenstein?</span> <b>Mary Shelley</b> <span class=\"mx\">· 1818.</span></li><li><span class=\"mq\">In the novel, who is Frankenstein?</span> <b>the scientist who creates the creature</b> <span class=\"mx\">· Victor Frankenstein.</span></li><li><span class=\"mq\">What is the subtitle of Frankenstein?</span> <b>The Modern Prometheus</b> <span class=\"mx\">· Prométhée vole le feu des dieux.</span></li><li><span class=\"mq\">Which novel is often called the first Gothic novel?</span> <b>The Castle of Otranto</b> <span class=\"mx\">· Walpole, 1764.</span></li><li><span class=\"mq\">Who wrote Dracula?</span> <b>Bram Stoker</b> <span class=\"mx\">· 1897.</span></li><li><span class=\"mq\">Dracula is an epistolary novel. What does it mean?</span> <b>it is told through letters and diaries</b> <span class=\"mx\">· Lettres, journaux, articles.</span></li><li><span class=\"mq\">What theme is central in Dr Jekyll and Mr Hyde?</span> <b>the double, the dark side of a man</b> <span class=\"mx\">· Le double.</span></li><li><span class=\"mq\">Edgar Allan Poe was…</span> <b>an American writer</b> <span class=\"mx\">· Baltimore, Boston.</span></li><li><span class=\"mq\">Which poem did Poe write?</span> <b>The Raven</b> <span class=\"mx\">· « Nevermore ».</span></li><li><span class=\"mq\">What is an unreliable narrator?</span> <b>a narrator whose account we cannot fully trust</b> <span class=\"mx\">· Ex. : The Tell-Tale Heart.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Gothic fiction : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What does “eerie” mean?</span> <b>strange and frightening</b> <span class=\"mx\">· Inquiétant.</span></li><li><span class=\"mq\">What does “uncanny” describe?</span> <b>something familiar that becomes disturbing</b> <span class=\"mx\">· L'inquiétante étrangeté.</span></li><li><span class=\"mq\">What is a typical Gothic setting?</span> <b>a ruined castle at night</b> <span class=\"mx\">· Ruines, souterrains, orage.</span></li><li><span class=\"mq\">What is the difference between terror and horror?</span> <b>terror suggests, horror shows</b> <span class=\"mx\">· Distinction d'Ann Radcliffe.</span></li><li><span class=\"mq\">In Frankenstein, why does the creature become violent?</span> <b>because it is rejected by its creator and by people</b> <span class=\"mx\">· La solitude et le rejet.</span></li><li><span class=\"mq\">What is a “dungeon”?</span> <b>an underground prison</b> <span class=\"mx\">· Cachot.</span></li><li><span class=\"mq\">Which word means “a person who comes back from the dead”?</span> <b>a ghost</b> <span class=\"mx\">· Fantôme.</span></li><li><span class=\"mq\">Who is the narrator of the frame story in Frankenstein?</span> <b>Robert Walton, an explorer</b> <span class=\"mx\">· Ses lettres à sa sœur.</span></li><li><span class=\"mq\">What does “spine-chilling” mean?</span> <b>terrifying</b> <span class=\"mx\">· Qui glace le sang.</span></li><li><span class=\"mq\">In which century did the Gothic novel appear?</span> <b>the 18th century</b> <span class=\"mx\">· 1764.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>More, Swift, Orwell, Huxley, Atwood</h2><div class=\"cours\"><p>Utopia, livre de <b>Thomas More</b> (1516), invente le mot : u-topos, le « non-lieu », une île à la société parfaite. Jonathan <b>Swift</b>, Gulliver's Travels (1726) : voyages satiriques. La dystopie (contre-utopie) imagine une société cauchemardesque, souvent totalitaire, pour avertir le lecteur.</p><p>Aldous <b>Huxley</b>, Brave New World (1932) : bonheur artificiel, castes produites en laboratoire, drogue (soma). George <b>Orwell</b>, Nineteen Eighty-Four (1949) : Big Brother, surveillance permanente (telescreens), novlangue (Newspeak), Ministère de la Vérité qui réécrit le passé, « doublethink ». Ray <b>Bradbury</b>, Fahrenheit 451 (1953) : les pompiers brûlent les livres.</p><p>Margaret <b>Atwood</b> (Canada), The Handmaid's Tale (1985) : la république de Gilead asservit les femmes. Lois Lowry, The Giver ; Suzanne Collins, The Hunger Games : dystopies pour adolescents.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Utopias and dystopias : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who invented the word “utopia”?</span> <b>Thomas More</b> <span class=\"mx\">· 1516.</span></li><li><span class=\"mq\">What does “utopia” literally mean in Greek?</span> <b>no place</b> <span class=\"mx\">· U-topos.</span></li><li><span class=\"mq\">What is a dystopia?</span> <b>a nightmarish society that warns the reader</b> <span class=\"mx\">· Contre-utopie.</span></li><li><span class=\"mq\">Who wrote Nineteen Eighty-Four?</span> <b>George Orwell</b> <span class=\"mx\">· 1949.</span></li><li><span class=\"mq\">Who is the symbol of surveillance in 1984?</span> <b>Big Brother</b> <span class=\"mx\">· « Big Brother is watching you. »</span></li><li><span class=\"mq\">What is Newspeak in 1984?</span> <b>a reduced language that limits thought</b> <span class=\"mx\">· Novlangue.</span></li><li><span class=\"mq\">What does “doublethink” mean?</span> <b>believing two contradictory ideas at once</b> <span class=\"mx\">· Ex. : War is peace.</span></li><li><span class=\"mq\">In 1984, what does the Ministry of Truth do?</span> <b>it rewrites the past</b> <span class=\"mx\">· Propagande.</span></li><li><span class=\"mq\">Who wrote Brave New World?</span> <b>Aldous Huxley</b> <span class=\"mx\">· 1932.</span></li><li><span class=\"mq\">What is soma in Brave New World?</span> <b>a drug that keeps people happy</b> <span class=\"mx\">· Bonheur chimique.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Utopias and dystopias : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">In Fahrenheit 451, what do firemen do?</span> <b>they burn books</b> <span class=\"mx\">· Ray Bradbury.</span></li><li><span class=\"mq\">Why is the novel called Fahrenheit 451?</span> <b>it is the temperature at which paper burns</b> <span class=\"mx\">· 451 °F ≈ 233 °C.</span></li><li><span class=\"mq\">Who wrote The Handmaid's Tale?</span> <b>Margaret Atwood</b> <span class=\"mx\">· Canadienne, 1985.</span></li><li><span class=\"mq\">What is the name of the state in The Handmaid's Tale?</span> <b>Gilead</b> <span class=\"mx\">· Théocratie.</span></li><li><span class=\"mq\">What country is Margaret Atwood from?</span> <b>Canada</b> <span class=\"mx\">· Toronto.</span></li><li><span class=\"mq\">Who wrote Gulliver's Travels?</span> <b>Jonathan Swift</b> <span class=\"mx\">· 1726, satire.</span></li><li><span class=\"mq\">In which dystopia do teenagers fight in an arena?</span> <b>The Hunger Games</b> <span class=\"mx\">· Suzanne Collins, Panem.</span></li><li><span class=\"mq\">What is the purpose of most dystopias?</span> <b>to warn readers about dangers of the present</b> <span class=\"mx\">· Fonction d'alerte.</span></li><li><span class=\"mq\">What does “conformity” mean?</span> <b>behaving like everyone else</b> <span class=\"mx\">· Conformisme.</span></li><li><span class=\"mq\">What are the telescreens in 1984?</span> <b>screens that watch and broadcast at once</b> <span class=\"mx\">· Surveillance.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Carroll, Tolkien, Lewis, Rowling</h2><div class=\"cours\"><p>L'imagination créatrice invente des mondes. <b>Lewis Carroll</b>, Alice's Adventures in Wonderland (1865) et Through the Looking-Glass : le <b>nonsense</b>, jeux de mots, logique absurde (le Chapelier fou, le Chat du Cheshire, la Reine de cœur). Edward Lear, poèmes absurdes (limericks).</p><p>J. M. Barrie, Peter Pan (1904) : Neverland, l'enfant qui ne veut pas grandir. <b>J. R. R. Tolkien</b>, The Hobbit (1937) et The Lord of the Rings (1954-1955) : la Terre du Milieu (Middle-earth), langues inventées, quête de l'anneau. <b>C. S. Lewis</b>, The Chronicles of Narnia : on entre dans Narnia par une armoire.</p><p>J. K. Rowling, Harry Potter (1997-2007). Notions : <b>secondary world</b> (monde secondaire), <b>quest</b>, the hero's journey, the fantastic (hésitation entre naturel et surnaturel), <b>the marvellous</b> (le merveilleux accepté).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Fantasy and nonsense : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who wrote Alice's Adventures in Wonderland?</span> <b>Lewis Carroll</b> <span class=\"mx\">· 1865.</span></li><li><span class=\"mq\">How does Alice enter Wonderland?</span> <b>she falls down a rabbit hole</b> <span class=\"mx\">· Le terrier du Lapin blanc.</span></li><li><span class=\"mq\">Which character smiles and disappears in Alice?</span> <b>the Cheshire Cat</b> <span class=\"mx\">· Il ne reste que le sourire.</span></li><li><span class=\"mq\">What does the Queen of Hearts often shout?</span> <b>“Off with their heads!”</b> <span class=\"mx\">· Tyrannie absurde.</span></li><li><span class=\"mq\">What is nonsense literature?</span> <b>playful writing based on absurd logic and wordplay</b> <span class=\"mx\">· Carroll, Lear.</span></li><li><span class=\"mq\">What is a limerick?</span> <b>a funny five-line poem</b> <span class=\"mx\">· AABBA.</span></li><li><span class=\"mq\">Who wrote Peter Pan?</span> <b>J. M. Barrie</b> <span class=\"mx\">· 1904.</span></li><li><span class=\"mq\">What is special about Peter Pan?</span> <b>he never grows up</b> <span class=\"mx\">· Neverland.</span></li><li><span class=\"mq\">What is the name of Tolkien's invented world?</span> <b>Middle-earth</b> <span class=\"mx\">· Terre du Milieu.</span></li><li><span class=\"mq\">What must Frodo do in The Lord of the Rings?</span> <b>destroy the One Ring</b> <span class=\"mx\">· Mont du Destin.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Fantasy and nonsense : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who is the hero of The Hobbit?</span> <b>Bilbo Baggins</b> <span class=\"mx\">· 1937.</span></li><li><span class=\"mq\">What was Tolkien's job?</span> <b>a professor of languages at Oxford</b> <span class=\"mx\">· Philologue.</span></li><li><span class=\"mq\">How do children enter Narnia in the first book?</span> <b>through a wardrobe</b> <span class=\"mx\">· The Lion, the Witch and the Wardrobe.</span></li><li><span class=\"mq\">Who wrote The Chronicles of Narnia?</span> <b>C. S. Lewis</b> <span class=\"mx\">· Ami de Tolkien.</span></li><li><span class=\"mq\">What is a “secondary world”?</span> <b>a complete invented world with its own rules</b> <span class=\"mx\">· Notion de Tolkien.</span></li><li><span class=\"mq\">What is a quest?</span> <b>a long search for something important</b> <span class=\"mx\">· Le schéma héroïque.</span></li><li><span class=\"mq\">In the marvellous, the supernatural is…</span> <b>accepted as normal</b> <span class=\"mx\">· Contes de fées.</span></li><li><span class=\"mq\">In the fantastic, the reader…</span> <b>hesitates between natural and supernatural explanations</b> <span class=\"mx\">· Hésitation.</span></li><li><span class=\"mq\">Which school does Harry Potter attend?</span> <b>Hogwarts</b> <span class=\"mx\">· J. K. Rowling.</span></li><li><span class=\"mq\">What does “wordplay” mean?</span> <b>a clever use of words for fun</b> <span class=\"mx\">· Jeux de mots.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Blake, Wordsworth, Coleridge, Keats</h2><div class=\"cours\"><p>Le romantisme anglais (fin XVIIIe - début XIXe siècle) place l'imagination au cœur de la création. <b>William Blake</b>, Songs of Innocence and of Experience (1789-1794) : The Lamb, The Tyger, visions et critique de la société industrielle. William Wordsworth et Samuel Taylor Coleridge publient ensemble les Lyrical Ballads (1798) : langage simple, nature, émotion.</p><p>Wordsworth : la poésie est « the spontaneous overflow of powerful feelings », « emotion recollected in tranquillity » ; poème « I Wandered Lonely as a Cloud » (les jonquilles, daffodils). Coleridge : The Rime of the Ancient Mariner (l'albatros tué), Kubla Khan (rêve sous opium). Deuxième génération : <b>Lord Byron</b>, Percy Bysshe Shelley (Ozymandias), <b>John Keats</b> (Ode to a Nightingale, « A thing of beauty is a joy for ever »).</p><p>Notions : <b>the sublime</b> (beauté grandiose et effrayante de la nature), nature, the self, rêve.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Romantic imagination : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Which collection did Wordsworth and Coleridge publish together?</span> <b>Lyrical Ballads</b> <span class=\"mx\">· 1798.</span></li><li><span class=\"mq\">Who wrote “The Tyger”?</span> <b>William Blake</b> <span class=\"mx\">· Songs of Experience.</span></li><li><span class=\"mq\">What flowers does Wordsworth see in his famous poem?</span> <b>daffodils</b> <span class=\"mx\">· I Wandered Lonely as a Cloud.</span></li><li><span class=\"mq\">How did Wordsworth define poetry?</span> <b>the spontaneous overflow of powerful feelings</b> <span class=\"mx\">· Préface des Lyrical Ballads.</span></li><li><span class=\"mq\">What does the Ancient Mariner kill?</span> <b>an albatross</b> <span class=\"mx\">· Malédiction.</span></li><li><span class=\"mq\">Who wrote “Kubla Khan”?</span> <b>Samuel Taylor Coleridge</b> <span class=\"mx\">· Poème du rêve.</span></li><li><span class=\"mq\">What is the sublime?</span> <b>the grand and frightening beauty of nature</b> <span class=\"mx\">· Burke, 1757.</span></li><li><span class=\"mq\">Who wrote “Ozymandias”?</span> <b>Percy Bysshe Shelley</b> <span class=\"mx\">· La chute des puissants.</span></li><li><span class=\"mq\">What is “Ozymandias” about?</span> <b>the ruins of a once powerful king's statue</b> <span class=\"mx\">· Vanité du pouvoir.</span></li><li><span class=\"mq\">Which poet wrote odes such as “Ode to a Nightingale”?</span> <b>John Keats</b> <span class=\"mx\">· 1819.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Romantic imagination : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Complete Keats: “A thing of beauty is…”</span> <b>a joy for ever</b> <span class=\"mx\">· Endymion.</span></li><li><span class=\"mq\">What is a Byronic hero?</span> <b>a dark, rebellious and passionate hero</b> <span class=\"mx\">· Lord Byron.</span></li><li><span class=\"mq\">Which region inspired Wordsworth?</span> <b>the Lake District</b> <span class=\"mx\">· Les Lakes.</span></li><li><span class=\"mq\">What do the Romantics value most?</span> <b>imagination, emotion and nature</b> <span class=\"mx\">· Contre le rationalisme.</span></li><li><span class=\"mq\">In Blake's poems, the lamb symbolises…</span> <b>innocence</b> <span class=\"mx\">· Songs of Innocence.</span></li><li><span class=\"mq\">What did many Romantics criticise?</span> <b>the effects of the Industrial Revolution</b> <span class=\"mx\">· Villes noires, misère.</span></li><li><span class=\"mq\">Mary Shelley was the wife of…</span> <b>Percy Bysshe Shelley</b> <span class=\"mx\">· Frankenstein, 1818.</span></li><li><span class=\"mq\">What is an ode?</span> <b>a lyric poem addressing someone or something</b> <span class=\"mx\">· Poème lyrique.</span></li><li><span class=\"mq\">Complete Wordsworth: “emotion recollected in…”</span> <b>tranquillity</b> <span class=\"mx\">· Le souvenir apaisé.</span></li><li><span class=\"mq\">Which Scottish poet wrote “Auld Lang Syne”?</span> <b>Robert Burns</b> <span class=\"mx\">· Préromantique.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Wells, Asimov, Dick, Clarke, Ishiguro</h2><div class=\"cours\"><p>La science-fiction imagine les conséquences de la science et de la technique. Frankenstein (1818) est souvent présenté comme le premier roman de science-fiction. <b>H. G. Wells</b> : The Time Machine (1895, voyage dans le temps, les Eloi et les Morlocks), The Invisible Man (1897), The War of the Worlds (1898, invasion martienne).</p><p>Isaac Asimov, I, Robot (1950) : les Trois lois de la robotique. <b>Arthur C. Clarke</b>, 2001: A Space Odyssey (1968) avec l'ordinateur HAL 9000. <b>Philip K. Dick</b>, Do Androids Dream of Electric Sheep? (1968), adapté au cinéma sous le titre Blade Runner.</p><p>Kazuo Ishiguro (prix Nobel 2017), Never Let Me Go (2005) : des clones élevés pour donner leurs organes ; Klara and the Sun (2021) : une « amie artificielle ». La série Black Mirror interroge les technologies numériques. Notions : anticipation, artificial intelligence, transhumanism, the robot, <b>ethical dilemma</b>.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Science fiction : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who wrote The Time Machine?</span> <b>H. G. Wells</b> <span class=\"mx\">· 1895.</span></li><li><span class=\"mq\">Which novel describes a Martian invasion?</span> <b>The War of the Worlds</b> <span class=\"mx\">· Wells, 1898.</span></li><li><span class=\"mq\">Which novel is often called the first science-fiction novel?</span> <b>Frankenstein</b> <span class=\"mx\">· Mary Shelley, 1818.</span></li><li><span class=\"mq\">Who formulated the Three Laws of Robotics?</span> <b>Isaac Asimov</b> <span class=\"mx\">· I, Robot.</span></li><li><span class=\"mq\">What does the First Law of Robotics say?</span> <b>a robot may not injure a human being</b> <span class=\"mx\">· Priorité à l'humain.</span></li><li><span class=\"mq\">What is HAL 9000?</span> <b>the computer in 2001: A Space Odyssey</b> <span class=\"mx\">· Clarke et Kubrick.</span></li><li><span class=\"mq\">Which film adapts Do Androids Dream of Electric Sheep??</span> <b>Blade Runner</b> <span class=\"mx\">· 1982.</span></li><li><span class=\"mq\">Who wrote Never Let Me Go?</span> <b>Kazuo Ishiguro</b> <span class=\"mx\">· 2005.</span></li><li><span class=\"mq\">Who are the main characters of Never Let Me Go?</span> <b>clones raised to donate their organs</b> <span class=\"mx\">· Hailsham.</span></li><li><span class=\"mq\">Kazuo Ishiguro received…</span> <b>the Nobel Prize in Literature</b> <span class=\"mx\">· 2017.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Science fiction : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">In Klara and the Sun, Klara is…</span> <b>an artificial friend</b> <span class=\"mx\">· Une IA.</span></li><li><span class=\"mq\">What is an android?</span> <b>a robot that looks like a human</b> <span class=\"mx\">· Androïde.</span></li><li><span class=\"mq\">What is a cyborg?</span> <b>a being that is part human, part machine</b> <span class=\"mx\">· Organisme cybernétique.</span></li><li><span class=\"mq\">What does AI stand for?</span> <b>artificial intelligence</b></li><li><span class=\"mq\">What does the series Black Mirror explore?</span> <b>the dark side of new technologies</b> <span class=\"mx\">· Anthologie.</span></li><li><span class=\"mq\">In The Time Machine, the Eloi and the Morlocks are…</span> <b>two future human races</b> <span class=\"mx\">· Critique sociale.</span></li><li><span class=\"mq\">What is an ethical dilemma?</span> <b>a difficult choice between moral values</b> <span class=\"mx\">· Ex. : cloner un humain ?</span></li><li><span class=\"mq\">What does “to colonise” mean in SF?</span> <b>to settle on another planet</b> <span class=\"mx\">· Coloniser.</span></li><li><span class=\"mq\">Science fiction often speaks about…</span> <b>the anxieties of the present</b> <span class=\"mx\">· Miroir du présent.</span></li><li><span class=\"mq\">What is transhumanism?</span> <b>the idea of improving humans with technology</b> <span class=\"mx\">· Homme augmenté.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Narrateur, point de vue, genres</h2><div class=\"cours\"><p>Analyser un récit en anglais demande un vocabulaire précis. The narrator : <b>first-person</b> narrator (« I »), <b>third-person</b> narrator ; <b>omniscient</b> narrator (sait tout, entre dans toutes les têtes), limited point of view (focalisation interne). <b>Stream of consciousness</b> : flux de conscience (Virginia Woolf, Mrs Dalloway ; James Joyce, Ulysses).</p><p>Free indirect speech : discours indirect libre. Structure : plot (intrigue), setting (cadre), characters (protagonist, antagonist), climax (point culminant), twist (rebondissement), flashback, foreshadowing (annonce), <b>open ending</b>. Genres : novel, short story, novella, play, poem, essay, autobiography, memoir.</p><p>Tonalités : ironic, humorous, tragic, pathetic, satirical. Le commentaire se dit « literary analysis » ou « commentary ».</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Telling a story : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is a first-person narrator?</span> <b>a narrator who says “I”</b> <span class=\"mx\">· Narrateur-personnage.</span></li><li><span class=\"mq\">What can an omniscient narrator do?</span> <b>know the thoughts of all the characters</b> <span class=\"mx\">· Point de vue de Dieu.</span></li><li><span class=\"mq\">What is stream of consciousness?</span> <b>a technique that follows a character's flow of thoughts</b> <span class=\"mx\">· Woolf, Joyce.</span></li><li><span class=\"mq\">Who wrote Mrs Dalloway?</span> <b>Virginia Woolf</b> <span class=\"mx\">· 1925.</span></li><li><span class=\"mq\">Who wrote Ulysses (1922)?</span> <b>James Joyce</b> <span class=\"mx\">· Dublin, une journée.</span></li><li><span class=\"mq\">What is the plot?</span> <b>the sequence of events in a story</b> <span class=\"mx\">· L'intrigue.</span></li><li><span class=\"mq\">What is the setting?</span> <b>the time and place of the story</b> <span class=\"mx\">· Le cadre.</span></li><li><span class=\"mq\">What is the protagonist?</span> <b>the main character</b> <span class=\"mx\">· Héros.</span></li><li><span class=\"mq\">What is the antagonist?</span> <b>the character who opposes the hero</b> <span class=\"mx\">· L'opposant.</span></li><li><span class=\"mq\">What is the climax?</span> <b>the moment of highest tension</b> <span class=\"mx\">· Point culminant.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Telling a story : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is a flashback?</span> <b>a scene from an earlier time</b> <span class=\"mx\">· Retour en arrière.</span></li><li><span class=\"mq\">What is foreshadowing?</span> <b>a hint of what will happen later</b> <span class=\"mx\">· Annonce.</span></li><li><span class=\"mq\">What is a twist?</span> <b>an unexpected turn in the plot</b> <span class=\"mx\">· Rebondissement.</span></li><li><span class=\"mq\">What is an open ending?</span> <b>an ending that leaves questions unanswered</b> <span class=\"mx\">· Fin ouverte.</span></li><li><span class=\"mq\">What is a short story?</span> <b>a brief work of fiction in prose</b> <span class=\"mx\">· Nouvelle.</span></li><li><span class=\"mq\">What is a memoir?</span> <b>an account of the author's own memories</b> <span class=\"mx\">· Mémoires.</span></li><li><span class=\"mq\">What is free indirect speech?</span> <b>a character's thoughts given without quotation marks</b> <span class=\"mx\">· Discours indirect libre.</span></li><li><span class=\"mq\">A satirical tone aims to…</span> <b>mock and criticise</b> <span class=\"mx\">· Swift, Orwell.</span></li><li><span class=\"mq\">What is a novella?</span> <b>a story longer than a short story but shorter than a novel</b> <span class=\"mx\">· Ex. : Animal Farm.</span></li><li><span class=\"mq\">What does “ironic” mean?</span> <b>saying the opposite of what one means</b> <span class=\"mx\">· Ironie.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Shakespeare, Austen, Brontë, Forster</h2><div class=\"cours\"><p>Les rencontres amoureuses et amicales sont au cœur de la littérature anglophone. William <b>Shakespeare</b>, Romeo and Juliet (vers 1595) : amour impossible entre deux familles ennemies de Vérone, les Montaigu (Montagues) et les Capulet (Capulets) ; la scène du balcon. Les Sonnets de Shakespeare (« Shall I compare thee to a summer's day? »).</p><p>Jane Austen, Pride and Prejudice (1813) : Elizabeth Bennet et Mr Darcy surmontent orgueil et préjugés ; ironie et critique du mariage d'intérêt. <b>Charlotte Brontë</b>, Jane Eyre (1847) : une gouvernante et Mr Rochester. <b>Emily Brontë</b>, Wuthering Heights (1847) : passion destructrice entre Heathcliff et Catherine.</p><p>E. M. Forster, A Room with a View. L'amitié : Of Mice and Men de John <b>Steinbeck</b> (1937) : George et Lennie, deux ouvriers agricoles. Vocabulary : to fall in love, a crush, to break up, soulmate, loyalty, a bond.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Love and friendship : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">In Romeo and Juliet, which families are enemies?</span> <b>the Montagues and the Capulets</b> <span class=\"mx\">· Vérone.</span></li><li><span class=\"mq\">Where does Romeo and Juliet take place?</span> <b>in Verona</b> <span class=\"mx\">· Italie.</span></li><li><span class=\"mq\">What does “star-crossed lovers” mean?</span> <b>lovers doomed by fate</b> <span class=\"mx\">· Prologue.</span></li><li><span class=\"mq\">Complete the sonnet: “Shall I compare thee to a…”</span> <b>summer's day</b> <span class=\"mx\">· Sonnet 18.</span></li><li><span class=\"mq\">Who wrote Pride and Prejudice?</span> <b>Jane Austen</b> <span class=\"mx\">· 1813.</span></li><li><span class=\"mq\">Who are the lovers in Pride and Prejudice?</span> <b>Elizabeth Bennet and Mr Darcy</b> <span class=\"mx\">· Orgueil et préjugés.</span></li><li><span class=\"mq\">What does Austen criticise with irony?</span> <b>marriage for money and social rank</b> <span class=\"mx\">· Satire sociale.</span></li><li><span class=\"mq\">Who wrote Jane Eyre?</span> <b>Charlotte Brontë</b> <span class=\"mx\">· 1847.</span></li><li><span class=\"mq\">What is Jane Eyre's job at Thornfield?</span> <b>a governess</b> <span class=\"mx\">· Gouvernante.</span></li><li><span class=\"mq\">Who wrote Wuthering Heights?</span> <b>Emily Brontë</b> <span class=\"mx\">· 1847.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Love and friendship : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who loves Catherine in Wuthering Heights?</span> <b>Heathcliff</b> <span class=\"mx\">· Passion destructrice.</span></li><li><span class=\"mq\">Who wrote Of Mice and Men?</span> <b>John Steinbeck</b> <span class=\"mx\">· 1937.</span></li><li><span class=\"mq\">Who are the two friends in Of Mice and Men?</span> <b>George and Lennie</b> <span class=\"mx\">· Ouvriers agricoles.</span></li><li><span class=\"mq\">What does Lennie dream of?</span> <b>tending rabbits on their own farm</b> <span class=\"mx\">· Le rêve américain.</span></li><li><span class=\"mq\">What does “a crush” mean?</span> <b>a sudden, often secret attraction</b> <span class=\"mx\">· Béguin.</span></li><li><span class=\"mq\">What does “to break up” mean?</span> <b>to end a relationship</b> <span class=\"mx\">· Rompre.</span></li><li><span class=\"mq\">What is a soulmate?</span> <b>a person who perfectly understands you</b> <span class=\"mx\">· Âme sœur.</span></li><li><span class=\"mq\">What does “loyalty” mean?</span> <b>staying faithful to someone</b> <span class=\"mx\">· Fidélité.</span></li><li><span class=\"mq\">Where is the famous scene where Romeo speaks to Juliet at night?</span> <b>under her balcony</b> <span class=\"mx\">· Acte II.</span></li><li><span class=\"mq\">What kind of ending does Romeo and Juliet have?</span> <b>tragic</b> <span class=\"mx\">· Les deux amants meurent.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Defoe, Conrad, Forster, Kipling</h2><div class=\"cours\"><p>La rencontre de l'autre, dans le contexte colonial, est un grand thème. Daniel <b>Defoe</b>, Robinson Crusoe (1719) : naufragé sur une île, Robinson rencontre un indigène qu'il appelle Friday et dont il fait son serviteur ; vision coloniale. Joseph <b>Conrad</b>, Heart of Darkness (1899) : Marlow remonte le fleuve Congo à la recherche de Kurtz ; critique ambiguë du colonialisme (« The horror!</p><p>The horror! »). Rudyard <b>Kipling</b>, The Jungle Book (1894), Kim ; le poème « The White Man's Burden » (1899) défend l'impérialisme. E. M. <b>Forster</b>, A Passage to India (1924) : incompréhension entre Anglais et Indiens, les grottes de Marabar.</p><p>Chinua Achebe (Nigeria), Things Fall Apart (1958) : réponse africaine à la vision coloniale. Notions : the Other, otherness, exoticism, stereotype, the British Empire, <b>postcolonial literature</b>.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Encountering the other : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who wrote Robinson Crusoe?</span> <b>Daniel Defoe</b> <span class=\"mx\">· 1719.</span></li><li><span class=\"mq\">What name does Robinson give to the man he saves?</span> <b>Friday</b> <span class=\"mx\">· Le jour de la rencontre.</span></li><li><span class=\"mq\">What relationship does Robinson impose on Friday?</span> <b>master and servant</b> <span class=\"mx\">· Vision coloniale.</span></li><li><span class=\"mq\">Who wrote Heart of Darkness?</span> <b>Joseph Conrad</b> <span class=\"mx\">· 1899.</span></li><li><span class=\"mq\">Which river does Marlow travel up?</span> <b>the Congo</b> <span class=\"mx\">· Afrique centrale.</span></li><li><span class=\"mq\">Who is Marlow looking for?</span> <b>Kurtz</b> <span class=\"mx\">· Agent de l'ivoire.</span></li><li><span class=\"mq\">What are Kurtz's last words?</span> <b>“The horror! The horror!”</b> <span class=\"mx\">· Énigme.</span></li><li><span class=\"mq\">Who wrote The Jungle Book?</span> <b>Rudyard Kipling</b> <span class=\"mx\">· 1894.</span></li><li><span class=\"mq\">Which poem by Kipling defends imperialism?</span> <b>The White Man's Burden</b> <span class=\"mx\">· 1899.</span></li><li><span class=\"mq\">Who wrote A Passage to India?</span> <b>E. M. Forster</b> <span class=\"mx\">· 1924.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Encountering the other : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What does A Passage to India show?</span> <b>misunderstanding between the British and Indians</b> <span class=\"mx\">· Marabar Caves.</span></li><li><span class=\"mq\">Who wrote Things Fall Apart?</span> <b>Chinua Achebe</b> <span class=\"mx\">· 1958.</span></li><li><span class=\"mq\">Which country is Chinua Achebe from?</span> <b>Nigeria</b> <span class=\"mx\">· Ibo.</span></li><li><span class=\"mq\">What is postcolonial literature?</span> <b>literature by writers from former colonies</b> <span class=\"mx\">· Ex. : Achebe, Rushdie.</span></li><li><span class=\"mq\">What is otherness?</span> <b>the quality of being different from oneself</b> <span class=\"mx\">· Altérité.</span></li><li><span class=\"mq\">What is a stereotype?</span> <b>a fixed and simplified idea about a group</b> <span class=\"mx\">· Cliché.</span></li><li><span class=\"mq\">What is exoticism?</span> <b>fascination for faraway, foreign places</b> <span class=\"mx\">· Exotisme.</span></li><li><span class=\"mq\">Who is Mowgli?</span> <b>a boy raised by wolves</b> <span class=\"mx\">· The Jungle Book.</span></li><li><span class=\"mq\">Where does Robinson Crusoe live for many years?</span> <b>on a desert island</b> <span class=\"mx\">· 28 ans.</span></li><li><span class=\"mq\">Around 1920, the British Empire covered about…</span> <b>a quarter of the world's land</b> <span class=\"mx\">· Apogée.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Lee, Morrison, Ellison, Smith, Thomas</h2><div class=\"cours\"><p>La confrontation à la différence interroge le racisme et l'exclusion. <b>Harper Lee</b>, To Kill a Mockingbird (1960) : en Alabama, dans les années 1930, l'avocat Atticus Finch défend Tom Robinson, un homme noir accusé à tort ; le récit est fait par sa fille Scout ; tuer un oiseau moqueur, c'est détruire un innocent. <b>Ralph Ellison</b>, Invisible Man (1952) : un narrateur noir que la société refuse de voir.</p><p>Toni Morrison (prix Nobel 1993), Beloved (1987) : la mémoire de l'esclavage. Maya Angelou, I Know Why the Caged Bird Sings (1969). <b>Zadie Smith</b>, White Teeth (2000) : le Londres multiculturel.</p><p>Angie Thomas, The Hate U Give (2017) : une adolescente témoin d'une bavure policière. Contexte : ségrégation, lois Jim Crow, mouvement des droits civiques (Rosa Parks, Martin Luther King). Vocabulary : prejudice, discrimination, segregation, civil rights, to fit in, an outcast.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Facing difference : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who wrote To Kill a Mockingbird?</span> <b>Harper Lee</b> <span class=\"mx\">· 1960.</span></li><li><span class=\"mq\">Who narrates To Kill a Mockingbird?</span> <b>Scout, a young girl</b> <span class=\"mx\">· Regard d'enfant.</span></li><li><span class=\"mq\">What is Atticus Finch's job?</span> <b>a lawyer</b> <span class=\"mx\">· Avocat.</span></li><li><span class=\"mq\">In the novel, killing a mockingbird symbolises…</span> <b>destroying an innocent being</b> <span class=\"mx\">· Péché.</span></li><li><span class=\"mq\">In which state is To Kill a Mockingbird set?</span> <b>Alabama</b> <span class=\"mx\">· Maycomb.</span></li><li><span class=\"mq\">What is the subject of Invisible Man by Ralph Ellison?</span> <b>a Black man whom society refuses to see</b> <span class=\"mx\">· 1952.</span></li><li><span class=\"mq\">Who wrote Beloved?</span> <b>Toni Morrison</b> <span class=\"mx\">· 1987.</span></li><li><span class=\"mq\">Beloved deals with…</span> <b>the memory of slavery</b> <span class=\"mx\">· Prix Pulitzer.</span></li><li><span class=\"mq\">Toni Morrison won the Nobel Prize in…</span> <b>1993</b> <span class=\"mx\">· Première autrice noire lauréate.</span></li><li><span class=\"mq\">Who wrote I Know Why the Caged Bird Sings?</span> <b>Maya Angelou</b> <span class=\"mx\">· 1969, autobiographie.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Facing difference : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What does White Teeth by Zadie Smith describe?</span> <b>multicultural London</b> <span class=\"mx\">· 2000.</span></li><li><span class=\"mq\">What is The Hate U Give about?</span> <b>a teenager who witnesses a police shooting</b> <span class=\"mx\">· Angie Thomas.</span></li><li><span class=\"mq\">What were the Jim Crow laws?</span> <b>laws enforcing racial segregation in the US South</b> <span class=\"mx\">· Abolies dans les années 1960.</span></li><li><span class=\"mq\">Who refused to give up her bus seat in 1955?</span> <b>Rosa Parks</b> <span class=\"mx\">· Montgomery.</span></li><li><span class=\"mq\">What does “prejudice” mean?</span> <b>an opinion formed without knowledge</b> <span class=\"mx\">· Préjugé.</span></li><li><span class=\"mq\">What is an outcast?</span> <b>a person rejected by society</b> <span class=\"mx\">· Paria.</span></li><li><span class=\"mq\">What does “to fit in” mean?</span> <b>to be accepted by a group</b> <span class=\"mx\">· S'intégrer.</span></li><li><span class=\"mq\">What does “empathy” mean?</span> <b>the ability to share someone's feelings</b> <span class=\"mx\">· Empathie.</span></li><li><span class=\"mq\">What does “to walk in someone's shoes” mean?</span> <b>to imagine another person's situation</b> <span class=\"mx\">· Se mettre à la place.</span></li><li><span class=\"mq\">What did the civil rights movement fight for?</span> <b>equal rights for African Americans</b> <span class=\"mx\">· Années 1950-1960.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Tragédies, comédies, vocabulaire du théâtre</h2><div class=\"cours\"><p>William Shakespeare (1564-1616), né à <b>Stratford-upon-Avon</b>, écrit pour le <b>Globe Theatre</b> à Londres, sous Élisabeth Ire puis Jacques Ier. Tragédies : Romeo and Juliet, Hamlet (« To be, or not to be: that is the question »), Macbeth (ambition, les trois sorcières, Lady Macbeth), Othello (jalousie, Iago), King Lear. Comédies : A Midsummer Night's Dream, Much Ado About Nothing, Twelfth Night.</p><p>Pièces historiques : Richard III, Henry V. Il écrit surtout en <b>blank verse</b> (pentamètre iambique non rimé). Vocabulary : a play, a <b>playwright</b>, an act, a scene, <b>stage directions</b>, a <b>soliloquy</b> (monologue intérieur dit seul en scène), an <b>aside</b> (aparté), <b>dramatic irony</b> (le spectateur sait ce que le personnage ignore), the audience, to rehearse. Théâtre moderne : Oscar Wilde (The Importance of Being Earnest), Samuel Beckett (Waiting for Godot), Arthur Miller (Death of a Salesman), Tennessee Williams.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Shakespeare and the stage : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Where was Shakespeare born?</span> <b>Stratford-upon-Avon</b> <span class=\"mx\">· 1564.</span></li><li><span class=\"mq\">In which theatre were many of his plays performed?</span> <b>the Globe</b> <span class=\"mx\">· Londres.</span></li><li><span class=\"mq\">Which play contains “To be, or not to be”?</span> <b>Hamlet</b> <span class=\"mx\">· Acte III.</span></li><li><span class=\"mq\">Who meets three witches at the beginning of a play?</span> <b>Macbeth</b> <span class=\"mx\">· Prophéties.</span></li><li><span class=\"mq\">What is the main theme of Macbeth?</span> <b>ambition</b> <span class=\"mx\">· Et la culpabilité.</span></li><li><span class=\"mq\">Who manipulates Othello?</span> <b>Iago</b> <span class=\"mx\">· Jalousie.</span></li><li><span class=\"mq\">Which of these is a comedy by Shakespeare?</span> <b>A Midsummer Night's Dream</b> <span class=\"mx\">· Fées et amoureux.</span></li><li><span class=\"mq\">What is a playwright?</span> <b>a person who writes plays</b> <span class=\"mx\">· Dramaturge.</span></li><li><span class=\"mq\">What is a soliloquy?</span> <b>a speech in which a character alone reveals his thoughts</b> <span class=\"mx\">· Ex. : To be or not to be.</span></li><li><span class=\"mq\">What is an aside?</span> <b>a remark to the audience that others don't hear</b> <span class=\"mx\">· Aparté.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Shakespeare and the stage : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is dramatic irony?</span> <b>when the audience knows something the character doesn't</b> <span class=\"mx\">· Ironie dramatique.</span></li><li><span class=\"mq\">What are stage directions?</span> <b>instructions about movements and setting</b> <span class=\"mx\">· Didascalies.</span></li><li><span class=\"mq\">What is blank verse?</span> <b>unrhymed iambic pentameter</b> <span class=\"mx\">· Vers blanc.</span></li><li><span class=\"mq\">Under which queen did Shakespeare begin his career?</span> <b>Elizabeth I</b> <span class=\"mx\">· Époque élisabéthaine.</span></li><li><span class=\"mq\">Who wrote Waiting for Godot?</span> <b>Samuel Beckett</b> <span class=\"mx\">· 1953, absurde.</span></li><li><span class=\"mq\">Who wrote The Importance of Being Earnest?</span> <b>Oscar Wilde</b> <span class=\"mx\">· 1895, comédie.</span></li><li><span class=\"mq\">Who wrote Death of a Salesman?</span> <b>Arthur Miller</b> <span class=\"mx\">· 1949, rêve américain.</span></li><li><span class=\"mq\">What does “to rehearse” mean?</span> <b>to practise a play before the performance</b> <span class=\"mx\">· Répéter.</span></li><li><span class=\"mq\">Complete: “All the world's a…”</span> <b>stage</b> <span class=\"mx\">· As You Like It.</span></li><li><span class=\"mq\">How many sonnets did Shakespeare write?</span> <b>154</b> <span class=\"mx\">· Publiés en 1609.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Rythme, rimes, figures de style</h2><div class=\"cours\"><p>Analyser un poème en anglais demande quelques outils. A stanza (strophe) ; a line (vers) ; a couplet (deux vers rimés), a quatrain (quatre vers). Le rythme anglais repose sur les syllabes accentuées : l'iamb (non accentuée + accentuée, da-DUM) ; l'<b>iambic pentameter</b> compte cinq iambes.</p><p>Le sonnet compte 14 vers : le sonnet shakespearien a trois quatrains et un couplet final (ABAB CDCD EFEF GG). <b>Free verse</b> : vers libre (Walt Whitman, Leaves of Grass). Sonorités : rhyme, <b>alliteration</b> (répétition d'une consonne), <b>assonance</b> (répétition d'une voyelle), onomatopoeia.</p><p>Figures : <b>simile</b> (comparaison avec like ou as), <b>metaphor</b>, <b>personification</b>, <b>oxymoron</b>, hyperbole, <b>enjambment</b> (le sens déborde sur le vers suivant), refrain. Poètes à connaître : Emily Dickinson, Walt Whitman, Robert Frost (The Road Not Taken), Langston Hughes (Harlem Renaissance), Seamus Heaney, Carol Ann Duffy.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Reading poetry : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is a stanza?</span> <b>a group of lines in a poem</b> <span class=\"mx\">· Strophe.</span></li><li><span class=\"mq\">What is a couplet?</span> <b>two rhyming lines</b> <span class=\"mx\">· Distique.</span></li><li><span class=\"mq\">How many lines are there in a sonnet?</span> <b>14</b> <span class=\"mx\">· Shakespeare, Pétrarque.</span></li><li><span class=\"mq\">What is the rhyme scheme of a Shakespearean sonnet?</span> <b>ABAB CDCD EFEF GG</b> <span class=\"mx\">· 3 quatrains + 1 couplet.</span></li><li><span class=\"mq\">What is an iamb?</span> <b>an unstressed syllable followed by a stressed one</b> <span class=\"mx\">· da-DUM.</span></li><li><span class=\"mq\">How many feet are there in a pentameter?</span> <b>five</b> <span class=\"mx\">· Penta = 5.</span></li><li><span class=\"mq\">What is free verse?</span> <b>poetry without regular rhyme or metre</b> <span class=\"mx\">· Whitman.</span></li><li><span class=\"mq\">Who wrote Leaves of Grass?</span> <b>Walt Whitman</b> <span class=\"mx\">· 1855.</span></li><li><span class=\"mq\">What is a simile?</span> <b>a comparison using “like” or “as”</b> <span class=\"mx\">· Ex. : like a red rose.</span></li><li><span class=\"mq\">What is a metaphor?</span> <b>an implicit comparison without “like” or “as”</b> <span class=\"mx\">· Ex. : Life is a journey.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Reading poetry : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What is personification?</span> <b>giving human qualities to a thing or animal</b> <span class=\"mx\">· Ex. : the wind whispers.</span></li><li><span class=\"mq\">What is alliteration?</span> <b>the repetition of a consonant sound</b> <span class=\"mx\">· Ex. : Peter Piper picked…</span></li><li><span class=\"mq\">What is an oxymoron?</span> <b>two opposite words put together</b> <span class=\"mx\">· Ex. : sweet sorrow.</span></li><li><span class=\"mq\">What is enjambment?</span> <b>a sentence that runs on into the next line</b> <span class=\"mx\">· Enjambement.</span></li><li><span class=\"mq\">What is an onomatopoeia?</span> <b>a word that imitates a sound</b> <span class=\"mx\">· Ex. : buzz.</span></li><li><span class=\"mq\">What is hyperbole?</span> <b>deliberate exaggeration</b> <span class=\"mx\">· Ex. : I've told you a million times.</span></li><li><span class=\"mq\">Who wrote “The Road Not Taken”?</span> <b>Robert Frost</b> <span class=\"mx\">· 1916.</span></li><li><span class=\"mq\">Langston Hughes was a major figure of…</span> <b>the Harlem Renaissance</b> <span class=\"mx\">· Années 1920.</span></li><li><span class=\"mq\">Which American poet lived a secluded life and wrote short poems with dashes?</span> <b>Emily Dickinson</b> <span class=\"mx\">· Amherst.</span></li><li><span class=\"mq\">Which Irish poet won the Nobel Prize in 1995?</span> <b>Seamus Heaney</b> <span class=\"mx\">· Digging.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Peinture, photographie, cinéma</h2><div class=\"cours\"><p>L'épreuve de LLCER fait aussi étudier des documents iconographiques. Décrire une image : in the foreground (au premier plan), in the background (à l'arrière-plan), in the middle ground, on the left / right, in the centre, at the top / bottom. Le cadrage au cinéma : long shot (plan d'ensemble), medium shot (plan moyen), close-up (gros plan), extreme close-up ; high-angle shot (plongée) et low-angle shot (contre-plongée) ; tracking shot (travelling), pan (panoramique), voice-over (voix off), soundtrack.</p><p>Peintres : J. M. W. Turner (lumière, tempêtes), John Constable (paysages), les préraphaélites (Ophelia de Millais), Edward Hopper (solitude urbaine, Nighthawks), Andy Warhol (pop art), David Hockney, Banksy (street art). Photographie : Dorothea Lange (Migrant Mother, Grande Dépression). Le cinéma adapte souvent la littérature : on parle d'adaptation.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Analysing images and films : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">What does “in the foreground” mean?</span> <b>at the front of the picture</b> <span class=\"mx\">· Premier plan.</span></li><li><span class=\"mq\">What does “in the background” mean?</span> <b>at the back of the picture</b> <span class=\"mx\">· Arrière-plan.</span></li><li><span class=\"mq\">What is a close-up?</span> <b>a shot that shows a face or detail in large size</b> <span class=\"mx\">· Gros plan.</span></li><li><span class=\"mq\">What is a long shot?</span> <b>a shot showing a character in a wide setting</b> <span class=\"mx\">· Plan d'ensemble.</span></li><li><span class=\"mq\">What is a low-angle shot?</span> <b>a shot taken from below the subject</b> <span class=\"mx\">· Contre-plongée.</span></li><li><span class=\"mq\">What effect does a low-angle shot often create?</span> <b>the character looks powerful</b> <span class=\"mx\">· Domination.</span></li><li><span class=\"mq\">What effect does a high-angle shot often create?</span> <b>the character looks weak or vulnerable</b> <span class=\"mx\">· Plongée.</span></li><li><span class=\"mq\">What is a voice-over?</span> <b>a voice heard without the speaker being seen</b> <span class=\"mx\">· Voix off.</span></li><li><span class=\"mq\">What is a soundtrack?</span> <b>the music of a film</b> <span class=\"mx\">· Bande originale.</span></li><li><span class=\"mq\">What is a tracking shot?</span> <b>a shot where the camera moves alongside the action</b> <span class=\"mx\">· Travelling.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Analysing images and films : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Who painted Nighthawks?</span> <b>Edward Hopper</b> <span class=\"mx\">· 1942.</span></li><li><span class=\"mq\">What does Hopper often depict?</span> <b>urban loneliness</b> <span class=\"mx\">· Solitude.</span></li><li><span class=\"mq\">Which British painter is famous for storms and light?</span> <b>J. M. W. Turner</b> <span class=\"mx\">· Romantisme.</span></li><li><span class=\"mq\">Andy Warhol is associated with…</span> <b>pop art</b> <span class=\"mx\">· Campbell's Soup Cans.</span></li><li><span class=\"mq\">Banksy is famous for…</span> <b>street art</b> <span class=\"mx\">· Anonyme.</span></li><li><span class=\"mq\">Who took the photograph Migrant Mother?</span> <b>Dorothea Lange</b> <span class=\"mx\">· 1936.</span></li><li><span class=\"mq\">Migrant Mother shows the effects of…</span> <b>the Great Depression</b> <span class=\"mx\">· Années 1930.</span></li><li><span class=\"mq\">Who painted Ophelia, a Pre-Raphaelite work?</span> <b>John Everett Millais</b> <span class=\"mx\">· Personnage d'Hamlet.</span></li><li><span class=\"mq\">What is a film adaptation?</span> <b>a film based on a book or a play</b></li><li><span class=\"mq\">How should you start analysing an image?</span> <b>by describing it before interpreting it</b> <span class=\"mx\">· Méthode.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · LLCER anglais</h2>
+<div>XPert 1re · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

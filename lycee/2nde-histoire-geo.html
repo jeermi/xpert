@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 2de · Histoire-Géo</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const SECT=[['Antiquité et Moyen Âge','Le monde méditerranéen',2],['XVe-XVIe siècles','Un nouveau rapport au monde',2],['L\'État moderne','France et Angleterre',2],['XVIIe-XVIIIe siècles','Lumières et société d\'ordres',2],['Géographie','Environnement, développement, mobilités, Afrique australe',4]];
+const B=[
+{n:'La Méditerranée antique',s:'Empreintes grecques et romaines',h:'Athènes au Ve siècle av. J.-C. : la démocratie. Rome : Auguste (27 av. J.-C.), Caracalla (212), Constantin (313).',
+ l:[['Athènes','<p>Au V<sup>e</sup> siècle av. J.-C., Athènes invente la <b>démocratie</b> : les citoyens votent les lois à l\'Ecclésia et tirent au sort leurs magistrats. Mais la citoyenneté est réservée aux hommes libres nés de parents athéniens : femmes, métèques et esclaves en sont exclus.</p>'],
+    ['Rome','<p>En 27 av. J.-C., Auguste fonde le <b>principat</b> : un pouvoir personnel sous des apparences républicaines. L\'édit de Caracalla (212) accorde la citoyenneté à tous les hommes libres de l\'Empire. Constantin autorise le christianisme (313) ; il devient religion officielle sous Théodose (380).</p>']],
+ q:[['Quel régime politique Athènes met-elle en place au Ve siècle av. J.-C. ?','la démocratie',['la monarchie','l\'empire','la théocratie'],'Le pouvoir appartient aux citoyens.'],
+    ['Qui est citoyen à Athènes à l\'époque de Périclès ?','un homme libre né de père et de mère athéniens',['tout habitant de la cité','tout homme libre','toute personne payant l\'impôt'],'Femmes, métèques et esclaves sont exclus.'],
+    ['Comment s\'appelle l\'assemblée des citoyens athéniens ?','l\'Ecclésia',['le Sénat','l\'Agora','le Forum'],'Elle vote les lois et décide de la guerre.'],
+    ['Qui est Périclès ?','un stratège qui domine la vie politique athénienne au Ve siècle av. J.-C.',['un empereur romain','un philosophe','un roi de Sparte'],'Il est réélu stratège pendant une quinzaine d\'années.'],
+    ['Qui fonde le principat en 27 av. J.-C. ?','Auguste',['Jules César','Constantin','Caracalla'],'Il est le premier empereur romain.'],
+    ['Que décide l\'édit de Caracalla en 212 ?','la citoyenneté romaine pour tous les hommes libres de l\'Empire',['la fin des persécutions','la division de l\'Empire','l\'interdiction du christianisme'],'Rome intègre ainsi les peuples conquis.'],
+    ['Quel empereur autorise le christianisme en 313 ?','Constantin',['Auguste','Néron','Théodose'],'Il fonde aussi Constantinople.'],
+    ['Quand le christianisme devient-il la religion officielle de l\'Empire ?','en 380, sous Théodose',['en 27 av. J.-C.','en 212','en 476'],'Les autres cultes sont ensuite interdits.'],
+    ['Quand l\'Empire romain d\'Occident disparaît-il ?','en 476',['en 212','en 1054','en 1453'],'L\'Empire d\'Orient, lui, subsiste jusqu\'en 1453.'],
+    ['Que désigne la « romanisation » ?','l\'adoption du mode de vie romain par les peuples conquis',['la conquête militaire','la persécution des chrétiens','la chute de Rome'],'Langue, villes, droit, monuments.'],
+    ['Comment les Romains appellent-ils la Méditerranée ?','Mare Nostrum',['Pax Romana','Urbs','Limes'],'« Notre mer » : ils en contrôlent toutes les rives.']]},
+{n:'La Méditerranée médiévale',s:'Trois civilisations en contact',h:'1054 : schisme. 1095 : première croisade. 1453 : prise de Constantinople.',
+ l:[['Trois civilisations','<p>Au Moyen Âge, la Méditerranée est partagée entre la <b>chrétienté latine</b> (Occident, pape), l\'<b>Empire byzantin</b> (chrétiens orthodoxes, Constantinople) et le <b>monde musulman</b> (califats). En 1054, un schisme sépare catholiques et orthodoxes.</p>'],
+    ['Conflits et échanges','<p>Les contacts sont violents : croisades (à partir de 1095), Reconquista en péninsule Ibérique. Ils sont aussi commerciaux (Venise, Gênes) et culturels : à Tolède, on traduit en latin les savoirs grecs et arabes.</p>','En 1453, les Ottomans prennent Constantinople : c\'est la fin de l\'Empire byzantin.']],
+ q:[['Quelles sont les trois civilisations de la Méditerranée médiévale ?','la chrétienté latine, l\'Empire byzantin, le monde musulman',['les Grecs, les Romains, les Perses','les Francs, les Vikings, les Mongols','l\'Espagne, la France, l\'Italie'],'Elles se partagent les rives de la mer.'],
+    ['Que se passe-t-il en 1054 ?','le schisme entre catholiques et orthodoxes',['la première croisade','la prise de Constantinople','la fin de la Reconquista'],'L\'Église d\'Orient ne reconnaît plus l\'autorité du pape.'],
+    ['Qui lance l\'appel à la première croisade en 1095 ?','le pape Urbain II',['Bernard de Clairvaux','Saint Louis','Charlemagne'],'Jérusalem est prise en 1099.'],
+    ['Qu\'est-ce que la Reconquista ?','la reconquête de la péninsule Ibérique par les royaumes chrétiens',['la conquête de Jérusalem','l\'expansion de l\'islam','la prise de Constantinople'],'Elle s\'achève en 1492 avec la prise de Grenade.'],
+    ['Que se passe-t-il en 1453 ?','les Ottomans prennent Constantinople',['les croisés prennent Jérusalem','Colomb atteint l\'Amérique','le schisme d\'Orient'],'L\'Empire byzantin disparaît.'],
+    ['Quelle cité italienne domine le commerce méditerranéen ?','Venise',['Rome','Florence','Milan'],'Elle possède de nombreux comptoirs en Orient.'],
+    ['Comment appelle-t-on l\'Espagne musulmane ?','al-Andalus',['le Maghreb','le Levant','la Castille'],'Cordoue en est une grande capitale.'],
+    ['Quel rôle joue Tolède au XIIe siècle ?','un centre de traduction des savoirs grecs et arabes vers le latin',['la capitale du califat','le siège de la papauté','un port de croisade'],'Les contacts ne sont pas seulement guerriers.'],
+    ['Que font les croisés de la quatrième croisade en 1204 ?','ils pillent Constantinople, ville chrétienne',['ils reprennent Jérusalem','ils prennent Le Caire','ils fondent Venise'],'L\'épisode aggrave la rupture entre Latins et Byzantins.'],
+    ['Quel événement marque le début du calendrier musulman ?','l\'Hégire, en 622',['la prise de Jérusalem','la bataille de Poitiers','la fondation de Bagdad'],'C\'est le départ de Mahomet de La Mecque vers Médine.'],
+    ['Comment appelle-t-on l\'empereur byzantin ?','le basileus',['le calife','le doge','le sultan'],'Le calife dirige le monde musulman, le doge Venise.']]},
+{n:'L\'ouverture atlantique',s:'Les conséquences de la découverte du « Nouveau Monde »',h:'1492 : Colomb. 1494 : Tordesillas. 1519-1522 : Magellan. 1521 : chute de Tenochtitlan.',
+ l:[['Les grandes découvertes','<p>Pour atteindre l\'Asie et ses épices, Portugais et Espagnols explorent les océans : Colomb atteint l\'Amérique en 1492, Vasco de Gama l\'Inde en 1498, l\'expédition de Magellan fait le premier tour du monde (1519-1522). Le traité de Tordesillas (1494) partage le monde entre l\'Espagne et le Portugal.</p>'],
+    ['Conquête et conséquences','<p>Cortés détruit l\'Empire aztèque (1521), Pizarro l\'Empire inca. Les populations amérindiennes s\'effondrent, surtout à cause des épidémies. L\'exploitation des mines et des plantations entraîne la <b>traite atlantique</b> : des millions d\'Africains sont déportés comme esclaves.</p>','On parle de première mondialisation : hommes, plantes, animaux et maladies circulent entre les continents.']],
+ q:[['En quelle année Christophe Colomb atteint-il l\'Amérique ?','1492',['1453','1498','1519'],'Il croit avoir atteint les Indes.'],
+    ['Que décide le traité de Tordesillas en 1494 ?','le partage des terres à découvrir entre l\'Espagne et le Portugal',['la fin de la traite','l\'indépendance du Brésil','la paix avec les Aztèques'],'Le Brésil revient ainsi au Portugal.'],
+    ['Quelle expédition réalise le premier tour du monde ?','celle de Magellan (1519-1522)',['celle de Colomb','celle de Vasco de Gama','celle de Cortés'],'Magellan meurt en route ; Elcano achève le voyage.'],
+    ['Qui conquiert l\'Empire aztèque en 1521 ?','Hernán Cortés',['Francisco Pizarro','Christophe Colomb','Bartolomé de las Casas'],'Il prend Tenochtitlan.'],
+    ['Quelle est la cause principale de l\'effondrement des populations amérindiennes ?','les épidémies apportées par les Européens',['la famine uniquement','les séismes','l\'émigration'],'Variole, rougeole… s\'ajoutent aux violences et au travail forcé.'],
+    ['Que débat-on lors de la controverse de Valladolid (1550-1551) ?','la façon de traiter les Amérindiens',['le partage de l\'Amérique','la rotondité de la Terre','le prix des épices'],'Las Casas y défend les Amérindiens face à Sepúlveda.'],
+    ['Qu\'est-ce que la traite atlantique ?','la déportation d\'Africains réduits en esclavage vers l\'Amérique',['le commerce des épices','l\'émigration des Européens','la pêche à la morue'],'Elle alimente les plantations et les mines.'],
+    ['Quel métal précieux est extrait en masse des mines de Potosí ?','l\'argent',['l\'or','le cuivre','le fer'],'Il afflue vers l\'Espagne par Séville.'],
+    ['Quel navire rend possibles les grandes découvertes ?','la caravelle',['la galère','le drakkar','le paquebot'],'Maniable, elle peut remonter au vent.'],
+    ['Que cherchaient d\'abord les Européens en naviguant vers l\'ouest et le sud ?','une route maritime vers l\'Asie et ses épices',['un nouveau continent','des esclaves','des terres agricoles'],'Les routes terrestres étaient contrôlées par les Ottomans et les marchands italiens.'],
+    ['Quelle plante américaine se répand en Europe après 1492 ?','la pomme de terre',['le blé','la vigne','l\'olivier'],'Avec le maïs, la tomate, le cacao.']]},
+{n:'Renaissance et réformes',s:'Humanisme, arts, réformes religieuses',h:'Vers 1450 : imprimerie. 1517 : Luther. 1545-1563 : concile de Trente. 1598 : édit de Nantes.',
+ l:[['Humanisme et Renaissance','<p>Les <b>humanistes</b>, comme Érasme, placent l\'être humain au centre de leur réflexion et redécouvrent les textes antiques. L\'imprimerie de Gutenberg (vers 1450) diffuse leurs idées. En Italie, puis en Europe, les artistes renouvellent l\'art : perspective, étude du corps, sujets antiques.</p>'],
+    ['Les réformes religieuses','<p>En 1517, Luther dénonce la vente des indulgences : c\'est le début de la <b>Réforme protestante</b>, poursuivie par Calvin. L\'Église catholique réagit au concile de Trente (1545-1563). En France, les guerres de Religion s\'achèvent avec l\'édit de Nantes (1598).</p>']],
+ q:[['Qui met au point l\'imprimerie à caractères mobiles vers 1450 ?','Gutenberg',['Érasme','Luther','Léonard de Vinci'],'Les livres deviennent moins chers et plus nombreux.'],
+    ['Qu\'est-ce que l\'humanisme ?','un mouvement intellectuel qui place l\'être humain et l\'étude des textes antiques au centre',['une religion nouvelle','un parti politique','un style d\'architecture'],'Érasme en est la grande figure.'],
+    ['Où la Renaissance artistique naît-elle ?','en Italie',['en France','en Angleterre','en Espagne'],'À Florence, puis à Rome et Venise.'],
+    ['Quelle technique permet de donner l\'illusion de la profondeur ?','la perspective',['la fresque','le vitrail','la mosaïque'],'Elle est théorisée au XVe siècle.'],
+    ['Que dénonce Luther en 1517 ?','la vente des indulgences',['l\'imprimerie','l\'humanisme','le pouvoir du roi'],'Ses 95 thèses lancent la Réforme protestante.'],
+    ['Quelle est la seule autorité religieuse pour les protestants ?','la Bible',['le pape','les conciles','les saints'],'D\'où sa traduction dans les langues parlées.'],
+    ['Quel réformateur s\'installe à Genève ?','Jean Calvin',['Martin Luther','Érasme','Ignace de Loyola'],'Il y organise une Église réformée.'],
+    ['Quelle est la réponse de l\'Église catholique à la Réforme ?','le concile de Trente',['l\'édit de Nantes','la Saint-Barthélemy','le traité de Tordesillas'],'De 1545 à 1563, il réaffirme le dogme et réforme le clergé.'],
+    ['Que se passe-t-il en 1572 ?','le massacre de la Saint-Barthélemy',['l\'édit de Nantes','la mort de Luther','le concile de Trente'],'Des milliers de protestants sont tués.'],
+    ['Que garantit l\'édit de Nantes en 1598 ?','la liberté de culte aux protestants, sous conditions',['l\'interdiction du protestantisme','la fin de la monarchie','l\'indépendance des Pays-Bas'],'Il est signé par Henri IV.'],
+    ['Qui peint les fresques de la chapelle Sixtine ?','Michel-Ange',['Léonard de Vinci','Raphaël','Botticelli'],'À Rome, au début du XVIe siècle.']]},
+{n:'L\'État en France',s:'L\'affirmation de l\'État monarchique',h:'1539 : Villers-Cotterêts. 1598 : édit de Nantes. 1661-1715 : règne personnel de Louis XIV. 1685 : révocation.',
+ l:[['Construire l\'État','<p>Du XVI<sup>e</sup> au XVII<sup>e</sup> siècle, le roi renforce son autorité : l\'ordonnance de Villers-Cotterêts (1539) impose le français dans les actes officiels ; l\'administration se développe avec les intendants ; l\'impôt et l\'armée deviennent permanents.</p>'],
+    ['La monarchie absolue','<p>Louis XIV gouverne seul à partir de 1661. Il tient son pouvoir de Dieu : c\'est la <b>monarchie absolue de droit divin</b>. Versailles met en scène sa puissance et lui permet de contrôler la noblesse. Colbert mène une politique mercantiliste.</p>','L\'absolutisme a des limites : privilèges des provinces et des corps, lenteur des communications, résistances.',1]],
+ q:[['Qu\'impose l\'ordonnance de Villers-Cotterêts (1539) ?','l\'usage du français dans les actes officiels',['la liberté de culte','la fin des impôts','la création de Versailles'],'Elle est signée par François Ier.'],
+    ['Quel roi gouverne seul de 1661 à 1715 ?','Louis XIV',['Henri IV','Louis XIII','François Ier'],'On le surnomme le Roi-Soleil.'],
+    ['Que signifie « monarchie absolue de droit divin » ?','le roi détient tous les pouvoirs et les tient de Dieu',['le roi est élu','le roi partage le pouvoir avec un parlement','le roi est un prêtre'],'Il n\'a de comptes à rendre qu\'à Dieu.'],
+    ['À quoi sert le château de Versailles ?','à montrer la puissance du roi et à contrôler la noblesse',['à loger l\'armée','à accueillir le Parlement','à protéger Paris'],'La cour s\'y installe en 1682.'],
+    ['Qui sont les intendants ?','des représentants du roi dans les provinces',['des nobles de cour','des évêques','des marchands'],'Ils s\'occupent de justice, de police et de finances.'],
+    ['Quelle politique économique Colbert mène-t-il ?','le mercantilisme',['le libre-échange','le communisme','la physiocratie'],'Exporter plus qu\'on importe : manufactures, compagnies de commerce.'],
+    ['Que décide Louis XIV en 1685 ?','la révocation de l\'édit de Nantes',['la création des intendants','la construction de Versailles','la fin de la Fronde'],'Le protestantisme est interdit ; de nombreux protestants s\'exilent.'],
+    ['Qu\'est-ce que la Fronde (1648-1653) ?','une révolte des parlements et des grands nobles contre le pouvoir royal',['une guerre contre l\'Espagne','une épidémie','une réforme religieuse'],'Elle marque le jeune Louis XIV.'],
+    ['Quel texte de 1685 réglemente l\'esclavage dans les colonies françaises ?','le Code noir',['le Code civil','l\'édit de Nantes','le Bill of Rights'],'Il fait de l\'esclave un bien meuble.'],
+    ['Qui est le principal ministre de Louis XIII ?','Richelieu',['Colbert','Mazarin','Sully'],'Il renforce l\'autorité royale.'],
+    ['Quelle limite l\'absolutisme rencontre-t-il ?','les privilèges des provinces, des villes et des ordres',['aucune','une constitution écrite','un parlement élu'],'Le roi ne peut pas tout contrôler.']]},
+{n:'Le modèle britannique',s:'Monarchie parlementaire, révolution américaine',h:'1679 : Habeas Corpus. 1689 : Bill of Rights. 1776 : Déclaration d\'indépendance. 1787 : Constitution américaine.',
+ l:[['L\'Angleterre','<p>Au XVII<sup>e</sup> siècle, l\'Angleterre refuse l\'absolutisme. L\'<b>Habeas Corpus</b> (1679) protège contre les arrestations arbitraires. Après la Glorieuse Révolution (1688), le <b>Bill of Rights</b> (1689) limite le pouvoir du roi : c\'est une monarchie parlementaire, admirée par les philosophes français.</p>'],
+    ['Les États-Unis','<p>Les treize colonies d\'Amérique refusent de payer des impôts votés sans elles. Elles proclament leur indépendance le 4 juillet 1776 et adoptent en 1787 une Constitution fondée sur la séparation des pouvoirs.</p>','Ces libertés ont des limites : l\'esclavage est maintenu, les femmes et les Amérindiens sont exclus.',1]],
+ q:[['Que garantit l\'Habeas Corpus de 1679 ?','nul ne peut être emprisonné arbitrairement',['le droit de vote pour tous','la liberté de culte','l\'abolition de l\'esclavage'],'Toute personne arrêtée doit être présentée à un juge.'],
+    ['Quel texte de 1689 limite le pouvoir du roi d\'Angleterre ?','le Bill of Rights',['la Magna Carta','l\'Habeas Corpus','la Déclaration d\'indépendance'],'Le roi ne peut lever l\'impôt ni l\'armée sans le Parlement.'],
+    ['Quel régime l\'Angleterre adopte-t-elle après 1689 ?','une monarchie parlementaire',['une monarchie absolue','une république','un empire'],'Le roi partage le pouvoir avec le Parlement.'],
+    ['Quel philosophe français fait l\'éloge du modèle anglais dans ses « Lettres philosophiques » ?','Voltaire',['Rousseau','Diderot','Bossuet'],'En 1734.'],
+    ['Quel slogan résume la révolte des colons américains ?','« pas de taxation sans représentation »',['« liberté, égalité, fraternité »','« l\'État, c\'est moi »','« la terre aux paysans »'],'Ils n\'ont pas de députés au Parlement de Londres.'],
+    ['À quelle date les États-Unis proclament-ils leur indépendance ?','le 4 juillet 1776',['le 14 juillet 1789','le 4 juillet 1787','le 17 septembre 1783'],'Elle est reconnue par le Royaume-Uni en 1783.'],
+    ['Sur quel principe repose la Constitution américaine de 1787 ?','la séparation des pouvoirs',['le droit divin','le pouvoir héréditaire','le parti unique'],'Président, Congrès, Cour suprême.'],
+    ['Qui est le premier président des États-Unis ?','George Washington',['Thomas Jefferson','Benjamin Franklin','Abraham Lincoln'],'Il est élu en 1789.'],
+    ['Quelle limite majeure la jeune démocratie américaine présente-t-elle ?','l\'esclavage est maintenu',['il n\'y a pas d\'élections','le roi garde le pouvoir','la presse est interdite'],'Femmes et Amérindiens sont aussi exclus de la vie politique.'],
+    ['Quel philosophe anglais défend l\'idée de droits naturels et de gouvernement consenti ?','John Locke',['Thomas Hobbes','Isaac Newton','Francis Drake'],'Ses idées inspirent les révolutions de la fin du XVIIIe siècle.'],
+    ['Qu\'est-ce que la Glorieuse Révolution de 1688 ?','le remplacement du roi Jacques II par Guillaume d\'Orange, sans guerre civile',['l\'exécution de Charles Ier','l\'indépendance des colonies','une révolution industrielle'],'Le nouveau roi accepte le Bill of Rights.']]},
+{n:'Lumières et sciences',s:'Un nouveau rapport au savoir',h:'Galilée, Newton (1687), l\'Encyclopédie (1751-1772), la machine à vapeur.',
+ l:[['L\'essor de l\'esprit scientifique','<p>Au XVII<sup>e</sup> siècle, Galilée défend l\'héliocentrisme et fonde la science sur l\'observation et l\'expérience. Newton formule la loi de la gravitation universelle (1687). Les académies et les salons diffusent ces savoirs.</p>'],
+    ['Les Lumières','<p>Au XVIII<sup>e</sup> siècle, les philosophes veulent éclairer les esprits par la <b>raison</b> : ils critiquent l\'absolutisme et l\'intolérance. L\'<b>Encyclopédie</b> de Diderot et d\'Alembert rassemble les connaissances. Les techniques progressent : la machine à vapeur annonce l\'industrialisation.</p>']],
+ q:[['Quel savant est condamné en 1633 pour avoir défendu l\'héliocentrisme ?','Galilée',['Newton','Copernic','Descartes'],'Il observait le ciel avec une lunette.'],
+    ['Quelle loi Newton formule-t-il en 1687 ?','la gravitation universelle',['la circulation du sang','la conservation de la masse','la relativité'],'Elle explique la chute des corps et le mouvement des planètes.'],
+    ['Qui dirige l\'Encyclopédie ?','Diderot et d\'Alembert',['Voltaire et Rousseau','Montesquieu et Locke','Newton et Galilée'],'Elle paraît de 1751 à 1772.'],
+    ['Quel est le but de l\'Encyclopédie ?','rassembler et diffuser les connaissances',['défendre l\'absolutisme','enseigner la religion','divertir la cour'],'Elle est plusieurs fois censurée.'],
+    ['Sur quoi les philosophes des Lumières fondent-ils leur réflexion ?','la raison',['la tradition','la révélation','la superstition'],'Ils soumettent tout à l\'esprit critique.'],
+    ['Quel philosophe défend la séparation des pouvoirs ?','Montesquieu',['Bossuet','Rousseau','Diderot'],'Dans « De l\'esprit des lois », en 1748.'],
+    ['Quel philosophe affirme la souveraineté du peuple dans « Du contrat social » ?','Rousseau',['Voltaire','Montesquieu','Locke'],'En 1762.'],
+    ['Pour quelle cause Voltaire s\'engage-t-il dans l\'affaire Calas ?','la tolérance religieuse',['l\'abolition de la monarchie','le droit de vote','la liberté du commerce'],'Il obtient la réhabilitation de ce protestant injustement condamné.'],
+    ['Quelle savante traduit et commente Newton en français ?','Émilie du Châtelet',['Marie Curie','Olympe de Gouges','Madame de Sévigné'],'Sa traduction fait toujours référence.'],
+    ['Quelle invention du XVIIIe siècle annonce l\'industrialisation ?','la machine à vapeur',['l\'imprimerie','la boussole','le télégraphe électrique'],'Perfectionnée par James Watt.'],
+    ['Où les idées des Lumières se diffusent-elles ?','dans les salons, les cafés, les académies, les livres',['uniquement à la cour','dans les monastères','par la télévision'],'Elles touchent surtout les élites urbaines.']]},
+{n:'La société d\'ordres',s:'Tensions et mutations au XVIIIe siècle',h:'Trois ordres : clergé, noblesse, tiers état. Une société fondée sur le privilège.',
+ l:[['Une société inégalitaire','<p>La société française est divisée en trois <b>ordres</b> : le clergé, la noblesse et le tiers état, qui regroupe l\'immense majorité de la population, surtout des paysans. Les deux premiers bénéficient de <b>privilèges</b>, notamment fiscaux.</p>'],
+    ['Des tensions croissantes','<p>Au XVIII<sup>e</sup> siècle, la bourgeoisie s\'enrichit par le commerce, en particulier dans les ports atlantiques liés à la traite. Elle supporte mal les privilèges de la noblesse. Les paysans subissent impôts royaux, droits seigneuriaux et dîme. En 1789, les cahiers de doléances expriment ces tensions.</p>']],
+ q:[['Quels sont les trois ordres de la société d\'Ancien Régime ?','le clergé, la noblesse, le tiers état',['les riches, les pauvres, les esclaves','le roi, l\'armée, le peuple','les villes, les campagnes, la cour'],'On y appartient par la naissance ou par la fonction.'],
+    ['Qu\'est-ce qu\'un privilège ?','un droit particulier accordé à un groupe',['un impôt','une punition','un titre de propriété'],'Par exemple, l\'exemption de certains impôts.'],
+    ['À quel ordre appartient la grande majorité des Français ?','le tiers état',['le clergé','la noblesse','aucun'],'Plus de 95 % de la population.'],
+    ['Quel groupe forme l\'essentiel du tiers état ?','les paysans',['les marchands','les avocats','les soldats'],'Environ 80 % des Français vivent à la campagne.'],
+    ['Qu\'est-ce que la dîme ?','un impôt en nature versé à l\'Église',['un impôt royal','une taxe sur le sel','un droit de douane'],'Environ un dixième des récoltes.'],
+    ['Comment la bourgeoisie s\'enrichit-elle au XVIIIe siècle ?','par le commerce, notamment atlantique',['par les privilèges fiscaux','par la guerre','par les droits seigneuriaux'],'Nantes et Bordeaux prospèrent grâce au commerce colonial et à la traite.'],
+    ['Quelle différence entre noblesse d\'épée et noblesse de robe ?','la première est ancienne et militaire, la seconde acquise par l\'achat d\'une charge',['aucune','la première est pauvre, la seconde riche','la première vit en ville'],'Les charges de justice et de finance anoblissent.'],
+    ['Que sont les cahiers de doléances de 1789 ?','des textes où les Français expriment leurs plaintes et leurs vœux',['des livres de comptes','des journaux','des registres d\'impôts'],'Ils sont rédigés pour les États généraux.'],
+    ['Que provoquent les mauvaises récoltes de 1788 ?','une hausse du prix du pain et des émeutes',['une baisse des impôts','la fin des privilèges','une forte émigration'],'La crise économique nourrit la crise politique.'],
+    ['Que reproche la bourgeoisie à la noblesse ?','ses privilèges et le monopole des hautes fonctions',['sa pauvreté','son ignorance du latin','son soutien aux paysans'],'Elle réclame l\'égalité devant la loi et l\'impôt.'],
+    ['Quel grand ouvrage, achevé en 1681, relie la Garonne à la Méditerranée ?','le canal du Midi',['le pont du Gard','le canal de Suez','le viaduc de Millau'],'Il est conçu par Pierre-Paul Riquet.']]},
+{n:'Sociétés et environnements',s:'Des équilibres fragiles',h:'Risque = aléa × vulnérabilité. Ressources (eau, énergie) : inégalement réparties. Climat : les gaz à effet de serre d\'origine humaine.',
+ l:[['Milieux et risques','<p>Les sociétés transforment leurs milieux et en dépendent. Un <b>aléa</b> (séisme, cyclone, accident industriel) devient un <b>risque</b> quand il menace une société plus ou moins <b>vulnérable</b>. À aléa égal, les pays pauvres subissent des bilans humains bien plus lourds.</p>'],
+    ['Ressources et transition','<p>L\'eau et l\'énergie sont inégalement réparties et de plus en plus sollicitées. Le changement climatique aggrave les tensions. La <b>transition environnementale</b> désigne le passage vers des modes de vie et de production plus durables.</p>']],
+ q:[['Qu\'est-ce qu\'un aléa ?','un phénomène, naturel ou technologique, susceptible de se produire',['une population exposée','une politique de prévention','un bilan humain'],'Il ne devient un risque que s\'il menace une société.'],
+    ['Qu\'est-ce que la vulnérabilité ?','la fragilité d\'une société face à un aléa',['la force d\'un séisme','la richesse d\'un pays','la taille d\'une ville'],'Elle dépend du niveau de développement et de la préparation.'],
+    ['Pourquoi un même séisme tue-t-il davantage dans un pays pauvre ?','la population y est plus vulnérable',['le séisme y est plus fort','il y a plus de volcans','le sol est plus dur'],'Constructions fragiles, secours et prévention insuffisants.'],
+    ['Qu\'est-ce que la résilience ?','la capacité d\'une société à se relever après une catastrophe',['la force d\'un aléa','un type de climat','une source d\'énergie'],'Elle se prépare par la prévention.'],
+    ['Que signifie « stress hydrique » ?','la demande en eau dépasse la ressource disponible',['il pleut trop','l\'eau est polluée','la mer monte'],'Il touche notamment le Moyen-Orient et l\'Afrique du Nord.'],
+    ['Quelle est la principale cause du changement climatique actuel ?','les émissions de gaz à effet de serre dues aux activités humaines',['les éruptions volcaniques','les variations du Soleil','la rotation de la Terre'],'Surtout la combustion des énergies fossiles.'],
+    ['Qu\'est-ce que la transition environnementale ?','le passage vers des modes de production et de vie plus durables',['le changement des saisons','la fin de l\'agriculture','l\'exode rural'],'Elle concerne l\'énergie, les transports, l\'alimentation.'],
+    ['Qu\'est-ce que l\'anthropisation d\'un milieu ?','sa transformation par les sociétés humaines',['son érosion naturelle','son réchauffement','sa protection totale'],'Presque tous les milieux sont aujourd\'hui anthropisés.'],
+    ['Quelle région du monde se réchauffe le plus vite ?','l\'Arctique',['l\'équateur','le Sahara','l\'Europe du Sud'],'La fonte de la banquise y ouvre de nouvelles routes et attise les convoitises.'],
+    ['Laquelle est une énergie fossile ?','le pétrole',['le vent','le Soleil','l\'eau des barrages'],'Charbon, pétrole et gaz émettent beaucoup de CO₂.'],
+    ['Laquelle est une mesure de prévention des risques ?','un plan interdisant de construire en zone inondable',['l\'envoi de secours après la catastrophe','la reconstruction à l\'identique','l\'abandon des digues'],'Prévenir coûte moins cher que réparer.']]},
+{n:'Populations et développement',s:'Quels défis ?',h:'Transition démographique : la mortalité baisse d\'abord, la natalité ensuite. Développement : IDH (revenu, santé, éducation).',
+ l:[['Des trajectoires démographiques','<p>La population mondiale dépasse 8 milliards d\'habitants. La <b>transition démographique</b> est le passage d\'une natalité et d\'une mortalité élevées à une natalité et une mortalité faibles. L\'Afrique subsaharienne est en pleine croissance ; l\'Europe et le Japon vieillissent.</p>'],
+    ['Développement et inégalités','<p>Le <b>développement</b> est l\'amélioration des conditions de vie d\'une population. On le mesure notamment avec l\'<b>IDH</b>, qui combine revenu, santé et éducation. Les inégalités existent entre pays, mais aussi à l\'intérieur de chacun.</p>']],
+ q:[['Combien d\'habitants la Terre compte-t-elle environ ?','plus de 8 milliards',['1 milliard','4 milliards','20 milliards'],'Le seuil des 8 milliards a été franchi en 2022.'],
+    ['Qu\'est-ce que la transition démographique ?','le passage d\'une natalité et d\'une mortalité élevées à une natalité et une mortalité faibles',['une migration massive','le vieillissement d\'un pays','l\'exode rural'],'Pendant la transition, la population augmente fortement.'],
+    ['Quel indicateur baisse en premier lors de la transition démographique ?','la mortalité',['la natalité','l\'espérance de vie','la population'],'Grâce aux progrès de l\'hygiène, de la médecine et de l\'alimentation.'],
+    ['Quelle région du monde connaît la plus forte croissance démographique ?','l\'Afrique subsaharienne',['l\'Europe','l\'Asie orientale','l\'Amérique du Nord'],'Sa population pourrait doubler d\'ici 2050.'],
+    ['Que mesure l\'IDH ?','le niveau de développement : revenu, santé, éducation',['la richesse totale','la population','la pollution'],'Il va de 0 à 1.'],
+    ['Qu\'est-ce que le développement ?','l\'amélioration des conditions de vie d\'une population',['la croissance du PIB uniquement','l\'augmentation de la population','l\'urbanisation'],'La croissance économique ne suffit pas.'],
+    ['Quel défi le vieillissement de la population pose-t-il ?','le financement des retraites et de la santé',['le manque d\'écoles','la surpopulation','la famine'],'Il concerne notamment le Japon et l\'Europe.'],
+    ['Qu\'est-ce qu\'un pays émergent ?','un pays à forte croissance économique, dont le développement reste inégal',['un pays très pauvre','un pays sans industrie','un pays récemment indépendant'],'Chine, Inde, Brésil…'],
+    ['À quelle échelle observe-t-on des inégalités de développement ?','à toutes les échelles : mondiale, nationale, locale',['uniquement entre continents','uniquement entre pays','uniquement dans les villes'],'Un même pays, une même ville peuvent être très inégalitaires.'],
+    ['Qu\'est-ce que l\'indice de fécondité ?','le nombre moyen d\'enfants par femme',['le nombre de naissances par an','le nombre de décès','l\'âge moyen'],'Il faut environ 2,1 enfants par femme pour renouveler les générations.'],
+    ['Quel indicateur mesure les inégalités de revenus dans un pays ?','le coefficient de Gini',['le PIB','l\'IDH','le taux de natalité'],'Plus il est proche de 1, plus le pays est inégalitaire.']]},
+{n:'Des mobilités généralisées',s:'Migrations et tourisme',h:'Migrant : s\'installe dans un autre pays. Touriste : séjourne temporairement pour ses loisirs.',
+ l:[['Les migrations internationales','<p>Près de 300 millions de personnes vivent dans un pays où elles ne sont pas nées, soit moins de 4 % de la population mondiale. Les motifs sont variés : travail, études, famille, fuite de la guerre ou des persécutions (réfugiés). La plupart des migrants restent dans leur région d\'origine.</p>'],
+    ['Le tourisme international','<p>Le tourisme international dépasse un milliard d\'arrivées par an. L\'Europe est la première région d\'accueil et la France la première destination mondiale. Il crée des emplois, mais aussi des pressions sur les milieux et les habitants.</p>','Les migrants envoient de l\'argent à leur famille : ces « remises » dépassent l\'aide publique au développement.']],
+ q:[['Combien de migrants internationaux compte-t-on environ ?','près de 300 millions',['30 millions','1 milliard','3 milliards'],'Soit moins de 4 % de la population mondiale.'],
+    ['Qu\'est-ce qu\'un réfugié ?','une personne qui a fui son pays en raison de persécutions ou d\'un conflit',['un touriste','un étudiant étranger','un travailleur saisonnier'],'Son statut est défini par la convention de Genève de 1951.'],
+    ['Où va la majorité des migrants ?','dans un pays de leur propre région',['en Europe','aux États-Unis','en Australie'],'Les migrations entre pays du Sud sont les plus nombreuses.'],
+    ['Que sont les « remises » ?','l\'argent envoyé par les migrants à leur famille restée au pays',['des aides de l\'État','des réductions sur les billets','des impôts'],'Elles représentent des sommes considérables.'],
+    ['Qu\'est-ce qu\'une diaspora ?','une communauté dispersée hors de son pays d\'origine, qui garde des liens avec lui',['un groupe de touristes','une région frontalière','une compagnie aérienne'],'Exemples : diasporas chinoise, indienne, libanaise.'],
+    ['Quelle est la première région d\'accueil des touristes internationaux ?','l\'Europe',['l\'Afrique','l\'Océanie','l\'Amérique du Sud'],'Elle reçoit environ la moitié des arrivées.'],
+    ['Quel pays est la première destination touristique mondiale ?','la France',['la Chine','le Brésil','l\'Australie'],'En nombre d\'arrivées.'],
+    ['Que désigne la « fuite des cerveaux » ?','le départ des personnes très qualifiées vers l\'étranger',['une maladie','l\'exode rural','le tourisme d\'affaires'],'Elle prive les pays de départ de compétences.'],
+    ['Pourquoi la Méditerranée est-elle au cœur des questions migratoires ?','c\'est une route très empruntée et très dangereuse',['elle n\'a pas de frontières','elle n\'a pas de ports','elle est interdite à la navigation'],'Elle sépare des espaces aux niveaux de vie très différents.'],
+    ['Quel est un effet négatif du tourisme de masse ?','la pression sur l\'environnement et sur le logement des habitants',['la baisse des emplois','la fermeture des aéroports','la disparition des hôtels'],'On parle de surtourisme.'],
+    ['Quelle agence européenne surveille les frontières extérieures de l\'Union ?','Frontex',['Erasmus','Europol','la BCE'],'Elle coopère avec les États membres.']]},
+{n:'L\'Afrique australe',s:'Un espace en profonde mutation',h:'L\'Afrique du Sud : puissance régionale, émergente, mais très inégalitaire.',
+ l:[['Une région en transition','<p>L\'Afrique australe regroupe une dizaine de pays autour de l\'<b>Afrique du Sud</b>, puissance régionale et membre des BRICS. La région est riche en ressources minières (or, diamants, platine) et s\'urbanise vite.</p>'],
+    ['Des inégalités persistantes','<p>L\'<b>apartheid</b>, régime de ségrégation raciale en Afrique du Sud (1948-1991), a laissé des traces profondes : le pays reste l\'un des plus inégalitaires du monde, comme le montrent les townships. La région attire des migrants venus des pays voisins.</p>']],
+ q:[['Quel pays est la puissance dominante de l\'Afrique australe ?','l\'Afrique du Sud',['le Botswana','le Mozambique','la Namibie'],'Elle est membre des BRICS.'],
+    ['Qu\'était l\'apartheid ?','un régime de ségrégation raciale en Afrique du Sud',['un parti politique','une monnaie','une région minière'],'En vigueur de 1948 à 1991.'],
+    ['Qui devient président de l\'Afrique du Sud en 1994 ?','Nelson Mandela',['Desmond Tutu','Frederik de Klerk','Jacob Zuma'],'À l\'issue des premières élections ouvertes à tous.'],
+    ['Quelle ressource fait la richesse du Botswana ?','les diamants',['le pétrole','le cacao','le gaz'],'Le pays en est l\'un des premiers producteurs mondiaux.'],
+    ['Qu\'est-ce qu\'un township ?','un quartier pauvre, créé pour les populations non blanches sous l\'apartheid',['un quartier d\'affaires','une réserve naturelle','un port'],'Soweto, près de Johannesburg, est le plus connu.'],
+    ['Comment caractériser les inégalités en Afrique du Sud ?','elles sont parmi les plus fortes du monde',['elles ont disparu','elles sont faibles','elles ne concernent que les campagnes'],'L\'héritage de l\'apartheid reste visible dans l\'espace.'],
+    ['Quelle est la plus grande agglomération d\'Afrique du Sud ?','Johannesburg',['Le Cap','Durban','Pretoria'],'Elle est née de l\'exploitation de l\'or.'],
+    ['Quelle organisation régionale regroupe les pays d\'Afrique australe ?','la SADC',['l\'ASEAN','le Mercosur','l\'ALENA'],'Communauté de développement d\'Afrique australe.'],
+    ['Quel enjeu sanitaire a durement touché la région ?','le VIH/sida',['la grippe','le choléra uniquement','la rougeole'],'La prévalence y est parmi les plus élevées du monde.'],
+    ['Pourquoi l\'Afrique du Sud attire-t-elle des migrants des pays voisins ?','son économie offre davantage d\'emplois',['elle n\'a pas de frontières','elle distribue des terres','son climat est plus froid'],'Mines, services, agriculture.'],
+    ['Quelle activité valorise les grands parcs naturels de la région ?','le tourisme',['l\'industrie lourde','la pêche','l\'extraction de pétrole'],'Le parc Kruger en est un exemple.']]},
+];
+
+/*QX v2.5*/
+// v2.5 (22/11/2026) : questions autonomes, réponses rééquilibrées, environ deux fois plus de questions.
+const QX={fix:[
+[`Quand le christianisme devient-il la religion officielle de l'Empire ?`,{q:`Quand le christianisme devient-il la religion officielle de l'Empire romain ?`,plus:[`en 313, quand Constantin publie l'édit de Milan`]}],
+[`Qui est citoyen à Athènes à l'époque de Périclès ?`,{plus:[`tout habitant libre de l'Attique, homme ou femme, qui a plus de 18 ans`]}],
+[`Comment s'appelle l'assemblée des citoyens athéniens ?`,{plus:[`le Conseil des Anciens`]}],
+[`Qui est Périclès ?`,{plus:[`un roi de Macédoine qui conquiert la Grèce et l'Empire perse au IVe siècle av. J.-C.`]}],
+[`Que décide l'édit de Caracalla en 212 ?`,{plus:[`l'interdiction de tous les cultes païens dans l'ensemble des provinces de l'Empire`]}],
+[`Quel empereur autorise le christianisme en 313 ?`,{plus:[`Marc Aurèle`]}],
+[`Que désigne la « romanisation » ?`,{plus:[`la conquête militaire de nouvelles provinces par les légions romaines`]}],
+[`Quelles sont les trois civilisations de la Méditerranée médiévale ?`,{plus:[`l'Empire romain d'Occident, l'Empire perse et le royaume des Francs`]}],
+[`Que se passe-t-il en 1054 ?`,{plus:[`la prise de Jérusalem par les croisés après un long siège`]}],
+[`Qu'est-ce que la Reconquista ?`,{plus:[`la conquête de l'Afrique du Nord par les armées des califes omeyyades`]}],
+[`Que se passe-t-il en 1453 ?`,{plus:[`les croisés fondent le royaume latin de Jérusalem`]}],
+[`Quel rôle joue Tolède au XIIe siècle ?`,{plus:[`la capitale de l'Empire byzantin après la perte de Constantinople`]}],
+[`Que font les croisés de la quatrième croisade en 1204 ?`,{plus:[`ils prennent Jérusalem aux musulmans et y fondent un royaume chrétien`]}],
+[`Comment appelle-t-on l'empereur byzantin ?`,{plus:[`le patriarche`]}],
+[`Que décide le traité de Tordesillas en 1494 ?`,{plus:[`l'interdiction faite aux Portugais et aux Espagnols de naviguer au-delà des Açores`]}],
+[`Quelle expédition réalise le premier tour du monde ?`,{plus:[`celle de Jacques Cartier (1534-1536)`]}],
+[`Quelle est la cause principale de l'effondrement des populations amérindiennes ?`,{plus:[`le départ massif des Amérindiens vers l'Europe pour y travailler`]}],
+[`Que débat-on lors de la controverse de Valladolid (1550-1551) ?`,{plus:[`le partage des terres d'Amérique entre l'Espagne, le Portugal et la France`]}],
+[`Qu'est-ce que la traite atlantique ?`,{plus:[`l'émigration volontaire de paysans européens vers les colonies d'Amérique du Nord`]}],
+[`Quel navire rend possibles les grandes découvertes ?`,{plus:[`la galère à rames`]}],
+[`Que cherchaient d'abord les Européens en naviguant vers l'ouest et le sud ?`,{plus:[`un nouveau continent dont ils connaissaient l'existence grâce aux Vikings`]}],
+[`Quelle plante américaine se répand en Europe après 1492 ?`,{plus:[`la canne à sucre`]}],
+[`Qu'est-ce que l'humanisme ?`,{plus:[`une nouvelle Église fondée par Érasme, opposée au pape, qui refuse l'étude des textes antiques`]}],
+[`Quelle technique permet de donner l'illusion de la profondeur ?`,{plus:[`l'enluminure`]}],
+[`Que dénonce Luther en 1517 ?`,{plus:[`la traduction de la Bible en allemand`]}],
+[`Que se passe-t-il en 1572 ?`,{plus:[`la publication des 95 thèses de Luther`]}],
+[`Que garantit l'édit de Nantes en 1598 ?`,{plus:[`la conversion obligatoire de tous les protestants au catholicisme`]}],
+[`Qu'impose l'ordonnance de Villers-Cotterêts (1539) ?`,{plus:[`l'usage du latin dans tous les tribunaux et les actes du royaume`]}],
+[`Que signifie « monarchie absolue de droit divin » ?`,{plus:[`le roi gouverne avec un parlement élu qui peut le renverser`]}],
+[`À quoi sert le château de Versailles ?`,{plus:[`à accueillir les états généraux qui votent chaque année les impôts`]}],
+[`Qui sont les intendants ?`,{plus:[`des nobles élus par les provinces pour défendre leurs privilèges`]}],
+[`Que décide Louis XIV en 1685 ?`,{plus:[`la convocation des états généraux`]}],
+[`Qu'est-ce que la Fronde (1648-1653) ?`,{plus:[`une guerre de religion entre catholiques et protestants, terminée par l'édit de Nantes`]}],
+[`Qui est le principal ministre de Louis XIII ?`,{plus:[`Louvois`]}],
+[`Quelle limite l'absolutisme rencontre-t-il ?`,{plus:[`une constitution écrite qui fixe les pouvoirs du roi et des ministres`]}],
+[`Que garantit l'Habeas Corpus de 1679 ?`,{plus:[`le droit de vote pour tous les hommes adultes du royaume`]}],
+[`Quel régime l'Angleterre adopte-t-elle après 1689 ?`,{plus:[`une république dirigée par un lord protecteur`]}],
+[`Quel slogan résume la révolte des colons américains ?`,{plus:[`« un roi, une loi, une foi »`]}],
+[`Sur quel principe repose la Constitution américaine de 1787 ?`,{plus:[`la souveraineté du roi d'Angleterre`]}],
+[`Qu'est-ce que la Glorieuse Révolution de 1688 ?`,{plus:[`une guerre civile qui aboutit à l'exécution du roi et à la proclamation de la république`]}],
+[`Qui dirige l'Encyclopédie ?`,{plus:[`Voltaire et Montesquieu, avec l'aide du roi`]}],
+[`Quel est le but de l'Encyclopédie ?`,{plus:[`défendre l'autorité de l'Église et la monarchie absolue`]}],
+[`Quel philosophe défend la séparation des pouvoirs ?`,{plus:[`Jacques-Bénigne Bossuet`]}],
+[`Quelle savante traduit et commente Newton en français ?`,{plus:[`Madame de Pompadour`]}],
+[`Où les idées des Lumières se diffusent-elles ?`,{plus:[`uniquement à la cour de Versailles, sous le contrôle du roi et de ses ministres`]}],
+[`Qu'est-ce qu'un privilège ?`,{plus:[`un impôt payé par le tiers état au clergé et à la noblesse`]}],
+[`À quel ordre appartient la grande majorité des Français ?`,{plus:[`le clergé régulier`]}],
+[`Qu'est-ce que la dîme ?`,{plus:[`un impôt royal payé en argent par les seuls nobles`]}],
+[`Comment la bourgeoisie s'enrichit-elle au XVIIIe siècle ?`,{plus:[`par les droits seigneuriaux qu'elle prélève sur les paysans`]}],
+[`Que sont les cahiers de doléances de 1789 ?`,{plus:[`des registres où les intendants notent les impôts payés par chaque paroisse`]}],
+[`Que provoquent les mauvaises récoltes de 1788 ?`,{plus:[`une baisse générale des prix et un enrichissement des paysans`]}],
+[`Que reproche la bourgeoisie à la noblesse ?`,{plus:[`son soutien aux paysans et sa volonté d'abolir les privilèges`]}],
+[`Qu'est-ce qu'un aléa ?`,{plus:[`l'ensemble des personnes et des biens exposés à une catastrophe naturelle ou industrielle`]}],
+[`Qu'est-ce que la vulnérabilité ?`,{plus:[`la puissance d'un phénomène naturel, mesurée par des instruments`]}],
+[`Pourquoi un même séisme tue-t-il davantage dans un pays pauvre ?`,{plus:[`les séismes y sont toujours plus profonds et plus puissants`]}],
+[`Qu'est-ce que la résilience ?`,{plus:[`la violence d'un phénomène naturel au moment où il se produit`]}],
+[`Que signifie « stress hydrique » ?`,{plus:[`des pluies trop abondantes qui provoquent des inondations répétées`]}],
+[`Quelle est la principale cause du changement climatique actuel ?`,{plus:[`l'augmentation de l'activité du Soleil depuis la révolution industrielle`]}],
+[`Qu'est-ce que la transition environnementale ?`,{plus:[`le passage d'une saison à l'autre, qui modifie les paysages au cours de l'année`]}],
+[`Qu'est-ce que l'anthropisation d'un milieu ?`,{plus:[`son retour à l'état sauvage après le départ des habitants`]}],
+[`Laquelle est une mesure de prévention des risques ?`,{plus:[`l'envoi rapide de secours et d'aide humanitaire après la catastrophe`]}],
+[`Combien d'habitants la Terre compte-t-elle environ ?`,{plus:[`environ 6 milliards`]}],
+[`Qu'est-ce que la transition démographique ?`,{plus:[`le passage d'une natalité et d'une mortalité faibles à une natalité et une mortalité très élevées`]}],
+[`Quelle région du monde connaît la plus forte croissance démographique ?`,{plus:[`l'Europe de l'Est`]}],
+[`Que mesure l'IDH ?`,{plus:[`la richesse totale produite par un pays, sans tenir compte de sa population`]}],
+[`Qu'est-ce que le développement ?`,{plus:[`l'augmentation rapide du nombre d'habitants d'un pays`]}],
+[`Quel défi le vieillissement de la population pose-t-il ?`,{plus:[`le manque de places dans les écoles et les universités`]}],
+[`Qu'est-ce qu'un pays émergent ?`,{plus:[`un pays très pauvre qui reçoit l'essentiel de ses ressources de l'aide internationale`]}],
+[`À quelle échelle observe-t-on des inégalités de développement ?`,{plus:[`uniquement entre les pays du Nord et ceux du Sud, jamais à l'intérieur d'un pays`]}],
+[`Qu'est-ce que l'indice de fécondité ?`,{plus:[`le nombre de naissances pour 1 000 habitants pendant une année`]}],
+[`Quel indicateur mesure les inégalités de revenus dans un pays ?`,{plus:[`le taux de chômage`]}],
+[`Combien de migrants internationaux compte-t-on environ ?`,{plus:[`environ 3 milliards`]}],
+[`Qu'est-ce qu'un réfugié ?`,{plus:[`une personne qui part travailler quelques mois à l'étranger pour une récolte`]}],
+[`Où va la majorité des migrants ?`,{plus:[`en Europe de l'Ouest, surtout en France et en Allemagne`]}],
+[`Que sont les « remises » ?`,{plus:[`les aides versées par les pays riches aux pays pauvres pour limiter les départs`]}],
+[`Qu'est-ce qu'une diaspora ?`,{plus:[`un groupe de touristes qui voyage chaque année dans le même pays`]}],
+[`Que désigne la « fuite des cerveaux » ?`,{plus:[`le départ des agriculteurs vers les villes de leur propre pays`]}],
+[`Pourquoi la Méditerranée est-elle au cœur des questions migratoires ?`,{plus:[`aucun bateau ne peut la traverser sans l'autorisation de l'ONU`]}],
+[`Quel est un effet négatif du tourisme de masse ?`,{plus:[`la disparition des emplois dans l'hôtellerie et la restauration`]}],
+[`Quel pays est la puissance dominante de l'Afrique australe ?`,{plus:[`le Zimbabwe`]}],
+[`Qu'était l'apartheid ?`,{plus:[`un mouvement de libération dirigé par Nelson Mandela contre la colonisation`]}],
+[`Quelle ressource fait la richesse du Botswana ?`,{plus:[`le pétrole offshore`]}],
+[`Qu'est-ce qu'un township ?`,{plus:[`un quartier d'affaires moderne construit après la fin de l'apartheid pour les entreprises étrangères`]}],
+[`Comment caractériser les inégalités en Afrique du Sud ?`,{plus:[`elles ont presque disparu depuis la fin de l'apartheid`]}],
+[`Quelle est la plus grande agglomération d'Afrique du Sud ?`,{plus:[`Port Elizabeth`]}],
+[`Pourquoi l'Afrique du Sud attire-t-elle des migrants des pays voisins ?`,{plus:[`elle accorde automatiquement la nationalité à toute personne qui s'y installe`]}],
+],
+plus:{
+0:[ // Méditerranée antique
+[`Quel système permet aux citoyens athéniens les plus pauvres de participer à la vie politique ?`,`le misthos, une indemnité`,[`le tirage au sort des esclaves`,`le vote réservé aux riches propriétaires`,`l'ostracisme`],`Périclès instaure une indemnité pour les citoyens qui siègent dans les institutions.`],
+[`Qu'est-ce que l'ostracisme à Athènes ?`,`l'exil de dix ans d'un citoyen jugé dangereux, voté par l'Ecclésia`,[`une fête religieuse`,`l'élection des stratèges`,`un impôt`],`Les citoyens écrivent le nom sur un tesson de poterie (ostrakon).`],
+[`Qui est exclu de la citoyenneté à Athènes ?`,`les femmes, les esclaves et les métèques`,[`les paysans`,`les artisans`,`les soldats de l'armée athénienne qui ont combattu à Marathon`],`Les citoyens sont une minorité de la population de l'Attique.`],
+[`Qui est le premier empereur romain ?`,`Auguste`,[`Jules César`,`Néron`,`Romulus, fondateur légendaire de la ville`],`Il prend le titre d'Auguste en 27 av. J.-C.`],
+[`Qu'est-ce que la Pax Romana ?`,`la longue période de paix dans l'Empire aux Ier et IIe siècles`,[`un traité avec les Perses`,`une monnaie`,`une loi`],`Elle favorise le commerce dans tout le bassin méditerranéen.`],
+[`Qu'est-ce que le limes ?`,`la frontière fortifiée de l'Empire romain`,[`le forum`,`une route`,`un temple consacré à Jupiter sur le Capitole`],`Le mur d'Hadrien en Bretagne en est un exemple.`],
+[`En quelle année l'Empire romain d'Occident disparaît-il ?`,`476`,[`313`,`212`,`1453`],`Le dernier empereur, Romulus Augustule, est déposé.`],
+[`Qu'est-ce que la démocratie athénienne ?`,`un régime où les citoyens décident ensemble des affaires de la cité`,[`le pouvoir d'un roi`,`un empire`,`le gouvernement des prêtres`],`Démocratie signifie « pouvoir du peuple ».`],
+[`Quelle cité grecque est la grande rivale d'Athènes ?`,`Sparte`,[`Rome`,`Carthage`,`Alexandrie, fondée par Alexandre le Grand`],`Elles s'affrontent lors de la guerre du Péloponnèse (431-404 av. J.-C.).`],
+[`Que construit-on sur l'Acropole d'Athènes au Ve siècle av. J.-C. ?`,`le Parthénon`,[`le Colisée`,`le Panthéon de Rome`,`la grande pyramide`],`Ce temple est dédié à la déesse Athéna.`],
+[`Qu'est-ce qu'un municipe dans l'Empire romain ?`,`une ville de province organisée sur le modèle de Rome`,[`un temple`,`un camp de légionnaires`,`une province`],`Les élites locales y exercent des magistratures.`],
+],
+1:[ // Méditerranée médiévale
+[`Qui est le chef spirituel des chrétiens d'Occident ?`,`le pape`,[`le basileus`,`le calife`,`le patriarche de Constantinople`],`Le pape siège à Rome.`],
+[`Quand la première croisade est-elle lancée ?`,`en 1095`,[`en 1054`,`en 1204`,`en 1453`],`Le pape Urbain II l'appelle à Clermont.`],
+[`Quelle ville sainte les croisés prennent-ils en 1099 ?`,`Jérusalem`,[`Constantinople`,`Rome`,`Cordoue, la capitale des Omeyyades d'Espagne`],`Ils y fondent le royaume latin de Jérusalem.`],
+[`Quelle est la capitale de l'Empire byzantin ?`,`Constantinople`,[`Rome`,`Bagdad`,`Alexandrie, en Égypte`],`Elle s'appelle aujourd'hui Istanbul.`],
+[`Qu'est-ce qu'un calife ?`,`le successeur de Mahomet, chef des musulmans`,[`un empereur byzantin`,`un évêque`,`un marchand`],`Le califat abbasside a pour capitale Bagdad.`],
+[`Quelle ville est prise par les rois chrétiens en 1492, achevant la Reconquista ?`,`Grenade`,[`Tolède`,`Séville`,`Cordoue, conquise dès le XIIIe siècle`],`La même année, Colomb atteint l'Amérique.`],
+[`Quelles villes italiennes dominent le commerce en Méditerranée ?`,`Venise et Gênes`,[`Rome et Naples`,`Milan et Turin`,`Florence et Pise, qui n'ont jamais eu de port`],`Leurs comptoirs s'étendent jusqu'à la mer Noire.`],
+[`Qu'est-ce que le schisme de 1054 ?`,`la séparation entre l'Église de Rome et l'Église de Constantinople`,[`une guerre`,`une croisade`,`la fin de l'Empire romain`],`On distingue depuis catholiques et orthodoxes.`],
+[`Quelle religion pratique la majorité de la population de l'Empire byzantin ?`,`le christianisme orthodoxe`,[`l'islam`,`le judaïsme`,`le christianisme catholique romain`],`L'empereur y est considéré comme le représentant de Dieu.`],
+[`Qu'apporte le monde musulman au savoir occidental médiéval ?`,`des savoirs en mathématiques, médecine et astronomie, et des textes grecs traduits`,[`rien`,`l'imprimerie`,`la boussole uniquement`],`Les chiffres dits « arabes » viennent d'Inde par le monde musulman.`],
+[`Quelle dynastie musulmane règne à Cordoue au Xe siècle ?`,`les Omeyyades`,[`les Abbassides`,`les Ottomans`,`les Fatimides du Caire`],`Cordoue est alors l'une des plus grandes villes d'Europe.`],
+],
+2:[ // Ouverture atlantique
+[`Quel empire Hernán Cortés conquiert-il en 1519-1521 ?`,`l'Empire aztèque`,[`l'Empire inca`,`l'Empire maya`,`l'Empire ottoman`],`La capitale Tenochtitlan devient Mexico.`],
+[`Qui conquiert l'Empire inca ?`,`Francisco Pizarro`,[`Hernán Cortés`,`Vasco de Gama`,`Christophe Colomb lors de son dernier voyage`],`La conquête commence en 1532.`],
+[`Quel navigateur ouvre la route maritime des Indes par le cap de Bonne-Espérance en 1498 ?`,`Vasco de Gama`,[`Magellan`,`Colomb`,`Bartolomeu Dias, qui fait demi-tour à Calicut`],`Il atteint Calicut, en Inde.`],
+[`Qu'est-ce que le commerce triangulaire ?`,`un commerce reliant l'Europe, l'Afrique et l'Amérique`,[`un commerce entre trois villes françaises`,`un commerce d'épices avec l'Asie`,`un impôt`],`Des captifs africains sont déportés vers l'Amérique.`],
+[`Qu'est-ce qu'une plantation dans les colonies américaines ?`,`une grande exploitation agricole utilisant des esclaves`,[`une forêt`,`une ville`,`une petite ferme familiale tenue par des colons libres`],`On y cultive canne à sucre, tabac, coton.`],
+[`Quel métal précieux d'Amérique enrichit l'Espagne au XVIe siècle ?`,`l'argent du Potosí`,[`le fer`,`le cuivre`,`le charbon des mines d'Angleterre`],`La mine du Potosí, en Bolivie actuelle, est l'une des plus riches du monde.`],
+[`Qui défend les Amérindiens lors de la controverse de Valladolid ?`,`Bartolomé de Las Casas`,[`Juan Ginés de Sepúlveda`,`Christophe Colomb`,`Charles Quint, empereur et roi d'Espagne`],`Sepúlveda soutient au contraire leur infériorité.`],
+[`Combien d'Africains environ ont été déportés par la traite atlantique ?`,`environ 12 millions`,[`environ 100 000`,`environ 1 milliard`,`quelques milliers seulement, surtout au XIXe siècle`],`Du XVIe au XIXe siècle.`],
+[`Qu'est-ce que l'« échange colombien » ?`,`la circulation de plantes, d'animaux et de maladies entre l'Ancien et le Nouveau Monde`,[`une monnaie`,`un traité de paix`,`un échange de prisonniers`],`Maïs, pomme de terre vers l'Europe ; cheval, blé, variole vers l'Amérique.`],
+[`Quel instrument de navigation aide à se repérer en mer ?`,`la boussole et l'astrolabe`,[`le télescope`,`le GPS`,`le baromètre et le thermomètre`],`L'astrolabe mesure la hauteur des astres.`],
+[`Quel port européen devient le centre du commerce mondial au XVIe siècle ?`,`Séville puis Anvers`,[`Marseille`,`Hambourg`,`Venise, qui garde le monopole des épices`],`Séville a le monopole du commerce avec l'Amérique espagnole.`],
+],
+3:[ // Renaissance et réformes
+[`Qui invente l'imprimerie à caractères mobiles vers 1450 ?`,`Gutenberg`,[`Léonard de Vinci`,`Érasme`,`Michel-Ange, à Florence`],`Elle permet une diffusion rapide des livres.`],
+[`Quel grand humaniste écrit l'« Éloge de la folie » ?`,`Érasme`,[`Rabelais`,`Luther`,`Calvin`],`Il défend une religion plus personnelle et le retour aux textes.`],
+[`Quel artiste peint « La Joconde » ?`,`Léonard de Vinci`,[`Michel-Ange`,`Raphaël`,`Sandro Botticelli, peintre de « La Naissance de Vénus »`],`Elle est aujourd'hui au Louvre.`],
+[`Qui peint le plafond de la chapelle Sixtine ?`,`Michel-Ange`,[`Raphaël`,`Titien`,`Léonard de Vinci, pour le pape Jules II`],`Il le réalise entre 1508 et 1512.`],
+[`Comment appelle-t-on les protestants français au XVIe siècle ?`,`les huguenots`,[`les jansénistes`,`les jésuites`,`les anglicans du royaume de France`],`Beaucoup sont calvinistes.`],
+[`Qu'est-ce que le concile de Trente (1545-1563) ?`,`la réponse de l'Église catholique à la Réforme protestante`,[`une réunion protestante`,`un traité de paix`,`une croisade`],`C'est la Réforme catholique, parfois appelée Contre-Réforme.`],
+[`Selon Luther, comment le chrétien est-il sauvé ?`,`par la foi seule`,[`par les indulgences`,`par les pèlerinages et les dons à l'Église`,`par le pape`],`Il conteste aussi l'autorité du pape.`],
+[`Quelle est la ville symbole de la Renaissance italienne ?`,`Florence`,[`Paris`,`Londres`,`Wittenberg, en Allemagne`],`Les Médicis y protègent les artistes.`],
+[`Qu'est-ce qu'un mécène ?`,`une personne riche qui protège et finance des artistes`,[`un artiste`,`un moine copiste`,`un imprimeur`],`Exemple : Laurent de Médicis.`],
+[`Quel roi de France accueille Léonard de Vinci ?`,`François Ier`,[`Louis XIV`,`Henri IV`,`Louis XI, surnommé l'« universelle aragne »`],`Léonard meurt à Amboise en 1519.`],
+[`Quelles guerres déchirent la France de 1562 à 1598 ?`,`les guerres de Religion`,[`la guerre de Cent Ans`,`les guerres d'Italie`,`la Fronde`],`Elles opposent catholiques et protestants.`],
+],
+4:[ // État en France
+[`Quel roi met fin aux guerres de Religion ?`,`Henri IV`,[`Louis XIV`,`François Ier`,`Louis XIII, avec l'aide de Richelieu`],`Il signe l'édit de Nantes en 1598.`],
+[`Qui est le contrôleur général des finances de Louis XIV ?`,`Colbert`,[`Richelieu`,`Mazarin`,`Necker, futur ministre de Louis XVI`],`Il développe les manufactures et le commerce.`],
+[`Qu'est-ce que le mercantilisme ?`,`une politique qui cherche à enrichir l'État en exportant plus qu'on n'importe`,[`la liberté totale du commerce`,`la suppression des impôts`,`la vente des terres`],`Colbert l'applique en France.`],
+[`Qui gouverne pendant la minorité de Louis XIV ?`,`Anne d'Autriche et Mazarin`,[`Richelieu`,`Colbert`,`Henri IV et Sully`],`Louis XIV devient roi en 1643, à 4 ans.`],
+[`Quand Louis XIV commence-t-il à gouverner seul ?`,`en 1661, à la mort de Mazarin`,[`en 1643`,`en 1715`,`en 1685, après la révocation de l'édit de Nantes`],`Il n'a plus de Premier ministre.`],
+[`Quelle phrase est attribuée (sans preuve) à Louis XIV ?`,`« L'État, c'est moi »`,[`« Paris vaut bien une messe »`,`« Je pense donc je suis »`,`« Après moi le déluge »`],`Elle résume l'idée de la monarchie absolue.`],
+[`Qu'est-ce que la taille sous l'Ancien Régime ?`,`un impôt direct payé surtout par le tiers état`,[`un impôt sur le sel`,`un impôt payé à l'Église`,`un droit seigneurial`],`Le clergé et la noblesse en sont exemptés.`],
+[`Qu'est-ce que la gabelle ?`,`un impôt sur le sel`,[`un impôt sur le revenu`,`une taxe sur les terres de l'Église`,`un droit de douane`],`Elle est très impopulaire.`],
+[`Quelle armée Louis XIV développe-t-il ?`,`une armée permanente nombreuse`,[`aucune`,`une armée de mercenaires étrangers uniquement`,`une armée élue`],`Louvois, son ministre, la réorganise.`],
+[`Comment le roi contrôle-t-il la noblesse à Versailles ?`,`par l'étiquette et les faveurs de la cour`,[`en l'emprisonnant`,`en supprimant ses titres`,`en lui interdisant toute présence auprès du roi`],`Les nobles dépendent des pensions et des charges du roi.`],
+[`Qu'est-ce que le sacre du roi ?`,`une cérémonie religieuse qui fait du roi l'élu de Dieu`,[`une élection`,`un mariage`,`une bataille`],`Il a lieu à Reims.`],
+],
+5:[ // Modèle britannique
+[`Quel texte de 1689 limite les pouvoirs du roi d'Angleterre ?`,`le Bill of Rights`,[`la Magna Carta`,`l'Habeas Corpus`,`la Déclaration d'indépendance`],`Le roi ne peut lever d'impôt sans le Parlement.`],
+[`Quel roi d'Angleterre est exécuté en 1649 ?`,`Charles Ier`,[`Jacques II`,`Guillaume III`,`Henri VIII, fondateur de l'Église anglicane`],`Le pays devient brièvement une république sous Cromwell.`],
+[`Quelles sont les deux chambres du Parlement britannique ?`,`la Chambre des communes et la Chambre des lords`,[`le Sénat et l'Assemblée`,`le Congrès et la Cour`,`les états généraux`],`Les Communes deviennent progressivement la chambre la plus importante.`],
+[`Quand les colonies américaines déclarent-elles leur indépendance ?`,`le 4 juillet 1776`,[`le 14 juillet 1789`,`en 1783`,`en 1787, avec la Constitution`],`Le texte est rédigé principalement par Thomas Jefferson.`],
+[`Quel pays aide militairement les insurgés américains ?`,`la France`,[`l'Espagne seule`,`la Russie`,`le Royaume-Uni, contre ses propres colonies`],`La Fayette s'engage à leurs côtés.`],
+[`Quel texte fondateur de 1791 complète la Constitution américaine par une liste de libertés ?`,`le Bill of Rights américain`,[`la Magna Carta`,`l'Habeas Corpus`,`la Déclaration des droits de l'homme et du citoyen`],`Ses dix amendements garantissent notamment la liberté d'expression et de religion.`],
+[`Quel philosophe anglais justifie le droit de résister à un gouvernement injuste ?`,`John Locke`,[`Thomas Hobbes`,`Montesquieu`,`Jean-Jacques Rousseau, auteur du « Contrat social »`],`Il influence les révolutionnaires américains.`],
+[`Qu'est-ce que la monarchie parlementaire ?`,`un régime où le roi règne mais le Parlement vote les lois et les impôts`,[`le roi décide seul`,`il n'y a plus de roi`,`le Parlement est nommé par le roi`],`C'est le modèle britannique admiré par les Lumières.`],
+[`Quand les États-Unis sont-ils reconnus indépendants ?`,`en 1783, au traité de Paris`,[`en 1776`,`en 1789`,`en 1812`],`Le Royaume-Uni reconnaît leur indépendance.`],
+[`Quelle limite majeure la Constitution américaine de 1787 conserve-t-elle ?`,`l'esclavage reste légal`,[`le président est un roi`,`il n'y a pas d'élections`,`les États n'ont aucun pouvoir propre`],`Il n'est aboli qu'en 1865.`],
+[`Qu'est-ce que le fédéralisme américain ?`,`le partage des pouvoirs entre l'État fédéral et les États`,[`un parti politique`,`un roi pour chaque État`,`une Église`],`Chaque État garde ses propres lois.`],
+],
+6:[ // Lumières et sciences
+[`Quel savant anglais formule la loi de la gravitation universelle ?`,`Isaac Newton`,[`Galilée`,`Copernic`,`Descartes, auteur du « Discours de la méthode »`],`Il publie ses « Principia » en 1687.`],
+[`Quelle théorie Copernic défend-il ?`,`l'héliocentrisme : la Terre tourne autour du Soleil`,[`le géocentrisme`,`la Terre est plate`,`le Soleil tourne autour de la Lune`],`Galilée la soutient et est condamné en 1633.`],
+[`Qui écrit « Du contrat social » (1762) ?`,`Rousseau`,[`Voltaire`,`Montesquieu`,`Diderot, directeur de l'Encyclopédie`],`Il y défend la souveraineté du peuple.`],
+[`Quel combat Voltaire mène-t-il dans l'affaire Calas ?`,`la tolérance religieuse et la justice`,[`la défense du roi`,`l'esclavage`,`la censure`],`Il obtient la réhabilitation de Jean Calas, protestant exécuté.`],
+[`Qu'est-ce que la méthode expérimentale ?`,`vérifier une hypothèse par l'expérience`,[`croire les Anciens`,`deviner`,`suivre ce que disent les autorités religieuses sans le vérifier`],`Elle fonde la science moderne.`],
+[`Quelle institution soutient les sciences en France à partir de 1666 ?`,`l'Académie royale des sciences`,[`la Sorbonne`,`l'Église`,`le Parlement de Paris`],`Elle est fondée par Colbert.`],
+[`Qu'est-ce que le despotisme éclairé ?`,`le gouvernement d'un souverain absolu qui s'inspire des idées des Lumières`,[`une république`,`une monarchie parlementaire`,`une dictature militaire`],`Exemples : Frédéric II de Prusse, Catherine II de Russie.`],
+[`Quel ouvrage de Montesquieu (1748) défend la séparation des pouvoirs ?`,`« De l'esprit des lois »`,[`« Candide »`,`« L'Encyclopédie »`,`« Du contrat social »`],`Il distingue législatif, exécutif et judiciaire.`],
+[`Quel chimiste français énonce la conservation de la masse ?`,`Lavoisier`,[`Pasteur`,`Buffon`,`Newton, auteur des « Principia »`],`« Rien ne se perd, rien ne se crée, tout se transforme. »`],
+[`Que critiquent les philosophes des Lumières ?`,`l'absolutisme, l'intolérance et les privilèges`,[`la science`,`l'éducation`,`le progrès`],`Ils veulent éclairer les esprits par la raison.`],
+[`Qu'est-ce qu'un salon au XVIIIe siècle ?`,`une réunion où l'on discute de littérature, de science et de politique`,[`un magasin`,`une salle de bal royale`,`une école religieuse`],`Ils sont souvent tenus par des femmes, comme Madame Geoffrin.`],
+],
+7:[ // Société d'ordres
+[`Quel ordre a pour fonction de prier, selon la société d'Ancien Régime ?`,`le clergé`,[`la noblesse`,`le tiers état`,`la bourgeoisie marchande des villes`],`La noblesse combat, le tiers état travaille.`],
+[`Quel ordre ne paie pas la taille ?`,`la noblesse (et le clergé)`,[`le tiers état`,`les paysans`,`les artisans et les marchands des villes`],`Ces exemptions fiscales sont des privilèges.`],
+[`Qu'est-ce que la corvée seigneuriale ?`,`un travail gratuit dû au seigneur`,[`un impôt royal`,`une fête`,`un service militaire`],`Les paysans doivent aussi des redevances au seigneur.`],
+[`Qu'est-ce qu'un bourgeois au XVIIIe siècle ?`,`un habitant des villes enrichi par le commerce, la finance ou un métier`,[`un noble`,`un prêtre`,`un paysan`],`Il appartient au tiers état.`],
+[`Quel commerce enrichit les ports comme Bordeaux et Nantes ?`,`le commerce atlantique et la traite`,[`la pêche`,`le commerce du charbon`,`le commerce de la laine avec l'Angleterre`],`Sucre, café et tabac sont réexportés en Europe.`],
+[`Qu'est-ce que l'anoblissement ?`,`l'accès d'un roturier à la noblesse`,[`l'entrée dans le clergé`,`la perte de ses biens`,`l'élection d'un député`],`On peut acheter une charge anoblissante.`],
+[`Quelle part de la population représentent les paysans en France au XVIIIe siècle ?`,`environ 80 %`,[`environ 10 %`,`environ 50 %`,`la quasi-totalité, sans aucun citadin`],`La France est un pays rural.`],
+[`Qu'est-ce que la noblesse de robe ?`,`une noblesse issue des charges de justice et d'administration`,[`la noblesse militaire ancienne`,`les membres du clergé`,`les paysans riches`],`Les parlementaires en font partie.`],
+[`Pourquoi les privilèges sont-ils de plus en plus contestés au XVIIIe siècle ?`,`ils paraissent injustes face au mérite et aux idées des Lumières`,[`ils ont disparu`,`ils concernent tout le monde`,`le roi les a supprimés`],`Ils seront abolis dans la nuit du 4 août 1789.`],
+[`Quelle crise financière précède la Révolution ?`,`la crise de la dette de l'État royal`,[`un excès de richesses`,`la baisse des impôts`,`l'arrivée de l'or d'Amérique`],`Louis XVI convoque les états généraux en 1789.`],
+[`Qu'est-ce qu'un droit seigneurial ?`,`une taxe ou un service que les paysans doivent à leur seigneur`,[`un droit de vote`,`un salaire`,`une loi du roi`],`Exemples : cens, champart, banalités.`],
+],
+8:[ // Sociétés et environnements
+[`Qu'est-ce qu'un risque ?`,`la rencontre d'un aléa et d'une société vulnérable`,[`un aléa seul`,`une catastrophe déjà arrivée`,`une politique de reconstruction`],`Risque = aléa × vulnérabilité.`],
+[`Qu'est-ce qu'un milieu ?`,`un espace caractérisé par des conditions naturelles, plus ou moins transformé par les sociétés`,[`une ville uniquement`,`un pays`,`une frontière`],`On parle de milieu montagnard, littoral, aride…`],
+[`Qu'est-ce que la déforestation ?`,`la destruction des forêts`,[`la plantation d'arbres`,`l'exploitation durable du bois`,`la protection des parcs naturels`],`Elle touche surtout l'Amazonie, l'Afrique centrale et l'Asie du Sud-Est.`],
+[`Qu'est-ce qu'un parc national ?`,`un espace naturel protégé par la loi`,[`un jardin public en ville`,`une zone industrielle`,`un terrain militaire`],`Exemple : le parc national des Cévennes.`],
+[`Quel milieu est le plus menacé par la montée du niveau des mers ?`,`les littoraux bas et les deltas`,[`les hautes montagnes`,`les déserts continentaux`,`les plateaux`],`Exemples : le delta du Gange, les Pays-Bas, les atolls.`],
+[`Qu'est-ce qu'une catastrophe technologique ?`,`un accident d'origine humaine, comme une explosion d'usine`,[`un séisme`,`un cyclone`,`une sécheresse`],`Exemples : Tchernobyl (1986), AZF à Toulouse (2001).`],
+[`Comment s'adapter au risque d'inondation ?`,`ne pas construire en zone inondable et entretenir les digues`,[`construire au bord des fleuves`,`goudronner les sols`,`supprimer les cartes de risque`],`L'imperméabilisation des sols aggrave les crues.`],
+[`Qu'est-ce que la biodiversité ?`,`la diversité des êtres vivants et des écosystèmes`,[`la diversité des paysages urbains`,`le nombre d'habitants`,`la variété des climats`],`Elle recule fortement sous l'effet des activités humaines.`],
+[`Pourquoi les pays riches sont-ils mieux protégés des catastrophes ?`,`ils ont plus de moyens de prévention et de secours`,[`il n'y a pas d'aléas chez eux`,`leur climat est plus doux`,`ils n'ont pas de littoral`],`Normes de construction, alerte, assurance…`],
+[`Qu'est-ce que l'empreinte écologique ?`,`la surface nécessaire pour produire ce qu'une population consomme et absorber ses déchets`,[`la trace laissée par un animal`,`la superficie d'un pays`,`la quantité de pluie`],`Celle des pays riches dépasse largement les ressources de la planète.`],
+[`Quel accord international vise à limiter le réchauffement climatique depuis 2015 ?`,`l'accord de Paris`,[`le protocole de Kyoto`,`le traité de Rome`,`la conférence de Bandung`],`Il vise à rester nettement en dessous de 2 °C.`],
+],
+9:[ // Populations et développement
+[`Qu'est-ce que le taux de natalité ?`,`le nombre de naissances pour 1 000 habitants en un an`,[`le nombre d'enfants par femme`,`le nombre de décès`,`l'âge moyen`],`À ne pas confondre avec l'indice de fécondité.`],
+[`Quel pays est devenu le plus peuplé du monde en 2023 ?`,`l'Inde`,[`la Chine`,`les États-Unis`,`l'Indonésie`],`Elle a dépassé la Chine.`],
+[`Qu'est-ce que l'espérance de vie ?`,`le nombre moyen d'années qu'un nouveau-né peut espérer vivre`,[`l'âge de la retraite`,`l'âge du plus vieil habitant`,`l'âge moyen de la population`],`Elle a fortement progressé dans le monde.`],
+[`Qu'est-ce qu'une pyramide des âges ?`,`un graphique de la population par âge et par sexe`,[`un monument`,`un graphique des richesses`,`une carte`],`Sa forme indique si la population est jeune ou âgée.`],
+[`Quel continent est le plus peuplé ?`,`l'Asie`,[`l'Afrique`,`l'Europe`,`l'Amérique`],`Près de 60 % de l'humanité y vit.`],
+[`Qu'est-ce que le vieillissement démographique ?`,`l'augmentation de la part des personnes âgées dans la population`,[`la baisse de l'espérance de vie`,`la hausse des naissances`,`l'émigration des jeunes uniquement`],`Il touche l'Europe, le Japon, la Chine…`],
+[`Qu'est-ce qu'un pays les moins avancés (PMA) ?`,`un pays parmi les plus pauvres du monde`,[`un pays émergent`,`une grande puissance`,`un paradis fiscal`],`L'ONU en recense une quarantaine, surtout en Afrique.`],
+[`Quel est l'un des Objectifs de développement durable de l'ONU ?`,`éliminer la pauvreté`,[`augmenter les émissions`,`supprimer les écoles`,`interdire les migrations`],`Ils sont 17, à atteindre d'ici 2030.`],
+[`Pourquoi l'accès à l'éducation des filles fait-il baisser la fécondité ?`,`les femmes instruites ont souvent moins d'enfants et plus tard`,[`il n'a aucun effet`,`il la fait augmenter`,`il interdit le mariage`],`C'est un facteur clé de la transition démographique.`],
+[`Qu'est-ce que l'accroissement naturel ?`,`la différence entre naissances et décès`,[`l'arrivée de migrants`,`la croissance du PIB`,`l'extension des villes`],`S'y ajoute le solde migratoire.`],
+[`Quelle ressource vitale manque à plus de 2 milliards de personnes en toute sécurité ?`,`l'eau potable`,[`l'électricité`,`Internet`,`le pétrole`],`L'accès à l'eau est un enjeu majeur de développement.`],
+],
+10:[ // Mobilités
+[`Qu'est-ce qu'un migrant international ?`,`une personne qui vit dans un pays autre que son pays de naissance`,[`un touriste`,`un travailleur pendulaire`,`un étudiant en voyage`],`Ils représentent environ 3,6 % de la population mondiale.`],
+[`Quel est le premier pays d'accueil de migrants internationaux ?`,`les États-Unis`,[`la France`,`la Chine`,`l'Inde`],`Ils accueillent environ 50 millions de migrants.`],
+[`Qu'est-ce qu'un déplacé interne ?`,`une personne qui fuit sa région sans quitter son pays`,[`un touriste`,`un migrant international`,`un expatrié`],`Ils sont plus nombreux que les réfugiés.`],
+[`Combien de touristes internationaux environ voyagent chaque année avant 2020 ?`,`environ 1,5 milliard`,[`environ 15 millions`,`environ 150 millions`,`environ 8 milliards`],`Le tourisme a fortement repris après la pandémie.`],
+[`Qu'est-ce que le tourisme international ?`,`un voyage d'agrément d'au moins une nuit dans un autre pays`,[`un déplacement quotidien vers son travail`,`un déménagement définitif`,`une migration pour fuir une guerre`],`La France en est la première destination mondiale.`],
+[`Qu'est-ce que le surtourisme ?`,`une fréquentation touristique excessive qui dégrade un lieu`,[`l'absence de touristes`,`le tourisme spatial`,`le tourisme d'affaires`],`Exemples : Venise, Barcelone, Dubrovnik.`],
+[`Quel organisme des Nations unies protège les réfugiés ?`,`le HCR`,[`l'UNESCO`,`l'OMS`,`l'OTAN`],`Haut-Commissariat des Nations unies pour les réfugiés.`],
+[`Qu'est-ce qu'un migrant climatique ?`,`une personne poussée à partir par les effets du changement climatique`,[`un touriste`,`un saisonnier`,`un chercheur`],`Sécheresses, montée des eaux, cyclones…`],
+[`Qu'est-ce que l'espace Schengen pour les mobilités ?`,`un espace de libre circulation des personnes en Europe`,[`une zone interdite`,`une monnaie`,`un aéroport`],`Les contrôles aux frontières intérieures sont supprimés.`],
+[`Qu'est-ce qu'un pays de transit ?`,`un pays traversé par les migrants avant leur destination`,[`un pays d'origine`,`un pays de destination finale`,`un pays sans frontière`],`Exemples : la Libye, le Mexique, la Turquie.`],
+[`Pourquoi les mobilités se sont-elles généralisées ?`,`grâce à la baisse du coût des transports et à la mondialisation`,[`parce que les frontières ont disparu`,`à cause de la fin des avions`,`parce que tout le monde est riche`],`Elles restent très inégales selon les pays.`],
+],
+11:[ // Afrique australe
+[`Qui devient le premier président noir de l'Afrique du Sud en 1994 ?`,`Nelson Mandela`,[`Desmond Tutu`,`Frederik de Klerk`,`Jacob Zuma`],`Il avait passé 27 ans en prison.`],
+[`Quand l'apartheid prend-il fin ?`,`au début des années 1990`,[`en 1948`,`en 1960`,`en 2010`],`Les premières élections multiraciales ont lieu en 1994.`],
+[`Qu'est-ce que la « nation arc-en-ciel » ?`,`l'expression qui désigne l'Afrique du Sud multiraciale après l'apartheid`,[`un parti politique`,`un parc national`,`une monnaie`],`L'expression est popularisée par Desmond Tutu.`],
+[`Quels pays font partie de l'Afrique australe ?`,`l'Afrique du Sud, le Botswana, la Namibie, le Zimbabwe, le Mozambique…`,[`le Maroc et l'Algérie`,`l'Égypte et le Soudan`,`le Sénégal et le Mali`],`La SADC regroupe les pays de la région.`],
+[`Quelle ville est la capitale administrative de l'Afrique du Sud ?`,`Pretoria`,[`Johannesburg`,`Durban`,`Soweto`],`Le Cap est la capitale parlementaire, Bloemfontein la capitale judiciaire.`],
+[`Quelles ressources minières font la richesse de l'Afrique du Sud ?`,`l'or, le platine, le charbon et les diamants`,[`le pétrole et le gaz`,`le cacao et le café`,`le coton`],`L'économie reste très dépendante des mines.`],
+[`Qu'est-ce qu'un corridor de développement ?`,`un axe de transport qui relie un port à l'intérieur et attire les activités`,[`un couloir d'avion`,`une frontière fermée`,`une réserve naturelle`],`Exemple : le corridor de Maputo.`],
+[`Quel grand fleuve d'Afrique australe forme les chutes Victoria ?`,`le Zambèze`,[`le Nil`,`le Congo`,`le Niger`],`Elles sont à la frontière entre la Zambie et le Zimbabwe.`],
+[`Quel défi sanitaire majeur a touché l'Afrique australe ?`,`l'épidémie de VIH-sida`,[`la peste`,`le paludisme uniquement`,`la grippe aviaire`],`C'est la région du monde la plus touchée.`],
+[`Quelle activité valorise les réserves naturelles d'Afrique australe ?`,`le tourisme de safari`,[`la pêche industrielle`,`l'industrie automobile`,`la sidérurgie`],`Exemple : le parc Kruger.`],
+[`Qu'est-ce que la réforme agraire en Afrique du Sud ?`,`la redistribution des terres confisquées à la population noire`,[`la création d'usines`,`la vente des mines`,`la suppression des villes`],`Elle avance lentement et reste un sujet de tensions.`],
+],
+}};
+QX.fix.push(...[
+[`Comment les Romains appellent-ils la Méditerranée ?`,{plus:[`Mare Tenebrosum`]}],
+[`Qu'est-ce que l'ostracisme à Athènes ?`,{plus:[`l'élection annuelle des dix stratèges par l'ensemble des citoyens réunis sur la Pnyx`]}],
+[`Qu'est-ce que la Pax Romana ?`,{plus:[`le traité qui met fin aux guerres entre Rome et Carthage après la destruction de la ville`]}],
+[`Qu'est-ce que la démocratie athénienne ?`,{plus:[`un régime où un petit groupe de riches familles se partage toutes les magistratures`]}],
+[`Qu'est-ce qu'un municipe dans l'Empire romain ?`,{plus:[`un camp militaire permanent installé le long du limes pour surveiller les frontières`]}],
+[`Qu'est-ce qu'un calife ?`,{plus:[`le chef religieux des chrétiens orthodoxes, installé à Constantinople`]}],
+[`Qu'est-ce que le schisme de 1054 ?`,{plus:[`la division de l'Empire romain en deux parties, l'Occident latin et l'Orient grec, après la mort de Théodose`]}],
+[`Qu'apporte le monde musulman au savoir occidental médiéval ?`,{plus:[`l'imprimerie à caractères mobiles et le papier fabriqué à partir de chiffons, inventés à Bagdad`]}],
+[`Quelle plante américaine se répand en Europe après 1492 ?`,{plus:[`le riz`]}],
+[`Qu'est-ce que le commerce triangulaire ?`,{plus:[`un commerce d'épices entre Venise, Alexandrie et Constantinople`]}],
+[`Qu'est-ce qu'une plantation dans les colonies américaines ?`,{plus:[`une petite ferme familiale tenue par des colons européens libres, sans aucun travailleur`]}],
+[`Qu'est-ce que l'« échange colombien » ?`,{plus:[`le traité par lequel Colomb partage les terres découvertes entre les rois d'Espagne et du Portugal, sous l'arbitrage du pape`]}],
+[`Qu'est-ce que le concile de Trente (1545-1563) ?`,{plus:[`l'assemblée protestante qui fonde l'Église luthérienne et rompt définitivement avec Rome`]}],
+[`Qu'est-ce qu'un mécène ?`,{plus:[`un artiste qui travaille pour l'Église sans recevoir aucun salaire`]}],
+[`Quelles guerres déchirent la France de 1562 à 1598 ?`,{plus:[`les guerres d'Italie contre l'empereur`]}],
+[`Qui est le principal ministre de Louis XIII ?`,{plus:[`Fouquet`]}],
+[`Qu'est-ce que le mercantilisme ?`,{plus:[`une politique qui supprime toutes les taxes et laisse les marchands commercer librement avec tous les pays`]}],
+[`Qui gouverne pendant la minorité de Louis XIV ?`,{plus:[`Louis XIII, aidé de Richelieu`]}],
+[`Qu'est-ce que la taille sous l'Ancien Régime ?`,{plus:[`un impôt sur le sel payé par toute la population`]}],
+[`Qu'est-ce que le sacre du roi ?`,{plus:[`l'élection du roi par les grands nobles du royaume réunis à Paris`]}],
+[`Quel slogan résume la révolte des colons américains ?`,{plus:[`« la liberté ou la mort pour le roi George »`]}],
+[`Quelles sont les deux chambres du Parlement britannique ?`,{plus:[`la Chambre des représentants et le Sénat de Westminster`]}],
+[`Qu'est-ce que la monarchie parlementaire ?`,{plus:[`un régime où le roi gouverne seul et nomme lui-même les membres du Parlement`]}],
+[`Quand les États-Unis sont-ils reconnus indépendants ?`,{plus:[`en 1776, le jour même de la Déclaration`]}],
+[`Qu'est-ce que le fédéralisme américain ?`,{plus:[`la concentration de tous les pouvoirs entre les mains du président`]}],
+[`Quelle théorie Copernic défend-il ?`,{plus:[`le géocentrisme : le Soleil et les planètes tournent autour de la Terre`]}],
+[`Quel combat Voltaire mène-t-il dans l'affaire Calas ?`,{plus:[`la défense de l'Église catholique contre les protestants`]}],
+[`Qu'est-ce que le despotisme éclairé ?`,{plus:[`une république dirigée par des philosophes élus par le peuple`]}],
+[`Que critiquent les philosophes des Lumières ?`,{plus:[`la science, le commerce et la diffusion des livres`]}],
+[`Qu'est-ce qu'un salon au XVIIIe siècle ?`,{plus:[`une salle du château de Versailles réservée aux audiences du roi et de ses ministres`]}],
+[`Quelle différence entre noblesse d'épée et noblesse de robe ?`,{plus:[`la première porte l'épée à la cour, la seconde est réservée aux femmes nobles qui portent la robe de cour`]}],
+[`Qu'est-ce qu'un bourgeois au XVIIIe siècle ?`,{plus:[`un noble de vieille famille qui vit de ses terres et de ses droits seigneuriaux`]}],
+[`Qu'est-ce que l'anoblissement ?`,{plus:[`la perte de son titre de noblesse après une condamnation`]}],
+[`Pourquoi les privilèges sont-ils de plus en plus contestés au XVIIIe siècle ?`,{plus:[`le roi vient de les étendre à tous les habitants du royaume`]}],
+[`Quelle crise financière précède la Révolution ?`,{plus:[`l'effondrement de la monnaie après l'arrivée massive d'or d'Amérique`]}],
+[`Qu'est-ce qu'un droit seigneurial ?`,{plus:[`un droit de vote accordé aux paysans lors de l'élection des états généraux`]}],
+[`Qu'est-ce qu'un risque ?`,{plus:[`un phénomène naturel, quelle que soit la présence ou non d'êtres humains`]}],
+[`Qu'est-ce qu'un parc national ?`,{plus:[`un grand jardin public aménagé au centre d'une ville pour les loisirs`]}],
+[`Qu'est-ce que la biodiversité ?`,{plus:[`la diversité des paysages construits par les sociétés humaines`]}],
+[`Pourquoi les pays riches sont-ils mieux protégés des catastrophes ?`,{plus:[`les phénomènes naturels n'y sont jamais violents`]}],
+[`Qu'est-ce que le taux de natalité ?`,{plus:[`le nombre moyen d'enfants qu'a une femme au cours de sa vie`]}],
+[`Qu'est-ce que l'espérance de vie ?`,{plus:[`l'âge moyen auquel les habitants d'un pays partent à la retraite`]}],
+[`Qu'est-ce qu'une pyramide des âges ?`,{plus:[`un monument funéraire égyptien construit pour les pharaons`]}],
+[`Qu'est-ce que le vieillissement démographique ?`,{plus:[`la baisse de l'espérance de vie dans les pays les plus riches`]}],
+[`Qu'est-ce qu'un pays les moins avancés (PMA) ?`,{plus:[`un pays émergent dont la croissance dépasse 7 % par an`]}],
+[`Qu'est-ce que l'accroissement naturel ?`,{plus:[`l'augmentation de la population grâce à l'arrivée de migrants`]}],
+[`Qu'est-ce qu'une diaspora ?`,{plus:[`une région frontalière où vivent des populations de plusieurs pays`]}],
+[`Qu'est-ce qu'un migrant international ?`,{plus:[`une personne qui fait chaque jour l'aller-retour entre deux pays voisins`]}],
+[`Qu'est-ce qu'un déplacé interne ?`,{plus:[`une personne qui a obtenu le statut de réfugié dans un pays voisin`]}],
+[`Qu'est-ce que le surtourisme ?`,{plus:[`l'arrivée de touristes très riches qui dépensent beaucoup d'argent`]}],
+[`Qu'est-ce qu'un migrant climatique ?`,{plus:[`un chercheur qui part étudier le climat dans un autre pays pendant plusieurs années`]}],
+[`Qu'est-ce qu'un pays de transit ?`,{plus:[`le pays où les migrants s'installent définitivement après leur voyage`]}],
+[`Qu'est-ce que la « nation arc-en-ciel » ?`,{plus:[`le nom du parti de Nelson Mandela, le Congrès national africain, avant sa légalisation`]}],
+[`Qu'est-ce qu'un corridor de développement ?`,{plus:[`une zone protégée où toute construction de route ou de voie ferrée est interdite`]}],
+[`Qu'est-ce que la réforme agraire en Afrique du Sud ?`,{plus:[`la vente des terres agricoles à des entreprises étrangères`]}],
+[`Quel pays est la puissance dominante de l'Afrique australe ?`,{plus:[`l'Angola`,`le Mozambique`]}],
+[`Quel grand fleuve d'Afrique australe forme les chutes Victoria ?`,{plus:[`l'Orange`,`le Limpopo`]}],
+]);
+// v1.4 (XPert Lycée) : la France dans chaque thème de géographie
+(function(A){QX.plus=QX.plus||{};for(const k in A)QX.plus[k]=(QX.plus[k]||[]).concat(A[k])})({
+8:[
+[`France : quel est le rôle d'un parc national ?`,`protéger un milieu remarquable`,[`développer l'industrie lourde dans une région rurale`,`construire de nouvelles autoroutes à travers la montagne`,`accueillir des usines`],`Il y en a 11, dont les Cévennes, la Vanoise, les Calanques.`],
+[`France : quels risques menacent particulièrement le littoral ?`,`l'érosion et la submersion marine`,[`les éruptions volcaniques fréquentes en métropole`,`les avalanches et les glissements de neige`,`la sécheresse polaire`],`Tempête Xynthia (2010) en Vendée et Charente-Maritime.`],
+[`France : quel document limite la construction dans les zones inondables ?`,`le plan de prévention des risques (PPR)`,[`le permis de conduire`,`le code de la route`,`le plan local de chasse et de pêche`],`Il fixe les zones où l'on ne peut pas bâtir.`],
+[`France : que protège la loi Littoral de 1986 ?`,`les rivages contre l'urbanisation excessive`,[`les ports de commerce contre la concurrence étrangère`,`les plages privées des hôtels`,`les pêcheurs`],`Elle limite les constructions près du rivage.`],
+[`France : quel territoire d'outre-mer abrite une grande partie de la forêt amazonienne française ?`,`la Guyane`,[`la Martinique, dans les petites Antilles`,`La Réunion, dans l'océan Indien`,`Mayotte`],`La Guyane est couverte à plus de 90 % de forêt.`],
+[`France : quel acteur gère localement l'eau et les déchets ?`,`les communes et intercommunalités`,[`l'Union européenne directement, depuis Bruxelles`,`l'ONU, par son programme pour l'environnement`,`les écoles`],`Compétences des collectivités territoriales.`]],
+9:[
+[`France : combien d'habitants environ en 2025 ?`,`environ 68 millions`,[`environ 45 millions, comme en 1950`,`environ 120 millions, comme le Japon`,`environ 30 millions`],`Outre-mer compris.`],
+[`France : quel est l'indice de fécondité en 2024 ?`,`environ 1,6 enfant par femme`,[`environ 3,5 enfants par femme, comme dans les années 1950`,`environ 0,8 enfant par femme, comme en Corée du Sud`,`5 enfants`],`Il baisse depuis 2010 mais reste parmi les plus élevés d'Europe.`],
+[`France : pourquoi la population vieillit-elle ?`,`l'espérance de vie augmente et la natalité baisse`,[`les jeunes émigrent tous vers l'étranger`,`la mortalité infantile augmente fortement`,`la guerre`],`Plus d'un Français sur cinq a 65 ans ou plus.`],
+[`France : vers quelles régions la population se déplace-t-elle surtout ?`,`l'Ouest, le Sud et les métropoles`,[`le Nord-Est industriel et les montagnes du centre`,`uniquement l'Île-de-France, qui gagne tous les habitants`,`la Lorraine`],`Héliotropisme et attractivité du littoral atlantique.`],
+[`France : quel territoire d'outre-mer a la plus forte croissance démographique ?`,`Mayotte`,[`la Martinique, la plus peuplée des Antilles`,`Saint-Pierre-et-Miquelon, au large du Canada`,`la Corse`],`Natalité très élevée et immigration.`],
+[`France : que mesure le solde naturel ?`,`naissances − décès`,[`entrées − sorties du territoire en une année`,`le nombre d'étrangers vivant en France`,`le PIB`],`Il est devenu très faible depuis 2023.`]],
+10:[
+[`France : combien de touristes internationaux environ par an ?`,`environ 100 millions`,[`environ 10 millions, comme la Belgique`,`environ 1 milliard, soit tous les touristes du monde`,`500 000`],`Première destination mondiale.`],
+[`France : quel est le premier aéroport du pays ?`,`Paris-Charles-de-Gaulle`,[`Lyon-Saint-Exupéry, plaque tournante du Sud-Est`,`Marseille-Provence, ouvert sur la Méditerranée`,`Nice`],`Un des premiers hubs d'Europe.`],
+[`France : qu'est-ce que la LGV ?`,`une ligne ferroviaire à grande vitesse`,[`une loi sur la gestion des villes moyennes`,`un réseau de bus reliant les villages`,`un canal`],`TGV depuis 1981 (Paris-Lyon).`],
+[`France : quels espaces sont les plus touristiques ?`,`Paris, le littoral et la montagne`,[`les zones industrielles du Nord et de l'Est`,`les campagnes du centre, de loin`,`les ports`],`Avec des sites patrimoniaux (Mont-Saint-Michel, châteaux de la Loire).`],
+[`France : qu'est-ce qu'une migration pendulaire ?`,`un trajet quotidien domicile-travail`,[`un déménagement définitif vers l'étranger`,`un voyage touristique annuel à la mer`,`l'exode rural`],`Il structure les aires urbaines.`],
+[`France : quel tunnel relie la France au Royaume-Uni ?`,`le tunnel sous la Manche`,[`le tunnel du Mont-Blanc, vers l'Italie`,`le tunnel du Fréjus, dans les Alpes`,`le tunnel de Marseille`],`Ouvert en 1994 (Eurostar, Le Shuttle).`]]
+});
+(function(){const F=new Map();(QX.fix||[]).forEach(([k,f])=>{const o=F.get(k)||{};F.set(k,Object.assign({},o,f,{plus:(o.plus||[]).concat(f.plus||[])}))});B.forEach((b,i)=>{const p=(QX.plus||{})[i];if(p)b.q.push(...p);b.q=b.q.map(it=>{const f=F.get(it[0]);if(!f)return it;F.delete(it[0]);return [f.q||it[0],f.ok||it[1],(f.d||it[2]).concat(f.plus||[]),f.ex||it[3]]})});if(F.size){window.QX_RESTE=[...F.keys()];console.error('QX non appliqué : '+[...F.keys()].join(' | '))}})();
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Cinq sur cinq','Gagner les 5 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpert2-hg-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==5)s.cert=[0,0,0,0,0];s.g=s.g>=0&&s.g<5?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Histoire-Géo</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Tout le programme d'histoire-géographie de seconde en 12 modules. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('2nde-histoire-geo',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=[
+[`En détail : la Méditerranée antique`,`<ul><li>Athènes au Ve siècle av. J.-C. : démocratie directe (réformes de Clisthène en 508 av. J.-C., apogée sous Périclès). Citoyens : hommes libres nés de parents athéniens ; exclus : femmes, esclaves, métèques.</li><li>Institutions : Ecclésia (assemblée des citoyens), Boulè (prépare les lois), tribunaux tirés au sort.</li><li>Rome : République, puis Empire avec Auguste (27 av. J.-C.). Édit de Caracalla (212) : citoyenneté à tous les hommes libres de l'Empire.</li><li>Christianisme : persécuté, toléré (313, Constantin), religion officielle (fin du IVe siècle).</li></ul>`,`Sur environ 300 000 habitants de l'Attique, seuls 30 000 à 40 000 étaient citoyens.`,`La démocratie athénienne n'est pas la nôtre : elle exclut la majorité des habitants.`],
+[`En détail : la Méditerranée médiévale`,`<ul><li>Trois civilisations : Occident chrétien (latin, pape), Empire byzantin (grec, orthodoxe, capitale Constantinople), monde musulman (califats, Bagdad, Cordoue).</li><li>1054 : schisme entre catholiques et orthodoxes.</li><li>Contacts guerriers : croisades (à partir de 1095), Reconquista en Espagne (achevée en 1492).</li><li>Contacts pacifiques : commerce (Venise, Gênes), transmission des savoirs (traductions de textes grecs par des savants arabes, chiffres indo-arabes).</li><li>1453 : prise de Constantinople par les Ottomans.</li></ul>`,`Les Vénitiens commercent avec Alexandrie et Constantinople malgré les croisades.`,`La Méditerranée médiévale n'est pas seulement un espace de conflits : c'est aussi un espace d'échanges.`],
+[`En détail : l'ouverture atlantique`,`<ul><li>1492 : Christophe Colomb atteint les Antilles pour l'Espagne ; 1498 : Vasco de Gama atteint les Indes ; 1519-1522 : tour du monde de l'expédition de Magellan.</li><li>Conquêtes : Cortés et les Aztèques (1521), Pizarro et les Incas (1532).</li><li>Effondrement démographique des Amérindiens : guerres, travail forcé, surtout épidémies.</li><li>Traite atlantique et commerce triangulaire : des millions d'Africains déportés vers les plantations d'Amérique.</li><li>Séville et Lisbonne s'enrichissent ; l'or et l'argent d'Amérique affluent en Europe.</li></ul>`,`Mexique central : environ 20 millions d'habitants avant la conquête, moins de 2 millions un siècle plus tard (estimations).`,`Colomb pensait avoir atteint les Indes ; le nom « Amérique » vient d'Amerigo Vespucci.`],
+[`En détail : Renaissance et réformes`,`<ul><li>Humanisme : retour aux textes antiques, confiance dans l'être humain et l'éducation (Érasme, Rabelais, Montaigne).</li><li>Imprimerie : Gutenberg vers 1450 ; diffusion rapide des idées.</li><li>Renaissance artistique : perspective, mécénat ; Italie (Léonard de Vinci, Michel-Ange), puis France (Chambord).</li><li>Réformes : Luther (95 thèses, 1517), Calvin ; Réforme catholique avec le concile de Trente (1545-1563).</li><li>Guerres de Religion en France (1562-1598), massacre de la Saint-Barthélemy (1572), édit de Nantes (1598).</li></ul>`,`La Bible traduite en allemand par Luther est imprimée et lue par un public bien plus large.`,`L'édit de Nantes accorde une tolérance limitée aux protestants, pas une égalité complète.`],
+[`En détail : l'État monarchique`,`<ul><li>Le roi est de droit divin (sacre à Reims) ; il concentre les pouvoirs.</li><li>Ordonnance de Villers-Cotterêts (1539) : le français devient langue des actes officiels.</li><li>Louis XIV (règne personnel 1661-1715) : monarchie absolue, Versailles et la cour, intendants dans les provinces, Colbert et le mercantilisme.</li><li>Révocation de l'édit de Nantes (1685) : le protestantisme est interdit.</li><li>Limites : coût des guerres, impôts, révoltes, parlements qui peuvent protester.</li></ul>`,`La cour de Versailles permet à Louis XIV de surveiller et de domestiquer la noblesse.`,`« Absolu » ne veut pas dire sans limites : le roi doit respecter les lois fondamentales du royaume et la religion.`],
+[`En détail : le modèle britannique`,`<ul><li>XVIIe siècle : conflits entre le roi et le Parlement ; Habeas Corpus (1679) contre les arrestations arbitraires.</li><li>Glorieuse Révolution (1688-1689) et Bill of Rights (1689) : le roi ne peut ni lever l'impôt ni entretenir une armée sans l'accord du Parlement.</li><li>Monarchie parlementaire : le pouvoir du roi est limité ; le gouvernement devient responsable devant le Parlement au XVIIIe siècle.</li><li>Révolution américaine : déclaration d'indépendance (4 juillet 1776), Constitution de 1787 (séparation des pouvoirs, fédéralisme).</li></ul>`,`Montesquieu admire le modèle anglais dans De l'esprit des lois (1748).`,`Les droits proclamés en 1776 excluent alors les esclaves et les Amérindiens.`],
+[`En détail : Lumières et sciences`,`<ul><li>Révolution scientifique : Copernic (héliocentrisme), Galilée (observations, condamné en 1633), Newton (gravitation, 1687).</li><li>Méthode expérimentale : observer, faire des hypothèses, expérimenter.</li><li>Lumières (XVIIIe) : raison, liberté, tolérance, critique de l'absolutisme et de l'intolérance ; Voltaire, Montesquieu, Rousseau, Diderot.</li><li>L'Encyclopédie (Diderot et d'Alembert, 1751-1772) rassemble les savoirs.</li><li>Diffusion : salons, académies, cafés, livres, correspondances.</li></ul>`,`Émilie du Châtelet traduit et commente Newton en français.`,`Les Lumières ne sont pas toutes révolutionnaires : beaucoup de philosophes souhaitent réformer la monarchie.`],
+[`En détail : la société d'ordres`,`<ul><li>Trois ordres : clergé (prier), noblesse (combattre), tiers état (travailler, environ 98 % de la population).</li><li>Privilèges : exemptions fiscales, droits honorifiques pour les deux premiers ordres.</li><li>Au XVIIIe siècle, la bourgeoisie s'enrichit (commerce, finance) mais reste exclue des honneurs ; la paysannerie supporte impôts et droits seigneuriaux.</li><li>Tensions : crise financière, contestation des privilèges ; elles mènent à la Révolution de 1789.</li></ul>`,`Un riche négociant bordelais paie l'impôt alors qu'un noble ruiné en est exempté.`,`Le tiers état n'est pas homogène : il va du paysan pauvre au riche banquier.`],
+[`En détail : sociétés et environnements`,`<ul><li>Les sociétés exploitent les ressources de leur milieu ; elles le transforment et en dépendent.</li><li>Écosystèmes fragiles : littoraux, montagnes, forêts tropicales, zones arctiques.</li><li>Risques : aléa naturel ou technologique × vulnérabilité des sociétés.</li><li>Changement climatique : montée des eaux, sécheresses, événements extrêmes ; les pays pauvres sont plus vulnérables.</li><li>Réponses : protection (parcs nationaux), adaptation, transition énergétique, coopération internationale (COP).</li></ul>`,`Le recul du trait de côte oblige certaines communes à déplacer des habitations.`,`Un même aléa fait plus de victimes dans un pays pauvre, faute de prévention et de moyens.`],
+[`En détail : populations et développement`,`<ul><li>La population mondiale dépasse 8 milliards d'habitants (2022).</li><li>Transition démographique : baisse de la mortalité, puis de la natalité ; la croissance ralentit ensuite.</li><li>Inégale répartition : Asie et Afrique concentrent la croissance ; vieillissement en Europe, au Japon, en Chine.</li><li>Développement : IDH (santé, éducation, niveau de vie) ; développement durable = répondre aux besoins présents sans compromettre ceux des générations futures.</li><li>Défis : nourrir, loger, scolariser, soigner, réduire les inégalités.</li></ul>`,`Le Niger a une fécondité supérieure à 6 enfants par femme, la Corée du Sud inférieure à 1.`,`Croissance démographique et développement ne vont pas toujours ensemble.`],
+[`En détail : des mobilités généralisées`,`<ul><li>Migrations internationales : environ 280 millions de migrants (3,6 % de la population mondiale).</li><li>Causes : travail, études, regroupement familial, conflits, persécutions (réfugiés), climat.</li><li>Une grande partie des migrations se fait entre pays du Sud.</li><li>Tourisme international : plus d'un milliard d'arrivées par an ; la France est l'un des pays les plus visités.</li><li>Effets : transferts d'argent des migrants, emplois, mais aussi pression sur les espaces touristiques (surtourisme).</li></ul>`,`Les transferts d'argent des migrants vers leur pays d'origine dépassent l'aide publique au développement.`,`Un réfugié a fui son pays pour échapper à des persécutions ; il est protégé par la convention de Genève (1951).`],
+[`En détail : l'Afrique australe`,`<ul><li>Région : Afrique du Sud, Namibie, Botswana, Zimbabwe, Mozambique, Zambie…</li><li>Afrique du Sud : apartheid (1948-1991), ségrégation raciale officielle ; Nelson Mandela élu président en 1994.</li><li>Ressources : or, diamants, platine, charbon ; agriculture d'exportation.</li><li>Inégalités : parmi les plus fortes du monde ; townships, chômage élevé.</li><li>Mutations : urbanisation rapide (Johannesburg, Le Cap), tourisme (parcs nationaux), insertion dans la mondialisation (BRICS).</li></ul>`,`Le Botswana tire une grande partie de ses revenus de l'exploitation des diamants.`,`La fin officielle de l'apartheid n'a pas fait disparaître les inégalités héritées.`],
+];
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+/*XTRA2DE v1.4 : fiches « Le cours » (texte h, mots clés en gras) et « L'essentiel 1/2, 2/2 » (toutes les questions du module, y compris celles ajoutées) pour les jeux de 2de. Même rendu que les fiches de 1re et Tle (outils/mk.js, extras).*/
+(function(){try{
+if(typeof B==='undefined'||!Array.isArray(B)||B.length!==M.length)return;
+const txt=h=>String(h).replace(/<[^>]+>/g,'').replace(/&[a-z]+;/g,' ').trim();
+const nrm=t=>txt(t).toLowerCase().replace(/[^a-zà-ÿ0-9]+/g,' ').trim();
+const redite=(x,q)=>{const e=nrm(x);return !e||nrm(q[1]).includes(e)||nrm(q[0]).includes(e)};
+B.forEach((b,i)=>{const m=M[i];if(!m||!Array.isArray(m.lesson))return;
+  if(b.h&&String(b.h).length>80){
+    const cles=[...new Set((b.l||[]).flatMap(l=>[...String(l[1]).matchAll(/<b>([^<]{3,40})<\/b>/g)].map(x=>txt(x[1]))))].sort((x,y)=>y.length-x.length);
+    const ph=[];for(const x of String(b.h).split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Þ«])/)){
+      if(ph.length&&/(\b[A-Z]|\bav|\bapr|\bs|\benv|\bex|\bcf|\bp|\bM|\bJ\.-C|\bdr|\bSt)\.$/.test(ph[ph.length-1]))ph[ph.length-1]+=' '+x;else ph.push(x)}
+    const par=[];for(let k=0;k<ph.length;k+=3)par.push(ph.slice(k,k+3).join(' '));
+    let html=par.map(x=>'<p>'+x+'</p>').join('');const fait=new Set();
+    for(const k of cles){const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(fait.has(k.toLowerCase()))continue;
+      const mm=html.match(new RegExp('(^|[\\s(«’\'])('+e+')(?=[\\s,.;:!?)»]|$)','i'));if(!mm)continue;const at=mm.index+mm[1].length;
+      const av=html.slice(0,at);if((av.match(/<b>/g)||[]).length!==(av.match(/<\/b>/g)||[]).length)continue;
+      html=av+'<b>'+mm[2]+'</b>'+html.slice(at+mm[2].length);fait.add(k.toLowerCase())}
+    m.lesson.unshift(`<span class="plus-tag">Le cours</span><h2>${b.s||b.n}</h2><div class="cours">${html}</div>`)}
+  const qs=(b.q||[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[1]!=null&&typeof q[1]!=='function');
+  if(qs.length<4)return;
+  const pts=qs.map(q=>{const qq=String(q[0]).trim().replace(/\s*:\s*$/,' :');const x=String(q[3]||'').trim();
+    return `<li><span class="mq">${qq}</span> <b>${q[1]}</b>${x&&x.length>3&&!redite(x,q)?` <span class="mx">· ${x}</span>`:''}</li>`});
+  const n=Math.ceil(pts.length/2);
+  const memo=(k,a)=>`<span class="plus-tag">L'essentiel ${k}/2</span><h2>${b.n} : à savoir</h2><ul class="memo">${a.join('')}</ul>`;
+  m.lesson.push(memo(1,pts.slice(0,n)),memo(2,pts.slice(n)))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}</style>');
+}catch(e){console.error('XTRA2DE',e)}})();
+
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · Histoire-Géo</h2>
+<div>XPert 2de · Histoire-Géo</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

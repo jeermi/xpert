@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 1re · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Langue`,`Déclinaisons, conjugaisons, cas, phrases`,4],[`Textes et thèmes`,`Cité, utopie, justice, amour, mythes`,5],[`Rome et son héritage`,`Histoire, vie quotidienne, étymologie`,3]];
+const B=[
+{n:`Les déclinaisons`,s:`Cas, genres, cinq déclinaisons`,h:`Le latin est une langue à déclinaisons : la terminaison d'un nom change selon sa fonction. Six cas : nominatif (sujet, attribut), vocatif (apostrophe), accusatif (COD, direction), génitif (complément du nom), datif (COI, attribution), ablatif (compléments circonstanciels). Cinq déclinaisons, reconnaissables au génitif singulier : 1re -ae (rosa, rosae, féminin surtout), 2e -i (dominus, domini ; templum, templi), 3e -is (rex, regis ; corpus, corporis), 4e -us (manus, manus), 5e -ei (res, rei ; dies, diei). Le dictionnaire donne nominatif, génitif et genre : « rex, regis, m. ». Les neutres ont le même nominatif et accusatif, et un pluriel en -a.`,
+ l:[[`Les six cas`,`<ul><li><b>Nominatif</b> : sujet, attribut.</li><li><b>Vocatif</b> : on appelle quelqu'un.</li><li><b>Accusatif</b> : COD, lieu où l'on va.</li><li><b>Génitif</b> : complément du nom.</li><li><b>Datif</b> : COI, attribution.</li><li><b>Ablatif</b> : moyen, manière, lieu, temps.</li></ul>`,`Puella rosam amat : la fille aime la rose (puella sujet, rosam COD).`],
+    [`Reconnaître la déclinaison`,`<ul><li><b>1re</b> : rosa, ros<b>ae</b>.</li><li><b>2e</b> : dominus, domin<b>i</b> ; templum, templ<b>i</b>.</li><li><b>3e</b> : rex, reg<b>is</b>.</li><li><b>4e</b> : manus, man<b>us</b>.</li><li><b>5e</b> : res, r<b>ei</b>.</li></ul>`,`C'est le génitif singulier, pas le nominatif, qui indique la déclinaison.`,1]],
+ p:[`Les neutres`,`<p>Au neutre, nominatif = accusatif, et le pluriel de ces deux cas se termine en <b>-a</b> : templum → templa, corpus → corpora, mare → maria.</p>`,`Bella : les guerres (bellum, neutre).`],
+ q:[[`Combien de cas compte le latin ?`,`six`,[`quatre`,`cinq`,`huit, comme en sanskrit et dans d'autres langues anciennes`],`Nominatif, vocatif, accusatif, génitif, datif, ablatif.`],
+    [`Quel cas exprime le sujet ?`,`le nominatif`,[`l'accusatif`,`le datif`,`l'ablatif, qui sert aussi au complément d'agent`],`Nominatif.`],
+    [`Quel cas exprime le COD ?`,`l'accusatif`,[`le génitif`,`le nominatif`,`le vocatif`],`Accusatif.`],
+    [`Quel cas exprime le complément du nom ?`,`le génitif`,[`le datif`,`l'ablatif`,`l'accusatif, avec une préposition de lieu`],`Liber pueri : le livre de l'enfant.`],
+    [`Quel cas exprime l'attribution (COI) ?`,`le datif`,[`le génitif`,`le vocatif`,`le nominatif`],`Do librum puero.`],
+    [`À quel cas met-on le nom qu'on appelle ?`,`au vocatif`,[`au datif`,`au génitif, comme le complément du nom`,`à l'ablatif`],`Domine ! Marce !`],
+    [`Qu'est-ce qui permet de reconnaître la déclinaison ?`,`le génitif singulier`,[`le nominatif pluriel`,`le genre du nom`,`la première lettre du mot`],`Donné par le dictionnaire.`],
+    [`À quelle déclinaison appartient « rosa, rosae » ?`,`1re`,[`2e`,`3e`,`5e`],`Génitif en -ae.`],
+    [`À quelle déclinaison appartient « dominus, domini » ?`,`2e`,[`1re`,`4e`,`3e`],`Génitif en -i.`],
+    [`À quelle déclinaison appartient « rex, regis » ?`,`3e`,[`2e`,`4e`,`1re`],`Génitif en -is.`],
+    [`À quelle déclinaison appartient « manus, manus » ?`,`4e`,[`2e`,`3e`,`5e`],`Génitif en -us.`],
+    [`À quelle déclinaison appartient « res, rei » ?`,`5e`,[`3e`,`4e`,`1re`],`Génitif en -ei.`],
+    [`Quel est l'accusatif singulier de « rosa » ?`,`rosam`,[`rosae`,`rosa`,`rosas`],`Accusatif en -am.`],
+    [`Quel est le génitif pluriel de « dominus » ?`,`dominorum`,[`dominis`,`dominos`,`domini`],`-orum.`],
+    [`Que signifie la mention « m. » dans « rex, regis, m. » ?`,`masculin`,[`mot rare`,`mot de la 3e déclinaison au pluriel`,`mort`],`Genre du nom.`],
+    [`Quelle particularité ont les neutres ?`,`nominatif et accusatif identiques`,[`ils n'ont pas de pluriel`,`ils n'ont que trois cas`,`ils sont toujours de la 1re déclinaison`],`Templum, templum.`],
+    [`Quel est le pluriel de « templum » ?`,`templa`,[`templi`,`templos`,`templae`],`Neutre pluriel en -a.`],
+    [`Dans « puella rosam amat », quel mot est sujet ?`,`puella`,[`rosam`,`amat`,`aucun, le sujet est sous-entendu`],`Nominatif.`],
+    [`Quel cas exprime le moyen (« avec quoi ») ?`,`l'ablatif`,[`le génitif`,`le nominatif`,`le vocatif`],`Gladio pugnat : il combat avec une épée.`],
+    [`Que signifie « corpus, corporis » ?`,`le corps`,[`le cœur`,`la course`,`la corporation des marchands romains`],`Neutre de la 3e déclinaison.`]]},
+{n:`Les conjugaisons`,s:`Infectum, perfectum, temps de l'indicatif`,h:`Le verbe latin se conjugue en ajoutant des terminaisons personnelles : -o/-m, -s, -t, -mus, -tis, -nt. Quatre conjugaisons (plus la mixte) : 1re amo, amare ; 2e moneo, monere ; 3e lego, legere ; 4e audio, audire ; mixte capio, capere. Le verbe est donné par ses temps primitifs : amo, amas, amare, amavi, amatum. Le radical de l'infectum sert au présent, à l'imparfait (-ba-) et au futur (-bo/-bi ou -a/-e) ; celui du parfait (amav-) sert au parfait (-i, -isti, -it…), au plus-que-parfait (-eram) et au futur antérieur (-ero). Le verbe être : sum, es, est, sumus, estis, sunt ; imparfait eram ; futur ero ; parfait fui.`,
+ l:[[`Les terminaisons`,`<ul><li><b>Présent</b> : amo, amas, amat, amamus, amatis, amant.</li><li><b>Imparfait</b> : ama<b>ba</b>m, ama<b>ba</b>s…</li><li><b>Futur</b> : ama<b>bo</b>, ama<b>bi</b>s… (3e et 4e : leg<b>am</b>, leg<b>es</b>).</li><li><b>Parfait</b> : amav<b>i</b>, amav<b>isti</b>, amav<b>it</b>, amav<b>imus</b>, amav<b>istis</b>, amav<b>erunt</b>.</li></ul>`,`Le parfait latin se traduit par un passé simple ou un passé composé.`],
+    [`Le verbe sum`,`<ul><li><b>Présent</b> : sum, es, est, sumus, estis, sunt.</li><li><b>Imparfait</b> : eram, eras, erat…</li><li><b>Futur</b> : ero, eris, erit…</li><li><b>Parfait</b> : fui, fuisti, fuit…</li></ul>`,`Possum (pouvoir) = pot- + sum : possum, potes, potest.`,1]],
+ p:[`Les temps primitifs`,`<p>Le dictionnaire donne : <b>amo, as, are, avi, atum</b>. On y lit le présent, l'infinitif (donc la conjugaison), le parfait (radical du perfectum) et le supin.</p>`,`Capio, is, ere, cepi, captum : conjugaison mixte.`],
+ q:[[`Quelle est la terminaison de la 3e personne du pluriel ?`,`-nt`,[`-mus`,`-tis`,`-s`],`Amant : ils aiment.`],
+    [`Quelle est la terminaison de la 1re personne du pluriel ?`,`-mus`,[`-nt`,`-tis`,`-o`],`Amamus : nous aimons.`],
+    [`Quel infinitif correspond à la 1re conjugaison ?`,`-are`,[`-ere long`,`-ire`,`-ere bref, comme legere ou capere`],`Amare.`],
+    [`Quel infinitif correspond à la 4e conjugaison ?`,`-ire`,[`-are`,`-ere`,`-ore`],`Audire.`],
+    [`Quel suffixe marque l'imparfait de l'indicatif ?`,`-ba-`,[`-bi-`,`-era-`,`-is-`],`Amabam.`],
+    [`Que signifie « amabo » ?`,`j'aimerai`,[`j'aimais`,`j'ai aimé`,`que j'aime`],`Futur de la 1re conjugaison.`],
+    [`Que signifie « amavi » ?`,`j'ai aimé`,[`j'aime`,`j'aimerai`,`j'aimais`],`Parfait.`],
+    [`Quelle est la terminaison du parfait à la 3e personne du pluriel ?`,`-erunt`,[`-ant`,`-ebant`,`-isti, comme dans amavisti`],`Amaverunt.`],
+    [`Comment se forme le plus-que-parfait ?`,`radical du parfait + -eram`,[`radical du présent + -ba-`,`infinitif + -m`,`radical du présent + -ero, comme au futur`],`Amaveram : j'avais aimé.`],
+    [`Que signifie « sunt » ?`,`ils sont`,[`nous sommes`,`il est`,`vous êtes`],`Verbe sum.`],
+    [`Quel est le parfait de « sum » ?`,`fui`,[`eram`,`ero`,`esse`],`Fui : j'ai été.`],
+    [`Que signifie « eram » ?`,`j'étais`,[`je serai`,`je suis`,`j'ai été`],`Imparfait.`],
+    [`Que signifie « possumus » ?`,`nous pouvons`,[`nous posons`,`nous possédons`,`nous pouvions autrefois`],`Possum = pot + sum.`],
+    [`Que donne le dictionnaire pour un verbe ?`,`ses temps primitifs`,[`seulement l'infinitif`,`seulement le présent`,`une liste de synonymes`],`Amo, as, are, avi, atum.`],
+    [`À quelle conjugaison appartient « capio, capere » ?`,`mixte`,[`1re`,`2e`,`4e`],`Comme facio.`],
+    [`Que signifie « legit » ?`,`il lit`,[`il lisait`,`il lira`,`ils lisent`],`Lego, legere.`],
+    [`Quel futur pour « lego » à la 2e personne du singulier ?`,`leges`,[`legebis`,`legis`,`legabis`],`3e conjugaison : futur en -am, -es.`],
+    [`Comment traduire un parfait latin dans un récit ?`,`par un passé simple ou un passé composé`,[`par un imparfait`,`par un futur`,`par un présent`],`Venit : il vint, il est venu.`],
+    [`Que signifie « audiunt » ?`,`ils entendent`,[`ils entendaient`,`ils ont entendu`,`ils entendront`],`Audio, audire.`],
+    [`Que signifie « veni, vidi, vici » ?`,`je suis venu, j'ai vu, j'ai vaincu`,[`je viens, je vois, je vaincs`,`je viendrai, je verrai, je vaincrai`,`viens, vois, vaincs`],`César, 47 av. J.-C. : trois parfaits.`]]},
+{n:`Syntaxe des cas`,s:`Prépositions, lieu, temps`,h:`Les cas latins prennent des emplois précis. Lieu : où l'on est = in + ablatif (in urbe) ; où l'on va = in/ad + accusatif (in urbem) ; d'où l'on vient = ex/ab/de + ablatif (ex urbe). Avec les noms de villes, pas de préposition : Romam (vers Rome), Roma (de Rome), Romae (à Rome, locatif). Temps : quand = ablatif (prima luce, à l'aube) ; combien de temps = accusatif (tres annos). Prépositions + accusatif : ad, ante, post, per, apud, contra, inter, propter, trans. + ablatif : a/ab, cum, de, e/ex, pro, sine, prae. In et sub prennent les deux. Complément d'agent : a/ab + ablatif (animé) ; moyen : ablatif seul.`,
+ l:[[`Le lieu`,`<ul><li><b>Ubi</b> (où l'on est) : in + ablatif.</li><li><b>Quo</b> (où l'on va) : in, ad + accusatif.</li><li><b>Unde</b> (d'où) : ex, ab, de + ablatif.</li><li><b>Qua</b> (par où) : per + accusatif.</li><li><b>Villes</b> : Romam, Roma, Romae (locatif).</li></ul>`,`In urbe (dans la ville) ≠ in urbem (vers la ville).`,1],
+    [`Le temps et les prépositions`,`<ul><li><b>Date</b> : ablatif (eo die).</li><li><b>Durée</b> : accusatif (decem annos).</li><li>+ acc. : ad, ante, post, per, contra, inter, propter.</li><li>+ abl. : ab, cum, de, ex, pro, sine, prae.</li></ul>`,`Moyen-mnémotechnique : « a, ab, cum, de, e, ex, pro, sine, prae » + ablatif.`]],
+ p:[`Agent et moyen`,`<p>Au passif, l'agent animé est à l'ablatif avec <b>a/ab</b> (a Caesare, par César) ; le moyen ou l'instrument est à l'ablatif seul (gladio, avec une épée).</p>`,`Urbs a militibus capitur : la ville est prise par les soldats.`],
+ q:[[`Comment dit-on « dans la ville » (sans mouvement) ?`,`in urbe`,[`in urbem`,`ad urbem`,`urbis`],`In + ablatif.`],
+    [`Comment dit-on « vers la ville » ?`,`in urbem`,[`in urbe`,`ex urbe`,`urbi`],`In + accusatif.`],
+    [`Comment dit-on « hors de la ville » (d'où l'on vient) ?`,`ex urbe`,[`ad urbem`,`in urbem`,`urbe sans préposition`],`Ex + ablatif.`],
+    [`Comment dit-on « à Rome » (sans mouvement) ?`,`Romae`,[`Romam`,`Roma`,`in Romam`],`Locatif.`],
+    [`Comment dit-on « vers Rome » ?`,`Romam`,[`Romae`,`ad Romae`,`Roma`],`Accusatif sans préposition.`],
+    [`Quel cas exprime la durée (« pendant trois ans ») ?`,`l'accusatif`,[`l'ablatif`,`le génitif`,`le datif, comme l'attribution`],`Tres annos.`],
+    [`Quel cas exprime la date (« ce jour-là ») ?`,`l'ablatif`,[`l'accusatif`,`le nominatif`,`le vocatif`],`Eo die.`],
+    [`Quel cas suit la préposition « cum » ?`,`l'ablatif`,[`l'accusatif`,`le génitif`,`le datif`],`Cum amicis : avec des amis.`],
+    [`Quel cas suit la préposition « ad » ?`,`l'accusatif`,[`l'ablatif`,`le génitif`,`le nominatif, comme le sujet`],`Ad portam.`],
+    [`Quel cas suit « sine » ?`,`l'ablatif`,[`l'accusatif`,`le datif`,`le génitif`],`Sine timore : sans crainte.`],
+    [`Que signifie « post bellum » ?`,`après la guerre`,[`avant la guerre`,`pendant la guerre`,`à cause de la guerre`],`Post + accusatif.`],
+    [`Que signifie « propter » ?`,`à cause de`,[`près de`,`pour`,`propre à`],`+ accusatif.`],
+    [`Quelles prépositions acceptent les deux cas ?`,`in et sub`,[`ad et ab`,`cum et sine`,`toutes les prépositions de lieu sans exception`],`Selon le mouvement.`],
+    [`Comment exprime-t-on l'agent animé au passif ?`,`a/ab + ablatif`,[`ablatif seul`,`ad + accusatif`,`génitif seul, comme un complément du nom`],`A Caesare.`],
+    [`Comment exprime-t-on le moyen ?`,`par l'ablatif seul`,[`par a/ab + ablatif`,`par le datif`,`par cum + accusatif`],`Gladio pugnat.`],
+    [`Que signifie « per vias » ?`,`par les rues`,[`pour les rues`,`près des rues`,`vers les rues de la ville`],`Per + accusatif : par où.`],
+    [`Que signifie « prima luce » ?`,`à l'aube`,[`la première lumière qu'on allume`,`au crépuscule`,`à midi`],`Ablatif de temps.`],
+    [`Que signifie « contra hostes » ?`,`contre les ennemis`,[`avec les ennemis`,`chez les ennemis`,`sans ennemis`],`Contra + accusatif.`],
+    [`Que signifie « apud Gallos » ?`,`chez les Gaulois`,[`contre les Gaulois`,`après les Gaulois`,`avec les Gaulois`],`Apud + accusatif.`],
+    [`Que signifie « pro patria » ?`,`pour la patrie`,[`contre la patrie`,`loin de la patrie`,`avant la patrie`],`Pro + ablatif.`]]},
+{n:`Pronoms et propositions`,s:`Relatif, démonstratifs, participe`,h:`Les pronoms latins se déclinent. Le relatif qui, quae, quod s'accorde en genre et en nombre avec son antécédent, mais prend le cas de sa fonction dans la relative : « puella quam video » (la fille que je vois). Démonstratifs : hic, haec, hoc (celui-ci, proche) ; ille, illa, illud (celui-là, éloigné, parfois admiratif) ; is, ea, id (il, elle, ce) ; iste (péjoratif). Ipse : lui-même. Pronom réfléchi : se, sui, sibi. Les participes : présent (amans, amantis, qui aime), parfait passif (amatus, a, um, ayant été aimé), futur (amaturus, devant aimer). L'ablatif absolu (un nom + un participe à l'ablatif) forme une proposition circonstancielle : « Urbe capta, … » (la ville ayant été prise, une fois la ville prise).`,
+ l:[[`Le relatif et les démonstratifs`,`<ul><li><b>qui, quae, quod</b> : accord en genre et nombre avec l'antécédent, cas selon la fonction.</li><li><b>hic</b> : celui-ci ; <b>ille</b> : celui-là ; <b>is</b> : il, ce.</li><li><b>iste</b> : ce… (péjoratif).</li><li><b>ipse</b> : lui-même.</li></ul>`,`Ille, le grand : Alexander ille (le fameux Alexandre).`],
+    [`Les participes`,`<ul><li><b>Présent</b> : amans, amantis (aimant).</li><li><b>Parfait passif</b> : amatus, a, um (ayant été aimé).</li><li><b>Futur</b> : amaturus, a, um (devant aimer).</li><li><b>Ablatif absolu</b> : Caesare duce (sous la conduite de César).</li></ul>`,`Dans l'ablatif absolu, le nom n'a pas de fonction dans la principale.`,1]],
+ p:[`Traduire l'ablatif absolu`,`<p>On peut traduire littéralement (« la ville ayant été prise ») ou par une subordonnée : « une fois la ville prise », « après que la ville eut été prise », « comme la ville avait été prise ».</p>`,`Sole oriente : au lever du soleil.`],
+ q:[[`Avec quoi le relatif s'accorde-t-il en genre et en nombre ?`,`avec son antécédent`,[`avec le sujet de la principale`,`avec le verbe`,`avec le mot qui le suit immédiatement dans la phrase`],`Mais son cas dépend de sa fonction.`],
+    [`Qu'est-ce qui détermine le cas du relatif ?`,`sa fonction dans la relative`,[`le cas de l'antécédent`,`le genre du verbe`,`la place dans la phrase`],`Puella quam video : quam est COD.`],
+    [`Que signifie « hic, haec, hoc » ?`,`celui-ci, celle-ci, ceci`,[`celui-là`,`lui-même`,`qui, que, quoi, dans une question`],`Démonstratif de proximité.`],
+    [`Quelle nuance peut prendre « ille » ?`,`l'admiration (le célèbre)`,[`le mépris`,`la proximité`,`la colère`],`Medea illa : la fameuse Médée.`],
+    [`Quelle nuance prend souvent « iste » ?`,`péjorative`,[`admirative`,`réfléchie`,`religieuse, quand on parle des dieux`],`Iste homo : cet individu.`],
+    [`Que signifie « ipse » ?`,`lui-même`,[`celui-ci`,`il`,`personne`],`Caesar ipse.`],
+    [`Que signifie « amans » ?`,`aimant`,[`aimé`,`devant aimer`,`amant au sens d'amoureux exclusivement`],`Participe présent.`],
+    [`Que signifie « amatus » ?`,`ayant été aimé`,[`aimant`,`devant aimer`,`l'amateur`],`Participe parfait passif.`],
+    [`Que signifie « amaturus » ?`,`devant aimer`,[`ayant aimé`,`aimant`,`mature`],`Participe futur.`],
+    [`Qu'est-ce qu'un ablatif absolu ?`,`un nom et un participe à l'ablatif formant une circonstancielle`,[`un ablatif sans préposition`,`un nom au vocatif`,`un verbe à l'infinitif`],`Urbe capta.`],
+    [`Comment traduire « urbe capta » ?`,`une fois la ville prise`,[`la ville prendra`,`dans la ville prise`,`la ville qui prend les armes`],`Ablatif absolu.`],
+    [`Comment traduire « Caesare duce » ?`,`sous la conduite de César`,[`César conduit`,`le duc César`,`avec deux César`],`Ablatif absolu sans participe.`],
+    [`Comment traduire « sole oriente » ?`,`au lever du soleil`,[`le soleil d'Orient`,`le soleil se couchant`,`vers l'orient, là où se lève le soleil`],`Oriri : se lever.`],
+    [`Quel est le pronom réfléchi latin ?`,`se`,[`is`,`hic`,`ille`],`Se, sui, sibi.`],
+    [`Que signifie « puella quam video » ?`,`la fille que je vois`,[`la fille qui me voit`,`la fille voit`,`je vois quand la fille vient`],`Quam : COD.`],
+    [`Que signifie « vir qui venit » ?`,`l'homme qui vient`,[`l'homme que je vois`,`l'homme venu de loin`,`le vin qui vient`],`Qui : sujet.`],
+    [`Quel est le neutre de « qui » ?`,`quod`,[`quae`,`quem`,`cuius`],`Qui, quae, quod.`],
+    [`Que signifie « is, ea, id » ?`,`il, elle, cela`,[`celui-ci`,`lui-même`,`qui, que, quoi`],`Anaphorique.`],
+    [`À quel cas est « cuius » ?`,`génitif`,[`datif`,`accusatif`,`ablatif`],`Dont, de qui.`],
+    [`Que signifie « Alexander ille » ?`,`le célèbre Alexandre`,[`cet Alexandre méprisable`,`Alexandre lui-même`,`Alexandre et lui`],`Ille admiratif.`]]},
+{n:`La cité romaine`,s:`Magistrats, Sénat, citoyens`,h:`Sous la République (509-27 av. J.-C.), Rome est gouvernée par le Sénat et le peuple : SPQR, Senatus Populusque Romanus. Les magistrats sont élus pour un an, à plusieurs (collégialité). Le cursus honorum fixe l'ordre des magistratures : questeur (finances), édile (jeux, marchés), préteur (justice), consul (deux, chefs de l'armée et de l'État). Le censeur recense les citoyens ; le dictateur reçoit les pleins pouvoirs six mois en cas de crise. Les tribuns de la plèbe peuvent opposer leur veto. Les comices sont les assemblées du peuple. Le forum est le cœur politique : curie (Sénat), rostres (tribune). Patriciens et plébéiens s'opposent jusqu'à l'égalité des droits ; les clients dépendent d'un patron.`,
+ l:[[`Les institutions`,`<ul><li><b>SPQR</b> : le Sénat et le peuple romain.</li><li><b>Sénat</b> : anciens magistrats, conseil.</li><li><b>Comices</b> : assemblées qui votent.</li><li><b>Tribuns de la plèbe</b> : droit de veto.</li></ul>`,`Veto : « je m'oppose ».`],
+    [`Le cursus honorum`,`<ul><li><b>Questeur</b> : finances.</li><li><b>Édile</b> : jeux, marchés, voirie.</li><li><b>Préteur</b> : justice.</li><li><b>Consul</b> : deux par an, pouvoir suprême.</li><li><b>Dictateur</b> : six mois, en cas de crise.</li></ul>`,`Annualité et collégialité limitent le pouvoir.`,1]],
+ p:[`Citoyens et société`,`<p><b>Patriciens</b> (vieilles familles) et <b>plébéiens</b> s'opposent pendant des siècles. Le <b>client</b> salue chaque matin son <b>patron</b> (salutatio) et reçoit sa protection. Les <b>esclaves</b> ne sont pas citoyens ; un affranchi (libertus) peut le devenir.</p>`,`Civis Romanus sum : je suis citoyen romain.`],
+ q:[[`Que signifie SPQR ?`,`le Sénat et le peuple romain`,[`seuls les patriciens règnent`,`le sénat pour la question romaine`,`la sainte paix des quatre royaumes`],`Senatus Populusque Romanus.`],
+    [`Combien de consuls étaient élus chaque année ?`,`deux`,[`un`,`trois`,`dix, un pour chaque province`],`Collégialité.`],
+    [`Pour combien de temps étaient élus les magistrats ?`,`un an`,[`à vie`,`cinq ans`,`six mois`],`Annualité.`],
+    [`Qu'est-ce que le cursus honorum ?`,`l'ordre des magistratures`,[`une course de chars`,`un cours d'éloquence`,`la liste des sénateurs morts au combat`],`Carrière politique.`],
+    [`Quel magistrat s'occupait des finances ?`,`le questeur`,[`le préteur`,`le consul`,`l'édile`],`Premier échelon.`],
+    [`Quel magistrat organisait les jeux et surveillait les marchés ?`,`l'édile`,[`le censeur`,`le questeur`,`le tribun`],`Aedilis.`],
+    [`Quel magistrat rendait la justice ?`,`le préteur`,[`l'édile`,`le questeur`,`le censeur, qui faisait aussi le recensement`],`Praetor.`],
+    [`Que faisait le censeur ?`,`il recensait les citoyens`,[`il censurait les livres`,`il commandait l'armée`,`il présidait les jeux`],`Census.`],
+    [`Combien de temps durait la dictature ?`,`six mois au plus`,[`un an`,`à vie dès le départ`,`dix ans`],`En cas de crise.`],
+    [`Quel pouvoir avaient les tribuns de la plèbe ?`,`le droit de veto`,[`le commandement de l'armée`,`le droit de battre monnaie`,`le pouvoir de nommer les sénateurs`],`Veto : je m'oppose.`],
+    [`Où siégeait le Sénat ?`,`à la curie`,[`au Colisée`,`aux thermes`,`au Panthéon`],`Sur le forum.`],
+    [`Que sont les rostres ?`,`la tribune des orateurs`,[`des navires`,`des oiseaux`,`les prêtres chargés des sacrifices`],`Ornée d'éperons de navires.`],
+    [`Que sont les comices ?`,`les assemblées du peuple`,[`des comédies`,`des repas`,`des magistrats élus`],`Elles votent les lois et élisent.`],
+    [`Qui sont les patriciens ?`,`les membres des vieilles familles aristocratiques`,[`les esclaves`,`les étrangers`,`les soldats`],`Opposés aux plébéiens.`],
+    [`Qu'est-ce qu'un client ?`,`un protégé d'un patron`,[`un acheteur`,`un esclave`,`un sénateur`],`Salutatio du matin.`],
+    [`Qu'est-ce qu'un affranchi ?`,`un esclave libéré`,[`un citoyen né libre`,`un soldat`,`un étranger installé à Rome depuis longtemps`],`Libertus.`],
+    [`Quand commence la République romaine selon la tradition ?`,`509 av. J.-C.`,[`753 av. J.-C.`,`27 av. J.-C.`,`476 apr. J.-C.`],`Chute de Tarquin le Superbe.`],
+    [`Qu'est-ce que le forum ?`,`la place publique, cœur de la vie politique`,[`un temple`,`un marché aux poissons`,`un théâtre`],`Forum Romanum.`],
+    [`Qu'est-ce que la collégialité ?`,`plusieurs magistrats pour une même charge`,[`l'école`,`une assemblée`,`un seul magistrat qui a tous les pouvoirs`],`Pour éviter la tyrannie.`],
+    [`Que signifie « civis Romanus sum » ?`,`je suis citoyen romain`,[`je suis un romancier`,`la cité de Rome est grande`,`je suis un soldat de Rome`],`Formule de protection.`]]},
+{n:`La cité idéale`,s:`Utopies, de Platon à More`,h:`Les Anciens ont imaginé des cités idéales. Platon, dans La République, rêve d'une cité gouvernée par des philosophes-rois, avec trois classes (gouvernants, gardiens, producteurs). Cicéron écrit un De re publica : la meilleure constitution mélange monarchie (consuls), aristocratie (Sénat) et démocratie (peuple), comme Rome ; il se termine par le Songe de Scipion, où l'âge d'or des âmes vertueuses est décrit. Virgile et Ovide évoquent l'âge d'or (aurea aetas) sous Saturne, sans lois ni travail. Saint Augustin oppose la cité de Dieu à la cité terrestre. En 1516, Thomas More publie en latin Utopia (« le non-lieu », ou « le lieu du bonheur ») : une île où la propriété est commune. Ces textes critiquent la société réelle.`,
+ l:[[`Les modèles antiques`,`<ul><li><b>Platon</b>, <i>République</i> : philosophes-rois.</li><li><b>Cicéron</b>, <i>De re publica</i> : constitution mixte ; Songe de Scipion.</li><li><b>Âge d'or</b> : règne de Saturne (Ovide, <i>Métamorphoses</i> I).</li><li><b>Augustin</b>, <i>La Cité de Dieu</i>.</li></ul>`,`Res publica : la chose publique, l'État.`],
+    [`L'utopie`,`<ul><li><b>Thomas More</b>, <i>Utopia</i> (1516, en latin).</li><li><b>Ou-topos</b> : nulle part ; <b>eu-topos</b> : lieu du bonheur.</li><li>Propriété commune, travail partagé.</li><li>Une critique de l'Angleterre de son temps.</li></ul>`,`Dystopie : l'utopie qui tourne au cauchemar.`,1]],
+ p:[`Pourquoi imaginer une cité idéale ?`,`<p>L'utopie sert de <b>miroir critique</b> : en décrivant ce qui n'existe pas, l'auteur montre les défauts de sa propre société (injustices, guerres, propriété).</p>`,`Le genre continue avec Rabelais (abbaye de Thélème) et Voltaire (Eldorado).`],
+ q:[[`Qui gouverne la cité idéale de Platon ?`,`des philosophes-rois`,[`des marchands`,`les soldats les plus courageux de la cité`,`un tyran`],`La République.`],
+    [`Quelle œuvre de Cicéron traite de la meilleure constitution ?`,`De re publica`,[`Les Catilinaires`,`De natura deorum`,`Les Verrines, des discours contre un gouverneur`],`54-51 av. J.-C.`],
+    [`Selon Cicéron, quelle est la meilleure constitution ?`,`une constitution mixte`,[`la monarchie absolue`,`la démocratie directe`,`la tyrannie`],`Monarchie, aristocratie, démocratie mêlées.`],
+    [`Comment s'appelle le récit qui clôt le De re publica ?`,`le Songe de Scipion`,[`le Songe d'une nuit d'été`,`le Rêve de Romulus`,`l'Enlèvement des Sabines`],`Somnium Scipionis.`],
+    [`Que signifie « res publica » ?`,`la chose publique, l'État`,[`la république française`,`la publicité`,`le public d'un spectacle`],`D'où « république ».`],
+    [`Sous quel dieu régnait l'âge d'or ?`,`Saturne`,[`Jupiter`,`Mars`,`Vulcain, le dieu forgeron`],`Avant Jupiter.`],
+    [`Comment se dit « âge d'or » en latin ?`,`aurea aetas`,[`aurum vetus`,`aetas ferrea`,`aurora aeterna`],`Ovide, Métamorphoses.`],
+    [`Que trouvait-on à l'âge d'or ?`,`ni lois ni travail, la terre donnait tout`,[`de grandes villes`,`des guerres glorieuses`,`des esclaves en grand nombre`],`Mythe des âges.`],
+    [`Qui a écrit « La Cité de Dieu » ?`,`saint Augustin`,[`Cicéron`,`Sénèque`,`Thomas More`],`Début du Ve siècle.`],
+    [`En quelle langue Thomas More a-t-il écrit Utopia ?`,`en latin`,[`en anglais`,`en grec`,`en français, langue de la cour d'Angleterre`],`1516.`],
+    [`Que signifie « ou-topos » ?`,`nulle part`,[`partout`,`le bon lieu`,`le haut lieu`],`Grec : non-lieu.`],
+    [`Que signifie « eu-topos » ?`,`le lieu du bonheur`,[`l'Europe`,`nulle part`,`le lieu du malheur`],`Jeu de mots de More.`],
+    [`Quelle règle caractérise l'île d'Utopie ?`,`la propriété commune`,[`la monarchie absolue`,`l'esclavage généralisé de tous les habitants`,`la guerre permanente`],`Pas d'argent.`],
+    [`À quoi sert une utopie ?`,`à critiquer la société réelle`,[`à décrire un lieu réel`,`à raconter une guerre`,`à enseigner la géographie`],`Miroir critique.`],
+    [`Qu'est-ce qu'une dystopie ?`,`une société imaginaire cauchemardesque`,[`une utopie heureuse`,`une maladie`,`un régime démocratique`],`1984 d'Orwell.`],
+    [`Quelle abbaye utopique a imaginé Rabelais ?`,`Thélème`,[`Cluny`,`Cîteaux`,`le Mont-Saint-Michel`],`« Fais ce que voudras ».`],
+    [`Quel pays utopique visite Candide chez Voltaire ?`,`l'Eldorado`,[`l'Atlantide`,`Utopia`,`Lilliput`],`Or partout, pas de prêtres ni de prisons.`],
+    [`Quelle cité légendaire Platon décrit-il, engloutie par la mer ?`,`l'Atlantide`,[`Troie`,`Carthage`,`Babylone, avec ses jardins suspendus`],`Timée et Critias.`],
+    [`Combien de classes compte la cité de Platon ?`,`trois`,[`deux`,`cinq`,`douze`],`Gouvernants, gardiens, producteurs.`],
+    [`Quel âge suit l'âge d'or chez Ovide ?`,`l'âge d'argent`,[`l'âge de fer`,`l'âge de bronze`,`l'âge de pierre`],`Puis bronze et fer.`]]},
+{n:`Justice des dieux, justice des hommes`,s:`Droit romain, procès, châtiments`,h:`Rome a légué au monde son droit. La loi des Douze Tables (vers 450 av. J.-C.), gravée sur des tables de bronze exposées au forum, est le premier code écrit. Le droit distingue le fas (ce que permettent les dieux) et le ius (le droit des hommes). Les procès se tiennent en public ; l'orateur défend ou accuse. Cicéron s'illustre contre Verrès, gouverneur corrompu de Sicile (Verrines, 70 av. J.-C.), puis contre Catilina qui complote contre la République (Catilinaires, 63). Les dieux punissent aussi : dans les mythes, Tantale, Sisyphe ou les Danaïdes subissent un châtiment éternel aux Enfers ; Némésis venge la démesure (hybris). Sous Justinien (VIe siècle), le Corpus iuris civilis rassemble le droit romain, base de nombreux codes modernes.`,
+ l:[[`Le droit romain`,`<ul><li><b>Douze Tables</b> : vers 450 av. J.-C.</li><li><b>Ius</b> : le droit humain ; <b>fas</b> : le permis divin.</li><li><b>Corpus iuris civilis</b> : Justinien, VIe siècle.</li><li>Adages : <i>dura lex, sed lex</i> (la loi est dure, mais c'est la loi).</li></ul>`,`D'où : juste, juridique, justice (ius, iuris).`],
+    [`Procès célèbres`,`<ul><li><b>Verrines</b> (70 av. J.-C.) : Cicéron accuse Verrès.</li><li><b>Catilinaires</b> (63) : contre la conjuration de Catilina.</li><li><b>Pro Milone</b> : une défense célèbre.</li><li>Le procès a lieu au forum, devant un jury.</li></ul>`,`Accusator : l'accusateur ; reus : l'accusé.`,1]],
+ p:[`Les châtiments divins`,`<p>Aux Enfers, <b>Tantale</b> a faim et soif devant des fruits et de l'eau qui se dérobent ; <b>Sisyphe</b> pousse sans fin un rocher ; les <b>Danaïdes</b> remplissent un tonneau percé. <b>Némésis</b> punit l'orgueil humain.</p>`,`Le supplice de Tantale : désirer sans jamais obtenir.`],
+ q:[[`Quel est le premier code de lois écrit de Rome ?`,`la loi des Douze Tables`,[`le Code civil`,`le Corpus iuris civilis de Justinien`,`la loi Hortensia`],`Vers 450 av. J.-C.`],
+    [`Sur quoi furent gravées les Douze Tables ?`,`sur du bronze`,[`sur du papyrus`,`sur de la cire`,`sur l'écorce des arbres du forum`],`Exposées au forum.`],
+    [`Que désigne « ius » ?`,`le droit des hommes`,[`le jus de fruit`,`la volonté divine`,`le serment des soldats`],`Ius, iuris.`],
+    [`Que désigne « fas » ?`,`ce que permettent les dieux`,[`le droit civil`,`la fête`,`la façade d'un temple`],`Nefas : le sacrilège.`],
+    [`Que signifie « dura lex, sed lex » ?`,`la loi est dure, mais c'est la loi`,[`la loi dure longtemps`,`la loi est faite pour les durs`,`le dur travail est la seule loi`],`Adage juridique.`],
+    [`Contre qui Cicéron a-t-il prononcé les Verrines ?`,`Verrès, gouverneur de Sicile`,[`Catilina`,`César`,`Marc Antoine, après la mort de César`],`70 av. J.-C.`],
+    [`Que reprochait-on à Verrès ?`,`d'avoir pillé sa province`,[`d'avoir tué un consul`,`d'avoir trahi Rome pour Carthage`,`d'avoir insulté les dieux`],`Corruption, vols d'œuvres d'art.`],
+    [`Que dénoncent les Catilinaires ?`,`une conjuration contre la République`,[`un vol d'œuvres d'art`,`un meurtre`,`une guerre contre les Gaulois`],`63 av. J.-C.`],
+    [`Quelle fonction occupe Cicéron en 63 av. J.-C. ?`,`consul`,[`dictateur`,`questeur`,`empereur`],`Il déjoue la conjuration.`],
+    [`Qui a fait rassembler le Corpus iuris civilis ?`,`Justinien`,[`Auguste`,`César`,`Charlemagne, couronné empereur en 800`],`VIe siècle.`],
+    [`Quel est le supplice de Sisyphe ?`,`pousser éternellement un rocher`,[`avoir faim et soif`,`remplir un tonneau percé`,`avoir le foie dévoré`],`Il retombe toujours.`],
+    [`Quel est le supplice de Tantale ?`,`avoir faim et soif sans pouvoir se servir`,[`pousser un rocher`,`tourner sur une roue enflammée`,`être enchaîné`],`Fruits et eau se dérobent.`],
+    [`Quel est le supplice des Danaïdes ?`,`remplir un tonneau percé`,[`pousser un rocher`,`filer la laine`,`garder les Enfers`],`Pour le meurtre de leurs maris.`],
+    [`Quelle déesse punit la démesure ?`,`Némésis`,[`Vénus`,`Minerve`,`Cérès, la déesse des moissons`],`Vengeance divine.`],
+    [`Comment les Grecs nomment-ils la démesure ?`,`l'hybris`,[`la sophrosyne`,`l'agôn`,`la catharsis`],`Orgueil puni.`],
+    [`Que signifie « reus » dans un procès ?`,`l'accusé`,[`le roi`,`le juge`,`l'avocat`],`D'où « réus » ancien.`],
+    [`Où se tenaient les procès à Rome ?`,`au forum`,[`au Colisée`,`aux thermes`,`dans les temples uniquement`],`En public.`],
+    [`Quel mot français vient de « ius, iuris » ?`,`juridique`,[`jus`,`jury`,`jure, au sens de prêter serment`],`Et justice.`],
+    [`Que signifie « nemo censetur ignorare legem » ?`,`nul n'est censé ignorer la loi`,[`personne ne connaît la loi`,`la censure est la loi`,`personne ne doit juger les dieux`],`Adage.`],
+    [`Que signifie « audiatur et altera pars » ?`,`que l'on entende aussi l'autre partie`,[`que l'autre parte`,`l'autre côté du forum`,`écoutez les dieux d'abord`],`Principe du contradictoire.`]]},
+{n:`Amour, amours`,s:`Catulle, Ovide, Virgile`,h:`La poésie latine a chanté l'amour sous toutes ses formes. Catulle (Ier siècle av. J.-C.) adresse à Lesbia des poèmes passionnés, entre bonheur et amertume (« Odi et amo », j'aime et je hais). Les poètes élégiaques — Tibulle, Properce, Ovide — décrivent l'amant soumis à sa maîtresse (servitium amoris) et comparent l'amour à une guerre (militia amoris). Ovide, dans L'Art d'aimer, donne des conseils ironiques ; dans les Métamorphoses, il raconte Pyrame et Thisbé ou Apollon et Daphné. Virgile, dans l'Énéide (chant IV), peint la passion tragique de Didon, reine de Carthage, abandonnée par Énée. Amor ou Cupidon décoche ses flèches ; Vénus est sa mère.`,
+ l:[[`Les poètes de l'amour`,`<ul><li><b>Catulle</b> : Lesbia ; <i>Odi et amo</i>.</li><li><b>Tibulle</b>, <b>Properce</b> : l'élégie.</li><li><b>Ovide</b> : <i>Amours</i>, <i>Art d'aimer</i>, <i>Métamorphoses</i>.</li><li><b>Virgile</b> : Didon (Énéide IV).</li></ul>`,`L'élégie : poème en distiques (hexamètre + pentamètre).`],
+    [`Les images de l'amour`,`<ul><li><b>Servitium amoris</b> : l'amant esclave.</li><li><b>Militia amoris</b> : l'amour est une guerre.</li><li><b>Cupidon</b> (Amor), fils de Vénus, et ses flèches.</li><li><b>Paraclausithyron</b> : la plainte devant la porte close.</li></ul>`,`Militat omnis amans : tout amant est un soldat (Ovide).`,1]],
+ p:[`Pyrame et Thisbé`,`<p>Chez Ovide, deux jeunes Babyloniens s'aiment malgré leurs parents et se parlent par une fente du mur. Au rendez-vous, Pyrame croit Thisbé tuée par une lionne et se tue ; Thisbé le suit. Les mûres deviennent rouges.</p>`,`Ce récit a inspiré Roméo et Juliette.`],
+ q:[[`À quelle femme Catulle adresse-t-il ses poèmes ?`,`Lesbia`,[`Corinne`,`Cynthie, l'aimée de Properce`,`Délie`],`Pseudonyme.`],
+    [`Que signifie « odi et amo » ?`,`je hais et j'aime`,[`j'aime l'odeur`,`je chante l'amour`,`j'aime les odes`],`Catulle, poème 85.`],
+    [`Qu'est-ce que le « servitium amoris » ?`,`l'amant se dit esclave de son aimée`,[`un service de mariage`,`un repas`,`l'esclavage aboli par amour`],`Topos élégiaque.`],
+    [`Qu'est-ce que la « militia amoris » ?`,`l'amour comparé à une guerre`,[`une armée de femmes`,`un mariage militaire`,`la milice chargée de protéger les couples`],`Ovide, Amours I, 9.`],
+    [`Quel est le mètre de l'élégie latine ?`,`le distique élégiaque`,[`l'alexandrin`,`le sonnet`,`le vers libre, sans règles`],`Hexamètre + pentamètre.`],
+    [`Qui a écrit « L'Art d'aimer » ?`,`Ovide`,[`Virgile`,`Catulle`,`Horace`],`Ars amatoria.`],
+    [`Quelle reine aime Énée dans l'Énéide ?`,`Didon`,[`Hélène`,`Cléopâtre`,`Pénélope, l'épouse d'Ulysse`],`Chant IV.`],
+    [`De quelle ville Didon est-elle reine ?`,`Carthage`,[`Troie`,`Rome`,`Athènes`],`Fondée par elle.`],
+    [`Comment finit Didon ?`,`elle se donne la mort`,[`elle épouse Énée`,`elle part pour Rome`,`elle devient déesse`],`Abandonnée par Énée.`],
+    [`Pourquoi Énée quitte-t-il Didon ?`,`les dieux lui ordonnent de partir fonder Rome`,[`il ne l'aime plus`,`elle le chasse`,`il part en guerre contre la Grèce`],`Mercure, envoyé de Jupiter.`],
+    [`Qui est le fils de Vénus ?`,`Cupidon`,[`Mars`,`Vulcain`,`Apollon, dieu de la lumière`],`Amor.`],
+    [`Comment se parlent Pyrame et Thisbé ?`,`par une fente dans le mur`,[`par lettres`,`par un messager`,`par des signes de fumée allumés le soir`],`Ovide, Métamorphoses IV.`],
+    [`Quel fruit change de couleur après la mort de Pyrame et Thisbé ?`,`la mûre`,[`la pomme`,`la cerise`,`le raisin`],`Devient rouge sombre.`],
+    [`Quelle pièce de Shakespeare reprend l'histoire de Pyrame et Thisbé ?`,`Roméo et Juliette`,[`Hamlet`,`Macbeth`,`La Tempête`],`Amour contrarié par les familles.`],
+    [`En quoi Daphné est-elle transformée pour fuir Apollon ?`,`en laurier`,[`en rose`,`en biche`,`en source d'eau claire`],`Ovide, Métamorphoses I.`],
+    [`Qui est l'aimée de Properce ?`,`Cynthie`,[`Lesbia`,`Didon`,`Corinne`],`Cynthia.`],
+    [`Qu'est-ce qu'un « paraclausithyron » ?`,`la plainte de l'amant devant la porte close`,[`une porte de temple`,`une chanson de mariage`,`une arme`],`Motif élégiaque.`],
+    [`Que signifie « amor » ?`,`l'amour`,[`la mort`,`l'ami`,`l'armure`],`Amor, amoris.`],
+    [`Que signifie « puella » chez les élégiaques ?`,`la jeune femme aimée`,[`une poule`,`la mère`,`une déesse protectrice`],`Puella : jeune fille.`],
+    [`Que signifie « omnia vincit amor » ?`,`l'amour triomphe de tout`,[`tout vainc l'amour`,`l'amour est vaincu`,`vaincre est un amour`],`Virgile, Bucoliques X.`]]},
+{n:`Dieux et mythes`,s:`Panthéon romain, Métamorphoses`,h:`Les Romains ont assimilé les dieux grecs : Jupiter (Zeus) règne sur l'Olympe et lance la foudre ; Junon (Héra) est son épouse ; Neptune (Poséidon) commande la mer ; Pluton (Hadès) les Enfers ; Minerve (Athéna) la sagesse ; Mars (Arès) la guerre ; Vénus (Aphrodite) l'amour ; Apollon la lumière et les arts ; Diane (Artémis) la chasse ; Mercure (Hermès) le commerce et les messages ; Vulcain (Héphaïstos) le feu et la forge ; Cérès (Déméter) les moissons ; Bacchus (Dionysos) le vin ; Vesta le foyer. Janus, dieu à deux visages, est purement romain. Les Métamorphoses d'Ovide (8 apr. J.-C.) rassemblent environ 250 mythes de transformation : Narcisse, Écho, Arachné, Icare, Orphée.`,
+ l:[[`Le panthéon`,`<ul><li><b>Jupiter</b> = Zeus ; <b>Junon</b> = Héra.</li><li><b>Neptune</b> = Poséidon ; <b>Pluton</b> = Hadès.</li><li><b>Minerve</b> = Athéna ; <b>Mars</b> = Arès.</li><li><b>Vénus</b> = Aphrodite ; <b>Mercure</b> = Hermès.</li><li><b>Vulcain</b> = Héphaïstos ; <b>Diane</b> = Artémis.</li></ul>`,`Janus et Quirinus n'ont pas d'équivalent grec.`],
+    [`Les Métamorphoses`,`<ul><li><b>Narcisse</b> : amoureux de son reflet, devient fleur.</li><li><b>Arachné</b> : défie Minerve, devient araignée.</li><li><b>Icare</b> : s'approche du soleil et tombe.</li><li><b>Orphée</b> : descend chercher Eurydice.</li></ul>`,`Ovide, 15 livres en hexamètres.`,1]],
+ p:[`La religion romaine`,`<p>La religion est un contrat avec les dieux (do ut des : je donne pour que tu donnes). Les rites comptent plus que la foi : sacrifices, prières, auspices (lecture du vol des oiseaux), haruspices (lecture des entrailles). Chaque maison honore ses Lares et Pénates.</p>`,`Pontifex maximus : le grand prêtre (titre repris par les papes).`],
+ q:[[`Quel est l'équivalent romain de Zeus ?`,`Jupiter`,[`Mars`,`Saturne`,`Neptune, maître des océans`],`Roi des dieux.`],
+    [`Quel est l'équivalent romain d'Athéna ?`,`Minerve`,[`Diane`,`Junon`,`Vesta`],`Sagesse.`],
+    [`Quel est l'équivalent romain d'Hermès ?`,`Mercure`,[`Mars`,`Vulcain`,`Bacchus, dieu du vin`],`Messager des dieux.`],
+    [`Quel est l'équivalent romain d'Aphrodite ?`,`Vénus`,[`Junon`,`Cérès`,`Minerve`],`Amour et beauté.`],
+    [`Qui règne sur les Enfers ?`,`Pluton`,[`Neptune`,`Janus`,`Mercure, qui y conduit les âmes`],`Hadès.`],
+    [`De quoi Vulcain est-il le dieu ?`,`le feu et la forge`,[`la guerre`,`les volcans de Sicile uniquement`,`la mer`],`Héphaïstos.`],
+    [`Quel dieu à deux visages est typiquement romain ?`,`Janus`,[`Jupiter`,`Apollon`,`Bacchus`],`D'où janvier.`],
+    [`De quoi Cérès est-elle la déesse ?`,`les moissons`,[`la chasse`,`le foyer`,`la mer et les tempêtes`],`D'où « céréales ».`],
+    [`Qui garde le foyer et la flamme sacrée de Rome ?`,`Vesta`,[`Diane`,`Vénus`,`Junon`],`Gardée par les vestales.`],
+    [`En quoi Narcisse est-il transformé ?`,`en fleur`,[`en arbre`,`en écho`,`en cygne`],`Amoureux de son reflet.`],
+    [`Qui Arachné défie-t-elle au tissage ?`,`Minerve`,[`Vénus`,`Junon`,`Diane, la chasseresse`],`Elle devient araignée.`],
+    [`Pourquoi Icare tombe-t-il ?`,`la cire de ses ailes fond au soleil`,[`il est frappé par la foudre`,`son père le lâche`,`un oiseau l'attaque`],`Fils de Dédale.`],
+    [`Qui Orphée va-t-il chercher aux Enfers ?`,`Eurydice`,[`Perséphone`,`Hélène`,`Didon, la reine de Carthage`],`Il se retourne et la perd.`],
+    [`Combien de livres comptent les Métamorphoses ?`,`quinze`,[`douze`,`vingt-quatre`,`trois`],`8 apr. J.-C.`],
+    [`Que signifie « do ut des » ?`,`je donne pour que tu donnes`,[`donne-moi des dés`,`je donne deux fois`,`les dieux donnent tout gratuitement`],`Contrat avec les dieux.`],
+    [`Qu'observent les augures ?`,`le vol des oiseaux`,[`les étoiles`,`les entrailles`,`les rêves des prêtres`],`Auspices.`],
+    [`Qu'observent les haruspices ?`,`les entrailles des victimes`,[`les oiseaux`,`la mer`,`la lune`],`D'origine étrusque.`],
+    [`Que sont les Lares ?`,`des dieux protecteurs de la maison`,[`des démons`,`des prêtres`,`des larmes versées pour les morts`],`Avec les Pénates.`],
+    [`Que signifie « pontifex maximus » ?`,`le grand pontife, chef de la religion`,[`le plus grand pont`,`le consul principal`,`le chef de l'armée`],`Titre des papes.`],
+    [`Quel dieu est l'équivalent de Dionysos ?`,`Bacchus`,[`Apollon`,`Mars`,`Saturne`],`Le vin.`]]},
+{n:`Histoire de Rome`,s:`Royauté, République, Empire`,h:`Selon la légende, Romulus fonde Rome en 753 av. J.-C. après avoir tué son frère Rémus ; tous deux avaient été allaités par une louve. Sept rois se succèdent ; le dernier, Tarquin le Superbe, est chassé en 509 : c'est le début de la République. Rome conquiert l'Italie, puis bat Carthage lors des trois guerres puniques (264-146) malgré Hannibal. Les guerres civiles déchirent la fin de la République : Marius et Sylla, puis César et Pompée. César conquiert la Gaule (58-51), franchit le Rubicon (49) et est assassiné aux Ides de mars 44. Octave, vainqueur d'Antoine et Cléopâtre à Actium (31), devient Auguste en 27 av. J.-C. : c'est l'Empire. La pax Romana dure deux siècles. L'Empire romain d'Occident tombe en 476.`,
+ l:[[`Les grandes dates`,`<ul><li><b>753 av. J.-C.</b> : fondation légendaire.</li><li><b>509</b> : début de la République.</li><li><b>264-146</b> : guerres puniques.</li><li><b>44</b> : assassinat de César.</li><li><b>27 av. J.-C.</b> : Auguste, début de l'Empire.</li><li><b>476 apr. J.-C.</b> : chute de l'Occident.</li></ul>`,`Ab Urbe condita : depuis la fondation de la Ville.`],
+    [`César`,`<ul><li><b>Guerre des Gaules</b> (58-51), Vercingétorix vaincu à Alésia (52).</li><li><b>Rubicon</b> (49) : « alea iacta est ».</li><li><b>Ides de mars</b> 44 : assassiné au Sénat.</li><li>Il écrit les <i>Commentaires</i>.</li></ul>`,`Brutus, son fils adoptif, fait partie des conjurés.`,1]],
+ p:[`La pax Romana`,`<p>Après les guerres civiles, Auguste instaure une longue paix (Ier-IIe siècles). L'Empire s'étend de l'Écosse à l'Euphrate ; routes, villes et commerce se développent. Le limes protège les frontières.</p>`,`Mare nostrum : notre mer, la Méditerranée.`],
+ q:[[`En quelle année Rome aurait-elle été fondée ?`,`753 av. J.-C.`,[`509 av. J.-C.`,`476 apr. J.-C.`,`1000 av. J.-C.`],`Par Romulus.`],
+    [`Quel animal aurait allaité Romulus et Rémus ?`,`une louve`,[`une chèvre`,`une ourse`,`une biche sacrée`],`Lupa.`],
+    [`Qui fut le dernier roi de Rome ?`,`Tarquin le Superbe`,[`Romulus`,`Numa Pompilius`,`Servius Tullius, le roi réformateur`],`Chassé en 509.`],
+    [`Contre quelle cité Rome mène-t-elle les guerres puniques ?`,`Carthage`,[`Athènes`,`Sparte`,`Alexandrie`],`264-146.`],
+    [`Quel général carthaginois franchit les Alpes avec des éléphants ?`,`Hannibal`,[`Hamilcar`,`Scipion`,`Spartacus, le chef des esclaves`],`218 av. J.-C.`],
+    [`Quel Romain bat Hannibal à Zama ?`,`Scipion l'Africain`,[`César`,`Cicéron`,`Pompée`],`202 av. J.-C.`],
+    [`Quel chef gaulois est vaincu à Alésia ?`,`Vercingétorix`,[`Brennus`,`Astérix`,`Ambiorix, le chef des Éburons`],`52 av. J.-C.`],
+    [`Que dit César en franchissant le Rubicon ?`,`le sort en est jeté`,[`je suis venu, j'ai vu, j'ai vaincu`,`toi aussi, mon fils`,`Rome est à moi`],`Alea iacta est, 49.`],
+    [`Quand César est-il assassiné ?`,`aux Ides de mars 44 av. J.-C.`,[`en 27 av. J.-C.`,`en 509 av. J.-C.`,`le 1er janvier de l'an 1`],`15 mars.`],
+    [`Qui devient le premier empereur ?`,`Auguste`,[`César`,`Néron`,`Marc Antoine, l'ami de Cléopâtre`],`27 av. J.-C.`],
+    [`Quelle bataille donne la victoire à Octave en 31 av. J.-C. ?`,`Actium`,[`Alésia`,`Cannes`,`Zama`],`Contre Antoine et Cléopâtre.`],
+    [`Que désigne la « pax Romana » ?`,`la longue paix de l'Empire`,[`un traité avec Carthage`,`un temple`,`la paix signée entre César et Pompée`],`Ier-IIe siècles.`],
+    [`En quelle année tombe l'Empire romain d'Occident ?`,`476`,[`410`,`1453`,`800`],`Romulus Augustule déposé.`],
+    [`Qui mène une grande révolte d'esclaves (73-71 av. J.-C.) ?`,`Spartacus`,[`Catilina`,`Hannibal`,`Vercingétorix`],`Gladiateur thrace.`],
+    [`Que signifie « mare nostrum » ?`,`notre mer, la Méditerranée`,[`la mer morte`,`la mère de Rome`,`l'océan Atlantique`],`Lac romain.`],
+    [`Qu'est-ce que le limes ?`,`la frontière fortifiée de l'Empire`,[`un fruit`,`une loi`,`une route qui relie Rome à Brindisi`],`Mur d'Hadrien.`],
+    [`Que signifie « ab Urbe condita » ?`,`depuis la fondation de la Ville`,[`à la ville et au monde`,`la ville condamnée`,`avant la ville`],`Titre de Tite-Live.`],
+    [`Contre qui César mène-t-il la guerre civile ?`,`Pompée`,[`Cicéron`,`Auguste`,`Sylla`],`Victoire à Pharsale (48).`],
+    [`Quel empereur fait construire un mur en Bretagne ?`,`Hadrien`,[`Néron`,`Caligula`,`Trajan`],`Vers 122.`],
+    [`Quelle ville est capitale de l'Empire d'Orient ?`,`Constantinople`,[`Rome`,`Athènes`,`Ravenne, en Italie`],`Tombe en 1453.`]]},
+{n:`La vie quotidienne`,s:`Maison, famille, loisirs`,h:`La famille romaine est dirigée par le pater familias, qui a autorité sur tous. Les riches habitent une domus (atrium avec impluvium, péristyle, triclinium où l'on mange allongé) ; les pauvres s'entassent dans des insulae, immeubles de plusieurs étages. Les Romains se rendent aux thermes (frigidarium, tepidarium, caldarium). Ils aiment les spectacles : courses de chars au Circus Maximus, combats de gladiateurs à l'amphithéâtre (Colisée, inauguré en 80), comédies de Plaute et Térence. Le peuple réclame « du pain et des jeux » (panem et circenses, Juvénal). La toge est le vêtement du citoyen. Les esclaves sont nombreux. Le nom d'un citoyen a trois parties (tria nomina) : prénom, nom de famille, surnom — Marcus Tullius Cicero.`,
+ l:[[`La maison et la famille`,`<ul><li><b>Domus</b> : atrium, impluvium, péristyle, triclinium.</li><li><b>Insula</b> : immeuble de rapport.</li><li><b>Pater familias</b> : chef de famille.</li><li><b>Tria nomina</b> : praenomen, nomen, cognomen.</li></ul>`,`Marcus (prénom) Tullius (gens) Cicero (surnom : pois chiche).`],
+    [`Loisirs`,`<ul><li><b>Thermes</b> : frigidarium (froid), tepidarium (tiède), caldarium (chaud).</li><li><b>Circus Maximus</b> : courses de chars.</li><li><b>Colisée</b> : gladiateurs (80 apr. J.-C.).</li><li><b>Panem et circenses</b> (Juvénal).</li></ul>`,`Les gladiateurs ne mouraient pas tous : ils coûtaient cher.`,1]],
+ p:[`Les repas`,`<p>Le repas principal, la <b>cena</b>, se prend en fin d'après-midi, allongé sur des lits autour d'une table (triclinium). On y sert le garum, une sauce de poisson fermenté.</p>`,`Ab ovo usque ad mala : de l'œuf aux pommes, du début à la fin.`],
+ q:[[`Qui dirige la famille romaine ?`,`le pater familias`,[`la mère`,`le fils aîné`,`le prêtre du quartier`],`Autorité totale.`],
+    [`Comment s'appelle la maison des riches ?`,`la domus`,[`l'insula`,`la villa urbaine du forum`,`la taberna`],`Maison individuelle.`],
+    [`Qu'est-ce qu'une insula ?`,`un immeuble à plusieurs étages`,[`une île`,`une maison de campagne`,`un temple`],`Logement des pauvres.`],
+    [`Qu'est-ce que l'impluvium ?`,`le bassin qui recueille l'eau de pluie`,[`le toit`,`la cuisine`,`une salle des thermes`],`Dans l'atrium.`],
+    [`Où mange-t-on dans la domus ?`,`dans le triclinium`,[`dans l'atrium`,`dans le péristyle`,`dans le caldarium, la salle chaude`],`Allongé sur des lits.`],
+    [`Quelle salle des thermes est chaude ?`,`le caldarium`,[`le frigidarium`,`le tepidarium`,`l'apodyterium`],`Calidus : chaud.`],
+    [`Quelle salle des thermes est froide ?`,`le frigidarium`,[`le caldarium`,`le tepidarium`,`la palestre`],`Frigidus : froid.`],
+    [`Où se déroulent les courses de chars à Rome ?`,`au Circus Maximus`,[`au Colisée`,`au forum`,`au Panthéon`],`250 000 spectateurs.`],
+    [`Quand le Colisée est-il inauguré ?`,`en 80 apr. J.-C.`,[`en 753 av. J.-C.`,`en 44 av. J.-C.`,`en 476 apr. J.-C.`],`Amphithéâtre flavien.`],
+    [`Que signifie « panem et circenses » ?`,`du pain et des jeux`,[`du pain et des cirques ambulants`,`le pain des cirques`,`la paix et les jeux`],`Juvénal.`],
+    [`Quel est le vêtement du citoyen romain ?`,`la toge`,[`la tunique seule`,`le pantalon`,`la cape des légionnaires`],`Toga.`],
+    [`Que sont les « tria nomina » ?`,`les trois noms du citoyen`,[`trois dieux`,`trois magistrats`,`les trois villes fondatrices`],`Praenomen, nomen, cognomen.`],
+    [`Dans « Marcus Tullius Cicero », quel est le praenomen ?`,`Marcus`,[`Tullius`,`Cicero`,`aucun`],`Prénom.`],
+    [`Que signifie le surnom « Cicero » ?`,`pois chiche`,[`orateur`,`sage`,`cicatrice`],`Cognomen familial.`],
+    [`Qu'est-ce que la cena ?`,`le repas principal`,[`le petit-déjeuner`,`une scène de théâtre`,`une fête religieuse`],`Fin d'après-midi.`],
+    [`Qu'est-ce que le garum ?`,`une sauce de poisson fermenté`,[`un vin`,`un pain`,`un dessert au miel`],`Très apprécié.`],
+    [`Quels auteurs écrivent des comédies latines ?`,`Plaute et Térence`,[`Virgile et Ovide`,`Cicéron et César`,`Tacite et Suétone`],`Inspirés de Ménandre.`],
+    [`Que signifie « ab ovo usque ad mala » ?`,`du début à la fin`,[`de l'œuf au mal`,`des œufs et des pommes`,`du pire au meilleur`],`De l'œuf aux pommes.`],
+    [`Qui combat dans l'arène ?`,`les gladiateurs`,[`les légionnaires`,`les sénateurs`,`les vestales`],`Gladius : glaive.`],
+    [`Qu'est-ce que le péristyle ?`,`une cour entourée de colonnes`,[`un style d'écriture`,`un vêtement`,`une salle de bain`],`Jardin intérieur.`]]},
+{n:`Étymologie et héritages`,s:`Mots, expressions, devises`,h:`Le français est une langue romane, issue du latin parlé. Beaucoup de mots ont deux formes : un doublet populaire, usé par l'évolution phonétique, et un doublet savant, emprunté plus tard (fragilis → frêle / fragile ; hospitale → hôtel / hôpital ; potionem → poison / potion). Des racines latines forment des familles : aqua (aquarium, aqueduc), manus (manuel, manuscrit), pes, pedis (pédestre), caput, capitis (capital, chef). De nombreuses expressions latines sont restées : a priori, ad hoc, alter ego, curriculum vitae, et cetera, in extremis, mea culpa, post-scriptum, statu quo, sine qua non, vice versa. Le latin a été langue de l'Église, du droit, de la science (classification de Linné) et reste dans des devises : « Fluctuat nec mergitur » (Paris), « E pluribus unum » (États-Unis).`,
+ l:[[`Les doublets`,`<ul><li><b>fragilis</b> → frêle / fragile.</li><li><b>hospitale</b> → hôtel / hôpital.</li><li><b>potionem</b> → poison / potion.</li><li><b>auscultare</b> → écouter / ausculter.</li></ul>`,`Le mot populaire a évolué naturellement ; le mot savant a été emprunté.`],
+    [`Expressions vivantes`,`<ul><li><b>a priori</b> : avant l'expérience.</li><li><b>alter ego</b> : un autre moi-même.</li><li><b>in extremis</b> : au dernier moment.</li><li><b>sine qua non</b> : indispensable.</li><li><b>statu quo</b> : l'état actuel.</li></ul>`,`On écrit « a priori » sans accent, selon l'usage latin (l'accent est admis).`,1]],
+ p:[`Le latin des sciences`,`<p>Linné (XVIIIe siècle) nomme chaque espèce par deux mots latins : genre + espèce. <i>Homo sapiens</i> (l'homme sage), <i>Canis lupus</i> (le loup), <i>Felis catus</i> (le chat).</p>`,`Le droit, la médecine et la botanique emploient encore le latin.`],
+ q:[[`De quelle langue le français est-il principalement issu ?`,`du latin parlé`,[`du grec`,`du gaulois`,`du latin classique de Cicéron uniquement`],`Langue romane.`],
+    [`Quel est le doublet populaire de « fragile » ?`,`frêle`,[`fraise`,`fragment`,`fracas`],`Fragilis.`],
+    [`Quel est le doublet savant de « hôtel » ?`,`hôpital`,[`hôte`,`hostile`,`otage, retenu prisonnier`],`Hospitale.`],
+    [`Quel est le doublet populaire de « potion » ?`,`poison`,[`pot`,`potage`,`potence`],`Potionem.`],
+    [`De quel mot latin vient « aqueduc » ?`,`aqua, l'eau`,[`aquila, l'aigle`,`acus, l'aiguille`,`aquilo, le vent du nord`],`Ducere : conduire.`],
+    [`Que signifie « manus », d'où « manuscrit » ?`,`la main`,[`le matin`,`l'homme`,`le manteau`],`Manus, us.`],
+    [`Que signifie « caput, capitis » ?`,`la tête`,[`le chapeau`,`la capitale de l'Empire`,`le cap`],`Capital, chef, capitaine.`],
+    [`Que signifie « alter ego » ?`,`un autre moi-même`,[`un égoïste`,`une autre fois`,`un adversaire qu'on déteste`],`Ami très proche.`],
+    [`Que signifie « in extremis » ?`,`au dernier moment`,[`à l'extérieur`,`à l'extrême droite`,`en dehors de toute règle`],`Littéralement : dans les derniers moments.`],
+    [`Que signifie « sine qua non » ?`,`indispensable`,[`sans importance`,`sans réponse`,`sans cesse`],`Condition sans laquelle non.`],
+    [`Que signifie « statu quo » ?`,`l'état actuel des choses`,[`la statue`,`le statut social`,`un changement brutal`],`In statu quo ante.`],
+    [`Que signifie « mea culpa » ?`,`c'est ma faute`,[`ma culture`,`mon culte`,`je suis coupable de rien`],`Reconnaître ses torts.`],
+    [`Que signifie « a priori » ?`,`avant l'expérience`,[`en priorité`,`après coup`,`à part`],`Opposé à a posteriori.`],
+    [`Que signifie « vice versa » ?`,`réciproquement`,[`le vice et la vertu`,`à l'envers`,`vers le vice`],`Les rôles inversés.`],
+    [`Que signifie « curriculum vitae » ?`,`le déroulement de la vie`,[`la curiosité de la vie`,`la vie courte`,`les cours de la vie scolaire`],`CV.`],
+    [`Quelle est la devise de Paris ?`,`Fluctuat nec mergitur`,[`E pluribus unum`,`Veni, vidi, vici`,`Carpe diem`],`Il est battu par les flots mais ne sombre pas.`],
+    [`Quelle devise figure sur le sceau des États-Unis ?`,`E pluribus unum`,[`In vino veritas`,`Fluctuat nec mergitur`,`Dura lex, sed lex`],`De plusieurs, un seul.`],
+    [`Que signifie « Homo sapiens » ?`,`l'homme sage`,[`l'homme qui marche debout`,`l'homme debout`,`l'homme habile`],`Sapiens : qui sait, sage.`],
+    [`Qui a généralisé les noms latins des espèces ?`,`Linné`,[`Darwin`,`Pasteur`,`Buffon, auteur d'une grande Histoire naturelle`],`XVIIIe siècle.`],
+    [`Que signifie « carpe diem » ?`,`cueille le jour`,[`la carpe du jour`,`le jour de pêche`,`chaque jour est mauvais`],`Horace, Odes.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-1re-latin-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Toute la spécialité langues, littératures et cultures de l'Antiquité (latin) de première en 12 modules : la langue (déclinaisons, conjugaisons, syntaxe), les grands thèmes (la cité, la justice, l'amour, les dieux) et l'héritage du latin. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('1re-latin',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Cas, genres, cinq déclinaisons</h2><div class=\"cours\"><p>Le latin est une langue à déclinaisons : la terminaison d'un nom change selon sa fonction. Six cas : <b>nominatif</b> (sujet, attribut), <b>vocatif</b> (apostrophe), <b>accusatif</b> (COD, direction), <b>génitif</b> (complément du nom), <b>datif</b> (COI, attribution), <b>ablatif</b> (compléments circonstanciels). Cinq déclinaisons, reconnaissables au génitif singulier : <b>1re</b> -ae (rosa, rosae, féminin surtout), 2e -i (dominus, domini ; templum, templi), 3e -is (rex, regis ; corpus, corporis), 4e -us (manus, manus), 5e -ei (res, rei ; dies, diei).</p><p>Le dictionnaire donne nominatif, génitif et genre : « rex, regis, m. ». Les neutres ont le même nominatif et accusatif, et un pluriel en -a.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Les déclinaisons : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de cas compte le latin ?</span> <b>six</b> <span class=\"mx\">· Nominatif, vocatif, accusatif, génitif, datif, ablatif.</span></li><li><span class=\"mq\">Quel cas exprime le sujet ?</span> <b>le nominatif</b></li><li><span class=\"mq\">Quel cas exprime le COD ?</span> <b>l'accusatif</b></li><li><span class=\"mq\">Quel cas exprime le complément du nom ?</span> <b>le génitif</b> <span class=\"mx\">· Liber pueri : le livre de l'enfant.</span></li><li><span class=\"mq\">Quel cas exprime l'attribution (COI) ?</span> <b>le datif</b> <span class=\"mx\">· Do librum puero.</span></li><li><span class=\"mq\">À quel cas met-on le nom qu'on appelle ?</span> <b>au vocatif</b> <span class=\"mx\">· Domine ! Marce !</span></li><li><span class=\"mq\">Qu'est-ce qui permet de reconnaître la déclinaison ?</span> <b>le génitif singulier</b> <span class=\"mx\">· Donné par le dictionnaire.</span></li><li><span class=\"mq\">À quelle déclinaison appartient « rosa, rosae » ?</span> <b>1re</b> <span class=\"mx\">· Génitif en -ae.</span></li><li><span class=\"mq\">À quelle déclinaison appartient « dominus, domini » ?</span> <b>2e</b> <span class=\"mx\">· Génitif en -i.</span></li><li><span class=\"mq\">À quelle déclinaison appartient « rex, regis » ?</span> <b>3e</b> <span class=\"mx\">· Génitif en -is.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Les déclinaisons : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">À quelle déclinaison appartient « manus, manus » ?</span> <b>4e</b> <span class=\"mx\">· Génitif en -us.</span></li><li><span class=\"mq\">À quelle déclinaison appartient « res, rei » ?</span> <b>5e</b> <span class=\"mx\">· Génitif en -ei.</span></li><li><span class=\"mq\">Quel est l'accusatif singulier de « rosa » ?</span> <b>rosam</b> <span class=\"mx\">· Accusatif en -am.</span></li><li><span class=\"mq\">Quel est le génitif pluriel de « dominus » ?</span> <b>dominorum</b></li><li><span class=\"mq\">Que signifie la mention « m. » dans « rex, regis, m. » ?</span> <b>masculin</b> <span class=\"mx\">· Genre du nom.</span></li><li><span class=\"mq\">Quelle particularité ont les neutres ?</span> <b>nominatif et accusatif identiques</b> <span class=\"mx\">· Templum, templum.</span></li><li><span class=\"mq\">Quel est le pluriel de « templum » ?</span> <b>templa</b> <span class=\"mx\">· Neutre pluriel en -a.</span></li><li><span class=\"mq\">Dans « puella rosam amat », quel mot est sujet ?</span> <b>puella</b> <span class=\"mx\">· Nominatif.</span></li><li><span class=\"mq\">Quel cas exprime le moyen (« avec quoi ») ?</span> <b>l'ablatif</b> <span class=\"mx\">· Gladio pugnat : il combat avec une épée.</span></li><li><span class=\"mq\">Que signifie « corpus, corporis » ?</span> <b>le corps</b> <span class=\"mx\">· Neutre de la 3e déclinaison.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Infectum, perfectum, temps de l'indicatif</h2><div class=\"cours\"><p>Le verbe latin se conjugue en ajoutant des terminaisons personnelles : -o/-m, -s, -t, -mus, -tis, -nt. Quatre conjugaisons (plus la mixte) : 1re amo, amare ; 2e moneo, monere ; 3e lego, legere ; 4e audio, audire ; mixte capio, capere. Le verbe est donné par ses temps primitifs : amo, amas, amare, amavi, amatum.</p><p>Le radical de l'infectum sert au <b>présent</b>, à l'<b>imparfait</b> (-ba-) et au <b>futur</b> (-bo/-bi ou -a/-e) ; celui du <b>parfait</b> (amav-) sert au parfait (-i, -isti, -it…), au plus-que-parfait (-eram) et au futur antérieur (-ero). Le verbe être : sum, es, est, sumus, estis, sunt ; imparfait eram ; futur ero ; parfait fui.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Les conjugaisons : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle est la terminaison de la 3e personne du pluriel ?</span> <b>-nt</b> <span class=\"mx\">· Amant : ils aiment.</span></li><li><span class=\"mq\">Quelle est la terminaison de la 1re personne du pluriel ?</span> <b>-mus</b> <span class=\"mx\">· Amamus : nous aimons.</span></li><li><span class=\"mq\">Quel infinitif correspond à la 1re conjugaison ?</span> <b>-are</b> <span class=\"mx\">· Amare.</span></li><li><span class=\"mq\">Quel infinitif correspond à la 4e conjugaison ?</span> <b>-ire</b> <span class=\"mx\">· Audire.</span></li><li><span class=\"mq\">Quel suffixe marque l'imparfait de l'indicatif ?</span> <b>-ba-</b> <span class=\"mx\">· Amabam.</span></li><li><span class=\"mq\">Que signifie « amabo » ?</span> <b>j'aimerai</b> <span class=\"mx\">· Futur de la 1re conjugaison.</span></li><li><span class=\"mq\">Que signifie « amavi » ?</span> <b>j'ai aimé</b> <span class=\"mx\">· Parfait.</span></li><li><span class=\"mq\">Quelle est la terminaison du parfait à la 3e personne du pluriel ?</span> <b>-erunt</b> <span class=\"mx\">· Amaverunt.</span></li><li><span class=\"mq\">Comment se forme le plus-que-parfait ?</span> <b>radical du parfait + -eram</b> <span class=\"mx\">· Amaveram : j'avais aimé.</span></li><li><span class=\"mq\">Que signifie « sunt » ?</span> <b>ils sont</b> <span class=\"mx\">· Verbe sum.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Les conjugaisons : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel est le parfait de « sum » ?</span> <b>fui</b> <span class=\"mx\">· Fui : j'ai été.</span></li><li><span class=\"mq\">Que signifie « eram » ?</span> <b>j'étais</b> <span class=\"mx\">· Imparfait.</span></li><li><span class=\"mq\">Que signifie « possumus » ?</span> <b>nous pouvons</b> <span class=\"mx\">· Possum = pot + sum.</span></li><li><span class=\"mq\">Que donne le dictionnaire pour un verbe ?</span> <b>ses temps primitifs</b> <span class=\"mx\">· Amo, as, are, avi, atum.</span></li><li><span class=\"mq\">À quelle conjugaison appartient « capio, capere » ?</span> <b>mixte</b> <span class=\"mx\">· Comme facio.</span></li><li><span class=\"mq\">Que signifie « legit » ?</span> <b>il lit</b> <span class=\"mx\">· Lego, legere.</span></li><li><span class=\"mq\">Quel futur pour « lego » à la 2e personne du singulier ?</span> <b>leges</b> <span class=\"mx\">· 3e conjugaison : futur en -am, -es.</span></li><li><span class=\"mq\">Comment traduire un parfait latin dans un récit ?</span> <b>par un passé simple ou un passé composé</b> <span class=\"mx\">· Venit : il vint, il est venu.</span></li><li><span class=\"mq\">Que signifie « audiunt » ?</span> <b>ils entendent</b> <span class=\"mx\">· Audio, audire.</span></li><li><span class=\"mq\">Que signifie « veni, vidi, vici » ?</span> <b>je suis venu, j'ai vu, j'ai vaincu</b> <span class=\"mx\">· César, 47 av. J.-C. : trois parfaits.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Prépositions, lieu, temps</h2><div class=\"cours\"><p>Les cas latins prennent des emplois précis. Lieu : où l'on est = in + ablatif (in urbe) ; où l'on va = in/ad + accusatif (in urbem) ; d'où l'on vient = ex/ab/de + ablatif (ex urbe). Avec les noms de <b>villes</b>, pas de préposition : Romam (vers Rome), Roma (de Rome), Romae (à Rome, locatif).</p><p>Temps : quand = ablatif (prima luce, à l'aube) ; combien de temps = accusatif (tres annos). Prépositions + accusatif : ad, ante, post, per, apud, contra, inter, propter, trans. + ablatif : a/ab, cum, de, e/ex, pro, sine, prae. In et sub prennent les deux.</p><p>Complément d'agent : a/ab + ablatif (animé) ; moyen : ablatif seul.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Syntaxe des cas : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Comment dit-on « dans la ville » (sans mouvement) ?</span> <b>in urbe</b> <span class=\"mx\">· In + ablatif.</span></li><li><span class=\"mq\">Comment dit-on « vers la ville » ?</span> <b>in urbem</b> <span class=\"mx\">· In + accusatif.</span></li><li><span class=\"mq\">Comment dit-on « hors de la ville » (d'où l'on vient) ?</span> <b>ex urbe</b> <span class=\"mx\">· Ex + ablatif.</span></li><li><span class=\"mq\">Comment dit-on « à Rome » (sans mouvement) ?</span> <b>Romae</b> <span class=\"mx\">· Locatif.</span></li><li><span class=\"mq\">Comment dit-on « vers Rome » ?</span> <b>Romam</b> <span class=\"mx\">· Accusatif sans préposition.</span></li><li><span class=\"mq\">Quel cas exprime la durée (« pendant trois ans ») ?</span> <b>l'accusatif</b> <span class=\"mx\">· Tres annos.</span></li><li><span class=\"mq\">Quel cas exprime la date (« ce jour-là ») ?</span> <b>l'ablatif</b> <span class=\"mx\">· Eo die.</span></li><li><span class=\"mq\">Quel cas suit la préposition « cum » ?</span> <b>l'ablatif</b> <span class=\"mx\">· Cum amicis : avec des amis.</span></li><li><span class=\"mq\">Quel cas suit la préposition « ad » ?</span> <b>l'accusatif</b> <span class=\"mx\">· Ad portam.</span></li><li><span class=\"mq\">Quel cas suit « sine » ?</span> <b>l'ablatif</b> <span class=\"mx\">· Sine timore : sans crainte.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Syntaxe des cas : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « post bellum » ?</span> <b>après la guerre</b> <span class=\"mx\">· Post + accusatif.</span></li><li><span class=\"mq\">Que signifie « propter » ?</span> <b>à cause de</b> <span class=\"mx\">· + accusatif.</span></li><li><span class=\"mq\">Quelles prépositions acceptent les deux cas ?</span> <b>in et sub</b> <span class=\"mx\">· Selon le mouvement.</span></li><li><span class=\"mq\">Comment exprime-t-on l'agent animé au passif ?</span> <b>a/ab + ablatif</b> <span class=\"mx\">· A Caesare.</span></li><li><span class=\"mq\">Comment exprime-t-on le moyen ?</span> <b>par l'ablatif seul</b> <span class=\"mx\">· Gladio pugnat.</span></li><li><span class=\"mq\">Que signifie « per vias » ?</span> <b>par les rues</b> <span class=\"mx\">· Per + accusatif : par où.</span></li><li><span class=\"mq\">Que signifie « prima luce » ?</span> <b>à l'aube</b> <span class=\"mx\">· Ablatif de temps.</span></li><li><span class=\"mq\">Que signifie « contra hostes » ?</span> <b>contre les ennemis</b> <span class=\"mx\">· Contra + accusatif.</span></li><li><span class=\"mq\">Que signifie « apud Gallos » ?</span> <b>chez les Gaulois</b> <span class=\"mx\">· Apud + accusatif.</span></li><li><span class=\"mq\">Que signifie « pro patria » ?</span> <b>pour la patrie</b> <span class=\"mx\">· Pro + ablatif.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Relatif, démonstratifs, participe</h2><div class=\"cours\"><p>Les pronoms latins se déclinent. Le relatif <b>qui, quae, quod</b> s'accorde en genre et en nombre avec son antécédent, mais prend le cas de sa fonction dans la relative : « puella quam video » (la fille que je vois). Démonstratifs : <b>hic</b>, haec, hoc (celui-ci, proche) ; <b>ille</b>, illa, illud (celui-là, éloigné, parfois admiratif) ; is, ea, id (il, elle, ce) ; <b>iste</b> (péjoratif).</p><p>Ipse : lui-même. Pronom réfléchi : se, sui, sibi. Les participes : <b>présent</b> (amans, amantis, qui aime), <b>parfait passif</b> (amatus, a, um, ayant été aimé), <b>futur</b> (amaturus, devant aimer).</p><p>L'<b>ablatif absolu</b> (un nom + un participe à l'ablatif) forme une proposition circonstancielle : « Urbe capta, … » (la ville ayant été prise, une fois la ville prise).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Pronoms et propositions : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Avec quoi le relatif s'accorde-t-il en genre et en nombre ?</span> <b>avec son antécédent</b> <span class=\"mx\">· Mais son cas dépend de sa fonction.</span></li><li><span class=\"mq\">Qu'est-ce qui détermine le cas du relatif ?</span> <b>sa fonction dans la relative</b> <span class=\"mx\">· Puella quam video : quam est COD.</span></li><li><span class=\"mq\">Que signifie « hic, haec, hoc » ?</span> <b>celui-ci, celle-ci, ceci</b> <span class=\"mx\">· Démonstratif de proximité.</span></li><li><span class=\"mq\">Quelle nuance peut prendre « ille » ?</span> <b>l'admiration (le célèbre)</b> <span class=\"mx\">· Medea illa : la fameuse Médée.</span></li><li><span class=\"mq\">Quelle nuance prend souvent « iste » ?</span> <b>péjorative</b> <span class=\"mx\">· Iste homo : cet individu.</span></li><li><span class=\"mq\">Que signifie « ipse » ?</span> <b>lui-même</b> <span class=\"mx\">· Caesar ipse.</span></li><li><span class=\"mq\">Que signifie « amans » ?</span> <b>aimant</b> <span class=\"mx\">· Participe présent.</span></li><li><span class=\"mq\">Que signifie « amatus » ?</span> <b>ayant été aimé</b> <span class=\"mx\">· Participe parfait passif.</span></li><li><span class=\"mq\">Que signifie « amaturus » ?</span> <b>devant aimer</b> <span class=\"mx\">· Participe futur.</span></li><li><span class=\"mq\">Qu'est-ce qu'un ablatif absolu ?</span> <b>un nom et un participe à l'ablatif formant une circonstancielle</b> <span class=\"mx\">· Urbe capta.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Pronoms et propositions : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Comment traduire « urbe capta » ?</span> <b>une fois la ville prise</b> <span class=\"mx\">· Ablatif absolu.</span></li><li><span class=\"mq\">Comment traduire « Caesare duce » ?</span> <b>sous la conduite de César</b> <span class=\"mx\">· Ablatif absolu sans participe.</span></li><li><span class=\"mq\">Comment traduire « sole oriente » ?</span> <b>au lever du soleil</b> <span class=\"mx\">· Oriri : se lever.</span></li><li><span class=\"mq\">Quel est le pronom réfléchi latin ?</span> <b>se</b> <span class=\"mx\">· Se, sui, sibi.</span></li><li><span class=\"mq\">Que signifie « puella quam video » ?</span> <b>la fille que je vois</b> <span class=\"mx\">· Quam : COD.</span></li><li><span class=\"mq\">Que signifie « vir qui venit » ?</span> <b>l'homme qui vient</b> <span class=\"mx\">· Qui : sujet.</span></li><li><span class=\"mq\">Quel est le neutre de « qui » ?</span> <b>quod</b> <span class=\"mx\">· Qui, quae, quod.</span></li><li><span class=\"mq\">Que signifie « is, ea, id » ?</span> <b>il, elle, cela</b> <span class=\"mx\">· Anaphorique.</span></li><li><span class=\"mq\">À quel cas est « cuius » ?</span> <b>génitif</b> <span class=\"mx\">· Dont, de qui.</span></li><li><span class=\"mq\">Que signifie « Alexander ille » ?</span> <b>le célèbre Alexandre</b> <span class=\"mx\">· Ille admiratif.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Magistrats, Sénat, citoyens</h2><div class=\"cours\"><p>Sous la République (509-27 av. J.-C.), Rome est gouvernée par le <b>Sénat</b> et le peuple : <b>SPQR</b>, Senatus Populusque Romanus. Les magistrats sont élus pour un an, à plusieurs (collégialité). Le cursus honorum fixe l'ordre des magistratures : <b>questeur</b> (finances), <b>édile</b> (jeux, marchés), <b>préteur</b> (justice), <b>consul</b> (deux, chefs de l'armée et de l'État).</p><p>Le censeur recense les citoyens ; le <b>dictateur</b> reçoit les pleins pouvoirs six mois en cas de crise. Les <b>tribuns de la plèbe</b> peuvent opposer leur veto. Les <b>comices</b> sont les assemblées du peuple.</p><p>Le forum est le cœur politique : curie (Sénat), rostres (tribune). Patriciens et plébéiens s'opposent jusqu'à l'égalité des droits ; les clients dépendent d'un patron.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La cité romaine : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie SPQR ?</span> <b>le Sénat et le peuple romain</b> <span class=\"mx\">· Senatus Populusque Romanus.</span></li><li><span class=\"mq\">Combien de consuls étaient élus chaque année ?</span> <b>deux</b> <span class=\"mx\">· Collégialité.</span></li><li><span class=\"mq\">Pour combien de temps étaient élus les magistrats ?</span> <b>un an</b> <span class=\"mx\">· Annualité.</span></li><li><span class=\"mq\">Qu'est-ce que le cursus honorum ?</span> <b>l'ordre des magistratures</b> <span class=\"mx\">· Carrière politique.</span></li><li><span class=\"mq\">Quel magistrat s'occupait des finances ?</span> <b>le questeur</b> <span class=\"mx\">· Premier échelon.</span></li><li><span class=\"mq\">Quel magistrat organisait les jeux et surveillait les marchés ?</span> <b>l'édile</b> <span class=\"mx\">· Aedilis.</span></li><li><span class=\"mq\">Quel magistrat rendait la justice ?</span> <b>le préteur</b> <span class=\"mx\">· Praetor.</span></li><li><span class=\"mq\">Que faisait le censeur ?</span> <b>il recensait les citoyens</b> <span class=\"mx\">· Census.</span></li><li><span class=\"mq\">Combien de temps durait la dictature ?</span> <b>six mois au plus</b> <span class=\"mx\">· En cas de crise.</span></li><li><span class=\"mq\">Quel pouvoir avaient les tribuns de la plèbe ?</span> <b>le droit de veto</b> <span class=\"mx\">· Veto : je m'oppose.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La cité romaine : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Où siégeait le Sénat ?</span> <b>à la curie</b> <span class=\"mx\">· Sur le forum.</span></li><li><span class=\"mq\">Que sont les rostres ?</span> <b>la tribune des orateurs</b> <span class=\"mx\">· Ornée d'éperons de navires.</span></li><li><span class=\"mq\">Que sont les comices ?</span> <b>les assemblées du peuple</b> <span class=\"mx\">· Elles votent les lois et élisent.</span></li><li><span class=\"mq\">Qui sont les patriciens ?</span> <b>les membres des vieilles familles aristocratiques</b> <span class=\"mx\">· Opposés aux plébéiens.</span></li><li><span class=\"mq\">Qu'est-ce qu'un client ?</span> <b>un protégé d'un patron</b> <span class=\"mx\">· Salutatio du matin.</span></li><li><span class=\"mq\">Qu'est-ce qu'un affranchi ?</span> <b>un esclave libéré</b> <span class=\"mx\">· Libertus.</span></li><li><span class=\"mq\">Quand commence la République romaine selon la tradition ?</span> <b>509 av. J.-C.</b> <span class=\"mx\">· Chute de Tarquin le Superbe.</span></li><li><span class=\"mq\">Qu'est-ce que le forum ?</span> <b>la place publique, cœur de la vie politique</b> <span class=\"mx\">· Forum Romanum.</span></li><li><span class=\"mq\">Qu'est-ce que la collégialité ?</span> <b>plusieurs magistrats pour une même charge</b> <span class=\"mx\">· Pour éviter la tyrannie.</span></li><li><span class=\"mq\">Que signifie « civis Romanus sum » ?</span> <b>je suis citoyen romain</b> <span class=\"mx\">· Formule de protection.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Utopies, de Platon à More</h2><div class=\"cours\"><p>Les Anciens ont imaginé des cités idéales. <b>Platon</b>, dans La République, rêve d'une cité gouvernée par des philosophes-rois, avec trois classes (gouvernants, gardiens, producteurs). <b>Cicéron</b> écrit un De re publica : la meilleure constitution mélange monarchie (consuls), aristocratie (Sénat) et démocratie (peuple), comme Rome ; il se termine par le Songe de Scipion, où l'<b>âge d'or</b> des âmes vertueuses est décrit.</p><p>Virgile et Ovide évoquent l'âge d'or (aurea aetas) sous Saturne, sans lois ni travail. Saint <b>Augustin</b> oppose la cité de Dieu à la cité terrestre. En 1516, <b>Thomas More</b> publie en latin Utopia (« le non-lieu », ou « le lieu du bonheur ») : une île où la propriété est commune.</p><p>Ces textes critiquent la société réelle.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La cité idéale : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui gouverne la cité idéale de Platon ?</span> <b>des philosophes-rois</b> <span class=\"mx\">· La République.</span></li><li><span class=\"mq\">Quelle œuvre de Cicéron traite de la meilleure constitution ?</span> <b>De re publica</b> <span class=\"mx\">· 54-51 av. J.-C.</span></li><li><span class=\"mq\">Selon Cicéron, quelle est la meilleure constitution ?</span> <b>une constitution mixte</b> <span class=\"mx\">· Monarchie, aristocratie, démocratie mêlées.</span></li><li><span class=\"mq\">Comment s'appelle le récit qui clôt le De re publica ?</span> <b>le Songe de Scipion</b> <span class=\"mx\">· Somnium Scipionis.</span></li><li><span class=\"mq\">Que signifie « res publica » ?</span> <b>la chose publique, l'État</b> <span class=\"mx\">· D'où « république ».</span></li><li><span class=\"mq\">Sous quel dieu régnait l'âge d'or ?</span> <b>Saturne</b> <span class=\"mx\">· Avant Jupiter.</span></li><li><span class=\"mq\">Comment se dit « âge d'or » en latin ?</span> <b>aurea aetas</b> <span class=\"mx\">· Ovide, Métamorphoses.</span></li><li><span class=\"mq\">Que trouvait-on à l'âge d'or ?</span> <b>ni lois ni travail, la terre donnait tout</b> <span class=\"mx\">· Mythe des âges.</span></li><li><span class=\"mq\">Qui a écrit « La Cité de Dieu » ?</span> <b>saint Augustin</b> <span class=\"mx\">· Début du Ve siècle.</span></li><li><span class=\"mq\">En quelle langue Thomas More a-t-il écrit Utopia ?</span> <b>en latin</b> <span class=\"mx\">· 1516.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La cité idéale : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « ou-topos » ?</span> <b>nulle part</b> <span class=\"mx\">· Grec : non-lieu.</span></li><li><span class=\"mq\">Que signifie « eu-topos » ?</span> <b>le lieu du bonheur</b> <span class=\"mx\">· Jeu de mots de More.</span></li><li><span class=\"mq\">Quelle règle caractérise l'île d'Utopie ?</span> <b>la propriété commune</b> <span class=\"mx\">· Pas d'argent.</span></li><li><span class=\"mq\">À quoi sert une utopie ?</span> <b>à critiquer la société réelle</b> <span class=\"mx\">· Miroir critique.</span></li><li><span class=\"mq\">Qu'est-ce qu'une dystopie ?</span> <b>une société imaginaire cauchemardesque</b> <span class=\"mx\">· 1984 d'Orwell.</span></li><li><span class=\"mq\">Quelle abbaye utopique a imaginé Rabelais ?</span> <b>Thélème</b> <span class=\"mx\">· « Fais ce que voudras ».</span></li><li><span class=\"mq\">Quel pays utopique visite Candide chez Voltaire ?</span> <b>l'Eldorado</b> <span class=\"mx\">· Or partout, pas de prêtres ni de prisons.</span></li><li><span class=\"mq\">Quelle cité légendaire Platon décrit-il, engloutie par la mer ?</span> <b>l'Atlantide</b> <span class=\"mx\">· Timée et Critias.</span></li><li><span class=\"mq\">Combien de classes compte la cité de Platon ?</span> <b>trois</b> <span class=\"mx\">· Gouvernants, gardiens, producteurs.</span></li><li><span class=\"mq\">Quel âge suit l'âge d'or chez Ovide ?</span> <b>l'âge d'argent</b> <span class=\"mx\">· Puis bronze et fer.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Droit romain, procès, châtiments</h2><div class=\"cours\"><p>Rome a légué au monde son droit. La loi des <b>Douze Tables</b> (vers 450 av. J.-C.), gravée sur des tables de bronze exposées au forum, est le premier code écrit. Le droit distingue le <b>fas</b> (ce que permettent les dieux) et le <b>ius</b> (le droit des hommes).</p><p>Les procès se tiennent en public ; l'orateur défend ou accuse. Cicéron s'illustre contre Verrès, gouverneur corrompu de Sicile (<b>Verrines</b>, 70 av. J.-C.), puis contre Catilina qui complote contre la République (<b>Catilinaires</b>, 63). Les dieux punissent aussi : dans les mythes, Tantale, Sisyphe ou les Danaïdes subissent un châtiment éternel aux Enfers ; Némésis venge la démesure (hybris).</p><p>Sous Justinien (VIe siècle), le <b>Corpus iuris civilis</b> rassemble le droit romain, base de nombreux codes modernes.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Justice des dieux, justice des hommes : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel est le premier code de lois écrit de Rome ?</span> <b>la loi des Douze Tables</b> <span class=\"mx\">· Vers 450 av. J.-C.</span></li><li><span class=\"mq\">Sur quoi furent gravées les Douze Tables ?</span> <b>sur du bronze</b> <span class=\"mx\">· Exposées au forum.</span></li><li><span class=\"mq\">Que désigne « ius » ?</span> <b>le droit des hommes</b> <span class=\"mx\">· Ius, iuris.</span></li><li><span class=\"mq\">Que désigne « fas » ?</span> <b>ce que permettent les dieux</b> <span class=\"mx\">· Nefas : le sacrilège.</span></li><li><span class=\"mq\">Que signifie « dura lex, sed lex » ?</span> <b>la loi est dure, mais c'est la loi</b> <span class=\"mx\">· Adage juridique.</span></li><li><span class=\"mq\">Contre qui Cicéron a-t-il prononcé les Verrines ?</span> <b>Verrès, gouverneur de Sicile</b> <span class=\"mx\">· 70 av. J.-C.</span></li><li><span class=\"mq\">Que reprochait-on à Verrès ?</span> <b>d'avoir pillé sa province</b> <span class=\"mx\">· Corruption, vols d'œuvres d'art.</span></li><li><span class=\"mq\">Que dénoncent les Catilinaires ?</span> <b>une conjuration contre la République</b> <span class=\"mx\">· 63 av. J.-C.</span></li><li><span class=\"mq\">Quelle fonction occupe Cicéron en 63 av. J.-C. ?</span> <b>consul</b> <span class=\"mx\">· Il déjoue la conjuration.</span></li><li><span class=\"mq\">Qui a fait rassembler le Corpus iuris civilis ?</span> <b>Justinien</b> <span class=\"mx\">· VIe siècle.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Justice des dieux, justice des hommes : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel est le supplice de Sisyphe ?</span> <b>pousser éternellement un rocher</b> <span class=\"mx\">· Il retombe toujours.</span></li><li><span class=\"mq\">Quel est le supplice de Tantale ?</span> <b>avoir faim et soif sans pouvoir se servir</b> <span class=\"mx\">· Fruits et eau se dérobent.</span></li><li><span class=\"mq\">Quel est le supplice des Danaïdes ?</span> <b>remplir un tonneau percé</b> <span class=\"mx\">· Pour le meurtre de leurs maris.</span></li><li><span class=\"mq\">Quelle déesse punit la démesure ?</span> <b>Némésis</b> <span class=\"mx\">· Vengeance divine.</span></li><li><span class=\"mq\">Comment les Grecs nomment-ils la démesure ?</span> <b>l'hybris</b> <span class=\"mx\">· Orgueil puni.</span></li><li><span class=\"mq\">Que signifie « reus » dans un procès ?</span> <b>l'accusé</b> <span class=\"mx\">· D'où « réus » ancien.</span></li><li><span class=\"mq\">Où se tenaient les procès à Rome ?</span> <b>au forum</b> <span class=\"mx\">· En public.</span></li><li><span class=\"mq\">Quel mot français vient de « ius, iuris » ?</span> <b>juridique</b> <span class=\"mx\">· Et justice.</span></li><li><span class=\"mq\">Que signifie « nemo censetur ignorare legem » ?</span> <b>nul n'est censé ignorer la loi</b> <span class=\"mx\">· Adage.</span></li><li><span class=\"mq\">Que signifie « audiatur et altera pars » ?</span> <b>que l'on entende aussi l'autre partie</b> <span class=\"mx\">· Principe du contradictoire.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Catulle, Ovide, Virgile</h2><div class=\"cours\"><p>La poésie latine a chanté l'amour sous toutes ses formes. <b>Catulle</b> (Ier siècle av. J.-C.) adresse à Lesbia des poèmes passionnés, entre bonheur et amertume (« Odi et amo », j'aime et je hais). Les poètes élégiaques — <b>Tibulle</b>, <b>Properce</b>, <b>Ovide</b> — décrivent l'amant soumis à sa maîtresse (<b>servitium amoris</b>) et comparent l'amour à une guerre (<b>militia amoris</b>).</p><p>Ovide, dans L'Art d'aimer, donne des conseils ironiques ; dans les Métamorphoses, il raconte Pyrame et Thisbé ou Apollon et Daphné. <b>Virgile</b>, dans l'Énéide (chant IV), peint la passion tragique de Didon, reine de Carthage, abandonnée par Énée. Amor ou <b>Cupidon</b> décoche ses flèches ; Vénus est sa mère.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Amour, amours : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">À quelle femme Catulle adresse-t-il ses poèmes ?</span> <b>Lesbia</b> <span class=\"mx\">· Pseudonyme.</span></li><li><span class=\"mq\">Que signifie « odi et amo » ?</span> <b>je hais et j'aime</b> <span class=\"mx\">· Catulle, poème 85.</span></li><li><span class=\"mq\">Qu'est-ce que le « servitium amoris » ?</span> <b>l'amant se dit esclave de son aimée</b> <span class=\"mx\">· Topos élégiaque.</span></li><li><span class=\"mq\">Qu'est-ce que la « militia amoris » ?</span> <b>l'amour comparé à une guerre</b> <span class=\"mx\">· Ovide, Amours I, 9.</span></li><li><span class=\"mq\">Quel est le mètre de l'élégie latine ?</span> <b>le distique élégiaque</b> <span class=\"mx\">· Hexamètre + pentamètre.</span></li><li><span class=\"mq\">Qui a écrit « L'Art d'aimer » ?</span> <b>Ovide</b> <span class=\"mx\">· Ars amatoria.</span></li><li><span class=\"mq\">Quelle reine aime Énée dans l'Énéide ?</span> <b>Didon</b> <span class=\"mx\">· Chant IV.</span></li><li><span class=\"mq\">De quelle ville Didon est-elle reine ?</span> <b>Carthage</b> <span class=\"mx\">· Fondée par elle.</span></li><li><span class=\"mq\">Comment finit Didon ?</span> <b>elle se donne la mort</b> <span class=\"mx\">· Abandonnée par Énée.</span></li><li><span class=\"mq\">Pourquoi Énée quitte-t-il Didon ?</span> <b>les dieux lui ordonnent de partir fonder Rome</b> <span class=\"mx\">· Mercure, envoyé de Jupiter.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Amour, amours : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui est le fils de Vénus ?</span> <b>Cupidon</b> <span class=\"mx\">· Amor.</span></li><li><span class=\"mq\">Comment se parlent Pyrame et Thisbé ?</span> <b>par une fente dans le mur</b> <span class=\"mx\">· Ovide, Métamorphoses IV.</span></li><li><span class=\"mq\">Quel fruit change de couleur après la mort de Pyrame et Thisbé ?</span> <b>la mûre</b> <span class=\"mx\">· Devient rouge sombre.</span></li><li><span class=\"mq\">Quelle pièce de Shakespeare reprend l'histoire de Pyrame et Thisbé ?</span> <b>Roméo et Juliette</b> <span class=\"mx\">· Amour contrarié par les familles.</span></li><li><span class=\"mq\">En quoi Daphné est-elle transformée pour fuir Apollon ?</span> <b>en laurier</b> <span class=\"mx\">· Ovide, Métamorphoses I.</span></li><li><span class=\"mq\">Qui est l'aimée de Properce ?</span> <b>Cynthie</b> <span class=\"mx\">· Cynthia.</span></li><li><span class=\"mq\">Qu'est-ce qu'un « paraclausithyron » ?</span> <b>la plainte de l'amant devant la porte close</b> <span class=\"mx\">· Motif élégiaque.</span></li><li><span class=\"mq\">Que signifie « amor » ?</span> <b>l'amour</b> <span class=\"mx\">· Amor, amoris.</span></li><li><span class=\"mq\">Que signifie « puella » chez les élégiaques ?</span> <b>la jeune femme aimée</b> <span class=\"mx\">· Puella : jeune fille.</span></li><li><span class=\"mq\">Que signifie « omnia vincit amor » ?</span> <b>l'amour triomphe de tout</b> <span class=\"mx\">· Virgile, Bucoliques X.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Panthéon romain, Métamorphoses</h2><div class=\"cours\"><p>Les Romains ont assimilé les dieux grecs : <b>Jupiter</b> (Zeus) règne sur l'Olympe et lance la foudre ; <b>Junon</b> (Héra) est son épouse ; <b>Neptune</b> (Poséidon) commande la mer ; <b>Pluton</b> (Hadès) les Enfers ; <b>Minerve</b> (Athéna) la sagesse ; <b>Mars</b> (Arès) la guerre ; <b>Vénus</b> (Aphrodite) l'amour ; Apollon la lumière et les arts ; <b>Diane</b> (Artémis) la chasse ; <b>Mercure</b> (Hermès) le commerce et les messages ; <b>Vulcain</b> (Héphaïstos) le feu et la forge ; Cérès (Déméter) les moissons ; Bacchus (Dionysos) le vin ; Vesta le foyer. Janus, dieu à deux visages, est purement romain. Les Métamorphoses d'Ovide (8 apr. J.-C.) rassemblent environ 250 mythes de transformation : <b>Narcisse</b>, Écho, <b>Arachné</b>, <b>Icare</b>, <b>Orphée</b>.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Dieux et mythes : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel est l'équivalent romain de Zeus ?</span> <b>Jupiter</b> <span class=\"mx\">· Roi des dieux.</span></li><li><span class=\"mq\">Quel est l'équivalent romain d'Athéna ?</span> <b>Minerve</b> <span class=\"mx\">· Sagesse.</span></li><li><span class=\"mq\">Quel est l'équivalent romain d'Hermès ?</span> <b>Mercure</b> <span class=\"mx\">· Messager des dieux.</span></li><li><span class=\"mq\">Quel est l'équivalent romain d'Aphrodite ?</span> <b>Vénus</b> <span class=\"mx\">· Amour et beauté.</span></li><li><span class=\"mq\">Qui règne sur les Enfers ?</span> <b>Pluton</b> <span class=\"mx\">· Hadès.</span></li><li><span class=\"mq\">De quoi Vulcain est-il le dieu ?</span> <b>le feu et la forge</b> <span class=\"mx\">· Héphaïstos.</span></li><li><span class=\"mq\">Quel dieu à deux visages est typiquement romain ?</span> <b>Janus</b> <span class=\"mx\">· D'où janvier.</span></li><li><span class=\"mq\">De quoi Cérès est-elle la déesse ?</span> <b>les moissons</b> <span class=\"mx\">· D'où « céréales ».</span></li><li><span class=\"mq\">Qui garde le foyer et la flamme sacrée de Rome ?</span> <b>Vesta</b> <span class=\"mx\">· Gardée par les vestales.</span></li><li><span class=\"mq\">En quoi Narcisse est-il transformé ?</span> <b>en fleur</b> <span class=\"mx\">· Amoureux de son reflet.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Dieux et mythes : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui Arachné défie-t-elle au tissage ?</span> <b>Minerve</b> <span class=\"mx\">· Elle devient araignée.</span></li><li><span class=\"mq\">Pourquoi Icare tombe-t-il ?</span> <b>la cire de ses ailes fond au soleil</b> <span class=\"mx\">· Fils de Dédale.</span></li><li><span class=\"mq\">Qui Orphée va-t-il chercher aux Enfers ?</span> <b>Eurydice</b> <span class=\"mx\">· Il se retourne et la perd.</span></li><li><span class=\"mq\">Combien de livres comptent les Métamorphoses ?</span> <b>quinze</b> <span class=\"mx\">· 8 apr. J.-C.</span></li><li><span class=\"mq\">Que signifie « do ut des » ?</span> <b>je donne pour que tu donnes</b> <span class=\"mx\">· Contrat avec les dieux.</span></li><li><span class=\"mq\">Qu'observent les augures ?</span> <b>le vol des oiseaux</b> <span class=\"mx\">· Auspices.</span></li><li><span class=\"mq\">Qu'observent les haruspices ?</span> <b>les entrailles des victimes</b> <span class=\"mx\">· D'origine étrusque.</span></li><li><span class=\"mq\">Que sont les Lares ?</span> <b>des dieux protecteurs de la maison</b> <span class=\"mx\">· Avec les Pénates.</span></li><li><span class=\"mq\">Que signifie « pontifex maximus » ?</span> <b>le grand pontife, chef de la religion</b> <span class=\"mx\">· Titre des papes.</span></li><li><span class=\"mq\">Quel dieu est l'équivalent de Dionysos ?</span> <b>Bacchus</b> <span class=\"mx\">· Le vin.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Royauté, République, Empire</h2><div class=\"cours\"><p>Selon la légende, Romulus fonde Rome en <b>753 av. J.-C.</b> après avoir tué son frère Rémus ; tous deux avaient été allaités par une louve. Sept rois se succèdent ; le dernier, Tarquin le Superbe, est chassé en <b>509</b> : c'est le début de la République. Rome conquiert l'Italie, puis bat Carthage lors des trois guerres puniques (<b>264-146</b>) malgré Hannibal.</p><p>Les guerres civiles déchirent la fin de la République : Marius et Sylla, puis César et Pompée. César conquiert la Gaule (58-51), franchit le <b>Rubicon</b> (49) et est assassiné aux <b>Ides de mars</b> 44. Octave, vainqueur d'Antoine et Cléopâtre à Actium (31), devient Auguste en <b>27 av. J.-C.</b> : c'est l'Empire.</p><p>La pax Romana dure deux siècles. L'Empire romain d'Occident tombe en 476.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Histoire de Rome : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">En quelle année Rome aurait-elle été fondée ?</span> <b>753 av. J.-C.</b> <span class=\"mx\">· Par Romulus.</span></li><li><span class=\"mq\">Quel animal aurait allaité Romulus et Rémus ?</span> <b>une louve</b> <span class=\"mx\">· Lupa.</span></li><li><span class=\"mq\">Qui fut le dernier roi de Rome ?</span> <b>Tarquin le Superbe</b> <span class=\"mx\">· Chassé en 509.</span></li><li><span class=\"mq\">Contre quelle cité Rome mène-t-elle les guerres puniques ?</span> <b>Carthage</b> <span class=\"mx\">· 264-146.</span></li><li><span class=\"mq\">Quel général carthaginois franchit les Alpes avec des éléphants ?</span> <b>Hannibal</b> <span class=\"mx\">· 218 av. J.-C.</span></li><li><span class=\"mq\">Quel Romain bat Hannibal à Zama ?</span> <b>Scipion l'Africain</b> <span class=\"mx\">· 202 av. J.-C.</span></li><li><span class=\"mq\">Quel chef gaulois est vaincu à Alésia ?</span> <b>Vercingétorix</b> <span class=\"mx\">· 52 av. J.-C.</span></li><li><span class=\"mq\">Que dit César en franchissant le Rubicon ?</span> <b>le sort en est jeté</b> <span class=\"mx\">· Alea iacta est, 49.</span></li><li><span class=\"mq\">Quand César est-il assassiné ?</span> <b>aux Ides de mars 44 av. J.-C.</b> <span class=\"mx\">· 15 mars.</span></li><li><span class=\"mq\">Qui devient le premier empereur ?</span> <b>Auguste</b> <span class=\"mx\">· 27 av. J.-C.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Histoire de Rome : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle bataille donne la victoire à Octave en 31 av. J.-C. ?</span> <b>Actium</b> <span class=\"mx\">· Contre Antoine et Cléopâtre.</span></li><li><span class=\"mq\">Que désigne la « pax Romana » ?</span> <b>la longue paix de l'Empire</b> <span class=\"mx\">· Ier-IIe siècles.</span></li><li><span class=\"mq\">En quelle année tombe l'Empire romain d'Occident ?</span> <b>476</b> <span class=\"mx\">· Romulus Augustule déposé.</span></li><li><span class=\"mq\">Qui mène une grande révolte d'esclaves (73-71 av. J.-C.) ?</span> <b>Spartacus</b> <span class=\"mx\">· Gladiateur thrace.</span></li><li><span class=\"mq\">Que signifie « mare nostrum » ?</span> <b>notre mer, la Méditerranée</b> <span class=\"mx\">· Lac romain.</span></li><li><span class=\"mq\">Qu'est-ce que le limes ?</span> <b>la frontière fortifiée de l'Empire</b> <span class=\"mx\">· Mur d'Hadrien.</span></li><li><span class=\"mq\">Que signifie « ab Urbe condita » ?</span> <b>depuis la fondation de la Ville</b> <span class=\"mx\">· Titre de Tite-Live.</span></li><li><span class=\"mq\">Contre qui César mène-t-il la guerre civile ?</span> <b>Pompée</b> <span class=\"mx\">· Victoire à Pharsale (48).</span></li><li><span class=\"mq\">Quel empereur fait construire un mur en Bretagne ?</span> <b>Hadrien</b> <span class=\"mx\">· Vers 122.</span></li><li><span class=\"mq\">Quelle ville est capitale de l'Empire d'Orient ?</span> <b>Constantinople</b> <span class=\"mx\">· Tombe en 1453.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Maison, famille, loisirs</h2><div class=\"cours\"><p>La famille romaine est dirigée par le <b>pater familias</b>, qui a autorité sur tous. Les riches habitent une <b>domus</b> (atrium avec impluvium, péristyle, triclinium où l'on mange allongé) ; les pauvres s'entassent dans des insulae, immeubles de plusieurs étages. Les Romains se rendent aux <b>thermes</b> (frigidarium, tepidarium, caldarium).</p><p>Ils aiment les spectacles : courses de chars au <b>Circus Maximus</b>, combats de gladiateurs à l'amphithéâtre (<b>Colisée</b>, inauguré en 80), comédies de Plaute et Térence. Le peuple réclame « du pain et des jeux » (<b>panem et circenses</b>, Juvénal). La toge est le vêtement du citoyen.</p><p>Les esclaves sont nombreux. Le nom d'un citoyen a trois parties (<b>tria nomina</b>) : prénom, nom de famille, surnom — Marcus Tullius Cicero.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La vie quotidienne : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui dirige la famille romaine ?</span> <b>le pater familias</b> <span class=\"mx\">· Autorité totale.</span></li><li><span class=\"mq\">Comment s'appelle la maison des riches ?</span> <b>la domus</b> <span class=\"mx\">· Maison individuelle.</span></li><li><span class=\"mq\">Qu'est-ce qu'une insula ?</span> <b>un immeuble à plusieurs étages</b> <span class=\"mx\">· Logement des pauvres.</span></li><li><span class=\"mq\">Qu'est-ce que l'impluvium ?</span> <b>le bassin qui recueille l'eau de pluie</b> <span class=\"mx\">· Dans l'atrium.</span></li><li><span class=\"mq\">Où mange-t-on dans la domus ?</span> <b>dans le triclinium</b> <span class=\"mx\">· Allongé sur des lits.</span></li><li><span class=\"mq\">Quelle salle des thermes est chaude ?</span> <b>le caldarium</b> <span class=\"mx\">· Calidus : chaud.</span></li><li><span class=\"mq\">Quelle salle des thermes est froide ?</span> <b>le frigidarium</b> <span class=\"mx\">· Frigidus : froid.</span></li><li><span class=\"mq\">Où se déroulent les courses de chars à Rome ?</span> <b>au Circus Maximus</b> <span class=\"mx\">· 250 000 spectateurs.</span></li><li><span class=\"mq\">Quand le Colisée est-il inauguré ?</span> <b>en 80 apr. J.-C.</b> <span class=\"mx\">· Amphithéâtre flavien.</span></li><li><span class=\"mq\">Que signifie « panem et circenses » ?</span> <b>du pain et des jeux</b> <span class=\"mx\">· Juvénal.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La vie quotidienne : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quel est le vêtement du citoyen romain ?</span> <b>la toge</b> <span class=\"mx\">· Toga.</span></li><li><span class=\"mq\">Que sont les « tria nomina » ?</span> <b>les trois noms du citoyen</b> <span class=\"mx\">· Praenomen, nomen, cognomen.</span></li><li><span class=\"mq\">Dans « Marcus Tullius Cicero », quel est le praenomen ?</span> <b>Marcus</b> <span class=\"mx\">· Prénom.</span></li><li><span class=\"mq\">Que signifie le surnom « Cicero » ?</span> <b>pois chiche</b> <span class=\"mx\">· Cognomen familial.</span></li><li><span class=\"mq\">Qu'est-ce que la cena ?</span> <b>le repas principal</b> <span class=\"mx\">· Fin d'après-midi.</span></li><li><span class=\"mq\">Qu'est-ce que le garum ?</span> <b>une sauce de poisson fermenté</b> <span class=\"mx\">· Très apprécié.</span></li><li><span class=\"mq\">Quels auteurs écrivent des comédies latines ?</span> <b>Plaute et Térence</b> <span class=\"mx\">· Inspirés de Ménandre.</span></li><li><span class=\"mq\">Que signifie « ab ovo usque ad mala » ?</span> <b>du début à la fin</b> <span class=\"mx\">· De l'œuf aux pommes.</span></li><li><span class=\"mq\">Qui combat dans l'arène ?</span> <b>les gladiateurs</b> <span class=\"mx\">· Gladius : glaive.</span></li><li><span class=\"mq\">Qu'est-ce que le péristyle ?</span> <b>une cour entourée de colonnes</b> <span class=\"mx\">· Jardin intérieur.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Mots, expressions, devises</h2><div class=\"cours\"><p>Le français est une langue romane, issue du latin parlé. Beaucoup de mots ont deux formes : un doublet populaire, usé par l'évolution phonétique, et un doublet savant, emprunté plus tard (<b>fragilis</b> → frêle / fragile ; <b>hospitale</b> → hôtel / hôpital ; <b>potionem</b> → poison / potion). Des racines latines forment des familles : aqua (aquarium, aqueduc), manus (manuel, manuscrit), pes, pedis (pédestre), caput, capitis (capital, chef).</p><p>De nombreuses expressions latines sont restées : <b>a priori</b>, ad hoc, <b>alter ego</b>, curriculum vitae, et cetera, <b>in extremis</b>, mea culpa, post-scriptum, <b>statu quo</b>, <b>sine qua non</b>, vice versa. Le latin a été langue de l'Église, du droit, de la science (classification de Linné) et reste dans des devises : « Fluctuat nec mergitur » (Paris), « E pluribus unum » (États-Unis).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Étymologie et héritages : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">De quelle langue le français est-il principalement issu ?</span> <b>du latin parlé</b> <span class=\"mx\">· Langue romane.</span></li><li><span class=\"mq\">Quel est le doublet populaire de « fragile » ?</span> <b>frêle</b> <span class=\"mx\">· Fragilis.</span></li><li><span class=\"mq\">Quel est le doublet savant de « hôtel » ?</span> <b>hôpital</b> <span class=\"mx\">· Hospitale.</span></li><li><span class=\"mq\">Quel est le doublet populaire de « potion » ?</span> <b>poison</b> <span class=\"mx\">· Potionem.</span></li><li><span class=\"mq\">De quel mot latin vient « aqueduc » ?</span> <b>aqua, l'eau</b> <span class=\"mx\">· Ducere : conduire.</span></li><li><span class=\"mq\">Que signifie « manus », d'où « manuscrit » ?</span> <b>la main</b> <span class=\"mx\">· Manus, us.</span></li><li><span class=\"mq\">Que signifie « caput, capitis » ?</span> <b>la tête</b> <span class=\"mx\">· Capital, chef, capitaine.</span></li><li><span class=\"mq\">Que signifie « alter ego » ?</span> <b>un autre moi-même</b> <span class=\"mx\">· Ami très proche.</span></li><li><span class=\"mq\">Que signifie « in extremis » ?</span> <b>au dernier moment</b> <span class=\"mx\">· Littéralement : dans les derniers moments.</span></li><li><span class=\"mq\">Que signifie « sine qua non » ?</span> <b>indispensable</b> <span class=\"mx\">· Condition sans laquelle non.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Étymologie et héritages : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que signifie « statu quo » ?</span> <b>l'état actuel des choses</b> <span class=\"mx\">· In statu quo ante.</span></li><li><span class=\"mq\">Que signifie « mea culpa » ?</span> <b>c'est ma faute</b> <span class=\"mx\">· Reconnaître ses torts.</span></li><li><span class=\"mq\">Que signifie « a priori » ?</span> <b>avant l'expérience</b> <span class=\"mx\">· Opposé à a posteriori.</span></li><li><span class=\"mq\">Que signifie « vice versa » ?</span> <b>réciproquement</b> <span class=\"mx\">· Les rôles inversés.</span></li><li><span class=\"mq\">Que signifie « curriculum vitae » ?</span> <b>le déroulement de la vie</b></li><li><span class=\"mq\">Quelle est la devise de Paris ?</span> <b>Fluctuat nec mergitur</b> <span class=\"mx\">· Il est battu par les flots mais ne sombre pas.</span></li><li><span class=\"mq\">Quelle devise figure sur le sceau des États-Unis ?</span> <b>E pluribus unum</b> <span class=\"mx\">· De plusieurs, un seul.</span></li><li><span class=\"mq\">Que signifie « Homo sapiens » ?</span> <b>l'homme sage</b> <span class=\"mx\">· Sapiens : qui sait, sage.</span></li><li><span class=\"mq\">Qui a généralisé les noms latins des espèces ?</span> <b>Linné</b> <span class=\"mx\">· XVIIIe siècle.</span></li><li><span class=\"mq\">Que signifie « carpe diem » ?</span> <b>cueille le jour</b> <span class=\"mx\">· Horace, Odes.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · LLCA latin</h2>
+<div>XPert 1re · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

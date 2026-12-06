@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert Tle · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[['Suites','Récurrence, limites',2],['Fonctions','Limites, continuité, convexité, logarithme, trigonométrie',5],['Intégration','Primitives, intégrales',2],['Géométrie dans l\'espace','Vecteurs, plans, orthogonalité',2],['Probabilités','Dénombrement, binomiale, grands nombres',2]];
+const B=[
+{n:`Le raisonnement par récurrence`,s:`Initialisation, hérédité, conclusion`,h:`Pour démontrer qu'une propriété P(n) est vraie pour tout entier n ≥ n₀ : 1) Initialisation : on vérifie P(n₀). 2) Hérédité : on suppose P(n) vraie pour un entier n ≥ n₀ (hypothèse de récurrence) et on démontre P(n + 1). 3) Conclusion : P(n) est vraie pour tout n ≥ n₀. C'est l'image des dominos : le premier tombe et chacun fait tomber le suivant. Inégalité de Bernoulli : (1 + a)ⁿ ≥ 1 + na pour a &gt; 0.`,
+ l:[[`Les trois étapes`,`<ul><li><b>Initialisation</b> : P(n₀) est vraie.</li><li><b>Hérédité</b> : si P(n) est vraie, alors P(n + 1) est vraie.</li><li><b>Conclusion</b> : par récurrence, P(n) est vraie pour tout n ≥ n₀.</li><li>Les deux étapes sont indispensables : une hérédité sans initialisation ne prouve rien.</li></ul>`,`Exemple piège : « 10ⁿ + 1 est divisible par 9 » est héréditaire mais jamais initialisée.`],
+    [`Applications`,`<ul><li>Montrer une formule explicite : uₙ = 2ⁿ + 1.</li><li>Montrer une somme : 1 + 2 + … + n = n(n + 1)/2.</li><li>Encadrer une suite : 0 ≤ uₙ ≤ 2.</li><li>Montrer la monotonie : uₙ ≤ uₙ₊₁.</li><li><b>Bernoulli</b> : (1 + a)ⁿ ≥ 1 + na.</li></ul>`,`Bernoulli sert à montrer que qⁿ tend vers +∞ si q &gt; 1.`,1]],
+ p:[`Exemple rédigé`,`<p>u₀ = 1, uₙ₊₁ = √(2 + uₙ). P(n) : 0 ≤ uₙ ≤ 2. Init. : u₀ = 1. Hérédité : si 0 ≤ uₙ ≤ 2, alors 2 ≤ 2 + uₙ ≤ 4, donc √2 ≤ uₙ₊₁ ≤ 2.</p>`,`On utilise la croissance de la fonction racine.`],
+ q:[[`Quelle est la première étape d'une récurrence ?`,`l'initialisation`,[`l'hérédité`,`la conclusion`,`le contre-exemple`],`On vérifie le premier rang.`],
+    [`Que suppose-t-on dans l'hérédité ?`,`P(n) vraie pour un entier n fixé`,[`P(n) vraie pour tous les entiers n`,`P(n + 1) vraie pour un entier n`,`P(n) fausse pour un entier n`],`L'hypothèse de récurrence.`],
+    [`Que démontre-t-on dans l'hérédité ?`,`P(n + 1)`,[`P(n)`,`P(n₀)`,`P(0)`],`On montre que la propriété se transmet.`],
+    [`Quelle image illustre la récurrence ?`,`une rangée de dominos`,[`une pyramide de cubes`,`un cercle qui se referme`,`une balance à deux plateaux`],`Le premier tombe et chacun fait tomber le suivant.`],
+    [`Une hérédité sans initialisation prouve-t-elle quelque chose ?`,`non`,[`oui`,`oui, si n est grand`,`seulement pour les sommes`],`10ⁿ + 1 divisible par 9 : héréditaire mais faux.`],
+    [`Que dit l'inégalité de Bernoulli ?`,`(1 + a)ⁿ ≥ 1 + na`,[`(1 + a)ⁿ ≤ 1 + na`,`(1 + a)ⁿ = 1 + aⁿ`,`(1 + a)ⁿ ≥ n + aⁿ`],`Pour a &gt; 0 et n entier.`],
+    [`Quelle somme vaut n(n + 1)/2 ?`,`1 + 2 + … + n`,[`1 + 3 + 5 + … + n`,`1² + 2² + … + n²`,`2 + 4 + … + 2n`],`Se démontre par récurrence.`],
+    [`Que vaut 1 + 3 + 5 + … + (2n − 1) ?`,`n²`,[`2n`,`n(n + 1)`,`2n − 1`],`Somme des n premiers impairs.`],
+    [`u₀ = 0, uₙ₊₁ = 2uₙ + 1 : quelle formule montrer ?`,`uₙ = 2ⁿ − 1`,[`uₙ = 2n + 1`,`uₙ = 2ⁿ + 1`,`uₙ = n²`],`u₁ = 1, u₂ = 3, u₃ = 7.`],
+    [`Dans l'hérédité, on utilise…`,`l'hypothèse de récurrence`,[`la conclusion déjà établie`,`un contre-exemple bien choisi`,`la valeur de la limite`],`On part de P(n).`],
+    [`Pour montrer qu'une suite est croissante par récurrence, P(n) est…`,`uₙ ≤ uₙ₊₁`,[`uₙ ≥ 0`,`uₙ = n`,`uₙ₊₁ = uₙ`],`On compare deux termes consécutifs.`],
+    [`Si P(3) est vraie et P héréditaire, P(n) est vraie…`,`pour tout n ≥ 3`,[`pour tout n ≥ 0`,`seulement pour n = 3`,`pour tout n ≤ 3`],`À partir du rang d'initialisation.`],
+    [`La récurrence sert à démontrer des propriétés…`,`portant sur les entiers naturels`,[`portant sur tous les nombres réels`,`portant sur des figures géométriques`,`portant sur des probabilités continues`],`Indexées par n.`],
+    [`u₀ = 1, uₙ₊₁ = √(2 + uₙ) : quel encadrement montre-t-on ?`,`0 ≤ uₙ ≤ 2`,[`uₙ ≥ 3`,`uₙ ≤ 0`,`1 ≤ uₙ ≤ 1,5`],`La limite est 2.`],
+    [`Que conclut-on après initialisation et hérédité ?`,`P(n) vraie pour tout n ≥ n₀`,[`P(n) vraie pour un seul n`,`P(n) fausse à partir d'un rang`,`rien sans une troisième étape`],`Principe de récurrence.`],
+    [`Bernoulli permet de montrer que qⁿ tend vers +∞ si…`,`q &gt; 1`,[`0 &lt; q &lt; 1`,`q = 1`,`q &lt; −1`],`qⁿ ≥ 1 + n(q − 1).`],
+    [`Que vaut 1² + 2² + … + n² ?`,`n(n + 1)(2n + 1)/6`,[`n(n + 1)/2`,`n²(n + 1)²/4`,`n³/3`],`Se démontre par récurrence.`],
+    [`P(n) : « 4ⁿ − 1 est divisible par 3 ». Que vaut 4ⁿ⁺¹ − 1 ?`,`4(4ⁿ − 1) + 3`,[`4ⁿ − 1 + 4`,`(4ⁿ − 1)²`,`4ⁿ⁺¹ + 3`],`Somme de deux multiples de 3.`],
+    [`Quel est l'autre nom de l'hypothèse de l'hérédité ?`,`l'hypothèse de récurrence`,[`l'hypothèse d'initialisation`,`l'hypothèse de continuité`,`la conjecture de départ`],`On suppose P(n).`],
+    [`Combien d'étapes doit-on rédiger au minimum ?`,`deux, plus la conclusion`,[`une seule étape suffit`,`cinq étapes au minimum`,`autant d'étapes que d'entiers`],`Initialisation et hérédité.`]]},
+{n:`Limites de suites`,s:`Convergence, opérations, comparaison`,h:`Une suite converge vers ℓ si tout intervalle ouvert contenant ℓ contient tous les termes à partir d'un certain rang. Elle diverge sinon (vers ±∞ ou sans limite). Limites usuelles : n, n², √n → +∞ ; 1/n → 0. qⁿ → +∞ si q &gt; 1, → 0 si −1 &lt; q &lt; 1. Formes indéterminées : ∞ − ∞, 0 × ∞, ∞/∞, 0/0. Comparaison : si uₙ ≥ vₙ et vₙ → +∞, alors uₙ → +∞. Théorème des gendarmes. Toute suite croissante majorée converge.`,
+ l:[[`Limites et opérations`,`<ul><li>1/n, 1/n², 1/√n → 0.</li><li><b>qⁿ</b> : → +∞ si q &gt; 1 ; → 0 si |q| &lt; 1 ; pas de limite si q ≤ −1.</li><li>Formes indéterminées : <b>∞ − ∞, 0 × ∞, ∞/∞, 0/0</b>.</li><li>Lever l'indétermination : factoriser par le terme dominant.</li><li>(3n² + 1)/(n² − 2) → 3.</li></ul>`,`Polynôme : même limite que son terme de plus haut degré.`],
+    [`Théorèmes`,`<ul><li><b>Comparaison</b> : uₙ ≥ vₙ et vₙ → +∞ ⇒ uₙ → +∞.</li><li><b>Gendarmes</b> : vₙ ≤ uₙ ≤ wₙ et vₙ, wₙ → ℓ ⇒ uₙ → ℓ.</li><li><b>Convergence monotone</b> : croissante et majorée ⇒ converge.</li><li>Croissante non majorée ⇒ tend vers +∞.</li><li>Si uₙ₊₁ = f(uₙ) converge vers ℓ et f continue, alors f(ℓ) = ℓ.</li></ul>`,`(−1)ⁿ/n → 0 par les gendarmes.`,1]],
+ p:[`Exemple`,`<p>uₙ = (sin n)/n : −1/n ≤ uₙ ≤ 1/n, et ±1/n → 0, donc uₙ → 0.</p>`,`Le point fixe ℓ = f(ℓ) donne la valeur de la limite.`],
+ q:[[`Quelle est la limite de 1/n ?`,`0`,[`1`,`+∞`,`n`],`L'inverse d'un grand nombre est petit.`],
+    [`Quelle est la limite de 2ⁿ ?`,`+∞`,[`0`,`2`,`1`],`q = 2 &gt; 1.`],
+    [`Quelle est la limite de 0,5ⁿ ?`,`0`,[`0,5`,`+∞`,`1`],`|q| &lt; 1.`],
+    [`(−1)ⁿ a-t-elle une limite ?`,`non, elle oscille entre −1 et 1`,[`oui, elle tend vers 0`,`oui, elle tend vers −1`,`oui, elle tend vers +∞`],`q = −1.`],
+    [`Laquelle est une forme indéterminée ?`,`∞ − ∞`,[`∞ + ∞`,`1/∞`,`∞ × ∞`],`On ne peut conclure directement.`],
+    [`Quelle est la limite de (3n² + 1)/(n² − 2) ?`,`3`,[`+∞`,`1`,`−1/2`],`Factoriser par n².`],
+    [`Que dit le théorème des gendarmes ?`,`encadrée par deux suites de même limite, uₙ a cette limite`,[`une suite bornée converge toujours vers zéro`,`une suite croissante tend forcément vers +∞`,`deux suites de même limite sont toujours égales`],`Théorème d'encadrement.`],
+    [`Une suite croissante et majorée…`,`converge`,[`diverge vers +∞`,`est constante`,`n'a pas de limite`],`Théorème de convergence monotone.`],
+    [`Une suite croissante non majorée…`,`tend vers +∞`,[`converge vers son majorant`,`tend vers 0`,`oscille`],`Elle dépasse tout réel.`],
+    [`Si uₙ ≥ n pour tout n, alors uₙ tend vers…`,`+∞`,[`0`,`n`,`une limite finie`],`Théorème de comparaison.`],
+    [`Quelle est la limite de (sin n)/n ?`,`0`,[`1`,`sin 1`,`pas de limite`],`Gendarmes avec ±1/n.`],
+    [`Quelle est la limite de n² − n ?`,`+∞`,[`0`,`−∞`,`1`],`Factoriser : n(n − 1).`],
+    [`Si uₙ₊₁ = f(uₙ) converge vers ℓ avec f continue, alors…`,`f(ℓ) = ℓ`,[`f(ℓ) = 0`,`f′(ℓ) = 0`,`ℓ = u₀`],`Point fixe.`],
+    [`Quelle est la limite de √n ?`,`+∞`,[`0`,`1`,`√2`],`Racine croissante non majorée.`],
+    [`Quelle est la limite de (2n + 1)/(n + 3) ?`,`2`,[`1/3`,`+∞`,`2/3`],`Rapport des termes dominants.`],
+    [`Comment lever une indétermination sur un polynôme ?`,`factoriser par le terme de plus haut degré`,[`ajouter une constante bien choisie`,`remplacer n par 0 dans l'expression`,`dériver le polynôme deux fois`],`Le terme dominant impose la limite.`],
+    [`Qu'est-ce qu'une suite convergente ?`,`une suite qui a une limite finie`,[`une suite qui tend vers l'infini`,`une suite dont les termes sont égaux`,`une suite qui change de signe`],`Définition.`],
+    [`Quelle est la limite de 3 − 1/n² ?`,`3`,[`2`,`+∞`,`0`],`1/n² → 0.`],
+    [`Quelle est la limite de 5 × 0,9ⁿ ?`,`0`,[`5`,`4,5`,`+∞`],`0,9ⁿ → 0.`],
+    [`Quelle est la limite de 1 + 1/2 + … + (1/2)ⁿ ?`,`2`,[`1`,`+∞`,`1,5`],`Somme géométrique : 1/(1 − 1/2).`]]},
+{n:`Limites de fonctions`,s:`Asymptotes, croissances comparées, composition`,h:`f(x) → ℓ quand x → +∞ : la droite y = ℓ est asymptote horizontale. f(x) → ±∞ quand x → a : la droite x = a est asymptote verticale. Limites usuelles : 1/x → 0 en ±∞ ; 1/x → +∞ en 0⁺ ; eˣ → +∞ en +∞ et → 0 en −∞. Croissances comparées : eˣ/xⁿ → +∞ et xⁿe⁻ˣ → 0 en +∞ ; ln x / x → 0 ; x ln x → 0 en 0⁺. Limite d'une composée : on enchaîne les limites. Théorèmes de comparaison et des gendarmes comme pour les suites.`,
+ l:[[`Asymptotes`,`<ul><li>lim f = ℓ en ±∞ : <b>asymptote horizontale</b> y = ℓ.</li><li>lim f = ±∞ en a : <b>asymptote verticale</b> x = a.</li><li>1/x : asymptotes x = 0 et y = 0.</li><li>Limite à gauche et à droite : 1/x → −∞ en 0⁻ et +∞ en 0⁺.</li></ul>`,`Fonction rationnelle : rapport des termes de plus haut degré en ±∞.`],
+    [`Croissances comparées`,`<ul><li>En +∞, <b>l'exponentielle l'emporte</b> sur toute puissance : eˣ/xⁿ → +∞.</li><li>xⁿ e^(−x) → 0 en +∞ ; x eˣ → 0 en −∞.</li><li>Les puissances l'emportent sur le logarithme : ln x / x → 0.</li><li>x ln x → 0 en 0⁺.</li><li><b>Composée</b> : e^(−x²) → 0 en +∞ car −x² → −∞ et eˣ → 0 en −∞.</li></ul>`,`(eˣ − 1)/x → 1 en 0 : nombre dérivé de exp en 0.`,1]],
+ p:[`Exemple`,`<p>f(x) = (2x + 1)/(x − 3). En ±∞ : 2 (asymptote y = 2). En 3⁺ : +∞ ; en 3⁻ : −∞ (asymptote x = 3).</p>`,`Étudier le signe du dénominateur près de 3.`],
+ q:[[`Si lim f = 2 en +∞, la courbe a…`,`une asymptote horizontale y = 2`,[`une asymptote verticale x = 2`,`une tangente horizontale en x = 2`,`une asymptote oblique y = 2x`],`Asymptote horizontale.`],
+    [`Si lim f = +∞ en 3, la courbe a…`,`une asymptote verticale x = 3`,[`une asymptote horizontale y = 3`,`un maximum local en x = 3`,`une tangente verticale y = 3`],`Asymptote verticale.`],
+    [`Quelle est la limite de 1/x en 0⁺ ?`,`+∞`,[`0`,`−∞`,`1`],`On divise par un petit positif.`],
+    [`Quelle est la limite de eˣ en −∞ ?`,`0`,[`−∞`,`1`,`+∞`],`Asymptote y = 0.`],
+    [`Quelle est la limite de eˣ/x² en +∞ ?`,`+∞`,[`0`,`1`,`e`],`L'exponentielle l'emporte.`],
+    [`Quelle est la limite de x³e^(−x) en +∞ ?`,`0`,[`+∞`,`1`,`3`],`Croissances comparées.`],
+    [`Quelle est la limite de ln x / x en +∞ ?`,`0`,[`+∞`,`1`,`−∞`],`x l'emporte sur ln x.`],
+    [`Quelle est la limite de x ln x en 0⁺ ?`,`0`,[`−∞`,`+∞`,`1`],`Croissances comparées.`],
+    [`Quelle est la limite de e^(−x²) en +∞ ?`,`0`,[`+∞`,`1`,`−1`],`Composée : −x² → −∞.`],
+    [`Quelle est la limite de (2x + 1)/(x − 3) en +∞ ?`,`2`,[`−1/3`,`+∞`,`1`],`Rapport des termes dominants.`],
+    [`Quelle est la limite de (2x + 1)/(x − 3) en 3⁺ ?`,`+∞`,[`−∞`,`2`,`7`],`7 / petit positif.`],
+    [`Quelle est la limite de (eˣ − 1)/x en 0 ?`,`1`,[`0`,`e`,`+∞`],`Nombre dérivé de exp en 0.`],
+    [`Quelle est la limite de x² − 3x en −∞ ?`,`+∞`,[`−∞`,`0`,`−3`],`Terme dominant x².`],
+    [`Quelle est la limite de x e^x en −∞ ?`,`0`,[`−∞`,`+∞`,`−1`],`Croissances comparées.`],
+    [`Quelle forme est indéterminée ?`,`0 × ∞`,[`0 + ∞`,`∞ × ∞`,`1/0⁺`],`Il faut transformer l'expression.`],
+    [`Quelles asymptotes a la courbe de 1/x ?`,`x = 0 et y = 0`,[`x = 1 et y = 1`,`y = x seulement`,`aucune asymptote`],`Hyperbole.`],
+    [`Si g(x) ≤ f(x) et g → +∞ en +∞, alors f…`,`tend vers +∞`,[`tend vers 0`,`n'a pas de limite`,`est bornée`],`Comparaison.`],
+    [`Quelle est la limite de √x − x en +∞ ?`,`−∞`,[`0`,`+∞`,`1`],`x l'emporte sur √x.`],
+    [`Quelle est la limite de (sin x)/x en +∞ ?`,`0`,[`1`,`+∞`,`pas de limite`],`Gendarmes : |sin x| ≤ 1.`],
+    [`Quelle est la limite de e^(1/x) en +∞ ?`,`1`,[`0`,`e`,`+∞`],`1/x → 0 et e⁰ = 1.`]]},
+{n:`Continuité et valeurs intermédiaires`,s:`TVI, équations f(x) = k, dichotomie`,h:`Une fonction est continue sur un intervalle si sa courbe se trace sans lever le crayon. Les fonctions usuelles (polynômes, exp, ln, racine, rationnelles sur leur domaine) sont continues ; toute fonction dérivable est continue. Théorème des valeurs intermédiaires : si f est continue sur [a ; b], tout réel k entre f(a) et f(b) a au moins un antécédent. Si f est de plus strictement monotone, cet antécédent est unique (corollaire). On l'approche par dichotomie ou balayage.`,
+ l:[[`Continuité`,`<ul><li>Courbe tracée « sans lever le crayon ».</li><li>Dérivable ⇒ continue (réciproque fausse : |x| en 0).</li><li>La partie entière est discontinue aux entiers.</li><li>Si uₙ → ℓ et f continue en ℓ, alors f(uₙ) → f(ℓ).</li></ul>`,`Les fonctions définies par morceaux peuvent présenter des sauts.`],
+    [`Le TVI`,`<ul><li>f continue sur [a ; b], k entre f(a) et f(b) ⇒ f(x) = k a <b>au moins une</b> solution.</li><li>Si f est de plus <b>strictement monotone</b> : solution <b>unique</b>.</li><li>Cas k = 0 : si f(a) et f(b) sont de signes contraires, f s'annule.</li><li><b>Dichotomie</b> : on coupe l'intervalle en deux et on garde la moitié où le signe change.</li></ul>`,`Chaque étape de dichotomie divise la précision par 2.`,1]],
+ p:[`Exemple`,`<p>f(x) = x³ + x − 1 est continue et strictement croissante. f(0) = −1 &lt; 0 et f(1) = 1 &gt; 0 : une unique solution α dans ]0 ; 1[, α ≈ 0,68.</p>`,`On rédige : continue + strictement monotone + k compris entre les images.`],
+ q:[[`Qu'est-ce qu'une fonction continue sur un intervalle ?`,`une courbe tracée sans lever le crayon`,[`une courbe qui monte toujours sans s'arrêter`,`une courbe qui a une tangente en tout point`,`une courbe qui coupe l'axe une seule fois`],`Image intuitive.`],
+    [`Une fonction dérivable est-elle continue ?`,`oui, toujours`,[`non, jamais`,`seulement si sa dérivée s'annule`,`seulement si elle est un polynôme`],`Dérivable ⇒ continue.`],
+    [`Une fonction continue est-elle toujours dérivable ?`,`non, par exemple |x| en 0`,[`oui, c'est la même chose`,`oui, si elle est positive`,`non, aucune ne l'est`],`La réciproque est fausse.`],
+    [`Que garantit le TVI ?`,`au moins une solution à f(x) = k`,[`exactement une solution à f(x) = k`,`aucune solution à f(x) = k`,`une solution entière à f(x) = k`],`Existence seulement.`],
+    [`Que faut-il ajouter au TVI pour l'unicité ?`,`la stricte monotonie`,[`la parité de la fonction`,`la positivité de f`,`une limite finie en +∞`],`Corollaire du TVI.`],
+    [`f continue, f(0) = −1 et f(1) = 1 : f s'annule-t-elle sur [0 ; 1] ?`,`oui, au moins une fois`,[`non, jamais`,`oui, exactement en 0,5`,`on ne peut rien dire`],`0 est entre −1 et 1.`],
+    [`Quelle fonction est discontinue aux entiers ?`,`la partie entière`,[`la valeur absolue`,`l'exponentielle`,`la fonction carré`],`Elle fait des sauts.`],
+    [`Comment fonctionne la dichotomie ?`,`on garde la moitié où le signe change`,[`on teste toutes les valeurs entières`,`on dérive la fonction à chaque étape`,`on garde la moitié où f est positive`],`On divise l'intervalle par 2.`],
+    [`Après 10 étapes de dichotomie sur [0 ; 1], la précision est…`,`environ 0,001`,[`environ 0,1`,`environ 0,01`,`exactement 0,5`],`1/2¹⁰ ≈ 0,001.`],
+    [`x³ + x − 1 = 0 a combien de solutions réelles ?`,`une seule`,[`deux`,`trois`,`aucune`],`Fonction strictement croissante.`],
+    [`Les polynômes sont-ils continus sur ℝ ?`,`oui`,[`non`,`seulement de degré 1`,`seulement en 0`],`Fonctions de référence continues.`],
+    [`Si uₙ → ℓ et f est continue en ℓ, alors f(uₙ) → …`,`f(ℓ)`,[`ℓ`,`f′(ℓ)`,`0`],`Composition par une fonction continue.`],
+    [`f strictement décroissante continue, f(1) = 5, f(4) = −2 : f(x) = 0 a…`,`une unique solution dans [1 ; 4]`,[`deux solutions dans [1 ; 4]`,`aucune solution dans [1 ; 4]`,`une solution égale à 2,5`],`Corollaire du TVI.`],
+    [`Le TVI s'applique-t-il si f n'est pas continue ?`,`non, la courbe peut sauter la valeur`,[`oui, toujours`,`oui, si f est dérivable`,`oui, si f est bornée`],`La continuité est indispensable.`],
+    [`Comment s'appelle la méthode « tester x = 0 ; 0,1 ; 0,2… » ?`,`le balayage`,[`la dichotomie`,`la récurrence`,`la méthode de Newton`],`On avance par pas fixe.`],
+    [`Quelle fonction est continue sur ]0 ; +∞[ ?`,`ln`,[`la partie entière`,`une fonction en escalier`,`la fonction signe`],`ln est dérivable donc continue.`],
+    [`Dans le tableau de variations, une flèche signifie…`,`continuité et stricte monotonie`,[`que la fonction est constante`,`que la fonction n'est pas définie`,`que la fonction est périodique`],`Convention du tableau.`],
+    [`f(x) = eˣ − 3 s'annule-t-elle ?`,`oui, en x = ln 3`,[`non, jamais`,`oui, en x = 3`,`oui, en x = e`],`eˣ = 3.`],
+    [`Combien de solutions au plus a f(x) = k si f est strictement monotone ?`,`une`,[`deux`,`trois`,`une infinité`],`Injectivité.`],
+    [`Qui a donné son nom au TVI dans sa forme rigoureuse ?`,`Bolzano`,[`Pascal`,`Fermat`,`Pythagore`],`Bernard Bolzano, 1817.`]]},
+{n:`Dérivation et convexité`,s:`Composées, dérivée seconde, points d'inflexion`,h:`Dérivée d'une composée : (g(u(x)))′ = u′(x) × g′(u(x)). Exemples : (eᵘ)′ = u′eᵘ ; (uⁿ)′ = nu′uⁿ⁻¹ ; (√u)′ = u′/(2√u) ; (ln u)′ = u′/u. La dérivée seconde f″ est la dérivée de f′. f est convexe sur I si sa courbe est au-dessus de ses tangentes (f′ croissante, f″ ≥ 0) ; concave si elle est en dessous (f″ ≤ 0). Un point d'inflexion est un point où la courbe traverse sa tangente : la convexité change, f″ s'annule en changeant de signe.`,
+ l:[[`Dérivée d'une composée`,`<ul><li><b>(g ∘ u)′ = u′ × (g′ ∘ u)</b>.</li><li>(e^(u))′ = u′ e^(u) : (e^(x²))′ = 2x e^(x²).</li><li>(uⁿ)′ = n u′ uⁿ⁻¹ : ((x² + 1)³)′ = 6x(x² + 1)².</li><li>(√u)′ = u′ / (2√u).</li></ul>`,`On dérive « l'extérieur » puis on multiplie par la dérivée de « l'intérieur ».`],
+    [`Convexité`,`<ul><li><b>Convexe</b> : courbe au-dessus des tangentes, f′ croissante, <b>f″ ≥ 0</b>.</li><li><b>Concave</b> : courbe en dessous des tangentes, f″ ≤ 0.</li><li>x², eˣ sont convexes ; √x, ln x sont concaves.</li><li><b>Point d'inflexion</b> : f″ s'annule en changeant de signe ; la courbe traverse sa tangente.</li><li>Convexe : la corde est au-dessus de la courbe.</li></ul>`,`x³ a un point d'inflexion en 0.`,1]],
+ p:[`Inégalité de convexité`,`<p>eˣ est convexe, sa tangente en 0 est y = x + 1, donc eˣ ≥ x + 1 pour tout x.</p>`,`Une inégalité « tangente » se déduit de la convexité.`],
+ q:[[`Quelle est la dérivée de g(u(x)) ?`,`u′(x) × g′(u(x))`,[`g′(x) × u′(x)`,`g′(u′(x))`,`u(x) × g′(x)`],`Dérivée d'une composée.`],
+    [`Quelle est la dérivée de e^(x²) ?`,`2x e^(x²)`,[`e^(x²)`,`x² e^(x²)`,`e^(2x)`],`u′eᵘ avec u = x².`],
+    [`Quelle est la dérivée de (x² + 1)³ ?`,`6x(x² + 1)²`,[`3(x² + 1)²`,`3x(x² + 1)²`,`6x(x² + 1)³`],`n u′ uⁿ⁻¹.`],
+    [`Quelle est la dérivée de √(3x + 1) ?`,`3 / (2√(3x + 1))`,[`1 / (2√(3x + 1))`,`3√(3x + 1)`,`√3 / (2√x)`],`u′/(2√u).`],
+    [`Qu'est-ce que f″ ?`,`la dérivée de f′`,[`le carré de f′`,`la primitive de f`,`f multipliée par 2`],`Dérivée seconde.`],
+    [`f est convexe si…`,`f″ ≥ 0`,[`f″ ≤ 0`,`f ≥ 0`,`f′ ≤ 0`],`f′ croissante.`],
+    [`La courbe d'une fonction convexe est…`,`au-dessus de ses tangentes`,[`en dessous de ses tangentes`,`toujours au-dessus de l'axe`,`toujours croissante`],`Caractérisation graphique.`],
+    [`Qu'est-ce qu'un point d'inflexion ?`,`un point où la courbe traverse sa tangente`,[`un point où la tangente est horizontale`,`un point où la fonction s'annule`,`un point où la fonction est maximale`],`La convexité change.`],
+    [`La fonction exponentielle est…`,`convexe sur ℝ`,[`concave sur ℝ`,`convexe puis concave`,`ni l'un ni l'autre`],`exp″ = exp &gt; 0.`],
+    [`La fonction ln est…`,`concave sur ]0 ; +∞[`,[`convexe sur ]0 ; +∞[`,`affine sur ]0 ; +∞[`,`convexe puis concave`],`ln″(x) = −1/x² &lt; 0.`],
+    [`Où x³ a-t-elle un point d'inflexion ?`,`en 0`,[`en 1`,`en −1`,`nulle part`],`f″(x) = 6x change de signe en 0.`],
+    [`Quelle inégalité découle de la convexité de exp ?`,`eˣ ≥ x + 1`,[`eˣ ≤ x + 1`,`eˣ ≥ x²`,`eˣ ≤ e`],`Courbe au-dessus de la tangente en 0.`],
+    [`Si f est convexe, la corde entre deux points est…`,`au-dessus de la courbe`,[`en dessous de la courbe`,`confondue avec la tangente`,`perpendiculaire à la courbe`],`Propriété des cordes.`],
+    [`f concave équivaut à…`,`f′ décroissante`,[`f′ croissante`,`f décroissante`,`f négative`],`f″ ≤ 0.`],
+    [`Que vaut la dérivée seconde de x⁴ ?`,`12x²`,[`4x³`,`12x`,`24x`],`f′ = 4x³, f″ = 12x².`],
+    [`Quelle est la dérivée de e^(−x/2) ?`,`−(1/2) e^(−x/2)`,[`e^(−x/2)`,`(1/2) e^(−x/2)`,`−2 e^(−x/2)`],`u′ = −1/2.`],
+    [`La racine carrée est…`,`concave`,[`convexe`,`affine`,`ni l'un ni l'autre`],`Sa courbe est sous ses tangentes.`],
+    [`La fonction x² est…`,`convexe sur ℝ`,[`concave sur ℝ`,`convexe sur ℝ⁺ seulement`,`concave puis convexe`],`f″ = 2 &gt; 0.`],
+    [`Que vaut (cos(2x))′ ?`,`−2 sin(2x)`,[`2 sin(2x)`,`−sin(2x)`,`2 cos(2x)`],`u′ × (−sin u).`],
+    [`Si f″ change de signe en a, alors…`,`le point d'abscisse a est un point d'inflexion`,[`f admet un maximum en a`,`f s'annule en a`,`f n'est pas dérivable en a`],`Changement de convexité.`]]},
+{n:`Le logarithme népérien`,s:`ln, propriétés, équations`,h:`La fonction ln est définie sur ]0 ; +∞[ comme la réciproque de exp : y = ln x ⇔ x = eʸ. ln 1 = 0, ln e = 1. Propriétés : ln(ab) = ln a + ln b ; ln(a/b) = ln a − ln b ; ln(aⁿ) = n ln a ; ln(√a) = (1/2) ln a. Dérivée : (ln x)′ = 1/x ; (ln u)′ = u′/u. ln est strictement croissante et concave ; lim en +∞ : +∞ ; lim en 0⁺ : −∞. ln x &lt; 0 sur ]0 ; 1[.`,
+ l:[[`Définition et propriétés`,`<ul><li><b>e^(ln x) = x</b> pour x &gt; 0 ; <b>ln(eˣ) = x</b> pour tout x.</li><li>ln 1 = 0 ; ln e = 1.</li><li><b>ln(ab) = ln a + ln b</b> (transforme un produit en somme).</li><li>ln(1/a) = −ln a ; ln(aⁿ) = n ln a.</li><li>ln a = ln b ⇔ a = b ; ln a &lt; ln b ⇔ a &lt; b.</li></ul>`,`Historiquement, les logarithmes servaient à simplifier les calculs (Napier, 1614).`],
+    [`Étude de la fonction`,`<ul><li>(ln x)′ = 1/x &gt; 0 : strictement croissante.</li><li>(ln u)′ = u′ / u.</li><li>ln x → +∞ en +∞ ; → −∞ en 0⁺ (asymptote x = 0).</li><li>ln x &lt; 0 si 0 &lt; x &lt; 1 ; ln x &gt; 0 si x &gt; 1.</li><li>Résoudre 2ⁿ &gt; 1000 : n &gt; ln 1000 / ln 2 ≈ 9,97.</li></ul>`,`Logarithme décimal : log x = ln x / ln 10 (pH, décibels).`,1]],
+ p:[`Résoudre`,`<p>eˣ = 5 ⇔ x = ln 5. ln(2x − 1) = 0 ⇔ 2x − 1 = 1 ⇔ x = 1 (avec 2x − 1 &gt; 0).</p>`,`Toujours vérifier le domaine de définition.`],
+ q:[[`Sur quel intervalle ln est-elle définie ?`,`]0 ; +∞[`,[`ℝ`,`[0 ; +∞[`,`]−∞ ; 0[`],`Réciproque de exp, à valeurs positives.`],
+    [`Que vaut ln 1 ?`,`0`,[`1`,`e`,`−1`],`e⁰ = 1.`],
+    [`Que vaut ln e ?`,`1`,[`0`,`e`,`2,718`],`e¹ = e.`],
+    [`Que vaut ln(ab) ?`,`ln a + ln b`,[`ln a × ln b`,`ln a − ln b`,`ln(a + b)`],`Produit → somme.`],
+    [`Que vaut ln(a/b) ?`,`ln a − ln b`,[`ln a / ln b`,`ln a + ln b`,`ln(a − b)`],`Quotient → différence.`],
+    [`Que vaut ln(a³) ?`,`3 ln a`,[`(ln a)³`,`ln 3a`,`ln a + 3`],`ln(aⁿ) = n ln a.`],
+    [`Quelle est la dérivée de ln x ?`,`1/x`,[`ln x`,`x`,`eˣ`],`Pour x &gt; 0.`],
+    [`Quelle est la dérivée de ln(x² + 1) ?`,`2x / (x² + 1)`,[`1 / (x² + 1)`,`2x ln(x² + 1)`,`1 / (2x)`],`u′/u.`],
+    [`Que vaut e^(ln 7) ?`,`7`,[`ln 7`,`e⁷`,`1/7`],`exp et ln sont réciproques.`],
+    [`Quelle est la solution de eˣ = 5 ?`,`ln 5`,[`e⁵`,`5/e`,`log 5`],`On applique ln.`],
+    [`Quelle est la limite de ln x en 0⁺ ?`,`−∞`,[`0`,`+∞`,`1`],`Asymptote verticale x = 0.`],
+    [`Quel est le signe de ln x sur ]0 ; 1[ ?`,`négatif`,[`positif`,`nul`,`variable`],`ln 1 = 0 et ln croissante.`],
+    [`Que vaut ln(1/a) ?`,`−ln a`,[`1/ln a`,`ln a`,`ln(−a)`],`ln 1 − ln a.`],
+    [`Que vaut ln(√e) ?`,`1/2`,[`√e`,`2`,`e/2`],`(1/2) ln e.`],
+    [`Pour quel n a-t-on 2ⁿ &gt; 1000 pour la première fois ?`,`10`,[`9`,`500`,`100`],`n &gt; ln 1000 / ln 2 ≈ 9,97.`],
+    [`Que vaut ln 8 en fonction de ln 2 ?`,`3 ln 2`,[`4 ln 2`,`8 ln 2`,`ln 2 + 6`],`8 = 2³.`],
+    [`ln(2x − 1) = 0 a pour solution…`,`x = 1`,[`x = 1/2`,`x = 0`,`x = e`],`2x − 1 = 1.`],
+    [`Comment s'exprime le logarithme décimal ?`,`ln x / ln 10`,[`ln x × 10`,`10 ln x`,`ln(10x)`],`log 10 = 1.`],
+    [`Quelle est la tangente à ln en x = 1 ?`,`y = x − 1`,[`y = x`,`y = x + 1`,`y = 1`],`ln 1 = 0 et ln′(1) = 1.`],
+    [`Que vaut ln(e³) ?`,`3`,[`e³`,`3e`,`ln 3`],`ln(eˣ) = x.`]]},
+{n:`Fonctions sinus et cosinus`,s:`Périodicité, parité, dérivées, variations`,h:`Les fonctions cosinus et sinus sont définies sur ℝ : pour tout réel x, le point M(x) du cercle trigonométrique a pour coordonnées (cos x ; sin x). Elles sont 2π-périodiques : cos(x + 2π) = cos x et sin(x + 2π) = sin x ; on les étudie donc sur un intervalle de longueur 2π, souvent [−π ; π]. Cosinus est paire (cos(−x) = cos x, courbe symétrique par rapport à l'axe des ordonnées) ; sinus est impaire (sin(−x) = −sin x, courbe symétrique par rapport à l'origine). Pour tout x, −1 ≤ cos x ≤ 1 et −1 ≤ sin x ≤ 1, et cos²x + sin²x = 1. Elles sont dérivables sur ℝ : cos′ = −sin et sin′ = cos ; plus généralement, (cos(ax + b))′ = −a sin(ax + b) et (sin(ax + b))′ = a cos(ax + b). Sur [0 ; π], cosinus décroît de 1 à −1 ; sur [−π/2 ; π/2], sinus croît de −1 à 1. Une limite usuelle : sin x / x tend vers 1 quand x tend vers 0 (c'est le nombre dérivé de sinus en 0). Les équations cos x = cos a ont pour solutions x = a + 2kπ ou x = −a + 2kπ ; sin x = sin a donne x = a + 2kπ ou x = π − a + 2kπ (k entier). Ces fonctions modélisent les phénomènes périodiques : oscillations, ondes, marées, courant alternatif.`,
+ l:[[`Propriétés`,`<ul><li><b>Période</b> 2π.</li><li><b>Cosinus paire</b>, <b>sinus impaire</b>.</li><li>−1 ≤ cos x ≤ 1 ; −1 ≤ sin x ≤ 1.</li><li>cos²x + sin²x = 1.</li></ul>`,`Étudier sur [−π ; π], puis compléter par symétrie et périodicité.`],
+    [`Dérivées et équations`,`<ul><li>cos′ = −sin ; sin′ = cos.</li><li>(cos(ax + b))′ = −a sin(ax + b).</li><li>(sin(ax + b))′ = a cos(ax + b).</li><li>cos x = cos a ⇔ x = ±a + 2kπ.</li><li>sin x = sin a ⇔ x = a + 2kπ ou π − a + 2kπ.</li></ul>`,`lim (sin x)/x = 1 en 0.`,1]],
+ p:[`Une fonction périodique en physique`,`<p>La tension du secteur s'écrit u(t) = 325 sin(100πt) en volts. Sa période est T = 2π / 100π = 0,02 s, soit une fréquence de 50 Hz. Sa dérivée, u′(t) = 32 500π cos(100πt), donne la vitesse de variation de la tension.</p>`,`Période de sin(ωt) : T = 2π / ω.`],
+ q:[[`Quelle est la période des fonctions cos et sin ?`,`2π`,[`π`,`π/2`,`4π`],`cos(x + 2π) = cos x.`],
+    [`La fonction cosinus est…`,`paire`,[`impaire`,`ni paire ni impaire`,`constante sur ℝ`],`cos(−x) = cos x.`],
+    [`La fonction sinus est…`,`impaire`,[`paire`,`croissante sur ℝ`,`positive sur ℝ`],`sin(−x) = −sin x.`],
+    [`Quelle est la dérivée de sin x ?`,`cos x`,[`−cos x`,`−sin x`,`sin x`],`sin′ = cos.`],
+    [`Quelle est la dérivée de cos x ?`,`−sin x`,[`sin x`,`cos x`,`−cos x`],`cos′ = −sin.`],
+    [`Quelle est la dérivée de sin(3x) ?`,`3 cos(3x)`,[`cos(3x)`,`−3 cos(3x)`,`3 sin(3x)`],`(sin(ax + b))′ = a cos(ax + b).`],
+    [`Quelle est la dérivée de cos(2x + 1) ?`,`−2 sin(2x + 1)`,[`2 sin(2x + 1)`,`−sin(2x + 1)`,`−2 cos(2x + 1)`],`(cos u)′ = −u′ sin u.`],
+    [`Que vaut cos²x + sin²x ?`,`1`,[`0`,`2`,`cos 2x`],`Pythagore sur le cercle trigonométrique.`],
+    [`Sur [0 ; π], la fonction cosinus est…`,`décroissante`,[`croissante`,`constante`,`d'abord croissante puis décroissante`],`Elle passe de 1 à −1.`],
+    [`Sur [−π/2 ; π/2], la fonction sinus est…`,`croissante`,[`décroissante`,`constante`,`négative`],`Elle passe de −1 à 1.`],
+    [`Quelle est la limite de sin x / x quand x tend vers 0 ?`,`1`,[`0`,`+∞`,`elle n'existe pas`],`C'est sin′(0) = cos 0 = 1.`],
+    [`La courbe de cosinus est symétrique par rapport à…`,`l'axe des ordonnées`,[`l'origine`,`l'axe des abscisses`,`la droite y = x`],`Fonction paire.`],
+    [`La courbe de sinus est symétrique par rapport à…`,`l'origine du repère`,[`l'axe des ordonnées`,`la droite x = π`,`l'axe des abscisses`],`Fonction impaire.`],
+    [`Quelles sont les solutions de cos x = 1/2 sur ]−π ; π] ?`,`−π/3 et π/3`,[`π/6 et 5π/6`,`π/3 seulement`,`π/3 et 2π/3`],`cos(π/3) = 1/2 et cosinus est paire.`],
+    [`Quelles sont les solutions de sin x = 1/2 sur [0 ; 2π[ ?`,`π/6 et 5π/6`,[`π/3 et 2π/3`,`π/6 et 7π/6`,`π/6 seulement`],`x = a ou π − a.`],
+    [`Quelle est la période de sin(100πt) ?`,`0,02`,[`0,01`,`100`,`50`],`T = 2π / 100π = 1/50.`],
+    [`Quel est le maximum de 3 cos x + 1 ?`,`4`,[`3`,`1`,`2`],`cos x vaut au plus 1.`],
+    [`Pour tout x, sin x appartient à…`,`[−1 ; 1]`,[`[0 ; 1]`,`]−∞ ; +∞[`,`[−π ; π]`],`Ordonnée d'un point du cercle de rayon 1.`],
+    [`Quelle est une primitive de sin(2x) ?`,`−cos(2x) / 2`,[`cos(2x) / 2`,`−2 cos(2x)`,`2 cos(2x)`],`On dérive −cos(2x)/2 : on retrouve sin(2x).`],
+    [`Que modélisent souvent cos et sin ?`,`des phénomènes périodiques`,[`des croissances exponentielles`,`des phénomènes aléatoires`,`des suites géométriques`],`Ondes, oscillations, marées.`]]},
+{n:`Primitives et équations différentielles`,s:`Primitives usuelles, y′ = ay + b`,h:`F est une primitive de f sur I si F′ = f. Deux primitives diffèrent d'une constante. Primitives usuelles : xⁿ → xⁿ⁺¹/(n + 1) ; 1/x → ln x ; eˣ → eˣ ; e^(ax) → e^(ax)/a ; cos → sin ; sin → −cos ; u′eᵘ → eᵘ ; u′/u → ln u (u &gt; 0) ; u′uⁿ → uⁿ⁺¹/(n + 1). Équation y′ = ay : solutions y = Ce^(ax). Équation y′ = ay + b : y = Ce^(ax) − b/a. Une condition initiale fixe C.`,
+ l:[[`Primitives`,`<ul><li>F′ = f ; les primitives sont <b>F + C</b>.</li><li>xⁿ → xⁿ⁺¹ / (n + 1) ; 1/x² → −1/x.</li><li>1/x → ln x ; eˣ → eˣ.</li><li><b>u′eᵘ → eᵘ</b> ; <b>u′/u → ln u</b> ; u′uⁿ → uⁿ⁺¹/(n + 1).</li><li>On vérifie toujours en dérivant.</li></ul>`,`Toute fonction continue sur un intervalle admet des primitives.`],
+    [`Équations différentielles`,`<ul><li>Une équation différentielle relie une fonction et ses dérivées.</li><li><b>y′ = ay</b> : y = C e^(ax).</li><li><b>y′ = ay + b</b> (a ≠ 0) : y = C e^(ax) − b/a.</li><li>−b/a est la <b>solution constante</b> (particulière).</li><li>y′ = ay + f : solution générale = solution particulière + Ce^(ax).</li></ul>`,`Modèles : désintégration radioactive, refroidissement (loi de Newton), charge d'un condensateur.`,1]],
+ p:[`Exemple`,`<p>y′ = −2y + 6, y(0) = 1. Solution constante : 3. y = Ce^(−2x) + 3 ; y(0) = C + 3 = 1, donc C = −2 : y = 3 − 2e^(−2x).</p>`,`La solution tend vers 3 : régime permanent.`],
+ q:[[`Qu'est-ce qu'une primitive F de f ?`,`une fonction telle que F′ = f`,[`une fonction telle que f′ = F`,`la fonction f au carré`,`la dérivée seconde de f`],`Définition.`],
+    [`Deux primitives d'une même fonction diffèrent…`,`d'une constante`,[`d'un facteur`,`d'une variable`,`de rien du tout`],`F + C.`],
+    [`Quelle est une primitive de x³ ?`,`x⁴/4`,[`3x²`,`x⁴`,`4x⁴`],`xⁿ⁺¹/(n + 1).`],
+    [`Quelle est une primitive de 1/x sur ]0 ; +∞[ ?`,`ln x`,[`−1/x²`,`eˣ`,`x ln x`],`(ln x)′ = 1/x.`],
+    [`Quelle est une primitive de e^(3x) ?`,`e^(3x)/3`,[`3e^(3x)`,`e^(3x)`,`e^(4x)/4`],`On divise par a.`],
+    [`Quelle est une primitive de cos x ?`,`sin x`,[`−sin x`,`cos x`,`−cos x`],`(sin x)′ = cos x.`],
+    [`Quelle est une primitive de sin x ?`,`−cos x`,[`cos x`,`sin x`,`−sin x`],`(−cos x)′ = sin x.`],
+    [`Quelle est une primitive de 2x e^(x²) ?`,`e^(x²)`,[`x² e^(x²)`,`2e^(x²)`,`e^(2x)`],`Forme u′eᵘ.`],
+    [`Quelle est une primitive de 2x/(x² + 1) ?`,`ln(x² + 1)`,[`1/(x² + 1)`,`2 ln x`,`x²/(x² + 1)`],`Forme u′/u.`],
+    [`Quelle est une primitive de 1/x² ?`,`−1/x`,[`1/x`,`ln x²`,`−2/x³`],`(−1/x)′ = 1/x².`],
+    [`Quelles sont les solutions de y′ = 3y ?`,`y = Ce^(3x)`,[`y = 3eˣ + C`,`y = e^(3x) + C`,`y = Cx³`],`y′ = ay.`],
+    [`Quelles sont les solutions de y′ = ay + b ?`,`y = Ce^(ax) − b/a`,[`y = Ce^(ax) + b/a`,`y = Ce^(bx) − a/b`,`y = ae^(x) + b`],`Solution constante −b/a.`],
+    [`Quelle est la solution constante de y′ = −2y + 6 ?`,`3`,[`−3`,`6`,`−2`],`0 = −2y + 6.`],
+    [`y′ = −2y + 6 et y(0) = 1 : y = …`,`3 − 2e^(−2x)`,[`3 + 2e^(−2x)`,`1 + e^(−2x)`,`6 − 5e^(−2x)`],`C = −2.`],
+    [`À quoi sert une condition initiale ?`,`à déterminer la constante C`,[`à calculer la dérivée en zéro`,`à trouver le domaine de définition`,`à vérifier que y est positive`],`Elle donne une solution unique.`],
+    [`Quel phénomène suit y′ = −ky (k &gt; 0) ?`,`la désintégration radioactive`,[`la croissance d'un capital à taux fixe`,`le mouvement d'un pendule simple`,`la chute libre sans frottement`],`Décroissance exponentielle.`],
+    [`Quelle est une primitive de 5 ?`,`5x`,[`0`,`5`,`x⁵`],`(5x)′ = 5.`],
+    [`Quelle est une primitive de (2x + 1)⁴ × 2 ?`,`(2x + 1)⁵/5`,[`(2x + 1)⁵`,`4(2x + 1)³`,`(2x + 1)⁵/10`],`Forme u′uⁿ.`],
+    [`Toute fonction continue sur un intervalle admet-elle des primitives ?`,`oui`,[`non`,`seulement si elle est positive`,`seulement si c'est un polynôme`],`Théorème fondamental.`],
+    [`Comment vérifier une primitive ?`,`en la dérivant`,[`en l'intégrant à nouveau`,`en calculant sa limite`,`en traçant sa tangente`],`On doit retrouver f.`]]},
+{n:`Le calcul intégral`,s:`Aire, intégrale, propriétés, IPP`,h:`Pour f continue et positive sur [a ; b], l'intégrale ∫ₐᵇ f(x)dx est l'aire sous la courbe (en unités d'aire). Si F est une primitive de f : ∫ₐᵇ f(x)dx = F(b) − F(a). Propriétés : linéarité, relation de Chasles, positivité, croissance. Valeur moyenne : (1/(b − a)) ∫ₐᵇ f. Aire entre deux courbes : ∫ (f − g) si f ≥ g. Intégration par parties : ∫ₐᵇ u v′ = [uv]ₐᵇ − ∫ₐᵇ u′v. x ↦ ∫ₐˣ f(t)dt est la primitive de f qui s'annule en a.`,
+ l:[[`Définition et calcul`,`<ul><li>f ≥ 0 : ∫ₐᵇ f = <b>aire</b> sous la courbe.</li><li><b>∫ₐᵇ f(x)dx = F(b) − F(a) = [F(x)]ₐᵇ</b>.</li><li>∫₀¹ x² dx = [x³/3]₀¹ = 1/3.</li><li>Si f ≤ 0, l'intégrale est négative (aire comptée négativement).</li><li>x ↦ ∫ₐˣ f(t)dt a pour dérivée f.</li></ul>`,`Méthode des rectangles : approcher l'aire par une somme.`],
+    [`Propriétés`,`<ul><li><b>Linéarité</b> : ∫(f + g) = ∫f + ∫g ; ∫kf = k∫f.</li><li><b>Chasles</b> : ∫ₐᶜ = ∫ₐᵇ + ∫ᵦᶜ.</li><li>Positivité : f ≥ 0 sur [a ; b] ⇒ ∫ₐᵇ f ≥ 0.</li><li>Valeur moyenne : μ = (1/(b − a)) ∫ₐᵇ f.</li><li><b>IPP</b> : ∫ u v′ = [uv] − ∫ u′v.</li></ul>`,`IPP : ∫₀¹ x eˣ dx = [x eˣ]₀¹ − ∫₀¹ eˣ dx = 1.`,1]],
+ p:[`Aire entre deux courbes`,`<p>Sur [0 ; 1], x ≥ x². Aire = ∫₀¹ (x − x²) dx = 1/2 − 1/3 = 1/6.</p>`,`On intègre la fonction du dessus moins celle du dessous.`],
+ q:[[`Que représente ∫ₐᵇ f(x)dx pour f positive ?`,`l'aire sous la courbe`,[`la pente de la courbe`,`la longueur de la courbe`,`la valeur maximale de f`],`Entre la courbe, l'axe et x = a, x = b.`],
+    [`Comment calcule-t-on ∫ₐᵇ f(x)dx ?`,`F(b) − F(a)`,[`F(a) − F(b)`,`f(b) − f(a)`,`F(b) × F(a)`],`F primitive de f.`],
+    [`Que vaut ∫₀¹ x² dx ?`,`1/3`,[`1/2`,`1`,`2`],`[x³/3]₀¹.`],
+    [`Que vaut ∫₀¹ eˣ dx ?`,`e − 1`,[`e`,`1`,`e + 1`],`[eˣ]₀¹.`],
+    [`Que vaut ∫₁ᵉ (1/x) dx ?`,`1`,[`e`,`0`,`e − 1`],`ln e − ln 1.`],
+    [`Que dit la relation de Chasles ?`,`∫ₐᶜ f = ∫ₐᵇ f + ∫ᵦᶜ f`,[`∫ₐᵇ f = ∫ₐᵇ f′ + f(a)`,`∫ₐᵇ (fg) = ∫ₐᵇ f × ∫ₐᵇ g`,`∫ₐᵇ f = −∫ₐᵇ f`],`On découpe l'intervalle.`],
+    [`Que vaut ∫ₐᵃ f(x)dx ?`,`0`,[`f(a)`,`1`,`a`],`Intervalle de longueur nulle.`],
+    [`Que vaut ∫ᵇₐ f en fonction de ∫ₐᵇ f ?`,`−∫ₐᵇ f`,[`∫ₐᵇ f`,`0`,`2∫ₐᵇ f`],`Inverser les bornes change le signe.`],
+    [`Quelle est la formule de la valeur moyenne ?`,`(1/(b − a)) ∫ₐᵇ f`,[`(f(a) + f(b)) / 2`,`∫ₐᵇ f / (a + b)`,`(b − a) ∫ₐᵇ f`],`Moyenne continue.`],
+    [`Quelle est la formule de l'intégration par parties ?`,`∫uv′ = [uv] − ∫u′v`,[`∫uv′ = [uv] + ∫u′v`,`∫uv′ = u × ∫v′`,`∫uv′ = [u′v′] − ∫uv`],`On transfère la dérivée.`],
+    [`Que vaut ∫₀¹ x eˣ dx ?`,`1`,[`e`,`e − 1`,`0`],`IPP : e − (e − 1).`],
+    [`Si f ≥ 0 sur [a ; b] avec a ≤ b, alors ∫ₐᵇ f est…`,`positive ou nulle`,[`négative`,`égale à 1`,`égale à f(b)`],`Positivité.`],
+    [`Quelle est l'aire entre y = x et y = x² sur [0 ; 1] ?`,`1/6`,[`1/2`,`1/3`,`5/6`],`1/2 − 1/3.`],
+    [`Quelle est la dérivée de x ↦ ∫₀ˣ f(t)dt ?`,`f(x)`,[`F(x)`,`f′(x)`,`0`],`Théorème fondamental.`],
+    [`Que vaut ∫₀² 3 dx ?`,`6`,[`3`,`2`,`9`],`Aire d'un rectangle 2 × 3.`],
+    [`Que vaut ∫₀^π sin x dx ?`,`2`,[`0`,`1`,`π`],`[−cos x]₀^π = 1 + 1.`],
+    [`Que vaut ∫₋₁¹ x dx ?`,`0`,[`1`,`2`,`1/2`],`Fonction impaire.`],
+    [`Pour estimer une intégrale par ordinateur, on utilise…`,`la méthode des rectangles`,[`la méthode de dichotomie`,`le raisonnement par récurrence`,`la formule d'Al-Kashi`],`Somme d'aires de rectangles.`],
+    [`Si f ≤ g sur [a ; b], alors…`,`∫ₐᵇ f ≤ ∫ₐᵇ g`,[`∫ₐᵇ f ≥ ∫ₐᵇ g`,`∫ₐᵇ f = ∫ₐᵇ g`,`f(a) ≤ g(b)`],`Croissance de l'intégrale.`],
+    [`Que vaut ∫₀¹ (2x + 1) dx ?`,`2`,[`3`,`1`,`1,5`],`[x² + x]₀¹.`]]},
+{n:`Vecteurs, droites et plans de l'espace`,s:`Colinéarité, coplanarité, représentations paramétriques`,h:`Dans l'espace, deux vecteurs non colinéaires dirigent un plan. Trois vecteurs sont coplanaires si l'un est combinaison des deux autres. Une base de l'espace est formée de trois vecteurs non coplanaires ; tout point a trois coordonnées (x ; y ; z). Droite passant par A(xₐ ; yₐ ; zₐ) de vecteur directeur u(a ; b ; c) : représentation paramétrique x = xₐ + ta, y = yₐ + tb, z = zₐ + tc (t réel). Positions relatives : deux droites peuvent être sécantes, parallèles ou non coplanaires ; une droite et un plan sont sécants ou parallèles.`,
+ l:[[`Vecteurs et repères`,`<ul><li>u et v <b>colinéaires</b> : v = ku.</li><li>u, v, w <b>coplanaires</b> : w = au + bv.</li><li>Base : trois vecteurs non coplanaires.</li><li>Milieu de [AB] : ((xₐ + x_B)/2 ; (yₐ + y_B)/2 ; (zₐ + z_B)/2).</li><li>Un plan est déterminé par un point et deux vecteurs non colinéaires.</li></ul>`,`Dans un cube, les arêtes donnent naturellement un repère.`],
+    [`Droites et positions`,`<ul><li>Représentation paramétrique : M = A + t u.</li><li>Deux droites de l'espace : <b>sécantes</b>, <b>parallèles</b> ou <b>non coplanaires</b>.</li><li>Droite et plan : sécants en un point, ou parallèles (droite incluse ou disjointe).</li><li>Deux plans : sécants selon une droite, ou parallèles.</li><li>Théorème du toit : deux plans sécants contenant deux droites parallèles se coupent selon une droite parallèle à celles-ci.</li></ul>`,`Deux droites non coplanaires ne se coupent pas et ne sont pas parallèles.`,1]],
+ p:[`Exemple`,`<p>A(1 ; 0 ; 2), u(2 ; −1 ; 3) : x = 1 + 2t, y = −t, z = 2 + 3t. Pour t = 1 : le point (3 ; −1 ; 5).</p>`,`Une même droite a une infinité de représentations paramétriques.`],
+ q:[[`Combien de coordonnées a un point de l'espace ?`,`trois`,[`deux`,`quatre`,`une`],`(x ; y ; z).`],
+    [`Que signifie « u et v colinéaires » ?`,`il existe k tel que v = ku`,[`u et v ont la même norme`,`u et v sont orthogonaux`,`u et v n'ont aucun lien`],`Même direction.`],
+    [`Que signifie « u, v, w coplanaires » ?`,`w s'écrit au + bv`,[`u, v et w sont égaux deux à deux`,`u, v et w sont orthogonaux entre eux`,`u, v et w ont la même norme`],`Ils sont dans un même plan vectoriel.`],
+    [`Qu'est-ce qu'une base de l'espace ?`,`trois vecteurs non coplanaires`,[`deux vecteurs non colinéaires`,`trois vecteurs colinéaires`,`quatre vecteurs quelconques`],`Ils permettent de repérer tout point.`],
+    [`Quelles positions peuvent avoir deux droites de l'espace ?`,`sécantes, parallèles ou non coplanaires`,[`sécantes ou parallèles uniquement`,`toujours sécantes en un point`,`perpendiculaires ou confondues seulement`],`Les droites non coplanaires n'existent pas dans le plan.`],
+    [`Deux droites non coplanaires…`,`ne se coupent pas et ne sont pas parallèles`,[`se coupent en un seul point`,`sont toujours perpendiculaires`,`sont forcément confondues`],`Elles ne sont dans aucun plan commun.`],
+    [`Deux plans non parallèles se coupent selon…`,`une droite`,[`un point`,`un plan`,`deux droites`],`Intersection de deux plans sécants.`],
+    [`Quelle est la forme d'une représentation paramétrique de droite ?`,`x = xₐ + ta, y = yₐ + tb, z = zₐ + tc`,[`ax + by + cz + d = 0`,`x² + y² + z² = r²`,`y = mx + p avec z = 0`],`Point A et vecteur u(a ; b ; c).`],
+    [`A(1 ; 0 ; 2), u(2 ; −1 ; 3) : quel point obtient-on pour t = 1 ?`,`(3 ; −1 ; 5)`,[`(2 ; −1 ; 3)`,`(1 ; −1 ; 6)`,`(3 ; 1 ; 5)`],`A + u.`],
+    [`Quel est le milieu de A(2 ; 0 ; 4) et B(0 ; 2 ; 0) ?`,`(1 ; 1 ; 2)`,[`(2 ; 2 ; 4)`,`(1 ; 0 ; 2)`,`(−1 ; 1 ; −2)`],`Moyenne des coordonnées.`],
+    [`Que faut-il pour déterminer un plan ?`,`un point et deux vecteurs non colinéaires`,[`un point et un seul vecteur`,`deux points distincts seulement`,`trois points alignés`],`Ou trois points non alignés.`],
+    [`Que dit le théorème du toit ?`,`l'intersection est parallèle aux deux droites parallèles`,[`deux plans sécants sont toujours perpendiculaires`,`deux droites parallèles sont dans un même plan horizontal`,`trois plans se coupent toujours en un point`],`Utile dans les sections de solides.`],
+    [`Une droite et un plan peuvent être…`,`sécants ou parallèles`,[`non coplanaires`,`toujours sécants`,`toujours parallèles`],`Parallèle : incluse ou disjointe.`],
+    [`u(1 ; 2 ; 3) et v(2 ; 4 ; 6) sont…`,`colinéaires`,[`orthogonaux`,`non coplanaires`,`de même norme`],`v = 2u.`],
+    [`Combien de représentations paramétriques a une droite ?`,`une infinité`,[`une seule`,`deux`,`trois`],`On peut changer de point ou de vecteur.`],
+    [`Les coordonnées de AB pour A(1 ; 2 ; 3) et B(4 ; 6 ; 3) sont…`,`(3 ; 4 ; 0)`,[`(5 ; 8 ; 6)`,`(−3 ; −4 ; 0)`,`(4 ; 3 ; 0)`],`B − A.`],
+    [`Que vaut la norme de (3 ; 4 ; 0) ?`,`5`,[`7`,`25`,`√7`],`√(9 + 16 + 0).`],
+    [`Le point (5 ; −2 ; 8) est-il sur x = 1 + 2t, y = −t, z = 2 + 3t ?`,`oui, pour t = 2`,[`non, aucun t ne convient`,`oui, pour t = 1`,`oui, pour t = 3`],`1 + 4, −2, 2 + 6.`],
+    [`Deux plans parallèles distincts ont…`,`aucun point commun`,[`une droite commune`,`un point commun`,`deux points communs`],`Ils sont disjoints.`],
+    [`Dans un cube ABCDEFGH, (AB) et (EH) sont…`,`non coplanaires`,[`parallèles`,`sécantes`,`confondues`],`Elles ne sont dans aucun plan commun.`]]},
+{n:`Orthogonalité et distances dans l'espace`,s:`Produit scalaire, vecteur normal, équation de plan`,h:`Dans un repère orthonormé de l'espace, u · v = xx′ + yy′ + zz′ et ‖u‖ = √(x² + y² + z²). u ⊥ v ⇔ u · v = 0. Une droite est orthogonale à un plan si elle est orthogonale à deux droites sécantes de ce plan. Un vecteur normal n(a ; b ; c) à un plan donne son équation cartésienne ax + by + cz + d = 0. Le projeté orthogonal d'un point sur un plan réalise la distance minimale.`,
+ l:[[`Produit scalaire dans l'espace`,`<ul><li><b>u · v = xx′ + yy′ + zz′</b>.</li><li>‖u‖ = √(x² + y² + z²) ; AB = √((x_B − xₐ)² + …).</li><li>u · v = ‖u‖ ‖v‖ cos θ.</li><li>Orthogonaux : u · v = 0.</li><li>Une droite est orthogonale à un plan si elle est orthogonale à <b>deux droites sécantes</b> du plan.</li></ul>`,`Les droites orthogonales de l'espace ne se coupent pas forcément.`],
+    [`Équation de plan`,`<ul><li>n(a ; b ; c) normal au plan ⇒ <b>ax + by + cz + d = 0</b>.</li><li>Plan passant par A de vecteur normal n : n · AM = 0.</li><li>Deux plans sont perpendiculaires si leurs vecteurs normaux sont orthogonaux.</li><li>Intersection droite-plan : on remplace x, y, z de la représentation paramétrique dans l'équation du plan.</li><li>Projeté orthogonal H de A sur P : AH est colinéaire à n et H ∈ P.</li></ul>`,`AH est la distance du point A au plan.`,1]],
+ p:[`Exemple`,`<p>Plan de vecteur normal n(1 ; 2 ; −1) passant par A(1 ; 1 ; 1) : x + 2y − z + d = 0 avec 1 + 2 − 1 + d = 0, d = −2.</p>`,`Vérifier en remplaçant les coordonnées de A.`],
+ q:[[`Que vaut u · v dans l'espace en repère orthonormé ?`,`xx′ + yy′ + zz′`,[`xx′ + yy′`,`xy′ + yz′ + zx′`,`xx′ × yy′ × zz′`],`On ajoute la troisième coordonnée.`],
+    [`Que vaut la norme de u(1 ; 2 ; 2) ?`,`3`,[`5`,`9`,`√5`],`√(1 + 4 + 4).`],
+    [`u(1 ; 2 ; −1) et v(3 ; −1 ; 1) sont-ils orthogonaux ?`,`oui, leur produit scalaire est nul`,[`non, leur produit scalaire vaut 6`,`non, ils sont colinéaires`,`impossible à savoir sans figure`],`3 − 2 − 1 = 0.`],
+    [`Quand une droite est-elle orthogonale à un plan ?`,`orthogonale à deux droites sécantes du plan`,[`orthogonale à une seule droite du plan`,`parallèle à deux droites du plan`,`sécante au plan en un point quelconque`],`Critère d'orthogonalité.`],
+    [`Qu'est-ce qu'un vecteur normal à un plan ?`,`un vecteur orthogonal à toutes les directions du plan`,[`un vecteur contenu dans le plan`,`un vecteur de norme égale à 1`,`un vecteur passant par l'origine`],`Il dirige une droite orthogonale au plan.`],
+    [`Si n(a ; b ; c) est normal au plan, son équation est…`,`ax + by + cz + d = 0`,[`x = a + t, y = b + t, z = c + t`,`ax + by + cz = 1 seulement`,`(x − a)² + (y − b)² + (z − c)² = d`],`Équation cartésienne.`],
+    [`Quel vecteur est normal au plan 2x − y + 3z − 5 = 0 ?`,`(2 ; −1 ; 3)`,[`(2 ; 1 ; 3)`,`(−1 ; 3 ; −5)`,`(2 ; −1 ; −5)`],`On lit les coefficients.`],
+    [`Le point (1 ; 1 ; 1) est-il sur x + 2y − z − 2 = 0 ?`,`oui`,[`non`,`seulement si z = 0`,`impossible à savoir`],`1 + 2 − 1 − 2 = 0.`],
+    [`Deux plans sont perpendiculaires si…`,`leurs vecteurs normaux sont orthogonaux`,[`leurs vecteurs normaux sont colinéaires`,`leurs équations ont le même d`,`ils passent par l'origine`],`n · n′ = 0.`],
+    [`Deux plans sont parallèles si…`,`leurs vecteurs normaux sont colinéaires`,[`leurs vecteurs normaux sont orthogonaux`,`ils ont un point commun`,`leurs d sont opposés`],`Même direction normale.`],
+    [`Comment trouver l'intersection d'une droite et d'un plan ?`,`remplacer x, y, z paramétrés dans l'équation du plan`,[`additionner les deux équations membre à membre`,`calculer le produit scalaire des deux vecteurs`,`dériver l'équation du plan par rapport à t`],`On obtient une équation en t.`],
+    [`Que réalise le projeté orthogonal H de A sur un plan ?`,`la plus courte distance de A au plan`,[`la plus grande distance de A au plan`,`le symétrique de A par rapport au plan`,`le centre du plan`],`AH est la distance de A au plan.`],
+    [`Deux droites orthogonales de l'espace se coupent-elles forcément ?`,`non`,[`oui`,`seulement dans un cube`,`seulement si elles sont parallèles`],`Orthogonal ≠ perpendiculaire.`],
+    [`Que vaut AB pour A(0 ; 0 ; 0) et B(2 ; 3 ; 6) ?`,`7`,[`11`,`49`,`√11`],`√(4 + 9 + 36).`],
+    [`Plan de normal (1 ; 2 ; −1) passant par (1 ; 1 ; 1) : d = …`,`−2`,[`2`,`0`,`−1`],`1 + 2 − 1 + d = 0.`],
+    [`Que signifie n · AM = 0 ?`,`M appartient au plan passant par A de normal n`,[`M est le milieu de [AN]`,`M est sur la droite (An)`,`M est à distance nulle de n`],`Caractérisation du plan.`],
+    [`Quelle est l'équation du plan (xOy) ?`,`z = 0`,[`x = 0`,`y = 0`,`x + y = 0`],`Les points de cote nulle.`],
+    [`Que donne u · u ?`,`‖u‖²`,[`‖u‖`,`0`,`1`],`Carré scalaire.`],
+    [`Droite x = t, y = t, z = t et plan x + y + z = 3 : point d'intersection ?`,`(1 ; 1 ; 1)`,[`(3 ; 3 ; 3)`,`(0 ; 0 ; 0)`,`(1 ; 0 ; 2)`],`3t = 3, t = 1.`],
+    [`Dans un cube, une arête verticale est orthogonale…`,`à la face du dessous`,[`à toutes les autres arêtes`,`à la diagonale de la face avant`,`à aucune face`],`Elle est orthogonale à deux arêtes sécantes de cette face.`]]},
+{n:`Dénombrement et loi binomiale`,s:`Combinaisons, schéma de Bernoulli`,h:`Le nombre de k-uplets d'un ensemble à n éléments est nᵏ. Le nombre d'arrangements (k éléments distincts ordonnés) est n!/(n − k)!. Le nombre de permutations est n! = 1 × 2 × … × n. Le nombre de combinaisons (parties à k éléments) est C(n, k) = n! / (k!(n − k)!). Triangle de Pascal : C(n, k) = C(n − 1, k − 1) + C(n − 1, k). Une épreuve de Bernoulli a deux issues (succès de probabilité p). Répéter n fois de façon indépendante donne la loi binomiale B(n, p) : P(X = k) = C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ ; E(X) = np ; V(X) = np(1 − p).`,
+ l:[[`Dénombrer`,`<ul><li><b>k-uplets</b> (avec répétition, ordre) : nᵏ.</li><li><b>Permutations</b> : n! ; 0! = 1.</li><li><b>Arrangements</b> (sans répétition, ordre) : n!/(n − k)!.</li><li><b>Combinaisons</b> (sans ordre) : C(n, k) = n!/(k!(n − k)!).</li><li>C(n, 0) = C(n, n) = 1 ; C(n, 1) = n ; C(n, k) = C(n, n − k).</li><li>Nombre de parties d'un ensemble à n éléments : 2ⁿ.</li></ul>`,`Code de 4 chiffres : 10⁴ possibilités.`],
+    [`Loi binomiale`,`<ul><li><b>Épreuve de Bernoulli</b> : succès (p) ou échec (1 − p).</li><li><b>Schéma de Bernoulli</b> : n répétitions identiques et indépendantes.</li><li>X = nombre de succès suit <b>B(n, p)</b>.</li><li>P(X = k) = C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ.</li><li><b>E(X) = np</b> ; V(X) = np(1 − p).</li></ul>`,`P(X ≥ 1) = 1 − P(X = 0) = 1 − (1 − p)ⁿ.`,1]],
+ p:[`Exemple`,`<p>On lance 10 fois une pièce : X ~ B(10 ; 0,5). P(X = 3) = C(10, 3) × 0,5¹⁰ = 120/1024 ≈ 0,117. E(X) = 5.</p>`,`La calculatrice donne directement P(X = k) et P(X ≤ k).`],
+ q:[[`Combien de codes de 4 chiffres (0 à 9) existe-t-il ?`,`10 000`,[`5 040`,`210`,`40`],`10⁴ (4-uplets).`],
+    [`Que vaut 5! ?`,`120`,[`25`,`15`,`60`],`1 × 2 × 3 × 4 × 5.`],
+    [`Que vaut 0! ?`,`1`,[`0`,`indéfini`,`−1`],`Convention.`],
+    [`Combien de façons de ranger 4 livres sur une étagère ?`,`24`,[`16`,`4`,`256`],`4! permutations.`],
+    [`Que compte C(n, k) ?`,`les parties à k éléments`,[`les listes ordonnées de k éléments`,`les k-uplets avec répétition`,`les permutations de n éléments`],`Combinaisons, sans ordre.`],
+    [`Que vaut C(5, 2) ?`,`10`,[`20`,`25`,`7`],`5 × 4 / 2.`],
+    [`Que vaut C(n, 1) ?`,`n`,[`1`,`n!`,`0`],`Choisir un élément.`],
+    [`Que vaut C(n, k) en fonction de C(n, n − k) ?`,`ils sont égaux`,[`ils sont opposés`,`leur somme vaut n`,`leur produit vaut 1`],`Choisir k revient à exclure n − k.`],
+    [`Combien de parties a un ensemble à n éléments ?`,`2ⁿ`,[`n²`,`n!`,`2n`],`Chaque élément est dedans ou non.`],
+    [`Combien de podiums (or, argent, bronze) parmi 10 coureurs ?`,`720`,[`120`,`1 000`,`30`],`10 × 9 × 8 (arrangements).`],
+    [`Que dit la relation de Pascal ?`,`C(n, k) = C(n − 1, k − 1) + C(n − 1, k)`,[`C(n, k) = C(n − 1, k) × C(n, k − 1)`,`C(n, k) = n × C(n − 1, k − 1) − 1`,`C(n, k) = C(n, k − 1) + C(n, k + 1)`],`Triangle de Pascal.`],
+    [`Qu'est-ce qu'une épreuve de Bernoulli ?`,`une expérience à deux issues`,[`une expérience à six issues équiprobables`,`une suite de tirages sans remise`,`une expérience dont l'issue est certaine`],`Succès ou échec.`],
+    [`Quelle est la formule de P(X = k) pour X ~ B(n, p) ?`,`C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ`,[`pᵏ (1 − p)ⁿ⁻ᵏ seulement`,`C(n, k) × p × k`,`n × pᵏ × (1 − p)ᵏ`],`Nombre de chemins × probabilité d'un chemin.`],
+    [`Quelle est l'espérance de B(n, p) ?`,`np`,[`p`,`n(1 − p)`,`np(1 − p)`],`Nombre moyen de succès.`],
+    [`Quelle est la variance de B(n, p) ?`,`np(1 − p)`,[`np`,`√(np)`,`p(1 − p)`],`Formule à connaître.`],
+    [`X ~ B(10 ; 0,5) : que vaut E(X) ?`,`5`,[`10`,`0,5`,`2,5`],`10 × 0,5.`],
+    [`Comment calculer P(X ≥ 1) ?`,`1 − P(X = 0)`,[`P(X = 1)`,`1 − P(X = 1)`,`P(X = 0) + 1`],`Événement contraire.`],
+    [`X ~ B(3 ; 0,5) : que vaut P(X = 0) ?`,`0,125`,[`0,5`,`0,25`,`0`],`0,5³.`],
+    [`Un tirage avec remise de n boules suit-il un schéma de Bernoulli ?`,`oui, les tirages sont indépendants`,[`non, jamais`,`seulement sans remise`,`seulement si n = 1`],`Conditions identiques à chaque fois.`],
+    [`Combien de mains de 5 cartes dans un jeu de 32 ?`,`C(32, 5) = 201 376`,[`32⁵`,`32 × 5`,`5! × 32`],`Pas d'ordre, pas de répétition.`]]},
+{n:`Sommes de variables aléatoires`,s:`Linéarité, échantillons, loi des grands nombres`,h:`Pour deux variables aléatoires X et Y : E(X + Y) = E(X) + E(Y) (toujours). Si X et Y sont indépendantes : V(X + Y) = V(X) + V(Y). E(aX) = aE(X) ; V(aX) = a²V(X). Un échantillon de taille n est une liste (X₁, …, Xₙ) de variables indépendantes de même loi. Somme Sₙ : E(Sₙ) = nE(X), V(Sₙ) = nV(X). Moyenne Mₙ = Sₙ/n : E(Mₙ) = E(X), V(Mₙ) = V(X)/n. Inégalité de Bienaymé-Tchebychev : P(|X − E(X)| ≥ δ) ≤ V(X)/δ². Loi des grands nombres : Mₙ se rapproche de E(X) quand n grandit.`,
+ l:[[`Somme et moyenne`,`<ul><li><b>E(X + Y) = E(X) + E(Y)</b> (toujours vraie).</li><li>V(X + Y) = V(X) + V(Y) <b>si X et Y sont indépendantes</b>.</li><li>Échantillon : X₁, …, Xₙ indépendantes de même loi.</li><li>E(Sₙ) = nE(X) ; V(Sₙ) = nV(X).</li><li>E(Mₙ) = E(X) ; <b>V(Mₙ) = V(X)/n</b>.</li></ul>`,`Une binomiale B(n, p) est une somme de n Bernoulli.`],
+    [`Concentration`,`<ul><li><b>Bienaymé-Tchebychev</b> : P(|X − μ| ≥ δ) ≤ V(X)/δ².</li><li><b>Inégalité de concentration</b> : P(|Mₙ − μ| ≥ δ) ≤ V(X)/(nδ²).</li><li><b>Loi des grands nombres</b> : pour tout δ &gt; 0, P(|Mₙ − μ| ≥ δ) → 0.</li><li>C'est ce qui justifie l'estimation d'une probabilité par une fréquence.</li></ul>`,`Plus l'échantillon est grand, plus la moyenne est fiable.`,1]],
+ p:[`Exemple`,`<p>Dé équilibré : E(X) = 3,5 et V(X) ≈ 2,92. Pour n = 1 000 lancers, V(Mₙ) ≈ 0,0029 : la moyenne est très proche de 3,5.</p>`,`L'écart type de Mₙ est σ/√n.`],
+ q:[[`Que vaut E(X + Y) ?`,`E(X) + E(Y)`,[`E(X) × E(Y)`,`E(X) + E(Y) si indépendantes seulement`,`E(X)² + E(Y)²`],`Toujours vrai (linéarité).`],
+    [`Quand a-t-on V(X + Y) = V(X) + V(Y) ?`,`si X et Y sont indépendantes`,[`toujours, sans aucune condition`,`seulement si X et Y ont la même loi`,`seulement si E(X) est égal à E(Y)`],`Condition d'indépendance.`],
+    [`Que vaut V(3X) ?`,`9V(X)`,[`3V(X)`,`V(X)`,`V(X)/3`],`a²V(X).`],
+    [`Qu'est-ce qu'un échantillon de taille n ?`,`n variables indépendantes de même loi`,[`n valeurs choisies par l'enquêteur`,`n variables qui ont toutes la même valeur`,`une seule variable mesurée n fois de suite`],`Répétitions indépendantes.`],
+    [`Que vaut E(Sₙ) pour Sₙ = X₁ + … + Xₙ ?`,`nE(X)`,[`E(X)`,`E(X)/n`,`n²E(X)`],`Linéarité.`],
+    [`Que vaut V(Sₙ) ?`,`nV(X)`,[`n²V(X)`,`V(X)/n`,`V(X)`],`Indépendance.`],
+    [`Que vaut E(Mₙ) pour la moyenne Mₙ = Sₙ/n ?`,`E(X)`,[`nE(X)`,`E(X)/n`,`0`],`La moyenne est sans biais.`],
+    [`Que vaut V(Mₙ) ?`,`V(X)/n`,[`nV(X)`,`V(X)`,`V(X)/n²`],`V(Sₙ)/n².`],
+    [`Que dit l'inégalité de Bienaymé-Tchebychev ?`,`P(|X − μ| ≥ δ) ≤ V(X)/δ²`,[`P(|X − μ| ≥ δ) ≥ V(X)/δ²`,`P(X ≥ δ) = V(X) × δ`,`P(|X − μ| ≤ δ) = 0 pour tout δ`],`Majoration de l'écart à la moyenne.`],
+    [`Que dit la loi des grands nombres ?`,`la moyenne d'un échantillon se rapproche de l'espérance`,[`toute variable aléatoire finit par être constante`,`les résultats finissent par se compenser exactement`,`la variance augmente avec la taille de l'échantillon`],`Quand n tend vers l'infini.`],
+    [`Que justifie la loi des grands nombres ?`,`l'estimation d'une probabilité par une fréquence`,[`le calcul exact d'une probabilité à la main`,`le fait que pile et face alternent`,`la formule des probabilités totales`],`Approche fréquentiste.`],
+    [`Une loi B(n, p) est la somme de…`,`n variables de Bernoulli indépendantes`,[`n variables uniformes sur [0 ; 1]`,`p variables de Bernoulli de paramètre n`,`deux variables binomiales identiques`],`D'où E = np et V = np(1 − p).`],
+    [`Quel est l'écart type de Mₙ ?`,`σ/√n`,[`σ/n`,`σ√n`,`nσ`],`Racine de V(X)/n.`],
+    [`Si on multiplie n par 4, l'écart type de Mₙ est…`,`divisé par 2`,[`divisé par 4`,`multiplié par 2`,`inchangé`],`√4 = 2.`],
+    [`Pour un dé équilibré, que vaut E(X) ?`,`3,5`,[`3`,`6`,`21`],`21/6.`],
+    [`Que vaut E de la somme de deux dés ?`,`7`,[`6`,`12`,`3,5`],`3,5 + 3,5.`],
+    [`Que vaut E(X − Y) ?`,`E(X) − E(Y)`,[`E(X) + E(Y)`,`E(Y) − E(X)`,`0`],`Linéarité.`],
+    [`Si X et Y sont indépendantes, V(X − Y) = …`,`V(X) + V(Y)`,[`V(X) − V(Y)`,`0`,`V(X) × V(Y)`],`V(−Y) = V(Y).`],
+    [`L'inégalité de concentration majore…`,`P(|Mₙ − μ| ≥ δ) par V(X)/(nδ²)`,[`P(Mₙ = μ) par une constante fixe`,`E(Mₙ) par la valeur de n`,`V(X) par la moyenne observée`],`Elle tend vers 0 quand n grandit.`],
+    [`La loi des grands nombres dit-elle que pile doit sortir après plusieurs faces ?`,`non, les lancers restent indépendants`,[`oui, le hasard compense toujours`,`oui, au bout de dix lancers`,`seulement avec une pièce truquée`],`Erreur du joueur.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-tle-maths-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>Toute la spécialité mathématiques de terminale en 13 modules : récurrence, limites, continuité, convexité, logarithme, sinus et cosinus, intégrales, géométrie dans l'espace et probabilités. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('tle-maths',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Initialisation, hérédité, conclusion</h2><div class=\"cours\"><p>Pour démontrer qu'une propriété P(n) est vraie pour tout entier n ≥ n₀ : 1) <b>Initialisation</b> : on vérifie P(n₀). 2) <b>Hérédité</b> : on suppose P(n) vraie pour un entier n ≥ n₀ (hypothèse de récurrence) et on démontre P(n + 1). 3) <b>Conclusion</b> : P(n) est vraie pour tout n ≥ n₀. C'est l'image des dominos : le premier tombe et chacun fait tomber le suivant. Inégalité de <b>Bernoulli</b> : (1 + a)ⁿ ≥ 1 + na pour a &gt; 0.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Rédiger une démonstration par récurrence</h2><ol class=\"etapes\"><li>Écrire clairement la propriété P(n) et le rang de départ n₀.</li><li>Initialisation : vérifier P(n₀) par un calcul.</li><li>Hérédité : « Supposons P(n) vraie pour un entier n ≥ n₀ » puis montrer P(n + 1) en utilisant cette hypothèse.</li><li>Conclusion : « P(n₀) est vraie et P est héréditaire, donc P(n) est vraie pour tout n ≥ n₀ ».</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Rédiger une démonstration par récurrence</h2><p class=\"enonce\"><b>Énoncé.</b> u₀ = 2 et uₙ₊₁ = 0,5uₙ + 1. Montrer que uₙ ≥ 2 pour tout n.</p><ol class=\"etapes\"><li>P(n) : « uₙ ≥ 2 ».</li><li>Initialisation : u₀ = 2 ≥ 2, P(0) est vraie.</li><li>Hérédité : on suppose uₙ ≥ 2. Alors 0,5uₙ ≥ 1, donc 0,5uₙ + 1 ≥ 2, c'est-à-dire uₙ₊₁ ≥ 2.</li><li>Conclusion : par récurrence, uₙ ≥ 2 pour tout entier n.</li></ol><div class=\"note trap\"><b>Piège</b>Dans l'hérédité, on ne suppose pas P(n) vraie « pour tout n » : sinon on suppose ce qu'on veut démontrer.</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le raisonnement par récurrence : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle est la première étape d'une récurrence ?</span> <b>l'initialisation</b> <span class=\"mx\">· On vérifie le premier rang.</span></li><li><span class=\"mq\">Que suppose-t-on dans l'hérédité ?</span> <b>P(n) vraie pour un entier n fixé</b> <span class=\"mx\">· L'hypothèse de récurrence.</span></li><li><span class=\"mq\">Que démontre-t-on dans l'hérédité ?</span> <b>P(n + 1)</b> <span class=\"mx\">· On montre que la propriété se transmet.</span></li><li><span class=\"mq\">Quelle image illustre la récurrence ?</span> <b>une rangée de dominos</b> <span class=\"mx\">· Le premier tombe et chacun fait tomber le suivant.</span></li><li><span class=\"mq\">Une hérédité sans initialisation prouve-t-elle quelque chose ?</span> <b>non</b> <span class=\"mx\">· 10ⁿ + 1 divisible par 9 : héréditaire mais faux.</span></li><li><span class=\"mq\">Que dit l'inégalité de Bernoulli ?</span> <b>(1 + a)ⁿ ≥ 1 + na</b> <span class=\"mx\">· Pour a &gt; 0 et n entier.</span></li><li><span class=\"mq\">Quelle somme vaut n(n + 1)/2 ?</span> <b>1 + 2 + … + n</b> <span class=\"mx\">· Se démontre par récurrence.</span></li><li><span class=\"mq\">Que vaut 1 + 3 + 5 + … + (2n − 1) ?</span> <b>n²</b> <span class=\"mx\">· Somme des n premiers impairs.</span></li><li><span class=\"mq\">u₀ = 0, uₙ₊₁ = 2uₙ + 1 : quelle formule montrer ?</span> <b>uₙ = 2ⁿ − 1</b> <span class=\"mx\">· u₁ = 1, u₂ = 3, u₃ = 7.</span></li><li><span class=\"mq\">Dans l'hérédité, on utilise…</span> <b>l'hypothèse de récurrence</b> <span class=\"mx\">· On part de P(n).</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le raisonnement par récurrence : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Pour montrer qu'une suite est croissante par récurrence, P(n) est…</span> <b>uₙ ≤ uₙ₊₁</b> <span class=\"mx\">· On compare deux termes consécutifs.</span></li><li><span class=\"mq\">Si P(3) est vraie et P héréditaire, P(n) est vraie…</span> <b>pour tout n ≥ 3</b> <span class=\"mx\">· À partir du rang d'initialisation.</span></li><li><span class=\"mq\">La récurrence sert à démontrer des propriétés…</span> <b>portant sur les entiers naturels</b> <span class=\"mx\">· Indexées par n.</span></li><li><span class=\"mq\">u₀ = 1, uₙ₊₁ = √(2 + uₙ) : quel encadrement montre-t-on ?</span> <b>0 ≤ uₙ ≤ 2</b> <span class=\"mx\">· La limite est 2.</span></li><li><span class=\"mq\">Que conclut-on après initialisation et hérédité ?</span> <b>P(n) vraie pour tout n ≥ n₀</b> <span class=\"mx\">· Principe de récurrence.</span></li><li><span class=\"mq\">Bernoulli permet de montrer que qⁿ tend vers +∞ si…</span> <b>q &gt; 1</b> <span class=\"mx\">· qⁿ ≥ 1 + n(q − 1).</span></li><li><span class=\"mq\">Que vaut 1² + 2² + … + n² ?</span> <b>n(n + 1)(2n + 1)/6</b> <span class=\"mx\">· Se démontre par récurrence.</span></li><li><span class=\"mq\">P(n) : « 4ⁿ − 1 est divisible par 3 ». Que vaut 4ⁿ⁺¹ − 1 ?</span> <b>4(4ⁿ − 1) + 3</b> <span class=\"mx\">· Somme de deux multiples de 3.</span></li><li><span class=\"mq\">Quel est l'autre nom de l'hypothèse de l'hérédité ?</span> <b>l'hypothèse de récurrence</b> <span class=\"mx\">· On suppose P(n).</span></li><li><span class=\"mq\">Combien d'étapes doit-on rédiger au minimum ?</span> <b>deux, plus la conclusion</b> <span class=\"mx\">· Initialisation et hérédité.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Convergence, opérations, comparaison</h2><div class=\"cours\"><p>Une suite converge vers ℓ si tout intervalle ouvert contenant ℓ contient tous les termes à partir d'un certain rang. Elle diverge sinon (vers ±∞ ou sans limite). Limites usuelles : n, n², √n → +∞ ; 1/n → 0. qⁿ → +∞ si q &gt; 1, → 0 si −1 &lt; q &lt; 1.</p><p>Formes indéterminées : <b>∞ − ∞, 0 × ∞, ∞/∞, 0/0</b>. <b>Comparaison</b> : si uₙ ≥ vₙ et vₙ → +∞, alors uₙ → +∞. Théorème des <b>gendarmes</b>.</p><p>Toute suite croissante majorée converge.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Déterminer la limite d'une suite</h2><ol class=\"etapes\"><li>Essayer les opérations sur les limites (somme, produit, quotient).</li><li>En cas de forme indéterminée, factoriser par le terme dominant (plus haute puissance de n, ou qⁿ le plus grand).</li><li>Pour qⁿ : 0 si −1 &lt; q &lt; 1, +∞ si q &gt; 1.</li><li>Si besoin, encadrer et utiliser le théorème des gendarmes ou de comparaison.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Déterminer la limite d'une suite</h2><p class=\"enonce\"><b>Énoncé.</b> Calculer la limite de uₙ = (3n² − n) / (n² + 5).</p><ol class=\"etapes\"><li>Numérateur et dénominateur tendent vers +∞ : forme indéterminée ∞/∞.</li><li>On factorise par n² : uₙ = n²(3 − 1/n) / (n²(1 + 5/n²)) = (3 − 1/n) / (1 + 5/n²).</li><li>1/n et 5/n² tendent vers 0.</li><li>Donc uₙ tend vers 3/1 = 3.</li></ol><div class=\"note trap\"><b>Piège</b>« ∞/∞ » n'est pas égal à 1 : c'est une forme indéterminée, il faut transformer l'écriture.</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Limites de suites : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle est la limite de 1/n ?</span> <b>0</b> <span class=\"mx\">· L'inverse d'un grand nombre est petit.</span></li><li><span class=\"mq\">Quelle est la limite de 2ⁿ ?</span> <b>+∞</b> <span class=\"mx\">· q = 2 &gt; 1.</span></li><li><span class=\"mq\">Quelle est la limite de 0,5ⁿ ?</span> <b>0</b> <span class=\"mx\">· |q| &lt; 1.</span></li><li><span class=\"mq\">(−1)ⁿ a-t-elle une limite ?</span> <b>non, elle oscille entre −1 et 1</b> <span class=\"mx\">· q = −1.</span></li><li><span class=\"mq\">Laquelle est une forme indéterminée ?</span> <b>∞ − ∞</b> <span class=\"mx\">· On ne peut conclure directement.</span></li><li><span class=\"mq\">Quelle est la limite de (3n² + 1)/(n² − 2) ?</span> <b>3</b> <span class=\"mx\">· Factoriser par n².</span></li><li><span class=\"mq\">Que dit le théorème des gendarmes ?</span> <b>encadrée par deux suites de même limite, uₙ a cette limite</b> <span class=\"mx\">· Théorème d'encadrement.</span></li><li><span class=\"mq\">Une suite croissante et majorée…</span> <b>converge</b> <span class=\"mx\">· Théorème de convergence monotone.</span></li><li><span class=\"mq\">Une suite croissante non majorée…</span> <b>tend vers +∞</b> <span class=\"mx\">· Elle dépasse tout réel.</span></li><li><span class=\"mq\">Si uₙ ≥ n pour tout n, alors uₙ tend vers…</span> <b>+∞</b> <span class=\"mx\">· Théorème de comparaison.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Limites de suites : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle est la limite de (sin n)/n ?</span> <b>0</b> <span class=\"mx\">· Gendarmes avec ±1/n.</span></li><li><span class=\"mq\">Quelle est la limite de n² − n ?</span> <b>+∞</b> <span class=\"mx\">· Factoriser : n(n − 1).</span></li><li><span class=\"mq\">Si uₙ₊₁ = f(uₙ) converge vers ℓ avec f continue, alors…</span> <b>f(ℓ) = ℓ</b> <span class=\"mx\">· Point fixe.</span></li><li><span class=\"mq\">Quelle est la limite de √n ?</span> <b>+∞</b> <span class=\"mx\">· Racine croissante non majorée.</span></li><li><span class=\"mq\">Quelle est la limite de (2n + 1)/(n + 3) ?</span> <b>2</b> <span class=\"mx\">· Rapport des termes dominants.</span></li><li><span class=\"mq\">Comment lever une indétermination sur un polynôme ?</span> <b>factoriser par le terme de plus haut degré</b> <span class=\"mx\">· Le terme dominant impose la limite.</span></li><li><span class=\"mq\">Qu'est-ce qu'une suite convergente ?</span> <b>une suite qui a une limite finie</b> <span class=\"mx\">· Définition.</span></li><li><span class=\"mq\">Quelle est la limite de 3 − 1/n² ?</span> <b>3</b> <span class=\"mx\">· 1/n² → 0.</span></li><li><span class=\"mq\">Quelle est la limite de 5 × 0,9ⁿ ?</span> <b>0</b> <span class=\"mx\">· 0,9ⁿ → 0.</span></li><li><span class=\"mq\">Quelle est la limite de 1 + 1/2 + … + (1/2)ⁿ ?</span> <b>2</b> <span class=\"mx\">· Somme géométrique : 1/(1 − 1/2).</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Asymptotes, croissances comparées, composition</h2><div class=\"cours\"><p>f(x) → ℓ quand x → +∞ : la droite y = ℓ est <b>asymptote horizontale</b>. f(x) → ±∞ quand x → a : la droite x = a est <b>asymptote verticale</b>. Limites usuelles : 1/x → 0 en ±∞ ; 1/x → +∞ en 0⁺ ; eˣ → +∞ en +∞ et → 0 en −∞. Croissances comparées : eˣ/xⁿ → +∞ et xⁿe⁻ˣ → 0 en +∞ ; ln x / x → 0 ; x ln x → 0 en 0⁺.</p><p>Limite d'une <b>composée</b> : on enchaîne les limites. Théorèmes de comparaison et des gendarmes comme pour les suites.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Trouver une limite de fonction et les asymptotes</h2><ol class=\"etapes\"><li>Calculer la limite aux bornes de l'ensemble de définition.</li><li>Lever une forme indéterminée : factoriser, croissances comparées (eˣ l'emporte sur xⁿ, xⁿ sur ln x).</li><li>Limite finie ℓ en ±∞ : asymptote horizontale y = ℓ.</li><li>Limite infinie en a : asymptote verticale x = a.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Trouver une limite de fonction et les asymptotes</h2><p class=\"enonce\"><b>Énoncé.</b> f(x) = (2x + 1) / (x − 3). Étudier les limites en +∞ et en 3⁺.</p><ol class=\"etapes\"><li>En +∞ : on factorise par x, f(x) = (2 + 1/x) / (1 − 3/x), qui tend vers 2.</li><li>Asymptote horizontale : y = 2.</li><li>En 3⁺ : le numérateur tend vers 7, le dénominateur tend vers 0 en restant positif.</li><li>Donc f(x) tend vers +∞ : asymptote verticale x = 3.</li></ol><div class=\"note trap\"><b>Piège</b>Pour une limite en a, toujours préciser le signe du dénominateur (côté gauche ou côté droit).</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Limites de fonctions : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Si lim f = 2 en +∞, la courbe a…</span> <b>une asymptote horizontale y = 2</b></li><li><span class=\"mq\">Si lim f = +∞ en 3, la courbe a…</span> <b>une asymptote verticale x = 3</b></li><li><span class=\"mq\">Quelle est la limite de 1/x en 0⁺ ?</span> <b>+∞</b> <span class=\"mx\">· On divise par un petit positif.</span></li><li><span class=\"mq\">Quelle est la limite de eˣ en −∞ ?</span> <b>0</b> <span class=\"mx\">· Asymptote y = 0.</span></li><li><span class=\"mq\">Quelle est la limite de eˣ/x² en +∞ ?</span> <b>+∞</b> <span class=\"mx\">· L'exponentielle l'emporte.</span></li><li><span class=\"mq\">Quelle est la limite de x³e^(−x) en +∞ ?</span> <b>0</b> <span class=\"mx\">· Croissances comparées.</span></li><li><span class=\"mq\">Quelle est la limite de ln x / x en +∞ ?</span> <b>0</b> <span class=\"mx\">· x l'emporte sur ln x.</span></li><li><span class=\"mq\">Quelle est la limite de x ln x en 0⁺ ?</span> <b>0</b> <span class=\"mx\">· Croissances comparées.</span></li><li><span class=\"mq\">Quelle est la limite de e^(−x²) en +∞ ?</span> <b>0</b> <span class=\"mx\">· Composée : −x² → −∞.</span></li><li><span class=\"mq\">Quelle est la limite de (2x + 1)/(x − 3) en +∞ ?</span> <b>2</b> <span class=\"mx\">· Rapport des termes dominants.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Limites de fonctions : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle est la limite de (2x + 1)/(x − 3) en 3⁺ ?</span> <b>+∞</b> <span class=\"mx\">· 7 / petit positif.</span></li><li><span class=\"mq\">Quelle est la limite de (eˣ − 1)/x en 0 ?</span> <b>1</b> <span class=\"mx\">· Nombre dérivé de exp en 0.</span></li><li><span class=\"mq\">Quelle est la limite de x² − 3x en −∞ ?</span> <b>+∞</b> <span class=\"mx\">· Terme dominant x².</span></li><li><span class=\"mq\">Quelle est la limite de x e^x en −∞ ?</span> <b>0</b> <span class=\"mx\">· Croissances comparées.</span></li><li><span class=\"mq\">Quelle forme est indéterminée ?</span> <b>0 × ∞</b> <span class=\"mx\">· Il faut transformer l'expression.</span></li><li><span class=\"mq\">Quelles asymptotes a la courbe de 1/x ?</span> <b>x = 0 et y = 0</b> <span class=\"mx\">· Hyperbole.</span></li><li><span class=\"mq\">Si g(x) ≤ f(x) et g → +∞ en +∞, alors f…</span> <b>tend vers +∞</b> <span class=\"mx\">· Comparaison.</span></li><li><span class=\"mq\">Quelle est la limite de √x − x en +∞ ?</span> <b>−∞</b> <span class=\"mx\">· x l'emporte sur √x.</span></li><li><span class=\"mq\">Quelle est la limite de (sin x)/x en +∞ ?</span> <b>0</b> <span class=\"mx\">· Gendarmes : |sin x| ≤ 1.</span></li><li><span class=\"mq\">Quelle est la limite de e^(1/x) en +∞ ?</span> <b>1</b> <span class=\"mx\">· 1/x → 0 et e⁰ = 1.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>TVI, équations f(x) = k, dichotomie</h2><div class=\"cours\"><p>Une fonction est continue sur un intervalle si sa courbe se trace sans lever le crayon. Les fonctions usuelles (polynômes, exp, ln, racine, rationnelles sur leur domaine) sont continues ; toute fonction dérivable est continue. Théorème des valeurs intermédiaires : si f est continue sur [a ; b], tout réel k entre f(a) et f(b) a au moins un antécédent.</p><p>Si f est de plus <b>strictement monotone</b>, cet antécédent est <b>unique</b> (corollaire). On l'approche par <b>dichotomie</b> ou balayage.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Appliquer le théorème des valeurs intermédiaires</h2><ol class=\"etapes\"><li>Vérifier que f est continue sur [a ; b].</li><li>Vérifier que f est strictement monotone (corollaire, pour l'unicité).</li><li>Vérifier que k est compris entre f(a) et f(b).</li><li>Conclure : l'équation f(x) = k a une unique solution α dans [a ; b].</li><li>Encadrer α par balayage ou par dichotomie (calculatrice ou Python).</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Appliquer le théorème des valeurs intermédiaires</h2><p class=\"enonce\"><b>Énoncé.</b> Montrer que x³ + x − 1 = 0 a une unique solution sur [0 ; 1] et l'encadrer à 0,1 près.</p><ol class=\"etapes\"><li>f(x) = x³ + x − 1 est continue (polynôme).</li><li>f′(x) = 3x² + 1 &gt; 0 : f est strictement croissante.</li><li>f(0) = −1 &lt; 0 et f(1) = 1 &gt; 0 : 0 est entre f(0) et f(1).</li><li>Il existe donc une unique solution α dans [0 ; 1].</li><li>f(0,6) ≈ −0,18 et f(0,7) ≈ 0,04 : 0,6 &lt; α &lt; 0,7.</li></ol><div class=\"note trap\"><b>Piège</b>Sans la stricte monotonie, le TVI donne l'existence mais pas l'unicité.</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Continuité et valeurs intermédiaires : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qu'est-ce qu'une fonction continue sur un intervalle ?</span> <b>une courbe tracée sans lever le crayon</b> <span class=\"mx\">· Image intuitive.</span></li><li><span class=\"mq\">Une fonction dérivable est-elle continue ?</span> <b>oui, toujours</b> <span class=\"mx\">· Dérivable ⇒ continue.</span></li><li><span class=\"mq\">Une fonction continue est-elle toujours dérivable ?</span> <b>non, par exemple |x| en 0</b> <span class=\"mx\">· La réciproque est fausse.</span></li><li><span class=\"mq\">Que garantit le TVI ?</span> <b>au moins une solution à f(x) = k</b> <span class=\"mx\">· Existence seulement.</span></li><li><span class=\"mq\">Que faut-il ajouter au TVI pour l'unicité ?</span> <b>la stricte monotonie</b> <span class=\"mx\">· Corollaire du TVI.</span></li><li><span class=\"mq\">f continue, f(0) = −1 et f(1) = 1 : f s'annule-t-elle sur [0 ; 1] ?</span> <b>oui, au moins une fois</b> <span class=\"mx\">· 0 est entre −1 et 1.</span></li><li><span class=\"mq\">Quelle fonction est discontinue aux entiers ?</span> <b>la partie entière</b> <span class=\"mx\">· Elle fait des sauts.</span></li><li><span class=\"mq\">Comment fonctionne la dichotomie ?</span> <b>on garde la moitié où le signe change</b> <span class=\"mx\">· On divise l'intervalle par 2.</span></li><li><span class=\"mq\">Après 10 étapes de dichotomie sur [0 ; 1], la précision est…</span> <b>environ 0,001</b> <span class=\"mx\">· 1/2¹⁰ ≈ 0,001.</span></li><li><span class=\"mq\">x³ + x − 1 = 0 a combien de solutions réelles ?</span> <b>une seule</b> <span class=\"mx\">· Fonction strictement croissante.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Continuité et valeurs intermédiaires : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Les polynômes sont-ils continus sur ℝ ?</span> <b>oui</b> <span class=\"mx\">· Fonctions de référence continues.</span></li><li><span class=\"mq\">Si uₙ → ℓ et f est continue en ℓ, alors f(uₙ) → …</span> <b>f(ℓ)</b> <span class=\"mx\">· Composition par une fonction continue.</span></li><li><span class=\"mq\">f strictement décroissante continue, f(1) = 5, f(4) = −2 : f(x) = 0 a…</span> <b>une unique solution dans [1 ; 4]</b> <span class=\"mx\">· Corollaire du TVI.</span></li><li><span class=\"mq\">Le TVI s'applique-t-il si f n'est pas continue ?</span> <b>non, la courbe peut sauter la valeur</b> <span class=\"mx\">· La continuité est indispensable.</span></li><li><span class=\"mq\">Comment s'appelle la méthode « tester x = 0 ; 0,1 ; 0,2… » ?</span> <b>le balayage</b> <span class=\"mx\">· On avance par pas fixe.</span></li><li><span class=\"mq\">Quelle fonction est continue sur ]0 ; +∞[ ?</span> <b>ln</b> <span class=\"mx\">· ln est dérivable donc continue.</span></li><li><span class=\"mq\">Dans le tableau de variations, une flèche signifie…</span> <b>continuité et stricte monotonie</b> <span class=\"mx\">· Convention du tableau.</span></li><li><span class=\"mq\">f(x) = eˣ − 3 s'annule-t-elle ?</span> <b>oui, en x = ln 3</b></li><li><span class=\"mq\">Combien de solutions au plus a f(x) = k si f est strictement monotone ?</span> <b>une</b> <span class=\"mx\">· Injectivité.</span></li><li><span class=\"mq\">Qui a donné son nom au TVI dans sa forme rigoureuse ?</span> <b>Bolzano</b> <span class=\"mx\">· Bernard Bolzano, 1817.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Composées, dérivée seconde, points d'inflexion</h2><div class=\"cours\"><p>Dérivée d'une composée : (g(u(x)))′ = u′(x) × g′(u(x)). Exemples : (eᵘ)′ = u′eᵘ ; (uⁿ)′ = nu′uⁿ⁻¹ ; (√u)′ = u′/(2√u) ; (ln u)′ = u′/u. La dérivée seconde f″ est la dérivée de f′. f est <b>convexe</b> sur I si sa courbe est au-dessus de ses tangentes (f′ croissante, <b>f″ ≥ 0</b>) ; <b>concave</b> si elle est en dessous (f″ ≤ 0).</p><p>Un <b>point d'inflexion</b> est un point où la courbe traverse sa tangente : la convexité change, f″ s'annule en changeant de signe.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Étudier la convexité</h2><ol class=\"etapes\"><li>Calculer f′ puis f″.</li><li>Étudier le signe de f″.</li><li>f″ ≥ 0 : f convexe (courbe au-dessus de ses tangentes) ; f″ ≤ 0 : f concave.</li><li>Un point d'inflexion apparaît où f″ s'annule en changeant de signe.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Étudier la convexité</h2><p class=\"enonce\"><b>Énoncé.</b> Étudier la convexité de f(x) = x³ − 6x² + 2.</p><ol class=\"etapes\"><li>f′(x) = 3x² − 12x.</li><li>f″(x) = 6x − 12 = 6(x − 2).</li><li>f″ &lt; 0 sur ]−∞ ; 2[ : f concave ; f″ &gt; 0 sur ]2 ; +∞[ : f convexe.</li><li>f″ change de signe en 2 : point d'inflexion A(2 ; f(2)) = A(2 ; −14).</li></ol><div class=\"note trap\"><b>Piège</b>La convexité se lit sur le signe de f″, pas sur celui de f′.</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Dérivation et convexité : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle est la dérivée de g(u(x)) ?</span> <b>u′(x) × g′(u(x))</b> <span class=\"mx\">· Dérivée d'une composée.</span></li><li><span class=\"mq\">Quelle est la dérivée de e^(x²) ?</span> <b>2x e^(x²)</b> <span class=\"mx\">· u′eᵘ avec u = x².</span></li><li><span class=\"mq\">Quelle est la dérivée de (x² + 1)³ ?</span> <b>6x(x² + 1)²</b> <span class=\"mx\">· n u′ uⁿ⁻¹.</span></li><li><span class=\"mq\">Quelle est la dérivée de √(3x + 1) ?</span> <b>3 / (2√(3x + 1))</b> <span class=\"mx\">· u′/(2√u).</span></li><li><span class=\"mq\">Qu'est-ce que f″ ?</span> <b>la dérivée de f′</b> <span class=\"mx\">· Dérivée seconde.</span></li><li><span class=\"mq\">f est convexe si…</span> <b>f″ ≥ 0</b> <span class=\"mx\">· f′ croissante.</span></li><li><span class=\"mq\">La courbe d'une fonction convexe est…</span> <b>au-dessus de ses tangentes</b> <span class=\"mx\">· Caractérisation graphique.</span></li><li><span class=\"mq\">Qu'est-ce qu'un point d'inflexion ?</span> <b>un point où la courbe traverse sa tangente</b> <span class=\"mx\">· La convexité change.</span></li><li><span class=\"mq\">La fonction exponentielle est…</span> <b>convexe sur ℝ</b> <span class=\"mx\">· exp″ = exp &gt; 0.</span></li><li><span class=\"mq\">La fonction ln est…</span> <b>concave sur ]0 ; +∞[</b> <span class=\"mx\">· ln″(x) = −1/x² &lt; 0.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Dérivation et convexité : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Où x³ a-t-elle un point d'inflexion ?</span> <b>en 0</b> <span class=\"mx\">· f″(x) = 6x change de signe en 0.</span></li><li><span class=\"mq\">Quelle inégalité découle de la convexité de exp ?</span> <b>eˣ ≥ x + 1</b> <span class=\"mx\">· Courbe au-dessus de la tangente en 0.</span></li><li><span class=\"mq\">Si f est convexe, la corde entre deux points est…</span> <b>au-dessus de la courbe</b> <span class=\"mx\">· Propriété des cordes.</span></li><li><span class=\"mq\">f concave équivaut à…</span> <b>f′ décroissante</b> <span class=\"mx\">· f″ ≤ 0.</span></li><li><span class=\"mq\">Que vaut la dérivée seconde de x⁴ ?</span> <b>12x²</b> <span class=\"mx\">· f′ = 4x³, f″ = 12x².</span></li><li><span class=\"mq\">Quelle est la dérivée de e^(−x/2) ?</span> <b>−(1/2) e^(−x/2)</b> <span class=\"mx\">· u′ = −1/2.</span></li><li><span class=\"mq\">La racine carrée est…</span> <b>concave</b> <span class=\"mx\">· Sa courbe est sous ses tangentes.</span></li><li><span class=\"mq\">La fonction x² est…</span> <b>convexe sur ℝ</b> <span class=\"mx\">· f″ = 2 &gt; 0.</span></li><li><span class=\"mq\">Que vaut (cos(2x))′ ?</span> <b>−2 sin(2x)</b> <span class=\"mx\">· u′ × (−sin u).</span></li><li><span class=\"mq\">Si f″ change de signe en a, alors…</span> <b>le point d'abscisse a est un point d'inflexion</b> <span class=\"mx\">· Changement de convexité.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>ln, propriétés, équations</h2><div class=\"cours\"><p>La fonction ln est définie sur ]0 ; +∞[ comme la réciproque de exp : y = ln x ⇔ x = eʸ. ln 1 = 0, ln e = 1. Propriétés : <b>ln(ab) = ln a + ln b</b> ; ln(a/b) = ln a − ln b ; ln(aⁿ) = n ln a ; ln(√a) = (1/2) ln a. Dérivée : (ln x)′ = 1/x ; (ln u)′ = u′/u. ln est strictement croissante et concave ; lim en +∞ : +∞ ; lim en 0⁺ : −∞. ln x &lt; 0 sur ]0 ; 1[.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Résoudre une équation avec ln</h2><ol class=\"etapes\"><li>Écrire les conditions d'existence (les ln doivent porter sur des nombres strictement positifs).</li><li>Regrouper avec ln a + ln b = ln(ab) et ln a − ln b = ln(a/b).</li><li>Utiliser ln a = ln b ⇔ a = b, ou ln x = k ⇔ x = eᵏ.</li><li>Vérifier que les solutions respectent les conditions d'existence.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Résoudre une équation avec ln</h2><p class=\"enonce\"><b>Énoncé.</b> Résoudre ln(x) + ln(x − 2) = ln(3).</p><ol class=\"etapes\"><li>Conditions : x &gt; 0 et x − 2 &gt; 0, donc x &gt; 2.</li><li>ln(x(x − 2)) = ln 3, donc x² − 2x = 3.</li><li>x² − 2x − 3 = 0 : Δ = 16, solutions −1 et 3.</li><li>Seul 3 vérifie x &gt; 2. Solution : x = 3.</li></ol><div class=\"note trap\"><b>Piège</b>Oublier les conditions d'existence fait garder des solutions fausses (ici −1).</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le logarithme népérien : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Sur quel intervalle ln est-elle définie ?</span> <b>]0 ; +∞[</b> <span class=\"mx\">· Réciproque de exp, à valeurs positives.</span></li><li><span class=\"mq\">Que vaut ln 1 ?</span> <b>0</b> <span class=\"mx\">· e⁰ = 1.</span></li><li><span class=\"mq\">Que vaut ln e ?</span> <b>1</b> <span class=\"mx\">· e¹ = e.</span></li><li><span class=\"mq\">Que vaut ln(ab) ?</span> <b>ln a + ln b</b> <span class=\"mx\">· Produit → somme.</span></li><li><span class=\"mq\">Que vaut ln(a/b) ?</span> <b>ln a − ln b</b> <span class=\"mx\">· Quotient → différence.</span></li><li><span class=\"mq\">Que vaut ln(a³) ?</span> <b>3 ln a</b> <span class=\"mx\">· ln(aⁿ) = n ln a.</span></li><li><span class=\"mq\">Quelle est la dérivée de ln x ?</span> <b>1/x</b> <span class=\"mx\">· Pour x &gt; 0.</span></li><li><span class=\"mq\">Quelle est la dérivée de ln(x² + 1) ?</span> <b>2x / (x² + 1)</b> <span class=\"mx\">· u′/u.</span></li><li><span class=\"mq\">Que vaut e^(ln 7) ?</span> <b>7</b> <span class=\"mx\">· exp et ln sont réciproques.</span></li><li><span class=\"mq\">Quelle est la solution de eˣ = 5 ?</span> <b>ln 5</b> <span class=\"mx\">· On applique ln.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le logarithme népérien : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle est la limite de ln x en 0⁺ ?</span> <b>−∞</b> <span class=\"mx\">· Asymptote verticale x = 0.</span></li><li><span class=\"mq\">Quel est le signe de ln x sur ]0 ; 1[ ?</span> <b>négatif</b> <span class=\"mx\">· ln 1 = 0 et ln croissante.</span></li><li><span class=\"mq\">Que vaut ln(1/a) ?</span> <b>−ln a</b> <span class=\"mx\">· ln 1 − ln a.</span></li><li><span class=\"mq\">Que vaut ln(√e) ?</span> <b>1/2</b> <span class=\"mx\">· (1/2) ln e.</span></li><li><span class=\"mq\">Pour quel n a-t-on 2ⁿ &gt; 1000 pour la première fois ?</span> <b>10</b> <span class=\"mx\">· n &gt; ln 1000 / ln 2 ≈ 9,97.</span></li><li><span class=\"mq\">Que vaut ln 8 en fonction de ln 2 ?</span> <b>3 ln 2</b> <span class=\"mx\">· 8 = 2³.</span></li><li><span class=\"mq\">ln(2x − 1) = 0 a pour solution…</span> <b>x = 1</b> <span class=\"mx\">· 2x − 1 = 1.</span></li><li><span class=\"mq\">Comment s'exprime le logarithme décimal ?</span> <b>ln x / ln 10</b> <span class=\"mx\">· log 10 = 1.</span></li><li><span class=\"mq\">Quelle est la tangente à ln en x = 1 ?</span> <b>y = x − 1</b> <span class=\"mx\">· ln 1 = 0 et ln′(1) = 1.</span></li><li><span class=\"mq\">Que vaut ln(e³) ?</span> <b>3</b> <span class=\"mx\">· ln(eˣ) = x.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Périodicité, parité, dérivées, variations</h2><div class=\"cours\"><p>Les fonctions cosinus et sinus sont définies sur ℝ : pour tout réel x, le point M(x) du cercle trigonométrique a pour coordonnées (cos x ; sin x). Elles sont 2π-périodiques : cos(x + 2π) = cos x et sin(x + 2π) = sin x ; on les étudie donc sur un intervalle de longueur 2π, souvent [−π ; π]. Cosinus est paire (cos(−x) = cos x, courbe symétrique par rapport à l'axe des ordonnées) ; sinus est impaire (sin(−x) = −sin x, courbe symétrique par rapport à l'origine).</p><p>Pour tout x, −1 ≤ cos x ≤ 1 et −1 ≤ sin x ≤ 1, et cos²x + sin²x = 1. Elles sont dérivables sur ℝ : cos′ = −sin et sin′ = cos ; plus généralement, (cos(ax + b))′ = −a sin(ax + b) et (sin(ax + b))′ = a cos(ax + b). Sur [0 ; π], cosinus décroît de 1 à −1 ; sur [−π/2 ; π/2], sinus croît de −1 à 1.</p><p>Une limite usuelle : sin x / x tend vers 1 quand x tend vers 0 (c'est le nombre dérivé de sinus en 0). Les équations cos x = cos a ont pour solutions x = a + 2kπ ou x = −a + 2kπ ; sin x = sin a donne x = a + 2kπ ou x = π − a + 2kπ (k entier). Ces fonctions modélisent les phénomènes périodiques : oscillations, ondes, marées, courant alternatif.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Dériver et étudier une fonction trigonométrique</h2><ol class=\"etapes\"><li>Utiliser cos′ = −sin, sin′ = cos et (cos(ax + b))′ = −a sin(ax + b).</li><li>Réduire l'étude à une période (et à une demi-période si la fonction est paire ou impaire).</li><li>Étudier le signe de la dérivée sur cet intervalle (cercle trigonométrique).</li><li>Dresser le tableau de variations, puis compléter par symétrie et périodicité.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Dériver et étudier une fonction trigonométrique</h2><p class=\"enonce\"><b>Énoncé.</b> Étudier f(x) = cos(2x) sur [0 ; π].</p><ol class=\"etapes\"><li>f est π-périodique car cos(2(x + π)) = cos(2x + 2π) = cos(2x).</li><li>f′(x) = −2 sin(2x).</li><li>Sur [0 ; π/2], 2x ∈ [0 ; π], sin(2x) ≥ 0, donc f′ ≤ 0 : f décroît de 1 à −1.</li><li>Sur [π/2 ; π], 2x ∈ [π ; 2π], sin(2x) ≤ 0, donc f′ ≥ 0 : f croît de −1 à 1.</li></ol><div class=\"note trap\"><b>Piège</b>Ne pas oublier le facteur a lors de la dérivation de cos(ax + b).</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Fonctions sinus et cosinus : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle est la période des fonctions cos et sin ?</span> <b>2π</b> <span class=\"mx\">· cos(x + 2π) = cos x.</span></li><li><span class=\"mq\">La fonction cosinus est…</span> <b>paire</b> <span class=\"mx\">· cos(−x) = cos x.</span></li><li><span class=\"mq\">La fonction sinus est…</span> <b>impaire</b> <span class=\"mx\">· sin(−x) = −sin x.</span></li><li><span class=\"mq\">Quelle est la dérivée de sin x ?</span> <b>cos x</b> <span class=\"mx\">· sin′ = cos.</span></li><li><span class=\"mq\">Quelle est la dérivée de cos x ?</span> <b>−sin x</b> <span class=\"mx\">· cos′ = −sin.</span></li><li><span class=\"mq\">Quelle est la dérivée de sin(3x) ?</span> <b>3 cos(3x)</b> <span class=\"mx\">· (sin(ax + b))′ = a cos(ax + b).</span></li><li><span class=\"mq\">Quelle est la dérivée de cos(2x + 1) ?</span> <b>−2 sin(2x + 1)</b> <span class=\"mx\">· (cos u)′ = −u′ sin u.</span></li><li><span class=\"mq\">Que vaut cos²x + sin²x ?</span> <b>1</b> <span class=\"mx\">· Pythagore sur le cercle trigonométrique.</span></li><li><span class=\"mq\">Sur [0 ; π], la fonction cosinus est…</span> <b>décroissante</b> <span class=\"mx\">· Elle passe de 1 à −1.</span></li><li><span class=\"mq\">Sur [−π/2 ; π/2], la fonction sinus est…</span> <b>croissante</b> <span class=\"mx\">· Elle passe de −1 à 1.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Fonctions sinus et cosinus : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle est la limite de sin x / x quand x tend vers 0 ?</span> <b>1</b> <span class=\"mx\">· C'est sin′(0) = cos 0 = 1.</span></li><li><span class=\"mq\">La courbe de cosinus est symétrique par rapport à…</span> <b>l'axe des ordonnées</b> <span class=\"mx\">· Fonction paire.</span></li><li><span class=\"mq\">La courbe de sinus est symétrique par rapport à…</span> <b>l'origine du repère</b> <span class=\"mx\">· Fonction impaire.</span></li><li><span class=\"mq\">Quelles sont les solutions de cos x = 1/2 sur ]−π ; π] ?</span> <b>−π/3 et π/3</b> <span class=\"mx\">· cos(π/3) = 1/2 et cosinus est paire.</span></li><li><span class=\"mq\">Quelles sont les solutions de sin x = 1/2 sur [0 ; 2π[ ?</span> <b>π/6 et 5π/6</b> <span class=\"mx\">· x = a ou π − a.</span></li><li><span class=\"mq\">Quelle est la période de sin(100πt) ?</span> <b>0,02</b> <span class=\"mx\">· T = 2π / 100π = 1/50.</span></li><li><span class=\"mq\">Quel est le maximum de 3 cos x + 1 ?</span> <b>4</b> <span class=\"mx\">· cos x vaut au plus 1.</span></li><li><span class=\"mq\">Pour tout x, sin x appartient à…</span> <b>[−1 ; 1]</b> <span class=\"mx\">· Ordonnée d'un point du cercle de rayon 1.</span></li><li><span class=\"mq\">Quelle est une primitive de sin(2x) ?</span> <b>−cos(2x) / 2</b> <span class=\"mx\">· On dérive −cos(2x)/2 : on retrouve sin(2x).</span></li><li><span class=\"mq\">Que modélisent souvent cos et sin ?</span> <b>des phénomènes périodiques</b> <span class=\"mx\">· Ondes, oscillations, marées.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Primitives usuelles, y′ = ay + b</h2><div class=\"cours\"><p>F est une primitive de f sur I si F′ = f. Deux primitives diffèrent d'une constante. Primitives usuelles : xⁿ → xⁿ⁺¹/(n + 1) ; 1/x → ln x ; eˣ → eˣ ; e^(ax) → e^(ax)/a ; cos → sin ; sin → −cos ; <b>u′eᵘ → eᵘ</b> ; <b>u′/u → ln u</b> (u &gt; 0) ; u′uⁿ → uⁿ⁺¹/(n + 1).</p><p>Équation <b>y′ = ay</b> : solutions y = Ce^(ax). Équation <b>y′ = ay + b</b> : y = Ce^(ax) − b/a. Une condition initiale fixe C.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Résoudre une équation différentielle y′ = ay + b</h2><ol class=\"etapes\"><li>Identifier a et b.</li><li>Solutions de y′ = ay : y = Ce^(ax), C réel.</li><li>Solution constante : y = −b/a.</li><li>Solutions générales : y = Ce^(ax) − b/a.</li><li>Utiliser la condition initiale pour trouver C.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Résoudre une équation différentielle y′ = ay + b</h2><p class=\"enonce\"><b>Énoncé.</b> Un café à 80 °C refroidit dans une pièce à 20 °C : θ′ = −0,1θ + 2, θ(0) = 80. Trouver θ(t).</p><ol class=\"etapes\"><li>a = −0,1 et b = 2.</li><li>Solution constante : −b/a = 2/0,1 = 20.</li><li>θ(t) = Ce^(−0,1t) + 20.</li><li>θ(0) = C + 20 = 80, donc C = 60.</li><li>θ(t) = 60e^(−0,1t) + 20 : la température tend vers 20 °C.</li></ol><div class=\"note trap\"><b>Piège</b>La constante C se calcule à la fin, avec la condition initiale, pas avant.</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Primitives et équations différentielles : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qu'est-ce qu'une primitive F de f ?</span> <b>une fonction telle que F′ = f</b> <span class=\"mx\">· Définition.</span></li><li><span class=\"mq\">Deux primitives d'une même fonction diffèrent…</span> <b>d'une constante</b> <span class=\"mx\">· F + C.</span></li><li><span class=\"mq\">Quelle est une primitive de x³ ?</span> <b>x⁴/4</b> <span class=\"mx\">· xⁿ⁺¹/(n + 1).</span></li><li><span class=\"mq\">Quelle est une primitive de 1/x sur ]0 ; +∞[ ?</span> <b>ln x</b> <span class=\"mx\">· (ln x)′ = 1/x.</span></li><li><span class=\"mq\">Quelle est une primitive de e^(3x) ?</span> <b>e^(3x)/3</b> <span class=\"mx\">· On divise par a.</span></li><li><span class=\"mq\">Quelle est une primitive de cos x ?</span> <b>sin x</b> <span class=\"mx\">· (sin x)′ = cos x.</span></li><li><span class=\"mq\">Quelle est une primitive de sin x ?</span> <b>−cos x</b> <span class=\"mx\">· (−cos x)′ = sin x.</span></li><li><span class=\"mq\">Quelle est une primitive de 2x e^(x²) ?</span> <b>e^(x²)</b> <span class=\"mx\">· Forme u′eᵘ.</span></li><li><span class=\"mq\">Quelle est une primitive de 2x/(x² + 1) ?</span> <b>ln(x² + 1)</b> <span class=\"mx\">· Forme u′/u.</span></li><li><span class=\"mq\">Quelle est une primitive de 1/x² ?</span> <b>−1/x</b> <span class=\"mx\">· (−1/x)′ = 1/x².</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Primitives et équations différentielles : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelles sont les solutions de y′ = 3y ?</span> <b>y = Ce^(3x)</b> <span class=\"mx\">· y′ = ay.</span></li><li><span class=\"mq\">Quelles sont les solutions de y′ = ay + b ?</span> <b>y = Ce^(ax) − b/a</b> <span class=\"mx\">· Solution constante −b/a.</span></li><li><span class=\"mq\">Quelle est la solution constante de y′ = −2y + 6 ?</span> <b>3</b> <span class=\"mx\">· 0 = −2y + 6.</span></li><li><span class=\"mq\">y′ = −2y + 6 et y(0) = 1 : y = …</span> <b>3 − 2e^(−2x)</b> <span class=\"mx\">· C = −2.</span></li><li><span class=\"mq\">À quoi sert une condition initiale ?</span> <b>à déterminer la constante C</b> <span class=\"mx\">· Elle donne une solution unique.</span></li><li><span class=\"mq\">Quel phénomène suit y′ = −ky (k &gt; 0) ?</span> <b>la désintégration radioactive</b> <span class=\"mx\">· Décroissance exponentielle.</span></li><li><span class=\"mq\">Quelle est une primitive de 5 ?</span> <b>5x</b> <span class=\"mx\">· (5x)′ = 5.</span></li><li><span class=\"mq\">Quelle est une primitive de (2x + 1)⁴ × 2 ?</span> <b>(2x + 1)⁵/5</b> <span class=\"mx\">· Forme u′uⁿ.</span></li><li><span class=\"mq\">Toute fonction continue sur un intervalle admet-elle des primitives ?</span> <b>oui</b> <span class=\"mx\">· Théorème fondamental.</span></li><li><span class=\"mq\">Comment vérifier une primitive ?</span> <b>en la dérivant</b> <span class=\"mx\">· On doit retrouver f.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Aire, intégrale, propriétés, IPP</h2><div class=\"cours\"><p>Pour f continue et positive sur [a ; b], l'intégrale ∫ₐᵇ f(x)dx est l'<b>aire</b> sous la courbe (en unités d'aire). Si F est une primitive de f : ∫ₐᵇ f(x)dx = F(b) − F(a). Propriétés : <b>linéarité</b>, relation de <b>Chasles</b>, positivité, croissance.</p><p>Valeur moyenne : (1/(b − a)) ∫ₐᵇ f. Aire entre deux courbes : ∫ (f − g) si f ≥ g. Intégration par parties : ∫ₐᵇ u v′ = [uv]ₐᵇ − ∫ₐᵇ u′v. x ↦ ∫ₐˣ f(t)dt est la primitive de f qui s'annule en a.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Calculer une aire avec une intégrale</h2><ol class=\"etapes\"><li>Repérer l'intervalle [a ; b] et le signe de la fonction (ou de la différence de deux fonctions).</li><li>Trouver une primitive F.</li><li>Calculer ∫ₐᵇ f(x) dx = F(b) − F(a).</li><li>Convertir en unités d'aire (u.a.) si le repère n'est pas orthonormé.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Calculer une aire avec une intégrale</h2><p class=\"enonce\"><b>Énoncé.</b> Calculer l'aire entre la courbe de f(x) = x² et l'axe des abscisses sur [0 ; 3].</p><ol class=\"etapes\"><li>f est positive sur [0 ; 3].</li><li>Une primitive est F(x) = x³/3.</li><li>∫₀³ x² dx = 27/3 − 0 = 9.</li><li>L'aire vaut 9 u.a.</li></ol><div class=\"note trap\"><b>Piège</b>Si la fonction est négative, l'intégrale est négative : l'aire est alors son opposé.</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le calcul intégral : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que représente ∫ₐᵇ f(x)dx pour f positive ?</span> <b>l'aire sous la courbe</b> <span class=\"mx\">· Entre la courbe, l'axe et x = a, x = b.</span></li><li><span class=\"mq\">Comment calcule-t-on ∫ₐᵇ f(x)dx ?</span> <b>F(b) − F(a)</b> <span class=\"mx\">· F primitive de f.</span></li><li><span class=\"mq\">Que vaut ∫₀¹ x² dx ?</span> <b>1/3</b> <span class=\"mx\">· [x³/3]₀¹.</span></li><li><span class=\"mq\">Que vaut ∫₀¹ eˣ dx ?</span> <b>e − 1</b></li><li><span class=\"mq\">Que vaut ∫₁ᵉ (1/x) dx ?</span> <b>1</b> <span class=\"mx\">· ln e − ln 1.</span></li><li><span class=\"mq\">Que dit la relation de Chasles ?</span> <b>∫ₐᶜ f = ∫ₐᵇ f + ∫ᵦᶜ f</b> <span class=\"mx\">· On découpe l'intervalle.</span></li><li><span class=\"mq\">Que vaut ∫ₐᵃ f(x)dx ?</span> <b>0</b> <span class=\"mx\">· Intervalle de longueur nulle.</span></li><li><span class=\"mq\">Que vaut ∫ᵇₐ f en fonction de ∫ₐᵇ f ?</span> <b>−∫ₐᵇ f</b> <span class=\"mx\">· Inverser les bornes change le signe.</span></li><li><span class=\"mq\">Quelle est la formule de la valeur moyenne ?</span> <b>(1/(b − a)) ∫ₐᵇ f</b> <span class=\"mx\">· Moyenne continue.</span></li><li><span class=\"mq\">Quelle est la formule de l'intégration par parties ?</span> <b>∫uv′ = [uv] − ∫u′v</b> <span class=\"mx\">· On transfère la dérivée.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le calcul intégral : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que vaut ∫₀¹ x eˣ dx ?</span> <b>1</b> <span class=\"mx\">· IPP : e − (e − 1).</span></li><li><span class=\"mq\">Si f ≥ 0 sur [a ; b] avec a ≤ b, alors ∫ₐᵇ f est…</span> <b>positive ou nulle</b> <span class=\"mx\">· Positivité.</span></li><li><span class=\"mq\">Quelle est l'aire entre y = x et y = x² sur [0 ; 1] ?</span> <b>1/6</b> <span class=\"mx\">· 1/2 − 1/3.</span></li><li><span class=\"mq\">Quelle est la dérivée de x ↦ ∫₀ˣ f(t)dt ?</span> <b>f(x)</b> <span class=\"mx\">· Théorème fondamental.</span></li><li><span class=\"mq\">Que vaut ∫₀² 3 dx ?</span> <b>6</b> <span class=\"mx\">· Aire d'un rectangle 2 × 3.</span></li><li><span class=\"mq\">Que vaut ∫₀^π sin x dx ?</span> <b>2</b> <span class=\"mx\">· [−cos x]₀^π = 1 + 1.</span></li><li><span class=\"mq\">Que vaut ∫₋₁¹ x dx ?</span> <b>0</b> <span class=\"mx\">· Fonction impaire.</span></li><li><span class=\"mq\">Pour estimer une intégrale par ordinateur, on utilise…</span> <b>la méthode des rectangles</b> <span class=\"mx\">· Somme d'aires de rectangles.</span></li><li><span class=\"mq\">Si f ≤ g sur [a ; b], alors…</span> <b>∫ₐᵇ f ≤ ∫ₐᵇ g</b> <span class=\"mx\">· Croissance de l'intégrale.</span></li><li><span class=\"mq\">Que vaut ∫₀¹ (2x + 1) dx ?</span> <b>2</b> <span class=\"mx\">· [x² + x]₀¹.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Colinéarité, coplanarité, représentations paramétriques</h2><div class=\"cours\"><p>Dans l'espace, deux vecteurs non <b>colinéaires</b> dirigent un plan. Trois vecteurs sont <b>coplanaires</b> si l'un est combinaison des deux autres. Une base de l'espace est formée de trois vecteurs <b>non coplanaires</b> ; tout point a trois coordonnées (x ; y ; z).</p><p>Droite passant par A(xₐ ; yₐ ; zₐ) de vecteur directeur u(a ; b ; c) : représentation paramétrique x = xₐ + ta, y = yₐ + tb, z = zₐ + tc (t réel). Positions relatives : deux droites peuvent être <b>sécantes</b>, <b>parallèles</b> ou non coplanaires ; une droite et un plan sont sécants ou parallèles.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Donner une représentation paramétrique de droite</h2><ol class=\"etapes\"><li>Trouver un point A de la droite et un vecteur directeur u(a ; b ; c).</li><li>Écrire x = x_A + ta, y = y_A + tb, z = z_A + tc, t réel.</li><li>Pour savoir si un point appartient à la droite : chercher un même t dans les trois équations.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Donner une représentation paramétrique de droite</h2><p class=\"enonce\"><b>Énoncé.</b> Droite (AB) avec A(1 ; 0 ; 2) et B(3 ; 1 ; −1). Le point C(5 ; 2 ; −4) est-il sur (AB) ?</p><ol class=\"etapes\"><li>u = AB(2 ; 1 ; −3).</li><li>(AB) : x = 1 + 2t, y = t, z = 2 − 3t.</li><li>Pour C : 1 + 2t = 5 donne t = 2 ; y = 2 donne t = 2 ; 2 − 3t = −4 donne t = 2.</li><li>Le même t convient : C appartient à (AB).</li></ol><div class=\"note trap\"><b>Piège</b>Il faut le même t pour les trois coordonnées, pas un t différent par ligne.</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Vecteurs, droites et plans de l'espace : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de coordonnées a un point de l'espace ?</span> <b>trois</b> <span class=\"mx\">· (x ; y ; z).</span></li><li><span class=\"mq\">Que signifie « u et v colinéaires » ?</span> <b>il existe k tel que v = ku</b> <span class=\"mx\">· Même direction.</span></li><li><span class=\"mq\">Que signifie « u, v, w coplanaires » ?</span> <b>w s'écrit au + bv</b> <span class=\"mx\">· Ils sont dans un même plan vectoriel.</span></li><li><span class=\"mq\">Qu'est-ce qu'une base de l'espace ?</span> <b>trois vecteurs non coplanaires</b> <span class=\"mx\">· Ils permettent de repérer tout point.</span></li><li><span class=\"mq\">Quelles positions peuvent avoir deux droites de l'espace ?</span> <b>sécantes, parallèles ou non coplanaires</b> <span class=\"mx\">· Les droites non coplanaires n'existent pas dans le plan.</span></li><li><span class=\"mq\">Deux droites non coplanaires…</span> <b>ne se coupent pas et ne sont pas parallèles</b> <span class=\"mx\">· Elles ne sont dans aucun plan commun.</span></li><li><span class=\"mq\">Deux plans non parallèles se coupent selon…</span> <b>une droite</b> <span class=\"mx\">· Intersection de deux plans sécants.</span></li><li><span class=\"mq\">Quelle est la forme d'une représentation paramétrique de droite ?</span> <b>x = xₐ + ta, y = yₐ + tb, z = zₐ + tc</b> <span class=\"mx\">· Point A et vecteur u(a ; b ; c).</span></li><li><span class=\"mq\">A(1 ; 0 ; 2), u(2 ; −1 ; 3) : quel point obtient-on pour t = 1 ?</span> <b>(3 ; −1 ; 5)</b> <span class=\"mx\">· A + u.</span></li><li><span class=\"mq\">Quel est le milieu de A(2 ; 0 ; 4) et B(0 ; 2 ; 0) ?</span> <b>(1 ; 1 ; 2)</b> <span class=\"mx\">· Moyenne des coordonnées.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Vecteurs, droites et plans de l'espace : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que faut-il pour déterminer un plan ?</span> <b>un point et deux vecteurs non colinéaires</b> <span class=\"mx\">· Ou trois points non alignés.</span></li><li><span class=\"mq\">Que dit le théorème du toit ?</span> <b>l'intersection est parallèle aux deux droites parallèles</b> <span class=\"mx\">· Utile dans les sections de solides.</span></li><li><span class=\"mq\">Une droite et un plan peuvent être…</span> <b>sécants ou parallèles</b> <span class=\"mx\">· Parallèle : incluse ou disjointe.</span></li><li><span class=\"mq\">u(1 ; 2 ; 3) et v(2 ; 4 ; 6) sont…</span> <b>colinéaires</b> <span class=\"mx\">· v = 2u.</span></li><li><span class=\"mq\">Combien de représentations paramétriques a une droite ?</span> <b>une infinité</b> <span class=\"mx\">· On peut changer de point ou de vecteur.</span></li><li><span class=\"mq\">Les coordonnées de AB pour A(1 ; 2 ; 3) et B(4 ; 6 ; 3) sont…</span> <b>(3 ; 4 ; 0)</b> <span class=\"mx\">· B − A.</span></li><li><span class=\"mq\">Que vaut la norme de (3 ; 4 ; 0) ?</span> <b>5</b> <span class=\"mx\">· √(9 + 16 + 0).</span></li><li><span class=\"mq\">Le point (5 ; −2 ; 8) est-il sur x = 1 + 2t, y = −t, z = 2 + 3t ?</span> <b>oui, pour t = 2</b> <span class=\"mx\">· 1 + 4, −2, 2 + 6.</span></li><li><span class=\"mq\">Deux plans parallèles distincts ont…</span> <b>aucun point commun</b> <span class=\"mx\">· Ils sont disjoints.</span></li><li><span class=\"mq\">Dans un cube ABCDEFGH, (AB) et (EH) sont…</span> <b>non coplanaires</b> <span class=\"mx\">· Elles ne sont dans aucun plan commun.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Produit scalaire, vecteur normal, équation de plan</h2><div class=\"cours\"><p>Dans un repère orthonormé de l'espace, <b>u · v = xx′ + yy′ + zz′</b> et ‖u‖ = √(x² + y² + z²). u ⊥ v ⇔ u · v = 0. Une droite est orthogonale à un plan si elle est orthogonale à <b>deux droites sécantes</b> de ce plan. Un vecteur normal n(a ; b ; c) à un plan donne son équation cartésienne <b>ax + by + cz + d = 0</b>.</p><p>Le projeté orthogonal d'un point sur un plan réalise la distance minimale.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Trouver l'équation cartésienne d'un plan</h2><ol class=\"etapes\"><li>Trouver un vecteur normal n(a ; b ; c) (orthogonal à deux vecteurs non colinéaires du plan).</li><li>Écrire ax + by + cz + d = 0.</li><li>Trouver d avec un point du plan.</li><li>Pour la distance d'un point au plan, passer par le projeté orthogonal.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Trouver l'équation cartésienne d'un plan</h2><p class=\"enonce\"><b>Énoncé.</b> Plan passant par A(1 ; 2 ; −1) et de vecteur normal n(2 ; −1 ; 3).</p><ol class=\"etapes\"><li>Équation : 2x − y + 3z + d = 0.</li><li>A est dans le plan : 2 − 2 − 3 + d = 0.</li><li>Donc d = 3.</li><li>Le plan a pour équation 2x − y + 3z + 3 = 0.</li></ol><div class=\"note trap\"><b>Piège</b>Un vecteur normal est orthogonal au plan, il n'est pas dans le plan.</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Orthogonalité et distances dans l'espace : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que vaut u · v dans l'espace en repère orthonormé ?</span> <b>xx′ + yy′ + zz′</b> <span class=\"mx\">· On ajoute la troisième coordonnée.</span></li><li><span class=\"mq\">Que vaut la norme de u(1 ; 2 ; 2) ?</span> <b>3</b> <span class=\"mx\">· √(1 + 4 + 4).</span></li><li><span class=\"mq\">u(1 ; 2 ; −1) et v(3 ; −1 ; 1) sont-ils orthogonaux ?</span> <b>oui, leur produit scalaire est nul</b> <span class=\"mx\">· 3 − 2 − 1 = 0.</span></li><li><span class=\"mq\">Quand une droite est-elle orthogonale à un plan ?</span> <b>orthogonale à deux droites sécantes du plan</b> <span class=\"mx\">· Critère d'orthogonalité.</span></li><li><span class=\"mq\">Qu'est-ce qu'un vecteur normal à un plan ?</span> <b>un vecteur orthogonal à toutes les directions du plan</b> <span class=\"mx\">· Il dirige une droite orthogonale au plan.</span></li><li><span class=\"mq\">Si n(a ; b ; c) est normal au plan, son équation est…</span> <b>ax + by + cz + d = 0</b> <span class=\"mx\">· Équation cartésienne.</span></li><li><span class=\"mq\">Quel vecteur est normal au plan 2x − y + 3z − 5 = 0 ?</span> <b>(2 ; −1 ; 3)</b> <span class=\"mx\">· On lit les coefficients.</span></li><li><span class=\"mq\">Le point (1 ; 1 ; 1) est-il sur x + 2y − z − 2 = 0 ?</span> <b>oui</b> <span class=\"mx\">· 1 + 2 − 1 − 2 = 0.</span></li><li><span class=\"mq\">Deux plans sont perpendiculaires si…</span> <b>leurs vecteurs normaux sont orthogonaux</b> <span class=\"mx\">· n · n′ = 0.</span></li><li><span class=\"mq\">Deux plans sont parallèles si…</span> <b>leurs vecteurs normaux sont colinéaires</b> <span class=\"mx\">· Même direction normale.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Orthogonalité et distances dans l'espace : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Comment trouver l'intersection d'une droite et d'un plan ?</span> <b>remplacer x, y, z paramétrés dans l'équation du plan</b> <span class=\"mx\">· On obtient une équation en t.</span></li><li><span class=\"mq\">Que réalise le projeté orthogonal H de A sur un plan ?</span> <b>la plus courte distance de A au plan</b> <span class=\"mx\">· AH est la distance de A au plan.</span></li><li><span class=\"mq\">Deux droites orthogonales de l'espace se coupent-elles forcément ?</span> <b>non</b> <span class=\"mx\">· Orthogonal ≠ perpendiculaire.</span></li><li><span class=\"mq\">Que vaut AB pour A(0 ; 0 ; 0) et B(2 ; 3 ; 6) ?</span> <b>7</b> <span class=\"mx\">· √(4 + 9 + 36).</span></li><li><span class=\"mq\">Plan de normal (1 ; 2 ; −1) passant par (1 ; 1 ; 1) : d = …</span> <b>−2</b> <span class=\"mx\">· 1 + 2 − 1 + d = 0.</span></li><li><span class=\"mq\">Que signifie n · AM = 0 ?</span> <b>M appartient au plan passant par A de normal n</b> <span class=\"mx\">· Caractérisation du plan.</span></li><li><span class=\"mq\">Quelle est l'équation du plan (xOy) ?</span> <b>z = 0</b> <span class=\"mx\">· Les points de cote nulle.</span></li><li><span class=\"mq\">Que donne u · u ?</span> <b>‖u‖²</b> <span class=\"mx\">· Carré scalaire.</span></li><li><span class=\"mq\">Droite x = t, y = t, z = t et plan x + y + z = 3 : point d'intersection ?</span> <b>(1 ; 1 ; 1)</b> <span class=\"mx\">· 3t = 3, t = 1.</span></li><li><span class=\"mq\">Dans un cube, une arête verticale est orthogonale…</span> <b>à la face du dessous</b> <span class=\"mx\">· Elle est orthogonale à deux arêtes sécantes de cette face.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Combinaisons, schéma de Bernoulli</h2><div class=\"cours\"><p>Le nombre de <b>k-uplets</b> d'un ensemble à n éléments est nᵏ. Le nombre d'<b>arrangements</b> (k éléments distincts ordonnés) est n!/(n − k)!. Le nombre de <b>permutations</b> est n! = 1 × 2 × … × n.</p><p>Le nombre de <b>combinaisons</b> (parties à k éléments) est C(n, k) = n! / (k!(n − k)!). Triangle de Pascal : C(n, k) = C(n − 1, k − 1) + C(n − 1, k). Une <b>épreuve de Bernoulli</b> a deux issues (succès de probabilité p).</p><p>Répéter n fois de façon indépendante donne la loi binomiale <b>B(n, p)</b> : P(X = k) = C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ ; <b>E(X) = np</b> ; V(X) = np(1 − p).</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Utiliser la loi binomiale</h2><ol class=\"etapes\"><li>Justifier : n épreuves identiques et indépendantes, deux issues (succès de probabilité p).</li><li>Écrire X suit B(n ; p).</li><li>P(X = k) = (k parmi n) × pᵏ × (1 − p)ⁿ⁻ᵏ.</li><li>Pour « au moins un » : 1 − P(X = 0).</li><li>E(X) = np, V(X) = np(1 − p).</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Utiliser la loi binomiale</h2><p class=\"enonce\"><b>Énoncé.</b> Un QCM a 10 questions à 4 choix. Un élève répond au hasard. Probabilité d'avoir au moins une bonne réponse ? Espérance ?</p><ol class=\"etapes\"><li>X compte les bonnes réponses : X suit B(10 ; 0,25).</li><li>P(X = 0) = 0,75¹⁰ ≈ 0,056.</li><li>P(X ≥ 1) = 1 − 0,056 ≈ 0,944.</li><li>E(X) = 10 × 0,25 = 2,5 bonnes réponses en moyenne.</li></ol><div class=\"note trap\"><b>Piège</b>Sans indépendance (tirage sans remise), ce n'est pas une loi binomiale.</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Dénombrement et loi binomiale : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Combien de codes de 4 chiffres (0 à 9) existe-t-il ?</span> <b>10 000</b> <span class=\"mx\">· 10⁴ (4-uplets).</span></li><li><span class=\"mq\">Que vaut 5! ?</span> <b>120</b> <span class=\"mx\">· 1 × 2 × 3 × 4 × 5.</span></li><li><span class=\"mq\">Que vaut 0! ?</span> <b>1</b> <span class=\"mx\">· Convention.</span></li><li><span class=\"mq\">Combien de façons de ranger 4 livres sur une étagère ?</span> <b>24</b> <span class=\"mx\">· 4! permutations.</span></li><li><span class=\"mq\">Que compte C(n, k) ?</span> <b>les parties à k éléments</b> <span class=\"mx\">· Combinaisons, sans ordre.</span></li><li><span class=\"mq\">Que vaut C(5, 2) ?</span> <b>10</b> <span class=\"mx\">· 5 × 4 / 2.</span></li><li><span class=\"mq\">Que vaut C(n, 1) ?</span> <b>n</b> <span class=\"mx\">· Choisir un élément.</span></li><li><span class=\"mq\">Que vaut C(n, k) en fonction de C(n, n − k) ?</span> <b>ils sont égaux</b> <span class=\"mx\">· Choisir k revient à exclure n − k.</span></li><li><span class=\"mq\">Combien de parties a un ensemble à n éléments ?</span> <b>2ⁿ</b> <span class=\"mx\">· Chaque élément est dedans ou non.</span></li><li><span class=\"mq\">Combien de podiums (or, argent, bronze) parmi 10 coureurs ?</span> <b>720</b> <span class=\"mx\">· 10 × 9 × 8 (arrangements).</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Dénombrement et loi binomiale : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que dit la relation de Pascal ?</span> <b>C(n, k) = C(n − 1, k − 1) + C(n − 1, k)</b> <span class=\"mx\">· Triangle de Pascal.</span></li><li><span class=\"mq\">Qu'est-ce qu'une épreuve de Bernoulli ?</span> <b>une expérience à deux issues</b> <span class=\"mx\">· Succès ou échec.</span></li><li><span class=\"mq\">Quelle est la formule de P(X = k) pour X ~ B(n, p) ?</span> <b>C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ</b> <span class=\"mx\">· Nombre de chemins × probabilité d'un chemin.</span></li><li><span class=\"mq\">Quelle est l'espérance de B(n, p) ?</span> <b>np</b> <span class=\"mx\">· Nombre moyen de succès.</span></li><li><span class=\"mq\">Quelle est la variance de B(n, p) ?</span> <b>np(1 − p)</b> <span class=\"mx\">· Formule à connaître.</span></li><li><span class=\"mq\">X ~ B(10 ; 0,5) : que vaut E(X) ?</span> <b>5</b></li><li><span class=\"mq\">Comment calculer P(X ≥ 1) ?</span> <b>1 − P(X = 0)</b> <span class=\"mx\">· Événement contraire.</span></li><li><span class=\"mq\">X ~ B(3 ; 0,5) : que vaut P(X = 0) ?</span> <b>0,125</b></li><li><span class=\"mq\">Un tirage avec remise de n boules suit-il un schéma de Bernoulli ?</span> <b>oui, les tirages sont indépendants</b> <span class=\"mx\">· Conditions identiques à chaque fois.</span></li><li><span class=\"mq\">Combien de mains de 5 cartes dans un jeu de 32 ?</span> <b>C(32, 5) = 201 376</b> <span class=\"mx\">· Pas d'ordre, pas de répétition.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Linéarité, échantillons, loi des grands nombres</h2><div class=\"cours\"><p>Pour deux variables aléatoires X et Y : <b>E(X + Y) = E(X) + E(Y)</b> (toujours). <b>Si X et Y sont indépendantes</b> : V(X + Y) = V(X) + V(Y). E(aX) = aE(X) ; V(aX) = a²V(X).</p><p>Un échantillon de taille n est une liste (X₁, …, Xₙ) de variables indépendantes de même loi. Somme Sₙ : E(Sₙ) = nE(X), V(Sₙ) = nV(X). Moyenne Mₙ = Sₙ/n : E(Mₙ) = E(X), <b>V(Mₙ) = V(X)/n</b>.</p><p>Inégalité de <b>Bienaymé-Tchebychev</b> : P(|X − E(X)| ≥ δ) ≤ V(X)/δ². <b>Loi des grands nombres</b> : Mₙ se rapproche de E(X) quand n grandit.</p></div>","<span class=\"plus-tag\">Méthode pas à pas</span><h2>Appliquer l'inégalité de Bienaymé-Tchebychev</h2><ol class=\"etapes\"><li>Calculer E(X) et V(X) (ou ceux de la moyenne d'un échantillon : E(Mₙ) = μ, V(Mₙ) = σ²/n).</li><li>Écrire P(|X − E(X)| ≥ δ) ≤ V(X)/δ².</li><li>Pour un intervalle centré, passer à l'événement contraire : P(|X − E(X)| &lt; δ) ≥ 1 − V(X)/δ².</li><li>Conclure par une phrase.</li></ol>","<span class=\"plus-tag\">Exemple corrigé</span><h2>Appliquer l'inégalité de Bienaymé-Tchebychev</h2><p class=\"enonce\"><b>Énoncé.</b> X a pour espérance 50 et variance 16. Minorer P(40 &lt; X &lt; 60).</p><ol class=\"etapes\"><li>40 &lt; X &lt; 60 équivaut à |X − 50| &lt; 10.</li><li>P(|X − 50| ≥ 10) ≤ 16/10² = 0,16.</li><li>Donc P(|X − 50| &lt; 10) ≥ 1 − 0,16 = 0,84.</li><li>X est entre 40 et 60 avec une probabilité d'au moins 84 %.</li></ol><div class=\"note trap\"><b>Piège</b>L'inégalité utilise la variance, pas l'écart type : on divise V(X) par δ².</div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Sommes de variables aléatoires : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que vaut E(X + Y) ?</span> <b>E(X) + E(Y)</b> <span class=\"mx\">· Toujours vrai (linéarité).</span></li><li><span class=\"mq\">Quand a-t-on V(X + Y) = V(X) + V(Y) ?</span> <b>si X et Y sont indépendantes</b> <span class=\"mx\">· Condition d'indépendance.</span></li><li><span class=\"mq\">Que vaut V(3X) ?</span> <b>9V(X)</b> <span class=\"mx\">· a²V(X).</span></li><li><span class=\"mq\">Qu'est-ce qu'un échantillon de taille n ?</span> <b>n variables indépendantes de même loi</b> <span class=\"mx\">· Répétitions indépendantes.</span></li><li><span class=\"mq\">Que vaut E(Sₙ) pour Sₙ = X₁ + … + Xₙ ?</span> <b>nE(X)</b> <span class=\"mx\">· Linéarité.</span></li><li><span class=\"mq\">Que vaut V(Sₙ) ?</span> <b>nV(X)</b> <span class=\"mx\">· Indépendance.</span></li><li><span class=\"mq\">Que vaut E(Mₙ) pour la moyenne Mₙ = Sₙ/n ?</span> <b>E(X)</b> <span class=\"mx\">· La moyenne est sans biais.</span></li><li><span class=\"mq\">Que vaut V(Mₙ) ?</span> <b>V(X)/n</b> <span class=\"mx\">· V(Sₙ)/n².</span></li><li><span class=\"mq\">Que dit l'inégalité de Bienaymé-Tchebychev ?</span> <b>P(|X − μ| ≥ δ) ≤ V(X)/δ²</b> <span class=\"mx\">· Majoration de l'écart à la moyenne.</span></li><li><span class=\"mq\">Que dit la loi des grands nombres ?</span> <b>la moyenne d'un échantillon se rapproche de l'espérance</b> <span class=\"mx\">· Quand n tend vers l'infini.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Sommes de variables aléatoires : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Que justifie la loi des grands nombres ?</span> <b>l'estimation d'une probabilité par une fréquence</b> <span class=\"mx\">· Approche fréquentiste.</span></li><li><span class=\"mq\">Une loi B(n, p) est la somme de…</span> <b>n variables de Bernoulli indépendantes</b> <span class=\"mx\">· D'où E = np et V = np(1 − p).</span></li><li><span class=\"mq\">Quel est l'écart type de Mₙ ?</span> <b>σ/√n</b> <span class=\"mx\">· Racine de V(X)/n.</span></li><li><span class=\"mq\">Si on multiplie n par 4, l'écart type de Mₙ est…</span> <b>divisé par 2</b> <span class=\"mx\">· √4 = 2.</span></li><li><span class=\"mq\">Pour un dé équilibré, que vaut E(X) ?</span> <b>3,5</b> <span class=\"mx\">· 21/6.</span></li><li><span class=\"mq\">Que vaut E de la somme de deux dés ?</span> <b>7</b> <span class=\"mx\">· 3,5 + 3,5.</span></li><li><span class=\"mq\">Que vaut E(X − Y) ?</span> <b>E(X) − E(Y)</b> <span class=\"mx\">· Linéarité.</span></li><li><span class=\"mq\">Si X et Y sont indépendantes, V(X − Y) = …</span> <b>V(X) + V(Y)</b> <span class=\"mx\">· V(−Y) = V(Y).</span></li><li><span class=\"mq\">L'inégalité de concentration majore…</span> <b>P(|Mₙ − μ| ≥ δ) par V(X)/(nδ²)</b> <span class=\"mx\">· Elle tend vers 0 quand n grandit.</span></li><li><span class=\"mq\">La loi des grands nombres dit-elle que pile doit sortir après plusieurs faces ?</span> <b>non, les lancers restent indépendants</b> <span class=\"mx\">· Erreur du joueur.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · Maths</h2>
+<div>XPert Tle · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

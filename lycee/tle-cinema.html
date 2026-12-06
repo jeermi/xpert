@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert Tle · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Courants et auteurs`,`Hollywood, néoréalisme, Nouvelle Vague, monde`,4],[`Formes et écritures`,`Animation, séries, effets, adaptation`,4],[`Le film et son public`,`Histoire, économie, critique, analyse`,4]];
+const B=[
+{n:`Hollywood classique`,s:`Les studios et le star-system`,h:`Des années 1920 aux années 1950, Hollywood fonctionne sur le système des studios : quelques grandes compagnies (MGM, Paramount, Warner Bros., 20th Century Fox, RKO) contrôlent la production, la distribution et souvent les salles. Les acteurs et techniciens sont sous contrat de longue durée ; le star-system fabrique l'image des vedettes. Le cinéma classique hollywoodien privilégie un récit clair, centré sur un héros qui poursuit un but, un montage invisible et une fin souvent heureuse. Le code Hays (appliqué de 1934 à 1968) impose une autocensure morale. En 1948, une décision de justice (affaire Paramount) oblige les studios à vendre leurs salles, ce qui affaiblit le système, déjà concurrencé par la télévision. Des réalisateurs comme John Ford, Howard Hawks, Billy Wilder ou Alfred Hitchcock ont pourtant imposé un style personnel à l'intérieur de ce système.`,
+ l:[[`Le système`,`<ul><li><b>Studios</b> : production, distribution, salles.</li><li><b>Star-system</b>.</li><li><b>Code Hays</b> (1934-1968).</li><li><b>1948</b> : affaire Paramount.</li></ul>`,`Intégration verticale.`],
+    [`Le style classique`,`<ul><li>Récit clair, héros, objectif.</li><li>Montage invisible.</li><li>Happy end fréquent.</li></ul>`,`Des auteurs dans le système : Ford, Hawks, Wilder.`,1]],
+ p:[`Les auteurs dans le système`,`<p>Les critiques français des années 1950 ont défendu des cinéastes hollywoodiens considérés jusque-là comme de simples artisans : derrière les contraintes des studios, ils repéraient un regard et des thèmes récurrents, signes d'un véritable auteur.</p>`,`« Politique des auteurs ».`],
+ q:[[`L'âge des studios hollywoodiens s'étend environ :`,`des années 1920 aux années 1950`,[`de 1895 à 1900`,`de 1990 à 2020`,`du XVIIIe siècle`],`Âge d'or.`],
+    [`Quel studio faisait partie des grands ?`,`la MGM`,[`le CNC`,`Pathé-Lumière`,`la BBC, chaîne de télévision britannique`],`Majors.`],
+    [`Le star-system consiste à :`,`fabriquer l'image des vedettes`,[`interdire les stars`,`payer le public pour qu'il vienne en salle`,`tourner sans acteurs`],`Publicité.`],
+    [`Le code Hays imposait :`,`une autocensure morale`,[`la couleur`,`le son`,`une durée minimum de trois heures`],`1934-1968.`],
+    [`En 1948, l'affaire Paramount oblige les studios à :`,`vendre leurs salles`,[`fermer`,`tourner en couleur`,`quitter les États-Unis pour l'Europe`],`Fin de l'intégration.`],
+    [`Le récit classique est centré sur :`,`un héros qui poursuit un but`,[`un décor`,`l'absence d'histoire`,`un narrateur qui ne montre rien`],`Clarté.`],
+    [`Le montage classique est dit :`,`invisible`,[`haché`,`expérimental`,`plein de faux raccords volontaires`],`Fluidité.`],
+    [`Quel concurrent affaiblit les studios dans les années 1950 ?`,`la télévision`,[`la radio`,`le théâtre`,`le livre de poche`],`Public à domicile.`],
+    [`John Ford est célèbre pour :`,`ses westerns`,[`ses dessins animés`,`ses comédies musicales`,`ses documentaires animaliers`],`La Chevauchée fantastique.`],
+    [`Billy Wilder a réalisé :`,`Certains l'aiment chaud`,[`Psychose`,`Le Voyage dans la Lune`,`À bout de souffle`],`Comédie, 1959.`],
+    [`Les acteurs sous le système des studios avaient :`,`des contrats longs`,[`aucun contrat`,`des contrats d'un jour`,`le droit de choisir tous leurs rôles`],`Exclusivité.`],
+    [`L'intégration verticale réunit :`,`production, distribution, salles`,[`scénario et musique`,`son et image`,`acteurs et costumes`],`Contrôle total.`],
+    [`La « politique des auteurs » est défendue par :`,`des critiques français`,[`les studios`,`le code Hays`,`les acteurs américains`],`Années 1950.`],
+    [`Howard Hawks a travaillé dans :`,`de nombreux genres`,[`un seul genre`,`le documentaire uniquement`,`le cinéma muet seulement`],`Western, comédie, film noir.`],
+    [`Un « major » est :`,`un grand studio`,[`un acteur très célèbre sous contrat`,`un militaire`,`une récompense`],`Majors.`],
+    [`Le code Hays est abandonné en :`,`1968`,[`1934`,`1895`,`2000`],`Système de classification.`],
+    [`Hitchcock travaille à Hollywood à partir de :`,`1939`,[`1895`,`1990`,`1960`],`Rebecca, 1940.`],
+    [`Le happy end est :`,`fréquent dans le classique`,[`interdit`,`rare`,`inventé par la Nouvelle Vague`],`Fin heureuse.`],
+    [`Les « B movies » étaient :`,`des films à petit budget`,[`des chefs-d'œuvre chers`,`des documentaires`,`des films muets tournés avant 1927`],`Double programme.`],
+    [`Un studio fabriquait l'image d'une star par :`,`la publicité et les magazines`,[`le hasard`,`la loi`,`les critiques seuls`],`Promotion.`]]},
+{n:`Le néoréalisme italien`,s:`Filmer la vie après la guerre`,h:`Le néoréalisme naît en Italie à la fin de la Seconde Guerre mondiale, dans un pays ruiné et des studios détruits ou inaccessibles. Les cinéastes tournent dans la rue, en décors naturels, souvent avec des acteurs non professionnels, et racontent la vie des gens ordinaires : pauvreté, chômage, reconstruction. Rome, ville ouverte (Roberto Rossellini, 1945) en est un acte fondateur. Le Voleur de bicyclette (Vittorio De Sica, 1948, scénario de Cesare Zavattini) suit un père et son fils qui cherchent la bicyclette indispensable à un travail. Luchino Visconti réalise La terre tremble (1948) avec des pêcheurs siciliens. Le néoréalisme privilégie les temps faibles, les situations quotidiennes et un regard humaniste. Il a influencé la Nouvelle Vague française et de nombreux cinémas du monde.`,
+ l:[[`Caractères`,`<ul><li>Décors naturels, rue.</li><li>Acteurs non professionnels.</li><li>Gens ordinaires, pauvreté.</li><li>Temps faibles, humanisme.</li></ul>`,`Contexte : l'après-guerre.`],
+    [`Œuvres`,`<ul><li><b>Rossellini</b> : Rome, ville ouverte (1945).</li><li><b>De Sica</b> : Le Voleur de bicyclette (1948).</li><li><b>Visconti</b> : La terre tremble (1948).</li></ul>`,`Zavattini : scénariste clé.`,1]],
+ p:[`Les temps faibles`,`<p>Là où le cinéma classique coupe les moments sans action, le néoréalisme les garde : attendre, marcher, chercher. Ces temps faibles font ressentir la durée réelle et la condition des personnages.</p>`,`Le quotidien devient sujet.`],
+ q:[[`Le néoréalisme naît :`,`en Italie`,[`en France`,`aux États-Unis`,`au Japon, après la guerre`],`1945.`],
+    [`Le contexte du néoréalisme est :`,`l'après-guerre`,[`la Renaissance`,`la Belle Époque`,`la conquête de l'Ouest américain`],`Pays ruiné.`],
+    [`Les néoréalistes tournent surtout :`,`en décors naturels`,[`en studio`,`sur fond vert`,`dans des décors peints expressionnistes`],`Rue.`],
+    [`Ils emploient souvent :`,`des acteurs non professionnels`,[`des stars`,`des robots`,`uniquement des chanteurs d'opéra`],`Authenticité.`],
+    [`Rome, ville ouverte est de :`,`Rossellini`,[`De Sica`,`Fellini`,`Godard, après À bout de souffle`],`1945.`],
+    [`Le Voleur de bicyclette est de :`,`De Sica`,[`Rossellini`,`Visconti`,`Leone`],`1948.`],
+    [`Dans Le Voleur de bicyclette, la bicyclette est :`,`indispensable au travail`,[`un jouet`,`un cadeau`,`un objet de collection`],`Survie.`],
+    [`Qui a écrit Le Voleur de bicyclette ?`,`Zavattini`,[`Truffaut`,`Hitchcock`,`Eisenstein`],`Scénariste.`],
+    [`La terre tremble filme :`,`des pêcheurs siciliens`,[`des cow-boys`,`des astronautes`,`des stars d'Hollywood`],`Visconti.`],
+    [`Les temps faibles sont :`,`des moments sans action`,[`des scènes de combat`,`des génériques`,`des chansons et des numéros dansés`],`Quotidien.`],
+    [`Le regard néoréaliste est :`,`humaniste`,[`cynique`,`publicitaire`,`fantastique`],`Empathie.`],
+    [`Le néoréalisme a influencé :`,`la Nouvelle Vague`,[`le muet`,`le code Hays`,`le cinéma des studios des années 1930`],`Liberté.`],
+    [`Les sujets néoréalistes sont :`,`la pauvreté et le chômage`,[`les extraterrestres`,`les rois`,`les héros mythologiques`],`Société.`],
+    [`Pourquoi tourner dans la rue ?`,`studios détruits ou inaccessibles`,[`par mode`,`par obligation légale`,`pour la couleur`],`Contexte.`],
+    [`Visconti est un cinéaste :`,`italien`,[`français`,`russe`,`américain`],`Le Guépard.`],
+    [`Le néoréalisme privilégie :`,`les situations quotidiennes`,[`les effets spéciaux`,`les comédies musicales`,`les super-héros`],`Ordinaire.`],
+    [`Le père et le fils du Voleur de bicyclette :`,`cherchent le vélo`,[`partent en vacances`,`tournent un film`,`chantent`],`Quête.`],
+    [`Fellini débute dans l'entourage :`,`de Rossellini`,[`de Chaplin`,`de Méliès, dans son studio de Montreuil`,`de Hitchcock`],`Scénariste.`],
+    [`Le néoréalisme est un cinéma de :`,`la réalité sociale`,[`l'évasion`,`la science-fiction`,`l'animation`],`Témoignage.`],
+    [`Un acteur non professionnel est :`,`une personne ordinaire`,[`une star venue d'Hollywood`,`un cascadeur`,`un doubleur`],`Vérité.`]]},
+{n:`La Nouvelle Vague`,s:`Un cinéma de jeunes auteurs`,h:`La Nouvelle Vague désigne un groupe de jeunes cinéastes français qui réalisent leurs premiers longs métrages à la fin des années 1950. Beaucoup viennent de la critique, aux Cahiers du cinéma : François Truffaut, Jean-Luc Godard, Claude Chabrol, Éric Rohmer, Jacques Rivette. Ils défendent la « politique des auteurs » : le réalisateur est l'auteur du film, comme un écrivain. Leurs films sont tournés avec peu de moyens, des équipes légères, en décors réels, avec des caméras portables et souvent de jeunes acteurs. Ils jouent avec les règles : faux raccords, regards caméra, improvisation, références au cinéma. Les Quatre Cents Coups (Truffaut, 1959) et À bout de souffle (Godard, 1960) sont des films emblématiques. Agnès Varda (Cléo de 5 à 7, 1962) est proche du mouvement, dans un courant parfois appelé « rive gauche ».`,
+ l:[[`Qui ?`,`<ul><li><b>Truffaut</b>, <b>Godard</b>, <b>Chabrol</b>, <b>Rohmer</b>, <b>Rivette</b>.</li><li>Critiques aux <b>Cahiers du cinéma</b>.</li><li><b>Varda</b> : proche (rive gauche).</li></ul>`,`Fin des années 1950.`],
+    [`Comment ?`,`<ul><li>Petits budgets, équipes légères.</li><li>Décors réels, caméra portée.</li><li>Faux raccords, regards caméra.</li></ul>`,`Les Quatre Cents Coups (1959).`,1]],
+ p:[`Antoine Doinel`,`<p>Truffaut a suivi pendant vingt ans le personnage d'Antoine Doinel, joué par le même acteur, Jean-Pierre Léaud, depuis l'enfance (Les Quatre Cents Coups) jusqu'à l'âge adulte, dans plusieurs films.</p>`,`Une œuvre au fil du temps.`],
+ q:[[`La Nouvelle Vague est un mouvement :`,`français`,[`italien`,`américain`,`japonais, des années 1980`],`Fin des années 1950.`],
+    [`Beaucoup de ses cinéastes viennent :`,`de la critique`,[`de la publicité`,`du sport`,`de l'armée`],`Cahiers du cinéma.`],
+    [`Les Quatre Cents Coups est de :`,`Truffaut`,[`Godard`,`Rohmer`,`Chabrol`],`1959.`],
+    [`À bout de souffle est de :`,`Godard`,[`Truffaut`,`Varda`,`Rivette`],`1960.`],
+    [`Cléo de 5 à 7 est de :`,`Varda`,[`Godard`,`Truffaut`,`Hitchcock`],`1962.`],
+    [`La « politique des auteurs » considère le réalisateur comme :`,`l'auteur du film`,[`un simple technicien`,`un comptable`,`l'employé du producteur`],`Comme un écrivain.`],
+    [`Les films de la Nouvelle Vague ont souvent :`,`de petits budgets`,[`d'énormes budgets`,`des décors en studio`,`des effets spéciaux coûteux`],`Légèreté.`],
+    [`Ils tournent surtout :`,`en décors réels`,[`en studio`,`dans l'espace`,`sur fond bleu`],`Rues de Paris.`],
+    [`Un procédé typique de la Nouvelle Vague :`,`le regard caméra`,[`le code Hays`,`le Technicolor obligatoire`,`le montage invisible strict`],`Briser l'illusion.`],
+    [`Qui joue Antoine Doinel ?`,`Jean-Pierre Léaud`,[`Jean-Paul Belmondo`,`Alain Delon`,`Gérard Depardieu`],`Truffaut.`],
+    [`Jean-Paul Belmondo joue dans :`,`À bout de souffle`,[`Les Quatre Cents Coups`,`Cléo de 5 à 7`,`Le Voleur de bicyclette`],`Godard.`],
+    [`Éric Rohmer est connu pour :`,`des films de dialogues`,[`des westerns`,`des films d'horreur`,`des films d'action`],`Contes moraux.`],
+    [`Claude Chabrol a beaucoup filmé :`,`la bourgeoisie de province`,[`l'espace`,`le Far West`,`les dinosaures`],`Satire, polar.`],
+    [`La caméra portée apporte :`,`liberté et légèreté`,[`lourdeur`,`immobilité`,`des plans toujours fixes`],`Mobilité.`],
+    [`La Nouvelle Vague joue avec :`,`les règles du cinéma`,[`les lois`,`les sports`,`les recettes de cuisine`],`Modernité.`],
+    [`Les Cahiers du cinéma sont :`,`une revue`,[`un studio`,`un festival`,`un prix`],`Fondée en 1951.`],
+    [`Le courant « rive gauche » inclut :`,`Varda`,[`Truffaut`,`Godard`,`Chabrol`],`Et Resnais.`],
+    [`Les héros de la Nouvelle Vague sont souvent :`,`jeunes`,[`très âgés`,`des super-héros`,`des cow-boys`],`Jeunesse.`],
+    [`Les citations d'autres films sont :`,`fréquentes`,[`interdites`,`impossibles`,`absentes`],`Cinéphilie.`],
+    [`La Nouvelle Vague a influencé :`,`le cinéma du monde entier`,[`seulement la France`,`personne`,`le muet`],`Nouveaux cinémas.`]]},
+{n:`Cinémas du monde`,s:`Au-delà de Hollywood et de l'Europe`,h:`Le cinéma est mondial. Au Japon, Akira Kurosawa (Les Sept Samouraïs, 1954) et Yasujirō Ozu (Voyage à Tokyo, 1953) sont des maîtres reconnus ; l'animation japonaise est aussi célèbre (studio Ghibli, Hayao Miyazaki). L'Inde produit le plus grand nombre de films au monde ; le cinéma populaire de Bombay, surnommé Bollywood, mêle drame, romance, chansons et danses ; Satyajit Ray, au Bengale, a développé un cinéma d'auteur (Pather Panchali, 1955). En Afrique, Ousmane Sembène (Sénégal) est considéré comme un père du cinéma africain ; le FESPACO, festival panafricain, se tient à Ouagadougou depuis 1969. Le Nigeria (Nollywood) produit énormément de films à petit budget. L'Iran (Abbas Kiarostami), la Corée du Sud (Bong Joon-ho, Palme d'or 2019 pour Parasite), le Brésil, le Mexique ou la Chine ont aussi des cinématographies riches.`,
+ l:[[`Asie`,`<ul><li><b>Japon</b> : Kurosawa, Ozu, Miyazaki.</li><li><b>Inde</b> : Bollywood ; Satyajit Ray.</li><li><b>Corée du Sud</b> : Bong Joon-ho.</li><li><b>Iran</b> : Kiarostami.</li></ul>`,`L'Inde : premier producteur mondial.`],
+    [`Afrique`,`<ul><li><b>Sembène</b> (Sénégal).</li><li><b>FESPACO</b> : Ouagadougou, 1969.</li><li><b>Nollywood</b> : Nigeria.</li></ul>`,`Diversité des modèles économiques.`,1]],
+ p:[`Parasite`,`<p>En 2019, Parasite de Bong Joon-ho est le premier film sud-coréen à recevoir la Palme d'or à Cannes, puis le premier film non anglophone à remporter l'Oscar du meilleur film. Il montre la reconnaissance mondiale des cinémas d'Asie.</p>`,`Satire sociale.`],
+ q:[[`Les Sept Samouraïs est de :`,`Kurosawa`,[`Ozu`,`Miyazaki`,`Bong Joon-ho`],`1954.`],
+    [`Voyage à Tokyo est de :`,`Ozu`,[`Kurosawa`,`Kiarostami`,`Satyajit Ray`],`1953.`],
+    [`Le studio Ghibli est :`,`japonais`,[`indien`,`américain`,`français`],`Miyazaki.`],
+    [`Quel pays produit le plus de films ?`,`l'Inde`,[`la France`,`le Canada`,`l'Australie`],`Bollywood et autres.`],
+    [`Bollywood désigne le cinéma populaire de :`,`Bombay`,[`Lagos`,`Tokyo`,`Hollywood, en Californie`],`Mumbai.`],
+    [`Le cinéma Bollywood intègre souvent :`,`chansons et danses`,[`aucune musique`,`des films muets`,`uniquement des documentaires`],`Spectacle.`],
+    [`Satyajit Ray était :`,`indien`,[`japonais`,`sénégalais`,`iranien`],`Bengale.`],
+    [`Ousmane Sembène était :`,`sénégalais`,[`nigérian, fondateur de Nollywood`,`égyptien`,`marocain`],`Père du cinéma africain.`],
+    [`Le FESPACO se tient à :`,`Ouagadougou`,[`Dakar`,`Lagos`,`Le Caire`],`Burkina Faso.`],
+    [`Nollywood désigne le cinéma :`,`nigérian`,[`norvégien`,`néerlandais`,`néo-zélandais`],`Petits budgets.`],
+    [`Parasite est un film :`,`sud-coréen`,[`japonais`,`chinois`,`indien, tourné à Bombay`],`2019.`],
+    [`Parasite a reçu :`,`la Palme d'or`,[`aucun prix`,`le César du court métrage`,`le prix Nobel`],`Cannes.`],
+    [`Abbas Kiarostami était :`,`iranien`,[`turc`,`indien`,`égyptien`],`Le Goût de la cerise.`],
+    [`Pather Panchali est de :`,`Satyajit Ray`,[`Kurosawa`,`Sembène`,`Ozu`],`1955.`],
+    [`Hayao Miyazaki est un maître :`,`de l'animation`,[`du western`,`du documentaire`,`du film noir`],`Le Voyage de Chihiro.`],
+    [`Le FESPACO existe depuis :`,`1969`,[`1895`,`2010`,`1930`],`Panafricain.`],
+    [`Ozu filme surtout :`,`la famille`,[`la guerre`,`l'espace`,`les samouraïs`],`Quotidien.`],
+    [`Les films de Nollywood sont souvent :`,`à petit budget`,[`très coûteux`,`muets et tournés en noir et blanc`,`en 3D`],`Production rapide.`],
+    [`Le cinéma mondial montre :`,`une grande diversité`,[`un modèle unique`,`seulement Hollywood`,`seulement l'Europe`],`Pluralité.`],
+    [`Kurosawa a influencé :`,`le western américain`,[`personne`,`le muet`,`le néoréalisme`],`Les Sept Mercenaires.`]]},
+{n:`Le cinéma d'animation`,s:`Donner vie aux images`,h:`Le cinéma d'animation crée l'illusion du mouvement en photographiant ou en calculant des images une par une : environ 24 images par seconde (souvent 12 dessins doublés). Émile Cohl réalise Fantasmagorie (1908), l'un des premiers dessins animés. Walt Disney développe une industrie : Blanche-Neige et les Sept Nains (1937) est le premier long métrage d'animation américain en couleurs. Les techniques sont variées : dessin animé traditionnel (sur cellulos), papier découpé, pâte à modeler et marionnettes en volume (stop motion, image par image), animation en 3D par ordinateur (Toy Story, 1995, premier long métrage entièrement en images de synthèse). La rotoscopie redessine des images filmées. L'école française d'animation est réputée (Gobelins à Paris, Annecy et son festival international créé en 1960). Le Japon a développé l'anime, avec des styles et des publics très variés.`,
+ l:[[`Techniques`,`<ul><li><b>Dessin animé</b> (cellulos).</li><li><b>Stop motion</b> : volume, image par image.</li><li><b>3D</b> par ordinateur.</li><li><b>Rotoscopie</b>, papier découpé.</li></ul>`,`24 images/seconde.`],
+    [`Repères`,`<ul><li><b>Cohl</b> : Fantasmagorie (1908).</li><li><b>Disney</b> : Blanche-Neige (1937).</li><li><b>Toy Story</b> (1995) : 3D.</li><li><b>Annecy</b> : festival (1960).</li></ul>`,`L'animation n'est pas un genre, c'est une technique.`,1]],
+ p:[`Le stop motion`,`<p>En stop motion, on déplace légèrement une marionnette ou un objet, on prend une photo, on recommence. Une seconde de film demande 12 à 24 poses : quelques secondes par jour pour une équipe entière. Le résultat garde la texture des matériaux.</p>`,`Pâte à modeler, marionnettes.`],
+ q:[[`L'animation crée l'illusion du mouvement :`,`image par image`,[`en un seul plan`,`par le son`,`grâce à un acteur déguisé`],`Succession.`],
+    [`Combien d'images par seconde au cinéma ?`,`24`,[`2`,`100`,`1 000, comme un jeu vidéo moderne`],`Standard.`],
+    [`Fantasmagorie (1908) est d'Émile :`,`Cohl`,[`Zola`,`Reynaud`,`Lumière`],`Pionnier.`],
+    [`Blanche-Neige et les Sept Nains date de :`,`1937`,[`1908`,`1995`,`1960`],`Disney.`],
+    [`Le premier long métrage en images de synthèse :`,`Toy Story`,[`Blanche-Neige`,`Fantasmagorie`,`Le Voyage de Chihiro`],`1995.`],
+    [`Le stop motion anime :`,`des objets en volume`,[`uniquement des dessins`,`des acteurs`,`des images de synthèse`],`Image par image.`],
+    [`La rotoscopie consiste à :`,`redessiner des images filmées`,[`tourner en 3D`,`ajouter du son`,`coller du papier`],`Décalquer.`],
+    [`Les cellulos sont :`,`des feuilles transparentes`,[`des caméras`,`des logiciels`,`des marionnettes`],`Dessin animé.`],
+    [`Le festival international d'animation se tient à :`,`Annecy`,[`Cannes`,`Deauville`,`Venise`],`Depuis 1960.`],
+    [`Les Gobelins sont :`,`une école d'animation`,[`un studio américain`,`un festival`,`un prix remis au festival de Cannes`],`Paris.`],
+    [`L'anime est l'animation :`,`japonaise`,[`américaine`,`française`,`russe`],`Styles variés.`],
+    [`L'animation est :`,`une technique`,[`un genre unique`,`pour enfants seulement`,`interdite aux adultes`],`Tous les genres.`],
+    [`La pâte à modeler s'anime en :`,`stop motion`,[`rotoscopie`,`cellulos`,`3D numérique`],`Wallace et Gromit.`],
+    [`Une seconde de stop motion demande :`,`12 à 24 poses`,[`une pose`,`1 000 poses`,`aucune pose`],`Patience.`],
+    [`Le papier découpé utilise :`,`des formes articulées`,[`des acteurs`,`des drones filmant en plein ciel`,`des projecteurs`],`Silhouettes.`],
+    [`Pixar est un studio :`,`d'animation 3D`,[`de documentaires`,`de films muets`,`de westerns`],`Toy Story.`],
+    [`Doubler les dessins (« en deux ») signifie :`,`12 dessins par seconde`,[`48 dessins différents à chaque seconde`,`aucun dessin`,`2 dessins par film`],`Économie.`],
+    [`L'animation peut s'adresser :`,`à tous les publics`,[`aux enfants seulement`,`aux adultes seulement`,`à personne`],`Diversité.`],
+    [`Walt Disney a développé :`,`une industrie de l'animation`,[`le cinéma-vérité`,`le néoréalisme`,`la Nouvelle Vague`],`Studios.`],
+    [`L'animation 3D est réalisée :`,`par ordinateur`,[`à la main sur cellulos`,`en pâte à modeler`,`en papier`],`Modélisation.`]]},
+{n:`Les séries`,s:`Le récit au long cours`,h:`La série raconte une histoire découpée en épisodes et saisons. On distingue la série feuilletonnante, où l'intrigue se poursuit d'épisode en épisode, et la série à épisodes indépendants (bouclés), où chaque épisode forme une histoire complète avec les mêmes personnages. Le cliffhanger termine un épisode sur une situation de suspense pour donner envie de voir la suite. Le showrunner, souvent scénariste, dirige l'écriture et la cohérence d'ensemble ; l'écriture est fréquemment collective, dans une « writers' room ». Les séries existent depuis les débuts de la télévision, mais les années 1990-2000 marquent un « âge d'or » avec des séries ambitieuses de chaînes câblées. Les plateformes de streaming ont changé la diffusion : mise en ligne de saisons entières, visionnage en rafale (binge-watching), production internationale. Les séries françaises et européennes s'exportent de plus en plus.`,
+ l:[[`Formes`,`<ul><li><b>Feuilletonnante</b> : intrigue continue.</li><li><b>Bouclée</b> : épisodes indépendants.</li><li><b>Mini-série</b> : une saison.</li><li><b>Cliffhanger</b>.</li></ul>`,`Épisodes, saisons, arcs narratifs.`],
+    [`Production`,`<ul><li><b>Showrunner</b>.</li><li><b>Writers' room</b> : écriture collective.</li><li><b>Plateformes</b> : binge-watching.</li></ul>`,`Âge d'or : années 1990-2000.`,1]],
+ p:[`L'arc narratif`,`<p>Un arc narratif est une ligne d'intrigue qui se développe sur plusieurs épisodes : la transformation d'un personnage, une enquête, un conflit. Une série en tisse plusieurs à la fois, de longueurs différentes.</p>`,`Arc d'épisode, de saison, de série.`],
+ q:[[`Une série feuilletonnante :`,`poursuit l'intrigue d'épisode en épisode`,[`n'a qu'un épisode`,`n'a pas de personnages récurrents`,`est un film`],`Continuité.`],
+    [`Une série bouclée a :`,`des épisodes indépendants`,[`un seul épisode très long, sans suite`,`aucun personnage fixe`,`des épisodes muets`],`Histoire complète.`],
+    [`Un cliffhanger :`,`finit sur du suspense`,[`résout toutes les intrigues en cours`,`est un générique`,`est une publicité`],`Envie de suite.`],
+    [`Le showrunner :`,`dirige l'écriture`,[`vend les DVD`,`joue le héros`,`éclaire les décors du plateau`],`Cohérence.`],
+    [`Une writers' room est :`,`un atelier d'écriture collectif`,[`un studio de son`,`une salle de cinéma`,`un plateau`],`Scénaristes.`],
+    [`Le binge-watching consiste à :`,`regarder des épisodes en rafale`,[`ne rien regarder`,`regarder un épisode par an`,`écrire une série`],`Plateformes.`],
+    [`Une mini-série compte :`,`une seule saison`,[`dix saisons au minimum, par contrat`,`aucun épisode`,`un seul plan`],`Limitée.`],
+    [`Un arc narratif est :`,`une ligne d'intrigue`,[`un décor réutilisé à chaque épisode`,`une musique`,`un costume`],`Sur plusieurs épisodes.`],
+    [`L'« âge d'or » des séries est situé :`,`dans les années 1990-2000`,[`en 1895, avec les frères Lumière`,`en 1930`,`au XIXe siècle`],`Chaînes câblées.`],
+    [`Les plateformes mettent souvent en ligne :`,`des saisons entières`,[`un épisode par an`,`aucun épisode`,`seulement des bandes-annonces`],`Streaming.`],
+    [`Une saison regroupe :`,`plusieurs épisodes`,[`un seul plan`,`plusieurs films`,`une scène tournée en un seul plan`],`Unité.`],
+    [`Un pilote est :`,`le premier épisode test`,[`un acteur`,`un avion utilisé pour les vues aériennes`,`le dernier épisode`],`Lancement.`],
+    [`Un spin-off est :`,`une série dérivée`,[`un épisode raté`,`un générique`,`une musique jouée à chaque générique`],`Personnage secondaire.`],
+    [`Les séries françaises :`,`s'exportent de plus en plus`,[`n'existent pas en dehors de la télévision`,`sont interdites`,`ne sortent pas de France`],`International.`],
+    [`Les séries existent depuis :`,`les débuts de la télévision`,[`2010, avec l'arrivée des plateformes`,`l'Antiquité`,`le muet`],`Feuilletons.`],
+    [`Un épisode « bouclé » :`,`raconte une histoire complète`,[`se termine sans fin`,`dure trois heures`,`n'a pas de dialogues`],`Unité.`],
+    [`Le « previously » rappelle :`,`les épisodes précédents`,[`le générique`,`les acteurs`,`le budget dépensé pour la saison`],`Récapitulatif.`],
+    [`La sérialité permet :`,`de développer les personnages`,[`de raccourcir les histoires au maximum`,`de supprimer les acteurs`,`d'éviter l'écriture`],`Temps long.`],
+    [`Un générique de série :`,`identifie la série`,[`est inutile`,`est interdit`,`change à chaque plan`],`Thème.`],
+    [`Les plateformes ont modifié :`,`la diffusion`,[`la perspective`,`le muet`,`le Technicolor`],`Accès.`]]},
+{n:`Effets visuels et numérique`,s:`Truquer, créer, transformer`,h:`Les trucages existent depuis Méliès : arrêt de caméra, surimpression, maquettes, transparences (projection d'un décor derrière les acteurs). King Kong (1933) anime une marionnette en stop motion. Le numérique transforme tout à partir des années 1990 : images de synthèse, incrustation sur fond vert ou bleu (on remplace la couleur unie par un autre décor), capture de mouvement (motion capture, où les gestes d'un acteur équipé de capteurs animent un personnage numérique), foules et décors générés. On distingue les effets spéciaux réalisés sur le plateau (explosions, pluie, maquillage) et les effets visuels ajoutés en post-production. Le passage de la pellicule au numérique a aussi changé le tournage (caméras numériques), la projection (DCP, fichier numérique) et la conservation. Ces outils posent des questions : coût, uniformisation, place de l'acteur.`,
+ l:[[`Avant le numérique`,`<ul><li>Arrêt de caméra, surimpression.</li><li><b>Maquettes</b>, transparences.</li><li><b>Stop motion</b> (King Kong, 1933).</li></ul>`,`Effets spéciaux = sur le plateau.`],
+    [`Numérique`,`<ul><li><b>Fond vert</b> : incrustation.</li><li><b>Motion capture</b>.</li><li>Images de synthèse.</li><li><b>DCP</b> : projection numérique.</li></ul>`,`Effets visuels = post-production.`,1]],
+ p:[`La motion capture`,`<p>L'acteur porte une combinaison munie de marqueurs ; des caméras enregistrent ses mouvements et ses expressions, qui sont transférés sur un personnage numérique. Le jeu reste celui de l'acteur, même si l'apparence est créée par ordinateur.</p>`,`Jeu + numérique.`],
+ q:[[`L'incrustation sur fond vert permet de :`,`remplacer le fond`,[`colorer les acteurs`,`enregistrer le son`,`éclairer la scène de nuit sans projecteurs`],`Chroma key.`],
+    [`La motion capture enregistre :`,`les mouvements d'un acteur`,[`la musique`,`les dialogues`,`la lumière naturelle du décor`],`Capteurs.`],
+    [`King Kong (1933) utilise :`,`le stop motion`,[`la 3D`,`la motion capture`,`des images de synthèse calculées par ordinateur`],`Marionnette.`],
+    [`Un effet spécial « physique » est réalisé :`,`sur le plateau`,[`au montage`,`à l'étalonnage`,`uniquement par ordinateur après le tournage`],`Explosion, pluie.`],
+    [`Les effets visuels numériques sont ajoutés :`,`en post-production`,[`pendant l'écriture`,`au casting`,`avant même la rédaction du scénario`],`VFX.`],
+    [`Une maquette est :`,`un modèle réduit`,[`un costume`,`un acteur`,`un logiciel de montage virtuel`],`Trucage.`],
+    [`Que signifie DCP ?`,`un fichier de projection numérique`,[`un décor`,`un plan`,`une caméra argentique 35 mm`],`Digital Cinema Package.`],
+    [`La surimpression :`,`superpose deux images`,[`supprime le son`,`coupe le plan`,`agrandit l'écran de la salle`],`Fantômes.`],
+    [`Pourquoi un fond vert ?`,`couleur facile à isoler`,[`il est joli`,`il est moins cher que le blanc`,`il rend les acteurs plus grands`],`Absente de la peau.`],
+    [`Le passage au numérique a changé :`,`le tournage et la projection`,[`rien`,`seulement le son`,`uniquement les affiches publicitaires`],`Pellicule.`],
+    [`Une transparence projette :`,`un décor derrière les acteurs`,[`un générique`,`un sous-titre`,`une image sur les spectateurs`],`Avant le numérique.`],
+    [`Les images de synthèse sont :`,`calculées par ordinateur`,[`peintes à la main`,`photographiées`,`sculptées dans la pâte à modeler`],`CGI.`],
+    [`Une question posée par les effets numériques :`,`la place de l'acteur`,[`la couleur du clap`,`la taille du micro`,`le prix du pop-corn`],`Débats.`],
+    [`Le maquillage d'effets spéciaux sert à :`,`transformer un visage`,[`éclairer`,`monter`,`doubler les voix en anglais`],`Prothèses.`],
+    [`Les foules numériques permettent :`,`de multiplier les figurants`,[`de supprimer le son`,`d'éviter le montage`,`de réduire la durée des films`],`Batailles.`],
+    [`Le numérique facilite :`,`la conservation et la copie`,[`la destruction`,`le muet`,`l'usage de la pellicule nitrate`],`Mais obsolescence.`],
+    [`Méliès utilisait déjà :`,`l'arrêt de caméra`,[`la motion capture`,`le fond vert`,`les images de synthèse en 3D`],`Pionnier.`],
+    [`Un compositing assemble :`,`plusieurs couches d'images`,[`plusieurs acteurs`,`plusieurs scénarios`,`plusieurs salles de cinéma`],`Post-production.`],
+    [`Le coût des effets peut :`,`être très élevé`,[`être nul`,`baisser toujours`,`être payé par les spectateurs à l'entrée`],`Blockbusters.`],
+    [`Un acteur en motion capture :`,`joue réellement la scène`,[`ne joue pas`,`est remplacé par un robot`,`reste immobile pendant le tournage`],`Performance.`]]},
+{n:`L'adaptation`,s:`Du livre à l'écran`,h:`Une grande partie des films adapte une œuvre existante : roman, pièce de théâtre, bande dessinée, fait réel, jeu vidéo. Adapter, ce n'est pas copier : il faut transposer un récit écrit en images et en sons, avec une durée limitée. Le scénariste doit couper, condenser, fusionner des personnages, parfois inventer des scènes. Le narrateur d'un roman (pensées, descriptions) doit trouver un équivalent : voix off, gros plans, jeu d'acteur, musique. On distingue l'adaptation fidèle, qui suit de près l'œuvre d'origine, et l'adaptation libre, qui change l'époque, le lieu ou la fin. La transposition déplace l'histoire dans un autre contexte. La comparaison entre l'œuvre source et le film est un exercice fréquent : on ne juge pas la fidélité seule, mais la cohérence et l'intérêt des choix. Les droits d'adaptation doivent être achetés tant que l'œuvre n'est pas dans le domaine public.`,
+ l:[[`Types`,`<ul><li><b>Fidèle</b> : proche de la source.</li><li><b>Libre</b> : changements importants.</li><li><b>Transposition</b> : autre époque, autre lieu.</li></ul>`,`Adapter = traduire dans un autre langage.`],
+    [`Procédés`,`<ul><li>Couper, condenser, fusionner.</li><li>Voix off pour le narrateur.</li><li>Droits d'adaptation.</li></ul>`,`Domaine public : 70 ans après la mort de l'auteur (France).`,1]],
+ p:[`Comparer roman et film`,`<p>Pour comparer, on choisit un passage précis : qu'est-ce qui est gardé, supprimé, ajouté ? Comment le film rend-il le point de vue, le temps, les descriptions ? On évalue ensuite la cohérence des choix du cinéaste.</p>`,`La fidélité n'est pas le seul critère.`],
+ q:[[`Adapter, c'est :`,`transposer en images`,[`copier mot à mot`,`traduire en anglais`,`lire le roman à voix haute devant une caméra`],`Autre langage.`],
+    [`Une adaptation libre :`,`change des éléments importants`,[`suit tout mot à mot`,`est interdite par le droit d'auteur`,`n'a jamais de scénario écrit`],`Liberté.`],
+    [`Une transposition :`,`déplace l'histoire dans un autre contexte`,[`copie la fin`,`supprime les personnages`,`garde exactement la même époque`],`Époque, lieu.`],
+    [`Pour rendre les pensées d'un narrateur, on peut utiliser :`,`la voix off`,[`le générique`,`le clap`,`un fondu au noir à chaque phrase`],`Équivalent.`],
+    [`Le scénariste d'une adaptation doit souvent :`,`condenser`,[`tout garder`,`allonger le film à 10 heures`,`ajouter tous les détails du livre`],`Durée limitée.`],
+    [`Fusionner des personnages, c'est :`,`en réunir plusieurs en un`,[`les supprimer tous`,`en inventer cent`,`les faire jouer par un seul figurant`],`Simplification.`],
+    [`Une œuvre du domaine public :`,`peut être adaptée librement`,[`est interdite sans l'accord d'un éditeur`,`coûte très cher`,`n'existe plus en librairie`],`Pas de droits.`],
+    [`En France, une œuvre entre dans le domaine public :`,`70 ans après la mort de l'auteur`,[`à sa publication`,`10 ans après`,`jamais`],`Droit d'auteur.`],
+    [`Comparer un roman et son film :`,`évalue la cohérence des choix`,[`juge seulement la fidélité`,`est impossible`,`sert à trouver le meilleur acteur`],`Méthode.`],
+    [`Une bande dessinée peut être adaptée :`,`au cinéma`,[`jamais`,`seulement en roman`,`uniquement en pièce radiophonique`],`Sources variées.`],
+    [`Un fait réel adapté donne :`,`un film « inspiré d'une histoire vraie »`,[`un documentaire obligatoirement`,`un dessin animé`,`une série`],`Fiction.`],
+    [`Les droits d'adaptation sont :`,`achetés à l'auteur ou ses ayants droit`,[`gratuits`,`interdits`,`offerts par l'État`],`Contrat.`],
+    [`Les descriptions d'un roman deviennent au cinéma :`,`des images`,[`des cartons`,`des chansons`,`des voix off obligatoires`],`Décor, cadre.`],
+    [`Une adaptation fidèle :`,`suit de près la source`,[`change la fin`,`invente une histoire`,`déplace l'action dans l'espace`],`Respect.`],
+    [`Ajouter des scènes dans une adaptation est :`,`possible`,[`interdit`,`impossible`,`puni par la loi`],`Invention.`],
+    [`Le jeu vidéo est devenu :`,`une source d'adaptations`,[`interdit au cinéma`,`sans influence sur le cinéma actuel`,`un genre de film muet`],`Nouvelles sources.`],
+    [`Le point de vue du livre peut être rendu par :`,`le plan subjectif`,[`la couleur du générique`,`la taille de l'écran`,`le prix du billet`],`Caméra.`],
+    [`Une pièce de théâtre adaptée doit souvent :`,`s'ouvrir à d'autres lieux`,[`rester sur une scène fixe`,`garder un seul plan`,`supprimer les dialogues`],`Aérer.`],
+    [`Le titre d'une adaptation :`,`peut changer`,[`doit être identique`,`est interdit`,`est choisi par le public`],`Libre.`],
+    [`Adapter un long roman en deux heures oblige à :`,`faire des choix`,[`tout filmer`,`ne rien couper`,`lire tout le texte en voix off`],`Sélection.`]]},
+{n:`Cinéma et histoire`,s:`Le film comme source et comme récit`,h:`Le cinéma entretient un double rapport avec l'histoire. D'une part, il raconte le passé (film historique, reconstitution) : il faut alors distinguer la fidélité aux faits et la part de fiction, et se demander ce que le film dit de l'époque où il a été tourné. D'autre part, les films sont des sources pour l'historien (Marc Ferro a théorisé cette approche) : actualités filmées, films de propagande, fictions révélant les mentalités. Le cinéma a été un instrument de propagande, notamment dans les régimes totalitaires des années 1930. Il est aussi un outil de mémoire : Nuit et Brouillard (Alain Resnais, 1956) montre les camps de concentration ; Shoah (Claude Lanzmann, 1985) recueille sur plus de neuf heures des témoignages, sans images d'archives. Les actualités filmées étaient projetées en salle avant le film principal jusqu'aux années 1960.`,
+ l:[[`Le film comme source`,`<ul><li><b>Marc Ferro</b> : cinéma et histoire.</li><li>Actualités filmées.</li><li>Propagande.</li><li>Ce qu'un film dit de son époque.</li></ul>`,`Toujours dater le film.`],
+    [`Mémoire`,`<ul><li><b>Nuit et Brouillard</b> (Resnais, 1956).</li><li><b>Shoah</b> (Lanzmann, 1985) : témoignages.</li></ul>`,`Reconstitution ≠ archive.`,1]],
+ p:[`Deux temps dans un film historique`,`<p>Un film sur la Révolution tourné en 1938 et un autre tourné en 1989 ne racontent pas les mêmes choses : chacun reflète les préoccupations de son époque. Pour l'analyser, on tient compte à la fois du temps raconté et du temps du tournage.</p>`,`Le passé vu du présent.`],
+ q:[[`Qui a théorisé le film comme source historique ?`,`Marc Ferro`,[`Truffaut`,`Méliès`,`Hitchcock, dans ses entretiens`],`Historien.`],
+    [`Un film historique est :`,`une reconstitution`,[`une archive`,`un document brut`,`un enregistrement fait à l'époque des faits`],`Fiction.`],
+    [`Nuit et Brouillard est de :`,`Resnais`,[`Lanzmann`,`Godard`,`Rossellini`],`1956.`],
+    [`Shoah de Lanzmann repose sur :`,`des témoignages`,[`des images d'archives`,`des acteurs`,`des reconstitutions spectaculaires en studio`],`Plus de 9 heures.`],
+    [`Les actualités filmées étaient projetées :`,`avant le film`,[`jamais`,`après minuit`,`uniquement à la télévision`],`Jusqu'aux années 1960.`],
+    [`La propagande cherche à :`,`influencer l'opinion`,[`informer neutrement`,`divertir seulement`,`raconter une histoire vraie sans parti pris`],`Manipulation.`],
+    [`Un film dit aussi quelque chose de :`,`l'époque du tournage`,[`rien`,`l'avenir seulement`,`la météo du jour de sortie`],`Contexte.`],
+    [`Pour analyser un film historique, on tient compte :`,`du temps raconté et du temps du tournage`,[`du prix`,`de la durée`,`de la couleur de l'affiche`],`Double temps.`],
+    [`Une image d'archive est :`,`un document d'époque`,[`une reconstitution`,`un dessin`,`une image de synthèse récente`],`Source.`],
+    [`Le cinéma peut être un outil :`,`de mémoire`,[`d'oubli obligatoire`,`de cuisine`,`de mesure du temps`],`Transmission.`],
+    [`Les régimes totalitaires des années 1930 ont utilisé le cinéma pour :`,`la propagande`,[`la critique libre`,`l'humour`,`la défense de l'opposition`],`Contrôle.`],
+    [`Un anachronisme est :`,`un élément qui ne correspond pas à l'époque`,[`un plan`,`un acteur`,`un décor fidèle`],`Erreur.`],
+    [`Un film de fiction peut révéler :`,`les mentalités d'une époque`,[`rien`,`le futur exact`,`uniquement les goûts du réalisateur`],`Source.`],
+    [`Nuit et Brouillard traite :`,`des camps de concentration`,[`de la conquête spatiale`,`du Far West et des chercheurs d'or`,`d'une comédie familiale`],`Mémoire.`],
+    [`Il faut toujours dater :`,`le film`,[`le spectateur`,`la salle`,`le pop-corn`],`Méthode.`],
+    [`Un biopic raconte :`,`la vie d'une personne réelle`,[`un conte`,`un futur imaginaire`,`la vie d'un animal inventé`],`Biographie.`],
+    [`La reconstitution historique demande :`,`costumes et décors d'époque`,[`aucun décor`,`des smartphones`,`des costumes modernes`],`Recherches.`],
+    [`Un film de guerre peut :`,`glorifier ou dénoncer`,[`être toujours neutre`,`ne rien montrer`,`éviter tout point de vue`],`Regards.`],
+    [`L'historien critique un film comme :`,`toute autre source`,[`une vérité absolue`,`un divertissement sans valeur`,`un mensonge certain`],`Méthode.`],
+    [`Les témoignages filmés sont précieux pour :`,`l'histoire orale`,[`le montage seul`,`la publicité`,`la météo des jours de tournage`],`Mémoire.`]]},
+{n:`Économie et diffusion`,s:`De la salle aux plateformes`,h:`Un film coûte cher et doit trouver son public. Le financement associe producteurs, chaînes de télévision (préachats), aides publiques (CNC, régions), coproductions internationales et parfois plateformes. En France, la chronologie des médias organise l'ordre d'exploitation : d'abord la salle, puis la vente et location vidéo, la télévision payante, les plateformes par abonnement, enfin la télévision gratuite, avec des délais fixés par accord. Les entrées en salle mesurent le succès ; la France compte un réseau dense de salles, dont beaucoup classées « art et essai ». Les multiplexes, apparus dans les années 1990, rassemblent de nombreuses salles. Les plateformes de streaming produisent et diffusent directement, ce qui bouscule le modèle. Le box-office mondial est dominé par les productions hollywoodiennes, mais la France protège sa production grâce à l'exception culturelle et aux quotas de diffusion.`,
+ l:[[`Financer`,`<ul><li>Producteurs, <b>préachats</b> TV.</li><li>Aides : <b>CNC</b>, régions.</li><li><b>Coproductions</b>.</li><li>Plateformes.</li></ul>`,`Exception culturelle.`],
+    [`Diffuser`,`<ul><li><b>Chronologie des médias</b>.</li><li>Salles : art et essai, multiplexes.</li><li><b>Streaming</b>.</li></ul>`,`La salle d'abord.`,1]],
+ p:[`Art et essai`,`<p>Le label « art et essai » est attribué à des cinémas qui programment une part importante de films d'auteur, de films étrangers, de reprises et d'animations. Il donne accès à des aides et contribue à la diversité de l'offre.</p>`,`Plus de mille salles en France.`],
+ q:[[`La chronologie des médias organise :`,`l'ordre d'exploitation d'un film`,[`le tournage`,`le casting`,`la durée maximale des films en salle`],`Fenêtres.`],
+    [`En France, un film sort d'abord :`,`en salle`,[`à la télévision gratuite`,`sur plateforme`,`en DVD avant le tournage`],`Priorité.`],
+    [`Un préachat est :`,`un achat de droits avant le tournage`,[`un billet`,`un DVD`,`une affiche vendue avant la sortie`],`Télévision.`],
+    [`Le label « art et essai » concerne :`,`des salles de cinéma`,[`des acteurs`,`des scénarios`,`des caméras numériques`],`Diversité.`],
+    [`Un multiplexe est :`,`un cinéma à nombreuses salles`,[`une caméra à plusieurs objectifs`,`un logiciel`,`un festival international`],`Années 1990.`],
+    [`Le box-office mesure :`,`les entrées ou recettes`,[`la qualité`,`la durée`,`le nombre de critiques favorables`],`Succès commercial.`],
+    [`Une coproduction associe :`,`plusieurs producteurs ou pays`,[`deux acteurs`,`deux salles`,`deux scénaristes du même film`],`Financement.`],
+    [`Les plateformes de streaming :`,`produisent et diffusent`,[`n'existent pas`,`sont des salles`,`tournent uniquement des films muets`],`Nouveau modèle.`],
+    [`L'exception culturelle vise à :`,`protéger la création`,[`interdire Hollywood`,`supprimer les aides`,`augmenter le prix des billets`],`Diversité.`],
+    [`Les quotas de diffusion imposent :`,`une part d'œuvres françaises et européennes`,[`des films muets`,`des films longs`,`l'interdiction des séries`],`Télévision.`],
+    [`Le box-office mondial est dominé par :`,`Hollywood`,[`la France`,`le Sénégal`,`l'Islande`],`Majors.`],
+    [`Les régions françaises :`,`aident aussi les tournages`,[`interdisent les films`,`n'aident jamais le cinéma, réservé à l'État`,`produisent tous les films`],`Fonds régionaux.`],
+    [`Le distributeur décide notamment :`,`du nombre de copies`,[`des dialogues`,`des décors construits en studio`,`du montage final`],`Sortie.`],
+    [`La France a un réseau de salles :`,`dense`,[`inexistant`,`très faible`,`réservé à Paris`],`Plus de 2 000 cinémas.`],
+    [`La télévision gratuite diffuse un film :`,`plusieurs années après sa sortie`,[`le jour même`,`avant la salle`,`jamais`],`Fenêtre tardive.`],
+    [`Un blockbuster est :`,`un film à très gros budget`,[`un court métrage`,`un documentaire`,`un film d'étudiant`],`Grand public.`],
+    [`Le prix moyen d'une place en France est d'environ :`,`7 à 8 euros`,[`1 euro, quel que soit le film`,`50 euros`,`100 euros`],`Ordre de grandeur.`],
+    [`Les plateformes bousculent :`,`la chronologie des médias`,[`la perspective`,`le muet et les intertitres`,`le Technicolor`],`Débats.`],
+    [`Un film « indépendant » est produit :`,`hors des grands studios`,[`par l'État seul`,`sans caméra, avec un téléphone`,`sans acteur`],`Petit budget.`],
+    [`Les entrées en salle en France dépassent souvent :`,`150 millions par an`,[`1 000 par an`,`10 milliards`,`100 par an`],`Ordre de grandeur.`]]},
+{n:`Critique et festivals`,s:`Juger, récompenser, découvrir`,h:`La critique de cinéma analyse et évalue les films dans la presse, les revues spécialisées, à la radio, à la télévision et sur internet. Une bonne critique décrit, interprète et argumente son jugement. Des revues comme les Cahiers du cinéma (1951) ou Positif (1952) ont marqué l'histoire de la cinéphilie. Les festivals font découvrir des films et des auteurs : le festival de Cannes (créé en 1946, après un projet de 1939) décerne la Palme d'or ; la Mostra de Venise (1932) est le plus ancien et remet le Lion d'or ; la Berlinale remet l'Ours d'or. Les grandes récompenses nationales sont les Oscars aux États-Unis (depuis 1929) et les César en France (depuis 1976). Les ciné-clubs, nés dans les années 1920, ont développé la culture cinématographique et le débat après projection. La Cinémathèque française, fondée en 1936 par Henri Langlois, conserve et montre les films du patrimoine.`,
+ l:[[`Festivals et prix`,`<ul><li><b>Cannes</b> : Palme d'or (1946).</li><li><b>Venise</b> : Lion d'or (1932).</li><li><b>Berlin</b> : Ours d'or.</li><li><b>Oscars</b> (1929), <b>César</b> (1976).</li></ul>`,`Venise = le plus ancien.`],
+    [`Cinéphilie`,`<ul><li>Critique : décrire, interpréter, juger.</li><li>Revues : Cahiers, Positif.</li><li>Ciné-clubs.</li><li><b>Cinémathèque</b> (1936, Langlois).</li></ul>`,`Conserver et transmettre.`,1]],
+ p:[`Écrire une critique`,`<p>Une critique réussie donne au lecteur les informations essentielles (réalisateur, genre, sujet) sans tout dévoiler, analyse quelques choix de mise en scène précis et justifie son avis par des exemples tirés du film.</p>`,`Pas de « spoiler » de la fin.`],
+ q:[[`Quelle récompense remet le festival de Cannes ?`,`la Palme d'or`,[`le Lion d'or`,`l'Ours d'or`,`l'Oscar du meilleur film étranger`],`Cannes.`],
+    [`Le plus ancien grand festival est :`,`Venise`,[`Cannes`,`Berlin`,`Annecy, festival d'animation`],`1932.`],
+    [`La Mostra de Venise remet :`,`le Lion d'or`,[`la Palme d'or`,`l'Ours d'or`,`le César d'honneur`],`Italie.`],
+    [`La Berlinale remet :`,`l'Ours d'or`,[`le Lion d'or`,`la Palme d'or`,`l'Oscar`],`Allemagne.`],
+    [`Les César sont décernés depuis :`,`1976`,[`1929`,`1895`,`2000`],`France.`],
+    [`Les Oscars existent depuis :`,`1929`,[`1976`,`1946`,`1960`],`États-Unis.`],
+    [`Les Cahiers du cinéma sont fondés en :`,`1951`,[`1895`,`1976`,`2001`],`Revue.`],
+    [`Qui fonde la Cinémathèque française ?`,`Henri Langlois`,[`Truffaut`,`Méliès`,`les frères Lumière`],`1936.`],
+    [`La Cinémathèque a pour mission de :`,`conserver et montrer les films`,[`produire des blockbusters`,`vendre des DVD`,`organiser les César`],`Patrimoine.`],
+    [`Un ciné-club propose :`,`projection et débat`,[`du sport`,`des concerts`,`uniquement des films récents`],`Années 1920.`],
+    [`Une critique doit :`,`argumenter son jugement`,[`raconter la fin`,`être toujours positive`,`éviter tout avis`],`Exemples.`],
+    [`Un « spoiler » révèle :`,`la fin ou un rebondissement`,[`le titre`,`le réalisateur`,`la durée`],`À éviter.`],
+    [`Positif est :`,`une revue de cinéma`,[`un festival`,`un studio de production parisien`,`une récompense`],`1952.`],
+    [`Les festivals permettent de :`,`découvrir des films`,[`interdire des films`,`fermer les salles`,`vendre du pop-corn`],`Sélections.`],
+    [`Le festival de Cannes est créé en :`,`1946`,[`1895`,`1932`,`1976`],`Après la guerre.`],
+    [`La cinéphilie est :`,`l'amour et la culture du cinéma`,[`une maladie`,`un genre`,`un métier`],`Passion.`],
+    [`Un jury de festival :`,`décerne les prix`,[`vend les billets`,`tourne les films`,`écrit les critiques`],`Sélection.`],
+    [`La critique en ligne a :`,`multiplié les avis`,[`disparu`,`interdit la presse`,`supprimé les festivals`],`Internet.`],
+    [`Un festival peut lancer :`,`la carrière d'un cinéaste`,[`la fin du cinéma`,`un sport olympique de démonstration`,`une guerre`],`Découverte.`],
+    [`Les ciné-clubs ont développé :`,`la culture cinématographique`,[`la télévision`,`le muet et les orchestres de salle`,`les effets spéciaux`],`Éducation.`]]},
+{n:`Analyser une séquence`,s:`Méthode pour le bac`,h:`Analyser une séquence, c'est montrer comment des choix de mise en scène produisent du sens et des émotions. On commence par situer la séquence dans le film (avant, après, enjeu). On la découpe ensuite en moments. On observe les éléments du langage cinématographique : cadrage et échelle des plans, angles, mouvements de caméra, lumière et couleur, décor et costumes, jeu des acteurs, son (dialogues, bruits, musique, silence), montage (rythme, raccords, durée des plans). On ne fait pas un relevé sans fin : chaque observation doit être reliée à un effet ou une interprétation (« le gros plan isole le personnage et fait ressentir son angoisse »). On organise l'analyse autour d'une problématique et de quelques axes, et on conclut en élargissant (lien avec le reste du film ou d'autres œuvres). Le vocabulaire technique doit être précis et correctement employé.`,
+ l:[[`Étapes`,`<ul><li><b>Situer</b> la séquence.</li><li><b>Découper</b> en moments.</li><li><b>Observer</b> : image, son, montage.</li><li><b>Interpréter</b> chaque choix.</li></ul>`,`Observation → effet → sens.`],
+    [`Rédiger`,`<ul><li><b>Problématique</b>.</li><li>Deux ou trois <b>axes</b>.</li><li>Vocabulaire précis.</li><li>Conclusion ouverte.</li></ul>`,`Pas de relevé sans interprétation.`,1]],
+ p:[`Exemple d'observation`,`<p>« La séquence s'ouvre sur un plan d'ensemble fixe où le personnage paraît minuscule dans le décor vide : le cadre traduit sa solitude. Puis des plans de plus en plus serrés et un montage qui s'accélère font monter la tension jusqu'à la confrontation. »</p>`,`Toujours relier forme et sens.`],
+ q:[[`La première étape de l'analyse est de :`,`situer la séquence`,[`donner son avis`,`raconter tout le film`,`citer la fiche technique complète`],`Contexte.`],
+    [`Chaque observation doit être reliée à :`,`un effet ou un sens`,[`la durée du film`,`le budget`,`la biographie complète du réalisateur`],`Interprétation.`],
+    [`Une problématique est :`,`la question qui guide l'analyse`,[`un résumé`,`une erreur`,`la liste de tous les plans de la séquence`],`Fil directeur.`],
+    [`Découper une séquence, c'est :`,`la diviser en moments`,[`la couper au montage`,`la supprimer`,`la regarder en accéléré`],`Structure.`],
+    [`Un relevé sans interprétation est :`,`insuffisant`,[`parfait`,`obligatoire`,`toujours bien noté par le jury`],`Lien forme-sens.`],
+    [`Le son s'analyse à travers :`,`dialogues, bruits, musique, silence`,[`seulement la musique`,`le prix du disque`,`la marque du micro`],`Bande-son.`],
+    [`Le montage s'analyse par :`,`le rythme et les raccords`,[`la couleur de l'affiche`,`le casting`,`le nombre d'entrées en salle`],`Durée des plans.`],
+    [`Un plan d'ensemble avec un personnage minuscule peut traduire :`,`sa solitude`,[`sa puissance`,`sa joie`,`sa célébrité`],`Décor écrasant.`],
+    [`Des plans de plus en plus serrés créent souvent :`,`de la tension`,[`du calme`,`de l'ennui`,`une impression d'espace infini`],`Rapprochement.`],
+    [`La conclusion d'une analyse :`,`élargit la réflexion`,[`répète l'introduction`,`raconte la fin`,`liste les acteurs`],`Ouverture.`],
+    [`Le vocabulaire technique doit être :`,`précis`,[`évité`,`inventé`,`remplacé par des impressions`],`Rigueur.`],
+    [`L'analyse s'organise en :`,`axes`,[`une seule phrase`,`désordre`,`liste alphabétique`],`Plan.`],
+    [`Le jeu d'acteur fait partie :`,`de la mise en scène`,[`du budget`,`de la distribution en salles`,`du générique`],`Direction d'acteurs.`],
+    [`Les costumes et le décor sont analysés car :`,`ils produisent du sens`,[`ils coûtent cher`,`ils sont obligatoires`,`ils changent la durée du film`],`Indices.`],
+    [`Une séquence est :`,`un ensemble de plans formant une unité`,[`un plan unique`,`un film entier`,`une bande-annonce`],`Unité narrative.`],
+    [`Une accélération du montage suggère :`,`l'urgence`,[`le repos`,`la contemplation`,`un retour au calme`],`Rythme.`],
+    [`Donner son avis personnel :`,`n'est pas l'objectif principal`,[`suffit`,`est interdit`,`remplace l'analyse`],`Analyse d'abord.`],
+    [`La lumière s'analyse par :`,`contrastes et couleurs`,[`le prix des projecteurs`,`le nom de l'électricien`,`la météo`],`Atmosphère.`],
+    [`Un contrepoint sonore :`,`contraste avec l'image`,[`suit exactement l'image`,`est silencieux`,`est un bruitage`],`Décalage.`],
+    [`Pour citer un plan, on décrit :`,`ce qu'on voit et entend`,[`son prix`,`son nom de fichier`,`la date de sortie du DVD`],`Précision.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-tle-cinema-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>La spécialité cinéma-audiovisuel de terminale en 12 modules : Hollywood classique, néoréalisme, Nouvelle Vague, cinémas du monde, animation, séries, effets visuels, adaptation, cinéma et histoire, économie et diffusion, critique et festivals, analyse de séquence. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('tle-cinema',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Les studios et le star-system</h2><div class=\"cours\"><p>Des années 1920 aux années 1950, Hollywood fonctionne sur le système des <b>studios</b> : quelques grandes compagnies (MGM, Paramount, Warner Bros., 20th Century Fox, RKO) contrôlent la production, la distribution et souvent les salles. Les acteurs et techniciens sont sous contrat de longue durée ; le <b>star-system</b> fabrique l'image des vedettes. Le cinéma classique hollywoodien privilégie un récit clair, centré sur un héros qui poursuit un but, un montage invisible et une fin souvent heureuse.</p><p>Le <b>code Hays</b> (appliqué de 1934 à 1968) impose une autocensure morale. En <b>1948</b>, une décision de justice (affaire Paramount) oblige les studios à vendre leurs salles, ce qui affaiblit le système, déjà concurrencé par la télévision. Des réalisateurs comme John Ford, Howard Hawks, Billy Wilder ou Alfred Hitchcock ont pourtant imposé un style personnel à l'intérieur de ce système.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Hollywood classique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'âge des studios hollywoodiens s'étend environ :</span> <b>des années 1920 aux années 1950</b> <span class=\"mx\">· Âge d'or.</span></li><li><span class=\"mq\">Quel studio faisait partie des grands ?</span> <b>la MGM</b> <span class=\"mx\">· Majors.</span></li><li><span class=\"mq\">Le star-system consiste à :</span> <b>fabriquer l'image des vedettes</b> <span class=\"mx\">· Publicité.</span></li><li><span class=\"mq\">Le code Hays imposait :</span> <b>une autocensure morale</b> <span class=\"mx\">· 1934-1968.</span></li><li><span class=\"mq\">En 1948, l'affaire Paramount oblige les studios à :</span> <b>vendre leurs salles</b> <span class=\"mx\">· Fin de l'intégration.</span></li><li><span class=\"mq\">Le récit classique est centré sur :</span> <b>un héros qui poursuit un but</b> <span class=\"mx\">· Clarté.</span></li><li><span class=\"mq\">Le montage classique est dit :</span> <b>invisible</b> <span class=\"mx\">· Fluidité.</span></li><li><span class=\"mq\">Quel concurrent affaiblit les studios dans les années 1950 ?</span> <b>la télévision</b> <span class=\"mx\">· Public à domicile.</span></li><li><span class=\"mq\">John Ford est célèbre pour :</span> <b>ses westerns</b> <span class=\"mx\">· La Chevauchée fantastique.</span></li><li><span class=\"mq\">Billy Wilder a réalisé :</span> <b>Certains l'aiment chaud</b> <span class=\"mx\">· Comédie, 1959.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Hollywood classique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Les acteurs sous le système des studios avaient :</span> <b>des contrats longs</b> <span class=\"mx\">· Exclusivité.</span></li><li><span class=\"mq\">L'intégration verticale réunit :</span> <b>production, distribution, salles</b> <span class=\"mx\">· Contrôle total.</span></li><li><span class=\"mq\">La « politique des auteurs » est défendue par :</span> <b>des critiques français</b> <span class=\"mx\">· Années 1950.</span></li><li><span class=\"mq\">Howard Hawks a travaillé dans :</span> <b>de nombreux genres</b> <span class=\"mx\">· Western, comédie, film noir.</span></li><li><span class=\"mq\">Un « major » est :</span> <b>un grand studio</b> <span class=\"mx\">· Majors.</span></li><li><span class=\"mq\">Le code Hays est abandonné en :</span> <b>1968</b> <span class=\"mx\">· Système de classification.</span></li><li><span class=\"mq\">Hitchcock travaille à Hollywood à partir de :</span> <b>1939</b> <span class=\"mx\">· Rebecca, 1940.</span></li><li><span class=\"mq\">Le happy end est :</span> <b>fréquent dans le classique</b> <span class=\"mx\">· Fin heureuse.</span></li><li><span class=\"mq\">Les « B movies » étaient :</span> <b>des films à petit budget</b> <span class=\"mx\">· Double programme.</span></li><li><span class=\"mq\">Un studio fabriquait l'image d'une star par :</span> <b>la publicité et les magazines</b> <span class=\"mx\">· Promotion.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Filmer la vie après la guerre</h2><div class=\"cours\"><p>Le néoréalisme naît en Italie à la fin de la Seconde Guerre mondiale, dans un pays ruiné et des studios détruits ou inaccessibles. Les cinéastes tournent dans la rue, en décors naturels, souvent avec des acteurs non professionnels, et racontent la vie des gens ordinaires : pauvreté, chômage, reconstruction. Rome, ville ouverte (Roberto <b>Rossellini</b>, 1945) en est un acte fondateur.</p><p>Le Voleur de bicyclette (Vittorio <b>De Sica</b>, 1948, scénario de Cesare Zavattini) suit un père et son fils qui cherchent la bicyclette indispensable à un travail. Luchino <b>Visconti</b> réalise La terre tremble (1948) avec des pêcheurs siciliens. Le néoréalisme privilégie les temps faibles, les situations quotidiennes et un regard humaniste.</p><p>Il a influencé la Nouvelle Vague française et de nombreux cinémas du monde.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le néoréalisme italien : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le néoréalisme naît :</span> <b>en Italie</b> <span class=\"mx\">· 1945.</span></li><li><span class=\"mq\">Le contexte du néoréalisme est :</span> <b>l'après-guerre</b> <span class=\"mx\">· Pays ruiné.</span></li><li><span class=\"mq\">Les néoréalistes tournent surtout :</span> <b>en décors naturels</b> <span class=\"mx\">· Rue.</span></li><li><span class=\"mq\">Ils emploient souvent :</span> <b>des acteurs non professionnels</b> <span class=\"mx\">· Authenticité.</span></li><li><span class=\"mq\">Rome, ville ouverte est de :</span> <b>Rossellini</b> <span class=\"mx\">· 1945.</span></li><li><span class=\"mq\">Le Voleur de bicyclette est de :</span> <b>De Sica</b> <span class=\"mx\">· 1948.</span></li><li><span class=\"mq\">Dans Le Voleur de bicyclette, la bicyclette est :</span> <b>indispensable au travail</b> <span class=\"mx\">· Survie.</span></li><li><span class=\"mq\">Qui a écrit Le Voleur de bicyclette ?</span> <b>Zavattini</b> <span class=\"mx\">· Scénariste.</span></li><li><span class=\"mq\">La terre tremble filme :</span> <b>des pêcheurs siciliens</b> <span class=\"mx\">· Visconti.</span></li><li><span class=\"mq\">Les temps faibles sont :</span> <b>des moments sans action</b> <span class=\"mx\">· Quotidien.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le néoréalisme italien : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le regard néoréaliste est :</span> <b>humaniste</b> <span class=\"mx\">· Empathie.</span></li><li><span class=\"mq\">Le néoréalisme a influencé :</span> <b>la Nouvelle Vague</b> <span class=\"mx\">· Liberté.</span></li><li><span class=\"mq\">Les sujets néoréalistes sont :</span> <b>la pauvreté et le chômage</b> <span class=\"mx\">· Société.</span></li><li><span class=\"mq\">Pourquoi tourner dans la rue ?</span> <b>studios détruits ou inaccessibles</b> <span class=\"mx\">· Contexte.</span></li><li><span class=\"mq\">Visconti est un cinéaste :</span> <b>italien</b> <span class=\"mx\">· Le Guépard.</span></li><li><span class=\"mq\">Le néoréalisme privilégie :</span> <b>les situations quotidiennes</b> <span class=\"mx\">· Ordinaire.</span></li><li><span class=\"mq\">Le père et le fils du Voleur de bicyclette :</span> <b>cherchent le vélo</b> <span class=\"mx\">· Quête.</span></li><li><span class=\"mq\">Fellini débute dans l'entourage :</span> <b>de Rossellini</b> <span class=\"mx\">· Scénariste.</span></li><li><span class=\"mq\">Le néoréalisme est un cinéma de :</span> <b>la réalité sociale</b> <span class=\"mx\">· Témoignage.</span></li><li><span class=\"mq\">Un acteur non professionnel est :</span> <b>une personne ordinaire</b> <span class=\"mx\">· Vérité.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Un cinéma de jeunes auteurs</h2><div class=\"cours\"><p>La Nouvelle Vague désigne un groupe de jeunes cinéastes français qui réalisent leurs premiers longs métrages à la fin des années 1950. Beaucoup viennent de la critique, aux <b>Cahiers du cinéma</b> : François <b>Truffaut</b>, Jean-Luc <b>Godard</b>, Claude <b>Chabrol</b>, Éric <b>Rohmer</b>, Jacques <b>Rivette</b>. Ils défendent la « politique des auteurs » : le réalisateur est l'auteur du film, comme un écrivain.</p><p>Leurs films sont tournés avec peu de moyens, des équipes légères, en décors réels, avec des caméras portables et souvent de jeunes acteurs. Ils jouent avec les règles : faux raccords, regards caméra, improvisation, références au cinéma. Les Quatre Cents Coups (Truffaut, 1959) et À bout de souffle (Godard, 1960) sont des films emblématiques.</p><p>Agnès <b>Varda</b> (Cléo de 5 à 7, 1962) est proche du mouvement, dans un courant parfois appelé « rive gauche ».</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La Nouvelle Vague : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La Nouvelle Vague est un mouvement :</span> <b>français</b> <span class=\"mx\">· Fin des années 1950.</span></li><li><span class=\"mq\">Beaucoup de ses cinéastes viennent :</span> <b>de la critique</b> <span class=\"mx\">· Cahiers du cinéma.</span></li><li><span class=\"mq\">Les Quatre Cents Coups est de :</span> <b>Truffaut</b> <span class=\"mx\">· 1959.</span></li><li><span class=\"mq\">À bout de souffle est de :</span> <b>Godard</b> <span class=\"mx\">· 1960.</span></li><li><span class=\"mq\">Cléo de 5 à 7 est de :</span> <b>Varda</b> <span class=\"mx\">· 1962.</span></li><li><span class=\"mq\">La « politique des auteurs » considère le réalisateur comme :</span> <b>l'auteur du film</b> <span class=\"mx\">· Comme un écrivain.</span></li><li><span class=\"mq\">Les films de la Nouvelle Vague ont souvent :</span> <b>de petits budgets</b> <span class=\"mx\">· Légèreté.</span></li><li><span class=\"mq\">Ils tournent surtout :</span> <b>en décors réels</b> <span class=\"mx\">· Rues de Paris.</span></li><li><span class=\"mq\">Un procédé typique de la Nouvelle Vague :</span> <b>le regard caméra</b> <span class=\"mx\">· Briser l'illusion.</span></li><li><span class=\"mq\">Qui joue Antoine Doinel ?</span> <b>Jean-Pierre Léaud</b> <span class=\"mx\">· Truffaut.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La Nouvelle Vague : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Jean-Paul Belmondo joue dans :</span> <b>À bout de souffle</b> <span class=\"mx\">· Godard.</span></li><li><span class=\"mq\">Éric Rohmer est connu pour :</span> <b>des films de dialogues</b> <span class=\"mx\">· Contes moraux.</span></li><li><span class=\"mq\">Claude Chabrol a beaucoup filmé :</span> <b>la bourgeoisie de province</b> <span class=\"mx\">· Satire, polar.</span></li><li><span class=\"mq\">La caméra portée apporte :</span> <b>liberté et légèreté</b> <span class=\"mx\">· Mobilité.</span></li><li><span class=\"mq\">La Nouvelle Vague joue avec :</span> <b>les règles du cinéma</b> <span class=\"mx\">· Modernité.</span></li><li><span class=\"mq\">Les Cahiers du cinéma sont :</span> <b>une revue</b> <span class=\"mx\">· Fondée en 1951.</span></li><li><span class=\"mq\">Le courant « rive gauche » inclut :</span> <b>Varda</b> <span class=\"mx\">· Et Resnais.</span></li><li><span class=\"mq\">Les héros de la Nouvelle Vague sont souvent :</span> <b>jeunes</b> <span class=\"mx\">· Jeunesse.</span></li><li><span class=\"mq\">Les citations d'autres films sont :</span> <b>fréquentes</b> <span class=\"mx\">· Cinéphilie.</span></li><li><span class=\"mq\">La Nouvelle Vague a influencé :</span> <b>le cinéma du monde entier</b> <span class=\"mx\">· Nouveaux cinémas.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Au-delà de Hollywood et de l'Europe</h2><div class=\"cours\"><p>Le cinéma est mondial. Au <b>Japon</b>, Akira Kurosawa (Les Sept Samouraïs, 1954) et Yasujirō Ozu (Voyage à Tokyo, 1953) sont des maîtres reconnus ; l'animation japonaise est aussi célèbre (studio Ghibli, Hayao Miyazaki). L'<b>Inde</b> produit le plus grand nombre de films au monde ; le cinéma populaire de Bombay, surnommé Bollywood, mêle drame, romance, chansons et danses ; Satyajit Ray, au Bengale, a développé un cinéma d'auteur (Pather Panchali, 1955).</p><p>En Afrique, Ousmane <b>Sembène</b> (Sénégal) est considéré comme un père du cinéma africain ; le <b>FESPACO</b>, festival panafricain, se tient à Ouagadougou depuis 1969. Le Nigeria (<b>Nollywood</b>) produit énormément de films à petit budget. L'<b>Iran</b> (Abbas Kiarostami), la <b>Corée du Sud</b> (Bong Joon-ho, Palme d'or 2019 pour Parasite), le Brésil, le Mexique ou la Chine ont aussi des cinématographies riches.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Cinémas du monde : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Les Sept Samouraïs est de :</span> <b>Kurosawa</b> <span class=\"mx\">· 1954.</span></li><li><span class=\"mq\">Voyage à Tokyo est de :</span> <b>Ozu</b> <span class=\"mx\">· 1953.</span></li><li><span class=\"mq\">Le studio Ghibli est :</span> <b>japonais</b> <span class=\"mx\">· Miyazaki.</span></li><li><span class=\"mq\">Quel pays produit le plus de films ?</span> <b>l'Inde</b> <span class=\"mx\">· Bollywood et autres.</span></li><li><span class=\"mq\">Bollywood désigne le cinéma populaire de :</span> <b>Bombay</b> <span class=\"mx\">· Mumbai.</span></li><li><span class=\"mq\">Le cinéma Bollywood intègre souvent :</span> <b>chansons et danses</b> <span class=\"mx\">· Spectacle.</span></li><li><span class=\"mq\">Satyajit Ray était :</span> <b>indien</b> <span class=\"mx\">· Bengale.</span></li><li><span class=\"mq\">Ousmane Sembène était :</span> <b>sénégalais</b> <span class=\"mx\">· Père du cinéma africain.</span></li><li><span class=\"mq\">Le FESPACO se tient à :</span> <b>Ouagadougou</b> <span class=\"mx\">· Burkina Faso.</span></li><li><span class=\"mq\">Nollywood désigne le cinéma :</span> <b>nigérian</b> <span class=\"mx\">· Petits budgets.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Cinémas du monde : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Parasite est un film :</span> <b>sud-coréen</b> <span class=\"mx\">· 2019.</span></li><li><span class=\"mq\">Parasite a reçu :</span> <b>la Palme d'or</b> <span class=\"mx\">· Cannes.</span></li><li><span class=\"mq\">Abbas Kiarostami était :</span> <b>iranien</b> <span class=\"mx\">· Le Goût de la cerise.</span></li><li><span class=\"mq\">Pather Panchali est de :</span> <b>Satyajit Ray</b> <span class=\"mx\">· 1955.</span></li><li><span class=\"mq\">Hayao Miyazaki est un maître :</span> <b>de l'animation</b> <span class=\"mx\">· Le Voyage de Chihiro.</span></li><li><span class=\"mq\">Le FESPACO existe depuis :</span> <b>1969</b> <span class=\"mx\">· Panafricain.</span></li><li><span class=\"mq\">Ozu filme surtout :</span> <b>la famille</b> <span class=\"mx\">· Quotidien.</span></li><li><span class=\"mq\">Les films de Nollywood sont souvent :</span> <b>à petit budget</b> <span class=\"mx\">· Production rapide.</span></li><li><span class=\"mq\">Le cinéma mondial montre :</span> <b>une grande diversité</b> <span class=\"mx\">· Pluralité.</span></li><li><span class=\"mq\">Kurosawa a influencé :</span> <b>le western américain</b> <span class=\"mx\">· Les Sept Mercenaires.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Donner vie aux images</h2><div class=\"cours\"><p>Le cinéma d'animation crée l'illusion du mouvement en photographiant ou en calculant des images une par une : environ 24 images par seconde (souvent 12 dessins doublés). Émile <b>Cohl</b> réalise Fantasmagorie (1908), l'un des premiers dessins animés. Walt <b>Disney</b> développe une industrie : Blanche-Neige et les Sept Nains (1937) est le premier long métrage d'animation américain en couleurs. Les techniques sont variées : <b>dessin animé</b> traditionnel (sur cellulos), papier découpé, pâte à modeler et marionnettes en volume (<b>stop motion</b>, image par image), animation en 3D par ordinateur (<b>Toy Story</b>, 1995, premier long métrage entièrement en images de synthèse).</p><p>La <b>rotoscopie</b> redessine des images filmées. L'école française d'animation est réputée (Gobelins à Paris, <b>Annecy</b> et son festival international créé en 1960). Le Japon a développé l'anime, avec des styles et des publics très variés.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le cinéma d'animation : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'animation crée l'illusion du mouvement :</span> <b>image par image</b> <span class=\"mx\">· Succession.</span></li><li><span class=\"mq\">Combien d'images par seconde au cinéma ?</span> <b>24</b> <span class=\"mx\">· Standard.</span></li><li><span class=\"mq\">Fantasmagorie (1908) est d'Émile :</span> <b>Cohl</b> <span class=\"mx\">· Pionnier.</span></li><li><span class=\"mq\">Blanche-Neige et les Sept Nains date de :</span> <b>1937</b> <span class=\"mx\">· Disney.</span></li><li><span class=\"mq\">Le premier long métrage en images de synthèse :</span> <b>Toy Story</b> <span class=\"mx\">· 1995.</span></li><li><span class=\"mq\">Le stop motion anime :</span> <b>des objets en volume</b> <span class=\"mx\">· Image par image.</span></li><li><span class=\"mq\">La rotoscopie consiste à :</span> <b>redessiner des images filmées</b> <span class=\"mx\">· Décalquer.</span></li><li><span class=\"mq\">Les cellulos sont :</span> <b>des feuilles transparentes</b> <span class=\"mx\">· Dessin animé.</span></li><li><span class=\"mq\">Le festival international d'animation se tient à :</span> <b>Annecy</b> <span class=\"mx\">· Depuis 1960.</span></li><li><span class=\"mq\">Les Gobelins sont :</span> <b>une école d'animation</b> <span class=\"mx\">· Paris.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le cinéma d'animation : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'anime est l'animation :</span> <b>japonaise</b> <span class=\"mx\">· Styles variés.</span></li><li><span class=\"mq\">L'animation est :</span> <b>une technique</b> <span class=\"mx\">· Tous les genres.</span></li><li><span class=\"mq\">La pâte à modeler s'anime en :</span> <b>stop motion</b> <span class=\"mx\">· Wallace et Gromit.</span></li><li><span class=\"mq\">Une seconde de stop motion demande :</span> <b>12 à 24 poses</b> <span class=\"mx\">· Patience.</span></li><li><span class=\"mq\">Le papier découpé utilise :</span> <b>des formes articulées</b> <span class=\"mx\">· Silhouettes.</span></li><li><span class=\"mq\">Pixar est un studio :</span> <b>d'animation 3D</b> <span class=\"mx\">· Toy Story.</span></li><li><span class=\"mq\">Doubler les dessins (« en deux ») signifie :</span> <b>12 dessins par seconde</b> <span class=\"mx\">· Économie.</span></li><li><span class=\"mq\">L'animation peut s'adresser :</span> <b>à tous les publics</b> <span class=\"mx\">· Diversité.</span></li><li><span class=\"mq\">Walt Disney a développé :</span> <b>une industrie de l'animation</b> <span class=\"mx\">· Studios.</span></li><li><span class=\"mq\">L'animation 3D est réalisée :</span> <b>par ordinateur</b> <span class=\"mx\">· Modélisation.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Le récit au long cours</h2><div class=\"cours\"><p>La série raconte une histoire découpée en épisodes et saisons. On distingue la série <b>feuilletonnante</b>, où l'intrigue se poursuit d'épisode en épisode, et la série à épisodes indépendants (bouclés), où chaque épisode forme une histoire complète avec les mêmes personnages. Le <b>cliffhanger</b> termine un épisode sur une situation de suspense pour donner envie de voir la suite.</p><p>Le <b>showrunner</b>, souvent scénariste, dirige l'écriture et la cohérence d'ensemble ; l'écriture est fréquemment collective, dans une « <b>writers' room</b> ». Les séries existent depuis les débuts de la télévision, mais les années 1990-2000 marquent un « âge d'or » avec des séries ambitieuses de chaînes câblées. Les <b>plateformes</b> de streaming ont changé la diffusion : mise en ligne de saisons entières, visionnage en rafale (binge-watching), production internationale.</p><p>Les séries françaises et européennes s'exportent de plus en plus.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Les séries : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Une série feuilletonnante :</span> <b>poursuit l'intrigue d'épisode en épisode</b> <span class=\"mx\">· Continuité.</span></li><li><span class=\"mq\">Une série bouclée a :</span> <b>des épisodes indépendants</b> <span class=\"mx\">· Histoire complète.</span></li><li><span class=\"mq\">Un cliffhanger :</span> <b>finit sur du suspense</b> <span class=\"mx\">· Envie de suite.</span></li><li><span class=\"mq\">Le showrunner :</span> <b>dirige l'écriture</b> <span class=\"mx\">· Cohérence.</span></li><li><span class=\"mq\">Une writers' room est :</span> <b>un atelier d'écriture collectif</b> <span class=\"mx\">· Scénaristes.</span></li><li><span class=\"mq\">Le binge-watching consiste à :</span> <b>regarder des épisodes en rafale</b> <span class=\"mx\">· Plateformes.</span></li><li><span class=\"mq\">Une mini-série compte :</span> <b>une seule saison</b> <span class=\"mx\">· Limitée.</span></li><li><span class=\"mq\">Un arc narratif est :</span> <b>une ligne d'intrigue</b> <span class=\"mx\">· Sur plusieurs épisodes.</span></li><li><span class=\"mq\">L'« âge d'or » des séries est situé :</span> <b>dans les années 1990-2000</b> <span class=\"mx\">· Chaînes câblées.</span></li><li><span class=\"mq\">Les plateformes mettent souvent en ligne :</span> <b>des saisons entières</b> <span class=\"mx\">· Streaming.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Les séries : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Une saison regroupe :</span> <b>plusieurs épisodes</b> <span class=\"mx\">· Unité.</span></li><li><span class=\"mq\">Un pilote est :</span> <b>le premier épisode test</b> <span class=\"mx\">· Lancement.</span></li><li><span class=\"mq\">Un spin-off est :</span> <b>une série dérivée</b> <span class=\"mx\">· Personnage secondaire.</span></li><li><span class=\"mq\">Les séries françaises :</span> <b>s'exportent de plus en plus</b> <span class=\"mx\">· International.</span></li><li><span class=\"mq\">Les séries existent depuis :</span> <b>les débuts de la télévision</b> <span class=\"mx\">· Feuilletons.</span></li><li><span class=\"mq\">Un épisode « bouclé » :</span> <b>raconte une histoire complète</b> <span class=\"mx\">· Unité.</span></li><li><span class=\"mq\">Le « previously » rappelle :</span> <b>les épisodes précédents</b> <span class=\"mx\">· Récapitulatif.</span></li><li><span class=\"mq\">La sérialité permet :</span> <b>de développer les personnages</b> <span class=\"mx\">· Temps long.</span></li><li><span class=\"mq\">Un générique de série :</span> <b>identifie la série</b> <span class=\"mx\">· Thème.</span></li><li><span class=\"mq\">Les plateformes ont modifié :</span> <b>la diffusion</b> <span class=\"mx\">· Accès.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Truquer, créer, transformer</h2><div class=\"cours\"><p>Les trucages existent depuis Méliès : arrêt de caméra, surimpression, <b>maquettes</b>, transparences (projection d'un décor derrière les acteurs). King Kong (1933) anime une marionnette en <b>stop motion</b>. Le numérique transforme tout à partir des années 1990 : images de synthèse, incrustation sur <b>fond vert</b> ou bleu (on remplace la couleur unie par un autre décor), capture de mouvement (<b>motion capture</b>, où les gestes d'un acteur équipé de capteurs animent un personnage numérique), foules et décors générés. On distingue les effets spéciaux réalisés sur le plateau (explosions, pluie, maquillage) et les effets visuels ajoutés en post-production.</p><p>Le passage de la pellicule au numérique a aussi changé le tournage (caméras numériques), la projection (<b>DCP</b>, fichier numérique) et la conservation. Ces outils posent des questions : coût, uniformisation, place de l'acteur.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Effets visuels et numérique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'incrustation sur fond vert permet de :</span> <b>remplacer le fond</b> <span class=\"mx\">· Chroma key.</span></li><li><span class=\"mq\">La motion capture enregistre :</span> <b>les mouvements d'un acteur</b> <span class=\"mx\">· Capteurs.</span></li><li><span class=\"mq\">King Kong (1933) utilise :</span> <b>le stop motion</b> <span class=\"mx\">· Marionnette.</span></li><li><span class=\"mq\">Un effet spécial « physique » est réalisé :</span> <b>sur le plateau</b> <span class=\"mx\">· Explosion, pluie.</span></li><li><span class=\"mq\">Les effets visuels numériques sont ajoutés :</span> <b>en post-production</b> <span class=\"mx\">· VFX.</span></li><li><span class=\"mq\">Une maquette est :</span> <b>un modèle réduit</b> <span class=\"mx\">· Trucage.</span></li><li><span class=\"mq\">Que signifie DCP ?</span> <b>un fichier de projection numérique</b> <span class=\"mx\">· Digital Cinema Package.</span></li><li><span class=\"mq\">La surimpression :</span> <b>superpose deux images</b> <span class=\"mx\">· Fantômes.</span></li><li><span class=\"mq\">Pourquoi un fond vert ?</span> <b>couleur facile à isoler</b> <span class=\"mx\">· Absente de la peau.</span></li><li><span class=\"mq\">Le passage au numérique a changé :</span> <b>le tournage et la projection</b> <span class=\"mx\">· Pellicule.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Effets visuels et numérique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Une transparence projette :</span> <b>un décor derrière les acteurs</b> <span class=\"mx\">· Avant le numérique.</span></li><li><span class=\"mq\">Les images de synthèse sont :</span> <b>calculées par ordinateur</b> <span class=\"mx\">· CGI.</span></li><li><span class=\"mq\">Une question posée par les effets numériques :</span> <b>la place de l'acteur</b> <span class=\"mx\">· Débats.</span></li><li><span class=\"mq\">Le maquillage d'effets spéciaux sert à :</span> <b>transformer un visage</b> <span class=\"mx\">· Prothèses.</span></li><li><span class=\"mq\">Les foules numériques permettent :</span> <b>de multiplier les figurants</b> <span class=\"mx\">· Batailles.</span></li><li><span class=\"mq\">Le numérique facilite :</span> <b>la conservation et la copie</b> <span class=\"mx\">· Mais obsolescence.</span></li><li><span class=\"mq\">Méliès utilisait déjà :</span> <b>l'arrêt de caméra</b> <span class=\"mx\">· Pionnier.</span></li><li><span class=\"mq\">Un compositing assemble :</span> <b>plusieurs couches d'images</b> <span class=\"mx\">· Post-production.</span></li><li><span class=\"mq\">Le coût des effets peut :</span> <b>être très élevé</b> <span class=\"mx\">· Blockbusters.</span></li><li><span class=\"mq\">Un acteur en motion capture :</span> <b>joue réellement la scène</b> <span class=\"mx\">· Performance.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Du livre à l'écran</h2><div class=\"cours\"><p>Une grande partie des films adapte une œuvre existante : roman, pièce de théâtre, bande dessinée, fait réel, jeu vidéo. Adapter, ce n'est pas copier : il faut transposer un récit écrit en images et en sons, avec une durée limitée. Le scénariste doit couper, condenser, fusionner des personnages, parfois inventer des scènes.</p><p>Le narrateur d'un roman (pensées, descriptions) doit trouver un équivalent : voix off, gros plans, jeu d'acteur, musique. On distingue l'adaptation <b>fidèle</b>, qui suit de près l'œuvre d'origine, et l'adaptation <b>libre</b>, qui change l'époque, le lieu ou la fin. La <b>transposition</b> déplace l'histoire dans un autre contexte.</p><p>La comparaison entre l'œuvre source et le film est un exercice fréquent : on ne juge pas la fidélité seule, mais la cohérence et l'intérêt des choix. Les droits d'adaptation doivent être achetés tant que l'œuvre n'est pas dans le domaine public.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'adaptation : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Adapter, c'est :</span> <b>transposer en images</b> <span class=\"mx\">· Autre langage.</span></li><li><span class=\"mq\">Une adaptation libre :</span> <b>change des éléments importants</b> <span class=\"mx\">· Liberté.</span></li><li><span class=\"mq\">Une transposition :</span> <b>déplace l'histoire dans un autre contexte</b> <span class=\"mx\">· Époque, lieu.</span></li><li><span class=\"mq\">Pour rendre les pensées d'un narrateur, on peut utiliser :</span> <b>la voix off</b> <span class=\"mx\">· Équivalent.</span></li><li><span class=\"mq\">Le scénariste d'une adaptation doit souvent :</span> <b>condenser</b> <span class=\"mx\">· Durée limitée.</span></li><li><span class=\"mq\">Fusionner des personnages, c'est :</span> <b>en réunir plusieurs en un</b> <span class=\"mx\">· Simplification.</span></li><li><span class=\"mq\">Une œuvre du domaine public :</span> <b>peut être adaptée librement</b> <span class=\"mx\">· Pas de droits.</span></li><li><span class=\"mq\">En France, une œuvre entre dans le domaine public :</span> <b>70 ans après la mort de l'auteur</b> <span class=\"mx\">· Droit d'auteur.</span></li><li><span class=\"mq\">Comparer un roman et son film :</span> <b>évalue la cohérence des choix</b> <span class=\"mx\">· Méthode.</span></li><li><span class=\"mq\">Une bande dessinée peut être adaptée :</span> <b>au cinéma</b> <span class=\"mx\">· Sources variées.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'adaptation : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Un fait réel adapté donne :</span> <b>un film « inspiré d'une histoire vraie »</b> <span class=\"mx\">· Fiction.</span></li><li><span class=\"mq\">Les droits d'adaptation sont :</span> <b>achetés à l'auteur ou ses ayants droit</b> <span class=\"mx\">· Contrat.</span></li><li><span class=\"mq\">Les descriptions d'un roman deviennent au cinéma :</span> <b>des images</b> <span class=\"mx\">· Décor, cadre.</span></li><li><span class=\"mq\">Une adaptation fidèle :</span> <b>suit de près la source</b> <span class=\"mx\">· Respect.</span></li><li><span class=\"mq\">Ajouter des scènes dans une adaptation est :</span> <b>possible</b> <span class=\"mx\">· Invention.</span></li><li><span class=\"mq\">Le jeu vidéo est devenu :</span> <b>une source d'adaptations</b> <span class=\"mx\">· Nouvelles sources.</span></li><li><span class=\"mq\">Le point de vue du livre peut être rendu par :</span> <b>le plan subjectif</b> <span class=\"mx\">· Caméra.</span></li><li><span class=\"mq\">Une pièce de théâtre adaptée doit souvent :</span> <b>s'ouvrir à d'autres lieux</b> <span class=\"mx\">· Aérer.</span></li><li><span class=\"mq\">Le titre d'une adaptation :</span> <b>peut changer</b> <span class=\"mx\">· Libre.</span></li><li><span class=\"mq\">Adapter un long roman en deux heures oblige à :</span> <b>faire des choix</b> <span class=\"mx\">· Sélection.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Le film comme source et comme récit</h2><div class=\"cours\"><p>Le cinéma entretient un double rapport avec l'histoire. D'une part, il raconte le passé (film historique, reconstitution) : il faut alors distinguer la fidélité aux faits et la part de fiction, et se demander ce que le film dit de l'époque où il a été tourné. D'autre part, les films sont des sources pour l'historien (<b>Marc Ferro</b> a théorisé cette approche) : actualités filmées, films de propagande, fictions révélant les mentalités. Le cinéma a été un instrument de propagande, notamment dans les régimes totalitaires des années 1930.</p><p>Il est aussi un outil de mémoire : <b>Nuit et Brouillard</b> (Alain Resnais, 1956) montre les camps de concentration ; <b>Shoah</b> (Claude Lanzmann, 1985) recueille sur plus de neuf heures des témoignages, sans images d'archives. Les actualités filmées étaient projetées en salle avant le film principal jusqu'aux années 1960.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Cinéma et histoire : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui a théorisé le film comme source historique ?</span> <b>Marc Ferro</b> <span class=\"mx\">· Historien.</span></li><li><span class=\"mq\">Un film historique est :</span> <b>une reconstitution</b> <span class=\"mx\">· Fiction.</span></li><li><span class=\"mq\">Nuit et Brouillard est de :</span> <b>Resnais</b> <span class=\"mx\">· 1956.</span></li><li><span class=\"mq\">Shoah de Lanzmann repose sur :</span> <b>des témoignages</b> <span class=\"mx\">· Plus de 9 heures.</span></li><li><span class=\"mq\">Les actualités filmées étaient projetées :</span> <b>avant le film</b> <span class=\"mx\">· Jusqu'aux années 1960.</span></li><li><span class=\"mq\">La propagande cherche à :</span> <b>influencer l'opinion</b> <span class=\"mx\">· Manipulation.</span></li><li><span class=\"mq\">Un film dit aussi quelque chose de :</span> <b>l'époque du tournage</b> <span class=\"mx\">· Contexte.</span></li><li><span class=\"mq\">Pour analyser un film historique, on tient compte :</span> <b>du temps raconté et du temps du tournage</b> <span class=\"mx\">· Double temps.</span></li><li><span class=\"mq\">Une image d'archive est :</span> <b>un document d'époque</b> <span class=\"mx\">· Source.</span></li><li><span class=\"mq\">Le cinéma peut être un outil :</span> <b>de mémoire</b> <span class=\"mx\">· Transmission.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Cinéma et histoire : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Les régimes totalitaires des années 1930 ont utilisé le cinéma pour :</span> <b>la propagande</b> <span class=\"mx\">· Contrôle.</span></li><li><span class=\"mq\">Un anachronisme est :</span> <b>un élément qui ne correspond pas à l'époque</b> <span class=\"mx\">· Erreur.</span></li><li><span class=\"mq\">Un film de fiction peut révéler :</span> <b>les mentalités d'une époque</b> <span class=\"mx\">· Source.</span></li><li><span class=\"mq\">Nuit et Brouillard traite :</span> <b>des camps de concentration</b> <span class=\"mx\">· Mémoire.</span></li><li><span class=\"mq\">Il faut toujours dater :</span> <b>le film</b> <span class=\"mx\">· Méthode.</span></li><li><span class=\"mq\">Un biopic raconte :</span> <b>la vie d'une personne réelle</b> <span class=\"mx\">· Biographie.</span></li><li><span class=\"mq\">La reconstitution historique demande :</span> <b>costumes et décors d'époque</b> <span class=\"mx\">· Recherches.</span></li><li><span class=\"mq\">Un film de guerre peut :</span> <b>glorifier ou dénoncer</b> <span class=\"mx\">· Regards.</span></li><li><span class=\"mq\">L'historien critique un film comme :</span> <b>toute autre source</b> <span class=\"mx\">· Méthode.</span></li><li><span class=\"mq\">Les témoignages filmés sont précieux pour :</span> <b>l'histoire orale</b> <span class=\"mx\">· Mémoire.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>De la salle aux plateformes</h2><div class=\"cours\"><p>Un film coûte cher et doit trouver son public. Le financement associe producteurs, chaînes de télévision (<b>préachats</b>), aides publiques (<b>CNC</b>, régions), <b>coproductions</b> internationales et parfois plateformes. En France, la <b>chronologie des médias</b> organise l'ordre d'exploitation : d'abord la salle, puis la vente et location vidéo, la télévision payante, les plateformes par abonnement, enfin la télévision gratuite, avec des délais fixés par accord.</p><p>Les entrées en salle mesurent le succès ; la France compte un réseau dense de salles, dont beaucoup classées « art et essai ». Les multiplexes, apparus dans les années 1990, rassemblent de nombreuses salles. Les plateformes de <b>streaming</b> produisent et diffusent directement, ce qui bouscule le modèle.</p><p>Le box-office mondial est dominé par les productions hollywoodiennes, mais la France protège sa production grâce à l'exception culturelle et aux quotas de diffusion.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Économie et diffusion : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La chronologie des médias organise :</span> <b>l'ordre d'exploitation d'un film</b> <span class=\"mx\">· Fenêtres.</span></li><li><span class=\"mq\">En France, un film sort d'abord :</span> <b>en salle</b> <span class=\"mx\">· Priorité.</span></li><li><span class=\"mq\">Un préachat est :</span> <b>un achat de droits avant le tournage</b> <span class=\"mx\">· Télévision.</span></li><li><span class=\"mq\">Le label « art et essai » concerne :</span> <b>des salles de cinéma</b> <span class=\"mx\">· Diversité.</span></li><li><span class=\"mq\">Un multiplexe est :</span> <b>un cinéma à nombreuses salles</b> <span class=\"mx\">· Années 1990.</span></li><li><span class=\"mq\">Le box-office mesure :</span> <b>les entrées ou recettes</b> <span class=\"mx\">· Succès commercial.</span></li><li><span class=\"mq\">Une coproduction associe :</span> <b>plusieurs producteurs ou pays</b> <span class=\"mx\">· Financement.</span></li><li><span class=\"mq\">Les plateformes de streaming :</span> <b>produisent et diffusent</b> <span class=\"mx\">· Nouveau modèle.</span></li><li><span class=\"mq\">L'exception culturelle vise à :</span> <b>protéger la création</b> <span class=\"mx\">· Diversité.</span></li><li><span class=\"mq\">Les quotas de diffusion imposent :</span> <b>une part d'œuvres françaises et européennes</b> <span class=\"mx\">· Télévision.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Économie et diffusion : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le box-office mondial est dominé par :</span> <b>Hollywood</b> <span class=\"mx\">· Majors.</span></li><li><span class=\"mq\">Les régions françaises :</span> <b>aident aussi les tournages</b> <span class=\"mx\">· Fonds régionaux.</span></li><li><span class=\"mq\">Le distributeur décide notamment :</span> <b>du nombre de copies</b> <span class=\"mx\">· Sortie.</span></li><li><span class=\"mq\">La France a un réseau de salles :</span> <b>dense</b> <span class=\"mx\">· Plus de 2 000 cinémas.</span></li><li><span class=\"mq\">La télévision gratuite diffuse un film :</span> <b>plusieurs années après sa sortie</b> <span class=\"mx\">· Fenêtre tardive.</span></li><li><span class=\"mq\">Un blockbuster est :</span> <b>un film à très gros budget</b> <span class=\"mx\">· Grand public.</span></li><li><span class=\"mq\">Le prix moyen d'une place en France est d'environ :</span> <b>7 à 8 euros</b> <span class=\"mx\">· Ordre de grandeur.</span></li><li><span class=\"mq\">Les plateformes bousculent :</span> <b>la chronologie des médias</b> <span class=\"mx\">· Débats.</span></li><li><span class=\"mq\">Un film « indépendant » est produit :</span> <b>hors des grands studios</b> <span class=\"mx\">· Petit budget.</span></li><li><span class=\"mq\">Les entrées en salle en France dépassent souvent :</span> <b>150 millions par an</b> <span class=\"mx\">· Ordre de grandeur.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Juger, récompenser, découvrir</h2><div class=\"cours\"><p>La critique de cinéma analyse et évalue les films dans la presse, les revues spécialisées, à la radio, à la télévision et sur internet. Une bonne critique décrit, interprète et argumente son jugement. Des revues comme les Cahiers du cinéma (1951) ou Positif (1952) ont marqué l'histoire de la cinéphilie.</p><p>Les festivals font découvrir des films et des auteurs : le festival de <b>Cannes</b> (créé en 1946, après un projet de 1939) décerne la Palme d'or ; la Mostra de <b>Venise</b> (1932) est le plus ancien et remet le Lion d'or ; la Berlinale remet l'Ours d'or. Les grandes récompenses nationales sont les <b>Oscars</b> aux États-Unis (depuis 1929) et les <b>César</b> en France (depuis 1976). Les ciné-clubs, nés dans les années 1920, ont développé la culture cinématographique et le débat après projection.</p><p>La <b>Cinémathèque</b> française, fondée en 1936 par Henri Langlois, conserve et montre les films du patrimoine.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Critique et festivals : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Quelle récompense remet le festival de Cannes ?</span> <b>la Palme d'or</b></li><li><span class=\"mq\">Le plus ancien grand festival est :</span> <b>Venise</b> <span class=\"mx\">· 1932.</span></li><li><span class=\"mq\">La Mostra de Venise remet :</span> <b>le Lion d'or</b> <span class=\"mx\">· Italie.</span></li><li><span class=\"mq\">La Berlinale remet :</span> <b>l'Ours d'or</b> <span class=\"mx\">· Allemagne.</span></li><li><span class=\"mq\">Les César sont décernés depuis :</span> <b>1976</b> <span class=\"mx\">· France.</span></li><li><span class=\"mq\">Les Oscars existent depuis :</span> <b>1929</b> <span class=\"mx\">· États-Unis.</span></li><li><span class=\"mq\">Les Cahiers du cinéma sont fondés en :</span> <b>1951</b> <span class=\"mx\">· Revue.</span></li><li><span class=\"mq\">Qui fonde la Cinémathèque française ?</span> <b>Henri Langlois</b> <span class=\"mx\">· 1936.</span></li><li><span class=\"mq\">La Cinémathèque a pour mission de :</span> <b>conserver et montrer les films</b> <span class=\"mx\">· Patrimoine.</span></li><li><span class=\"mq\">Un ciné-club propose :</span> <b>projection et débat</b> <span class=\"mx\">· Années 1920.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Critique et festivals : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Une critique doit :</span> <b>argumenter son jugement</b> <span class=\"mx\">· Exemples.</span></li><li><span class=\"mq\">Un « spoiler » révèle :</span> <b>la fin ou un rebondissement</b> <span class=\"mx\">· À éviter.</span></li><li><span class=\"mq\">Positif est :</span> <b>une revue de cinéma</b> <span class=\"mx\">· 1952.</span></li><li><span class=\"mq\">Les festivals permettent de :</span> <b>découvrir des films</b> <span class=\"mx\">· Sélections.</span></li><li><span class=\"mq\">Le festival de Cannes est créé en :</span> <b>1946</b> <span class=\"mx\">· Après la guerre.</span></li><li><span class=\"mq\">La cinéphilie est :</span> <b>l'amour et la culture du cinéma</b> <span class=\"mx\">· Passion.</span></li><li><span class=\"mq\">Un jury de festival :</span> <b>décerne les prix</b> <span class=\"mx\">· Sélection.</span></li><li><span class=\"mq\">La critique en ligne a :</span> <b>multiplié les avis</b> <span class=\"mx\">· Internet.</span></li><li><span class=\"mq\">Un festival peut lancer :</span> <b>la carrière d'un cinéaste</b> <span class=\"mx\">· Découverte.</span></li><li><span class=\"mq\">Les ciné-clubs ont développé :</span> <b>la culture cinématographique</b> <span class=\"mx\">· Éducation.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Méthode pour le bac</h2><div class=\"cours\"><p>Analyser une séquence, c'est montrer comment des choix de mise en scène produisent du sens et des émotions. On commence par <b>situer</b> la séquence dans le film (avant, après, enjeu). On la découpe ensuite en moments.</p><p>On observe les éléments du langage cinématographique : cadrage et échelle des plans, angles, mouvements de caméra, lumière et couleur, décor et costumes, jeu des acteurs, son (dialogues, bruits, musique, silence), montage (rythme, raccords, durée des plans). On ne fait pas un relevé sans fin : chaque observation doit être reliée à un effet ou une interprétation (« le gros plan isole le personnage et fait ressentir son angoisse »). On organise l'analyse autour d'une <b>problématique</b> et de quelques <b>axes</b>, et on conclut en élargissant (lien avec le reste du film ou d'autres œuvres).</p><p>Le vocabulaire technique doit être précis et correctement employé.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Analyser une séquence : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La première étape de l'analyse est de :</span> <b>situer la séquence</b> <span class=\"mx\">· Contexte.</span></li><li><span class=\"mq\">Chaque observation doit être reliée à :</span> <b>un effet ou un sens</b> <span class=\"mx\">· Interprétation.</span></li><li><span class=\"mq\">Une problématique est :</span> <b>la question qui guide l'analyse</b> <span class=\"mx\">· Fil directeur.</span></li><li><span class=\"mq\">Découper une séquence, c'est :</span> <b>la diviser en moments</b> <span class=\"mx\">· Structure.</span></li><li><span class=\"mq\">Un relevé sans interprétation est :</span> <b>insuffisant</b> <span class=\"mx\">· Lien forme-sens.</span></li><li><span class=\"mq\">Le son s'analyse à travers :</span> <b>dialogues, bruits, musique, silence</b> <span class=\"mx\">· Bande-son.</span></li><li><span class=\"mq\">Le montage s'analyse par :</span> <b>le rythme et les raccords</b> <span class=\"mx\">· Durée des plans.</span></li><li><span class=\"mq\">Un plan d'ensemble avec un personnage minuscule peut traduire :</span> <b>sa solitude</b> <span class=\"mx\">· Décor écrasant.</span></li><li><span class=\"mq\">Des plans de plus en plus serrés créent souvent :</span> <b>de la tension</b> <span class=\"mx\">· Rapprochement.</span></li><li><span class=\"mq\">La conclusion d'une analyse :</span> <b>élargit la réflexion</b> <span class=\"mx\">· Ouverture.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Analyser une séquence : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le vocabulaire technique doit être :</span> <b>précis</b> <span class=\"mx\">· Rigueur.</span></li><li><span class=\"mq\">L'analyse s'organise en :</span> <b>axes</b> <span class=\"mx\">· Plan.</span></li><li><span class=\"mq\">Le jeu d'acteur fait partie :</span> <b>de la mise en scène</b> <span class=\"mx\">· Direction d'acteurs.</span></li><li><span class=\"mq\">Les costumes et le décor sont analysés car :</span> <b>ils produisent du sens</b> <span class=\"mx\">· Indices.</span></li><li><span class=\"mq\">Une séquence est :</span> <b>un ensemble de plans formant une unité</b> <span class=\"mx\">· Unité narrative.</span></li><li><span class=\"mq\">Une accélération du montage suggère :</span> <b>l'urgence</b> <span class=\"mx\">· Rythme.</span></li><li><span class=\"mq\">Donner son avis personnel :</span> <b>n'est pas l'objectif principal</b> <span class=\"mx\">· Analyse d'abord.</span></li><li><span class=\"mq\">La lumière s'analyse par :</span> <b>contrastes et couleurs</b> <span class=\"mx\">· Atmosphère.</span></li><li><span class=\"mq\">Un contrepoint sonore :</span> <b>contraste avec l'image</b> <span class=\"mx\">· Décalage.</span></li><li><span class=\"mq\">Pour citer un plan, on décrit :</span> <b>ce qu'on voit et entend</b> <span class=\"mx\">· Précision.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · Cinéma-audiovisuel</h2>
+<div>XPert Tle · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>

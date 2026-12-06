@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8501e">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="web.js"></script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="labo.css">
+<script src="avatars.js"></script>
+<script src="commun.js"></script>
+<script src="progres.js"></script>
+<script src="labo.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPert 1re · Spécialité</title>
+<style>
+/* Plan : un tableau de score de salle de sport. Fond gris froid, encre noire, un seul orange vif
+   pour l'action et les exposants. Chiffres en mono, titres en Archivo Black, colonne de 760px. */
+:root{
+  color-scheme:light;
+  --bg:#eceef4; --card:#ffffff; --soft:#f3f4f9; --line:#d2d6e3;
+  --ink:#12141f; --muted:#5a5f77;
+  --accent:#e8431a; --accent-ink:#ffffff;
+  --good:#0f7a57; --good-bg:#e1f3ea; --bad:#c22b3a; --bad-bg:#fbe6e8;
+  --f-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f111a; --card:#191c29; --soft:#222637; --line:#333952;
+  --ink:#eef0f7; --muted:#a3a9c2;
+  --accent:#ff6a3d; --accent-ink:#14100e;
+  --good:#4fd6a4; --good-bg:#12332a; --bad:#ff8590; --bad-bg:#3a181d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.12;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sup{font-size:.62em;line-height:0;vertical-align:super;font-weight:700;color:var(--accent)}
+sub{font-size:.62em;line-height:0}
+sup.q{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 .35em;line-height:1.5;display:inline-block;vertical-align:.75em;margin-left:1px}
+.pw{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rad{border-top:.09em solid currentColor;padding:0 .12em}
+.vec{display:inline-block;position:relative;border-top:.08em solid currentColor;line-height:1.05;margin:0 .06em;padding-top:.04em}
+.vec::after{content:"";position:absolute;right:-.05em;top:-.2em;border:.16em solid transparent;border-left:.26em solid currentColor;border-right:0}
+.sys{display:inline-flex;flex-direction:column;text-align:left;border-left:3px solid currentColor;border-radius:8px 0 0 8px;padding-left:.5em;line-height:1.5}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:20px;letter-spacing:.01em;background:none;border:0;padding:0;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--accent)}
+.logo span{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-left:8px;border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;vertical-align:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+.hello h1{font-size:clamp(26px,6.2vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:58ch}
+.lab{font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board>div{background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.board b{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.small{font-size:14px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.tab span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on span{color:var(--bg);opacity:.75}
+.tab.cert span::after{content:" ✓"}
+
+.mods{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:flex;flex-direction:column;gap:1px}
+.mod{background:var(--card);display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
+.mod .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--muted)}
+.mod .name{font-weight:700;line-height:1.25}
+.mod .sub{font-size:14px;color:var(--muted);line-height:1.3}
+.mod.special{background:var(--soft)}
+.mod.locked .name,.mod.locked .sub{opacity:.55}
+.pips{display:flex;gap:3px;align-items:center}
+.pips i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.pips i.on{background:var(--accent)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.go{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{padding:13px 22px;font-size:17px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:1px;background:var(--card)}
+.badge b{font-size:15px}
+.badge span{font-size:13px;color:var(--muted);line-height:1.3}
+.badge.off{opacity:.5;border-style:dashed;background:none}
+.badge.on{border-color:var(--accent)}
+.badge.on b::after{content:" ✓";color:var(--accent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:22px}
+.card p{max-width:62ch}
+.math{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;padding:16px 10px;background:var(--soft);border-radius:12px;line-height:1.7}
+.math.long{font-size:clamp(18px,4.6vw,21px);font-weight:600;line-height:1.45}
+.math small{display:block;font-size:16px;font-weight:500;color:var(--muted);line-height:1.4;margin-top:6px}
+.math.long small{font-size:17px;color:var(--ink)}
+.note{border-left:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.note.trap{border-color:var(--bad);background:var(--bad-bg)}
+.note b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.note.trap b{color:var(--bad)}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.steps i.good{background:var(--good)} .steps i.bad{background:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.mini{border-collapse:collapse;width:100%;font-size:16px}
+table.mini td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.mini td:last-child{text-align:right}
+table.vt{width:auto;max-width:100%;margin:0 auto 6px;font-size:17px;font-weight:600}
+table.vt td,table.vt td:last-child{text-align:center;border:1.5px solid var(--line);padding:6px 11px}
+table.vt td:first-child,table.vt tr.h td{color:var(--muted);font-weight:600;font-size:15px}
+.code{font-family:var(--f-mono);font-size:15.5px;font-weight:500;text-align:left;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;margin:0 auto 6px;width:fit-content;max-width:100%;overflow-x:auto;line-height:1.5;white-space:pre}
+
+code{font-family:var(--f-mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.math code{background:var(--card)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--accent)}
+.clock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.lives{font-family:var(--f-mono);letter-spacing:3px;color:var(--accent);font-size:18px}
+.lives .off{color:var(--line)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 10px;font-size:19px;font-weight:700;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:hover:not([disabled]){border-color:var(--ink)}
+.choice.txt{font-size:16px;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-bg)}
+.choice.ko{border-color:var(--bad);background:var(--bad-bg)}
+.choice[disabled]{cursor:default}
+.ansline{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#disp{min-width:120px;text-align:center;font-family:var(--f-mono);font-size:28px;font-weight:600;border-bottom:3px solid var(--ink);padding:2px 10px;min-height:46px}
+#disp.ok{border-color:var(--good);color:var(--good)} #disp.ko{border-color:var(--bad);color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;width:100%;margin:0 auto}
+.pad button{background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--f-mono);font-size:19px;font-weight:600}
+.pad button:active{background:var(--line)}
+.pad .wide{grid-column:1/-1;font-family:var(--f-body);font-size:15px}
+.fb{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+.fb.ok{background:var(--good-bg);border:1.5px solid var(--good)}
+.fb.ko{background:var(--bad-bg);border:1.5px solid var(--bad)}
+.fb strong{font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.hint{color:var(--muted);font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+.result{align-items:flex-start}
+.result .score{font-family:var(--f-display);font-size:64px;line-height:1}
+.result .score span{font-size:26px;color:var(--muted)}
+.xp{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.who{display:flex;gap:10px;flex-wrap:wrap}
+#prenom{flex:1;min-width:140px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.pl b{font-family:var(--f-display);font-weight:400;font-size:17px}
+.pl span{font-size:13px;color:var(--muted)}
+.pl.on{border-color:var(--accent)}
+footer{display:flex;justify-content:center;padding-top:6px}
+@media (max-width:520px){
+  .board{grid-template-columns:1fr 1fr}
+  .mod{grid-template-columns:28px 1fr auto;row-gap:8px}
+  .mod .pips{grid-column:2}
+  .mod .act{grid-column:3;grid-row:1/3}
+  .card{padding:18px 14px}
+  .choices{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const coin=()=>Math.random()<.5;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const N=n=>n<0?'−'+grp(String(-n)):grp(String(n));
+const Fx=x=>{const r=Math.round(x*1000)/1000;const [i,f]=Math.abs(r).toString().split('.');return(r<0?'−':'')+grp(i)+(f?','+f:'')};
+const pn=b=>b<0?`(${Fx(b)})`:Fx(b);
+const P=(b,e)=>e==='?'?`<span class="pw">${b}<sup class="q">?</sup></span>`:`<span class="pw">${b}<sup>${typeof e==='number'?N(e):e}</sup></span>`;
+const PB=(a,e)=>P(a<0?`(${N(a)})`:a,e);
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const rt=a=>`<span class="pw">√<span class="rad">${a}</span></span>`;
+const sq=s=>`<span class="pw">${s}<sup>2</sup></span>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const co=(x,y)=>`(${Fx(x)} ; ${Fx(y)})`;
+const py=l=>`<pre class="code">${l.join('\n')}</pre>`;
+const sys=(a,b)=>`<span class="sys"><span>${a}</span><span>${b}</span></span>`;
+const iv=(a,b,l,r)=>`${l?'[':']'}${a} ; ${b}${r?']':'['}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const X2=`x<sup>2</sup>`;
+function poly(a,b,c){const o=[];for(const [k,v] of [[a,X2],[b,'x'],[c,'']]){if(!k)continue;const body=(v&&Math.abs(k)===1?'':grp(String(Math.abs(k))))+v;o.push(o.length?(k<0?' − ':' + ')+body:(k<0?'−':'')+body)}return o.join('')||'0'}
+const lin=(a,b)=>poly(0,a,b);
+const bin=(a,k=1)=>`(${lin(k,a)})`;
+function mcq(q,good,bads,ex,hint){good=String(good);const seen=new Set([good]),b=[];for(const x of shuffle(bads.map(String))){if(!seen.has(x)&&b.length<3){seen.add(x);b.push(x)}}const ch=shuffle([good,...b]);return{t:'mcq',q,ch,ok:ch.indexOf(good),ex,hint}}
+function fmcq(q,g,bs,ex,hint){const v=x=>x[0]/x[1],f=x=>{if(x[0]===0)return'0';const k=gcd(x[0],x[1]);return x[1]/k===1?String(x[0]/k):frac(x[0]/k,x[1]/k)};const used=[v(g)],b=[];for(const x of shuffle(bs)){if(used.every(u=>Math.abs(u-v(x))>1e-9)&&b.length<3){used.push(v(x));b.push(f(x))}}return mcq(q,f(g),b,ex,hint)}
+const num=(q,ans,ex,hint)=>({t:'num',q,ans,ex,hint});
+const yn=(q,yes,ex,hint)=>mcq(q,yes?'Oui':'Non',[yes?'Non':'Oui'],ex,hint);
+const FL={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SG=['<','>','≤','≥'];
+const cmp=(a,s,b)=>s==='<'?a<b:s==='>'?a>b:s==='≤'?a<=b:a>=b;
+const PR=[11,13,17,19,23,29,31,37,41,43,47,53,59,61],CO=[15,21,25,27,33,35,39,49,51,55,57,63,65,77,87,91];
+const dec=n=>{const o=[];for(const p of [2,3,5,7]){let e=0;while(n%p===0){n/=p;e++}if(e)o.push(e>1?P(p,e):p)}return o.join(' × ')};
+const MI='−∞',PI='+∞';
+
+const r1=x=>Math.round(x*1000)/1000;
+const SECT=[[`Méthode et Antiquité`,`Analyser, Préhistoire, Grèce, Rome`,4],[`Moyen Âge et Renaissance`,`Roman, gothique, Renaissances`,4],[`Des Temps modernes au XIXe`,`Baroque, classicisme, Lumières, XIXe siècle`,4]];
+const B=[
+{n:`Analyser une œuvre`,s:`Méthode et vocabulaire`,h:`L'histoire des arts étudie les œuvres de tous les domaines : architecture, peinture, sculpture, arts décoratifs, musique, théâtre, cinéma, photographie… Pour analyser une œuvre, on commence par l'identifier : auteur, titre, date, technique et support, dimensions, lieu de conservation, commanditaire éventuel. On la situe ensuite dans son contexte historique, culturel et artistique (courant, mouvement). La description organisée (du général au particulier, des plans successifs) précède l'analyse des choix formels (composition, couleurs, lumière, matériaux, espace) et l'interprétation (sens, fonction, réception). Une œuvre peut avoir une fonction religieuse, politique, commémorative, décorative, utilitaire ou purement esthétique. On distingue l'iconographie (identification des sujets et symboles) et l'iconologie (sens profond dans une culture). La réception étudie comment l'œuvre a été perçue à son époque et après.`,
+ l:[[`Identifier`,`<ul><li>Auteur, titre, date.</li><li>Technique, support, dimensions.</li><li>Lieu de conservation.</li><li>Commanditaire.</li></ul>`,`Cartel = carte d'identité.`],
+    [`Analyser`,`<ul><li><b>Contexte</b>.</li><li><b>Description</b> organisée.</li><li><b>Choix formels</b>.</li><li><b>Interprétation</b> : sens, fonction, réception.</li></ul>`,`Iconographie ≠ iconologie.`,1]],
+ p:[`Les fonctions de l'art`,`<p>Un retable sert au culte, une statue équestre glorifie un souverain, un monument aux morts commémore, une tapisserie décore et réchauffe. Comprendre la fonction d'une œuvre aide à comprendre ses choix formels.</p>`,`Pourquoi a-t-elle été faite ?`],
+ q:[[`Identifier une œuvre, c'est donner :`,`auteur, titre, date, technique`,[`son prix`,`son avis`,`le nombre de visiteurs qui l'ont vue l'an dernier`],`Carte d'identité.`],
+    [`Le commanditaire est :`,`celui qui commande l'œuvre`,[`l'artiste`,`le restaurateur`,`le gardien du musée où elle est exposée`],`Client.`],
+    [`L'iconographie étudie :`,`les sujets et symboles`,[`les prix`,`les cadres`,`la chimie des pigments utilisés par l'artiste`],`Identification.`],
+    [`L'iconologie cherche :`,`le sens profond dans une culture`,[`la taille`,`le poids`,`l'adresse de l'artiste au moment de la création`],`Interprétation.`],
+    [`La réception d'une œuvre est :`,`la façon dont elle est perçue`,[`sa livraison`,`son emballage`,`la date de son achat par le musée`],`Public, critique.`],
+    [`Un retable a une fonction :`,`religieuse`,[`sportive`,`commerciale`,`militaire, pour défendre une ville`],`Autel.`],
+    [`Une statue équestre sert souvent à :`,`glorifier un souverain`,[`vendre des chevaux`,`décorer une cuisine`,`indiquer la direction d'une ville`],`Pouvoir.`],
+    [`Un monument aux morts a une fonction :`,`commémorative`,[`décorative seulement`,`commerciale`,`sportive, pour les compétitions locales`],`Mémoire.`],
+    [`La description doit être :`,`organisée`,[`désordonnée`,`absente`,`limitée au titre et à la date de l'œuvre`],`Du général au particulier.`],
+    [`Le contexte d'une œuvre est :`,`historique, culturel, artistique`,[`seulement géographique`,`inutile`,`le cadre doré qui l'entoure`],`Situer.`],
+    [`L'histoire des arts étudie :`,`tous les domaines artistiques`,[`seulement la peinture`,`seulement la musique`,`uniquement les œuvres du XXe siècle`],`Arts visuels, sonores, du spectacle.`],
+    [`Les choix formels concernent :`,`composition, couleurs, matériaux`,[`le prix`,`le transport`,`la biographie de la famille de l'artiste`],`Forme.`],
+    [`Un mouvement artistique regroupe :`,`des artistes aux idées communes`,[`des musées`,`des acheteurs`,`des spectateurs d'une même ville`],`Courant.`],
+    [`Les arts décoratifs comprennent :`,`mobilier, céramique, orfèvrerie`,[`le cinéma`,`la danse`,`la poésie lyrique uniquement`],`Objets.`],
+    [`Interpréter une œuvre, c'est :`,`proposer un sens argumenté`,[`la copier`,`la juger sans regarder`,`raconter sa propre vie`],`Hypothèse.`],
+    [`Le support d'une peinture peut être :`,`toile, bois, mur`,[`le cadre`,`le musée`,`le titre de l'œuvre`],`Matériau.`],
+    [`Une œuvre peut avoir :`,`plusieurs fonctions`,[`une seule toujours`,`aucune`,`seulement une fonction commerciale`],`Pluralité.`],
+    [`Les dimensions d'une œuvre s'indiquent :`,`hauteur puis largeur`,[`en kilos`,`en années`,`en nombre de couleurs`],`Convention.`],
+    [`Une tapisserie peut aussi servir à :`,`réchauffer une pièce`,[`éclairer`,`cuisiner`,`ranger les livres de la bibliothèque`],`Utilitaire.`],
+    [`Analyser avant d'interpréter évite :`,`les contresens`,[`le plaisir`,`la culture`,`la description`],`Méthode.`]]},
+{n:`Préhistoire et Égypte`,s:`Les premières images`,h:`Les premières œuvres connues datent du Paléolithique supérieur. Les grottes ornées présentent des animaux peints ou gravés : la grotte Chauvet (Ardèche, environ 36 000 ans), Lascaux (Dordogne, environ 18 000 ans). Les artistes utilisaient des pigments minéraux (ocres, oxydes de manganèse, charbon), soufflés ou appliqués, et profitaient des reliefs de la paroi. Des statuettes féminines (comme la Vénus de Brassempouy, ou celle de Willendorf) témoignent aussi de cet art. Au Néolithique apparaissent les mégalithes (menhirs, dolmens, alignements de Carnac). L'Égypte ancienne, pendant près de 3 000 ans, développe un art au service des pharaons et des dieux, lié à la vie après la mort : pyramides de Gizeh (vers 2600-2500 av. J.-C.), temples, tombeaux de la Vallée des Rois, statues et peintures. Les conventions sont stables : personnages représentés avec le visage de profil, l'œil et les épaules de face ; taille selon l'importance (perspective hiérarchique).`,
+ l:[[`Préhistoire`,`<ul><li><b>Chauvet</b> : ≈ 36 000 ans.</li><li><b>Lascaux</b> : ≈ 18 000 ans.</li><li>Pigments minéraux.</li><li>Mégalithes : <b>Carnac</b>.</li></ul>`,`Animaux surtout, peu d'humains.`],
+    [`Égypte`,`<ul><li><b>Pyramides de Gizeh</b>.</li><li>Art funéraire, pharaons, dieux.</li><li>Profil + œil et épaules de face.</li><li><b>Perspective hiérarchique</b>.</li></ul>`,`Conventions stables pendant des siècles.`,1]],
+ p:[`L'écriture hiéroglyphique`,`<p>Les hiéroglyphes, à la fois images et signes, accompagnent sculptures et peintures. Leur déchiffrement par Jean-François Champollion en 1822, grâce à la pierre de Rosette, a ouvert la connaissance de la civilisation égyptienne.</p>`,`Image et texte mêlés.`],
+ q:[[`La grotte Chauvet a environ :`,`36 000 ans`,[`3 600 ans`,`360 ans`,`360 000 ans, avant l'apparition de l'humain moderne`],`Ardèche.`],
+    [`Lascaux se trouve en :`,`Dordogne`,[`Bretagne`,`Provence`,`Alsace, près de Strasbourg`],`≈ 18 000 ans.`],
+    [`Les peintres préhistoriques utilisaient :`,`des pigments minéraux`,[`la peinture à l'huile`,`l'acrylique`,`des feutres colorés`],`Ocres, charbon.`],
+    [`Les grottes ornées représentent surtout :`,`des animaux`,[`des paysages`,`des villes`,`des portraits de rois`],`Bisons, chevaux.`],
+    [`Un menhir est :`,`une pierre dressée`,[`une grotte`,`une statuette`,`une tombe égyptienne`],`Mégalithe.`],
+    [`Carnac est célèbre pour :`,`ses alignements`,[`ses pyramides`,`ses grottes`,`ses cathédrales gothiques`],`Bretagne.`],
+    [`Les pyramides de Gizeh datent d'environ :`,`2600-2500 av. J.-C.`,[`500 apr. J.-C.`,`1500 apr. J.-C.`,`36 000 ans avant notre ère`],`Ancien Empire.`],
+    [`L'art égyptien est lié surtout à :`,`la vie après la mort`,[`le sport`,`le commerce`,`la vie quotidienne des enfants`],`Funéraire.`],
+    [`Dans l'art égyptien, le visage est représenté :`,`de profil`,[`de face`,`de dos`,`de trois quarts, comme à la Renaissance`],`Convention.`],
+    [`La perspective hiérarchique représente plus grand :`,`le plus important`,[`le plus proche`,`le plus jeune`,`le personnage situé au fond`],`Pharaon.`],
+    [`Qui déchiffre les hiéroglyphes ?`,`Champollion`,[`Napoléon`,`Carter`,`Toutankhamon, lui-même`],`1822.`],
+    [`La pierre de Rosette a permis de :`,`déchiffrer les hiéroglyphes`,[`construire les pyramides`,`peindre Lascaux`,`dater la grotte Chauvet`],`Trois écritures.`],
+    [`La Vallée des Rois abrite :`,`des tombeaux de pharaons`,[`des grottes ornées`,`des temples grecs`,`des menhirs et des dolmens bretons`],`Thèbes.`],
+    [`Un dolmen est :`,`une table de pierre`,[`une pierre dressée seule`,`une statue`,`une pyramide`],`Sépulture.`],
+    [`La Vénus de Brassempouy est :`,`une tête sculptée préhistorique`,[`une peinture`,`un temple`,`une momie`],`Ivoire.`],
+    [`Les artistes préhistoriques utilisaient :`,`les reliefs de la paroi`,[`des toiles tendues sur des cadres`,`des cadres`,`des projecteurs`],`Volume.`],
+    [`L'art égyptien est marqué par :`,`la stabilité de ses conventions`,[`des changements rapides`,`l'abstraction`,`le cubisme`],`Trois millénaires.`],
+    [`Le Paléolithique précède :`,`le Néolithique`,[`la Préhistoire`,`l'Antiquité grecque seulement`,`la Renaissance`],`Chronologie.`],
+    [`Les mégalithes apparaissent au :`,`Néolithique`,[`Paléolithique`,`Moyen Âge`,`XIXe siècle`],`Pierres.`],
+    [`Les hiéroglyphes sont :`,`à la fois images et signes`,[`des chiffres seulement`,`des notes de musique`,`des lettres latines`],`Écriture.`]]},
+{n:`La Grèce antique`,s:`Temples et corps idéal`,h:`L'art grec a profondément marqué l'Occident. L'architecture des temples repose sur des ordres, systèmes de colonnes et d'entablements : l'ordre dorique (sobre, chapiteau simple, sans base), l'ordre ionique (volutes en spirale) et l'ordre corinthien (feuilles d'acanthe). Le Parthénon, sur l'Acropole d'Athènes (Ve siècle av. J.-C.), dédié à Athéna, est l'exemple le plus célèbre ; Phidias en dirige le décor sculpté. La sculpture évolue : période archaïque (kouroï figés, « sourire archaïque »), classique (Ve-IVe siècles : équilibre, proportions idéales, contrapposto ; Polyclète, Praxitèle) et hellénistique (après Alexandre : mouvement, émotion, réalisme ; Victoire de Samothrace, Laocoon). La céramique peinte (figures noires puis figures rouges) montre mythes et vie quotidienne. Le théâtre grec (Épidaure) est aussi un modèle architectural.`,
+ l:[[`Ordres`,`<ul><li><b>Dorique</b> : sobre.</li><li><b>Ionique</b> : volutes.</li><li><b>Corinthien</b> : feuilles d'acanthe.</li><li><b>Parthénon</b> : Ve s. av. J.-C.</li></ul>`,`Phidias : décor du Parthénon.`],
+    [`Sculpture`,`<ul><li><b>Archaïque</b> : kouros, sourire.</li><li><b>Classique</b> : équilibre, contrapposto.</li><li><b>Hellénistique</b> : mouvement, émotion.</li></ul>`,`Victoire de Samothrace : hellénistique.`,1]],
+ p:[`Figures noires, figures rouges`,`<p>Dans la technique des figures noires, les personnages sont peints en noir sur l'argile rouge. Vers 530 av. J.-C., on inverse : le fond est noir et les figures gardent la couleur de l'argile, ce qui permet de dessiner les détails au pinceau.</p>`,`Céramique attique.`],
+ q:[[`L'ordre dorique est :`,`sobre`,[`orné de volutes`,`décoré de feuilles d'acanthe`,`composé de colonnes torsadées dorées`],`Sans base.`],
+    [`L'ordre ionique se reconnaît à :`,`ses volutes`,[`ses feuilles d'acanthe`,`sa sobriété totale`,`ses colonnes carrées en brique`],`Spirales.`],
+    [`L'ordre corinthien se reconnaît à :`,`ses feuilles d'acanthe`,[`ses volutes seules`,`sa sobriété`,`ses statues de cariatides`],`Chapiteau orné.`],
+    [`Le Parthénon est dédié à :`,`Athéna`,[`Zeus`,`Apollon`,`Poséidon, dieu de la mer`],`Acropole.`],
+    [`Le Parthénon date du :`,`Ve siècle av. J.-C.`,[`Xe siècle apr. J.-C.`,`IIe siècle apr. J.-C.`,`XXe siècle av. J.-C.`],`Périclès.`],
+    [`Qui dirige le décor sculpté du Parthénon ?`,`Phidias`,[`Praxitèle`,`Michel-Ange`,`Polyclète, auteur du Doryphore`],`Sculpteur.`],
+    [`Un kouros est :`,`une statue de jeune homme`,[`un temple`,`un vase`,`une colonne ionique`],`Archaïque.`],
+    [`La période classique recherche :`,`l'équilibre et l'idéal`,[`le mouvement violent`,`l'abstraction`,`la caricature`],`Ve-IVe s.`],
+    [`La Victoire de Samothrace est :`,`hellénistique`,[`archaïque`,`égyptienne`,`romaine, de l'époque d'Auguste`],`Mouvement.`],
+    [`Le Laocoon exprime :`,`la douleur`,[`le calme`,`la joie`,`l'indifférence totale`],`Hellénistique.`],
+    [`L'époque hellénistique commence après :`,`Alexandre le Grand`,[`Périclès`,`César`,`Charlemagne`],`IVe s. av. J.-C.`],
+    [`Dans les figures rouges, le fond est :`,`noir`,[`rouge`,`blanc`,`doré`],`Vers 530 av. J.-C.`],
+    [`Les céramiques grecques montrent :`,`mythes et vie quotidienne`,[`des paysages`,`des portraits de rois`,`des scènes chrétiennes`],`Récits.`],
+    [`Épidaure est célèbre pour :`,`son théâtre`,[`ses pyramides`,`ses grottes`,`ses cathédrales`],`Acoustique.`],
+    [`Praxitèle est un sculpteur :`,`classique`,[`archaïque`,`romain`,`baroque`],`IVe s. av. J.-C.`],
+    [`Le contrapposto apparaît à l'époque :`,`classique`,[`archaïque`,`préhistorique`,`égyptienne`],`Appui sur une jambe.`],
+    [`Le « sourire archaïque » est typique des :`,`kouroï`,[`pyramides`,`mosaïques`,`vitraux`],`Expression figée.`],
+    [`L'Acropole se trouve à :`,`Athènes`,[`Rome`,`Sparte`,`Alexandrie`],`Colline sacrée.`],
+    [`Une cariatide est :`,`une colonne en forme de femme`,[`un vase`,`un temple`,`un théâtre`],`Érechthéion.`],
+    [`Le Doryphore est de :`,`Polyclète`,[`Phidias`,`Praxitèle`,`Myron`],`Canon.`]]},
+{n:`Rome antique`,s:`Bâtir un empire`,h:`Les Romains admirent l'art grec et le copient, mais ils innovent surtout en architecture et en ingénierie. Ils utilisent l'arc en plein cintre, la voûte et la coupole, ainsi que le béton romain (opus caementicium), qui permet de grandes constructions. Le Colisée (amphithéâtre flavien, achevé en 80 apr. J.-C.) accueille les combats ; le Panthéon (reconstruit vers 125 apr. J.-C.) possède une immense coupole percée d'un oculus. Les aqueducs (pont du Gard), les thermes, les basiliques, les forums et les routes structurent l'Empire. Les arcs de triomphe et les colonnes historiées (colonne Trajane) célèbrent les victoires. Le portrait romain est souvent réaliste (rides, traits individuels). Les maisons de Pompéi, ensevelies par l'éruption du Vésuve en 79, ont conservé fresques et mosaïques. L'art romain est un art du pouvoir et de la propagande impériale.`,
+ l:[[`Architecture`,`<ul><li><b>Arc</b>, <b>voûte</b>, <b>coupole</b>.</li><li><b>Béton</b> romain.</li><li><b>Colisée</b> (80), <b>Panthéon</b> (≈ 125).</li><li>Aqueducs : <b>pont du Gard</b>.</li></ul>`,`Ingénierie au service de l'Empire.`],
+    [`Images du pouvoir`,`<ul><li><b>Arcs de triomphe</b>.</li><li><b>Colonne Trajane</b>.</li><li><b>Portrait réaliste</b>.</li><li><b>Pompéi</b> (79) : fresques.</li></ul>`,`Propagande impériale.`,1]],
+ p:[`L'oculus du Panthéon`,`<p>Au sommet de la coupole du Panthéon, une ouverture de près de 9 mètres de diamètre laisse entrer la lumière, qui se déplace sur les parois au fil de la journée. La coupole, en béton allégé vers le haut, fut longtemps la plus grande du monde.</p>`,`Plus de 43 m de diamètre.`],
+ q:[[`Les Romains innovent surtout en :`,`architecture`,[`peinture abstraite`,`photographie`,`musique électronique`],`Ingénierie.`],
+    [`L'arc romain est en :`,`plein cintre`,[`ogive`,`fer à cheval`,`forme de triangle pointu`],`Demi-cercle.`],
+    [`Le Colisée est :`,`un amphithéâtre`,[`un temple`,`un aqueduc`,`une basilique chrétienne`],`Combats.`],
+    [`Le Panthéon possède :`,`une coupole avec oculus`,[`une flèche gothique`,`des vitraux`,`des arcs-boutants`],`Lumière zénithale.`],
+    [`Le pont du Gard est :`,`un aqueduc`,[`un amphithéâtre`,`un temple`,`un arc de triomphe`],`Eau.`],
+    [`La colonne Trajane raconte :`,`des campagnes militaires`,[`la vie du Christ et des apôtres`,`des mythes grecs`,`la construction de Rome`],`Frise en spirale.`],
+    [`Le portrait romain est souvent :`,`réaliste`,[`idéalisé toujours`,`abstrait`,`caricatural`],`Rides.`],
+    [`Pompéi a été ensevelie en :`,`79 apr. J.-C.`,[`476, à la chute de l'Empire romain`,`1453`,`79 av. J.-C.`],`Vésuve.`],
+    [`Les fresques de Pompéi ont été :`,`conservées par les cendres`,[`détruites`,`peintes au XIXe siècle`,`volées par les Grecs`],`Éruption.`],
+    [`Le béton romain permet :`,`de grandes constructions`,[`de peindre`,`de sculpter le marbre`,`de tisser des tapisseries immenses`],`Opus caementicium.`],
+    [`Un arc de triomphe célèbre :`,`une victoire`,[`une naissance`,`une récolte`,`un mariage`],`Pouvoir.`],
+    [`Les thermes sont :`,`des bains publics`,[`des temples dédiés à Jupiter`,`des théâtres`,`des tombeaux`],`Vie sociale.`],
+    [`Le forum est :`,`la place publique`,[`un stade pour les courses de chars`,`un temple`,`une maison`],`Centre de la cité.`],
+    [`Le Colisée est achevé en :`,`80 apr. J.-C.`,[`500 av. J.-C.`,`1200`,`1600`],`Flaviens.`],
+    [`Les Romains admiraient et copiaient :`,`l'art grec`,[`l'art gothique`,`l'art chinois`,`l'art baroque`],`Copies.`],
+    [`La mosaïque est faite de :`,`petits cubes assemblés`,[`peinture à l'huile`,`bronze fondu puis martelé`,`verre soufflé`],`Tesselles.`],
+    [`L'art romain est un art :`,`du pouvoir`,[`de la contestation`,`abstrait`,`sans fonction`],`Propagande.`],
+    [`Une basilique romaine était :`,`un bâtiment civil`,[`une église`,`une tombe pour les empereurs`,`un aqueduc`],`Justice, commerce.`],
+    [`Le diamètre de la coupole du Panthéon dépasse :`,`43 mètres`,[`4 mètres`,`10 mètres`,`200 mètres`],`Record.`],
+    [`Les voies romaines servaient :`,`à relier l'Empire`,[`à décorer`,`aux jeux du cirque et aux courses`,`à la navigation`],`Routes.`]]},
+{n:`L'art roman`,s:`XIe-XIIe siècles`,h:`L'art roman se développe en Europe aux XIe et XIIe siècles, dans un monde où l'Église joue un rôle central et où les pèlerinages (Saint-Jacques-de-Compostelle) se multiplient. Les églises romanes ont des murs épais, peu d'ouvertures, des voûtes en berceau (demi-cylindre) ou d'arêtes, des arcs en plein cintre et des contreforts. Elles semblent massives et sombres. Le plan est souvent en croix latine, avec un chœur entouré d'un déambulatoire et de chapelles rayonnantes pour accueillir les pèlerins. La sculpture se concentre sur les chapiteaux et les tympans des portails, qui représentent souvent le Jugement dernier (Conques, Autun, Moissac) pour enseigner les fidèles, qui pour la plupart ne savent pas lire. Les fresques couvrent les murs (Saint-Savin-sur-Gartempe). Les monastères, comme Cluny, sont de grands centres artistiques.`,
+ l:[[`Architecture`,`<ul><li>Murs épais, peu d'ouvertures.</li><li><b>Voûte en berceau</b>.</li><li><b>Plein cintre</b>.</li><li>Plan en croix latine, déambulatoire.</li></ul>`,`Massif et sombre.`],
+    [`Décor`,`<ul><li><b>Tympans</b> : Jugement dernier.</li><li><b>Chapiteaux</b> historiés.</li><li><b>Fresques</b> : Saint-Savin.</li><li>Monastères : <b>Cluny</b>.</li></ul>`,`Enseigner par l'image.`,1]],
+ p:[`Le tympan de Conques`,`<p>À l'abbatiale Sainte-Foy de Conques, le tympan sculpté montre le Christ juge entouré des élus à sa droite et des damnés à sa gauche, dans un enfer peuplé de démons. Les fidèles pouvaient lire cette « bible de pierre » sans savoir lire.</p>`,`Chemin de Compostelle.`],
+ q:[[`L'art roman se développe aux :`,`XIe-XIIe siècles`,[`XVe-XVIe siècles`,`IIe-IIIe siècles`,`XVIIIe-XIXe siècles`],`Moyen Âge.`],
+    [`Les murs romans sont :`,`épais`,[`très fins`,`en verre`,`en métal léger`],`Soutien de la voûte.`],
+    [`La voûte en berceau a la forme :`,`d'un demi-cylindre`,[`d'une pyramide`,`d'un cône`,`d'une ogive brisée`],`Roman.`],
+    [`L'arc roman est en :`,`plein cintre`,[`ogive`,`fer à cheval`,`accolade`],`Demi-cercle.`],
+    [`Les églises romanes sont plutôt :`,`sombres`,[`très lumineuses`,`transparentes`,`entièrement vitrées`],`Peu d'ouvertures.`],
+    [`Le tympan est :`,`la partie sculptée au-dessus du portail`,[`une colonne`,`une cloche`,`un vitrail`],`Décor.`],
+    [`Le thème fréquent des tympans romans est :`,`le Jugement dernier`,[`la chasse`,`les saisons`,`les batailles romaines`],`Enseignement.`],
+    [`Pourquoi tant d'images ?`,`la plupart des fidèles ne savaient pas lire`,[`pour décorer seulement`,`pour vendre`,`pour remplacer la messe`],`Bible de pierre.`],
+    [`Conques est sur le chemin de :`,`Saint-Jacques-de-Compostelle`,[`Rome, la ville des papes`,`Jérusalem`,`Paris`],`Pèlerinage.`],
+    [`Le déambulatoire permet :`,`la circulation des pèlerins`,[`de sonner les cloches`,`de stocker du grain`,`de fermer l'église`],`Autour du chœur.`],
+    [`Un chapiteau historié :`,`raconte une histoire`,[`est lisse et sans aucun décor`,`est en verre`,`est un vitrail`],`Sculpté.`],
+    [`Saint-Savin-sur-Gartempe est célèbre pour :`,`ses fresques`,[`ses vitraux`,`ses arcs-boutants`,`sa tour Eiffel`],`Voûte peinte.`],
+    [`Cluny était :`,`un grand monastère`,[`un château`,`un port de commerce sur la Saône`,`une université`],`Bourgogne.`],
+    [`Le plan en croix latine a :`,`une branche plus longue`,[`quatre branches égales`,`une forme ronde, comme le Panthéon`,`une forme carrée`],`Nef.`],
+    [`Les contreforts servent à :`,`renforcer les murs`,[`décorer`,`éclairer`,`sonner les cloches lors des fêtes`],`Poussée.`],
+    [`Autun et Moissac ont des :`,`tympans célèbres`,[`pyramides et obélisques égyptiens`,`gratte-ciel`,`amphithéâtres`],`Sculpture romane.`],
+    [`Les pèlerinages favorisent :`,`la construction d'églises`,[`la fermeture des routes`,`la fin de l'art`,`les guerres entre seigneurs voisins`],`Routes.`],
+    [`L'art roman est surtout :`,`religieux`,[`profane`,`sportif`,`commercial`],`Église.`],
+    [`Les chapelles rayonnantes entourent :`,`le chœur`,[`le portail`,`la nef`,`le clocher`],`Reliques.`],
+    [`La voûte d'arêtes résulte :`,`du croisement de deux berceaux`,[`d'une coupole`,`d'un arc brisé`,`d'un plafond plat`],`Roman.`]]},
+{n:`L'art gothique`,s:`Hauteur et lumière`,h:`L'art gothique naît en Île-de-France vers 1140, avec le chœur de la basilique de Saint-Denis voulu par l'abbé Suger, qui recherche une lumière divine. Il se diffuse en Europe jusqu'au XVe siècle. Les innovations techniques sont l'arc brisé, la voûte sur croisée d'ogives (deux arcs croisés qui concentrent les poussées sur des piliers) et les arcs-boutants (arcs extérieurs qui reportent les poussées vers des contreforts). Les murs se libèrent et s'ouvrent sur d'immenses vitraux et des rosaces. Les cathédrales s'élèvent toujours plus haut : Notre-Dame de Paris, Chartres (célèbre pour ses vitraux bleus), Reims (sacre des rois), Amiens, Beauvais (la plus haute voûte, 48 m). La sculpture devient plus naturelle et expressive (l'Ange au sourire de Reims). Le gothique flamboyant (XVe siècle) multiplie les motifs en forme de flammes. On parle aussi de gothique civil (palais, hôtels de ville).`,
+ l:[[`Techniques`,`<ul><li><b>Arc brisé</b>.</li><li><b>Croisée d'ogives</b>.</li><li><b>Arcs-boutants</b>.</li><li>Grands <b>vitraux</b>, <b>rosaces</b>.</li></ul>`,`Hauteur et lumière.`],
+    [`Repères`,`<ul><li><b>Saint-Denis</b> (≈ 1140) : Suger.</li><li>Notre-Dame, <b>Chartres</b>, <b>Reims</b>, Amiens.</li><li><b>Flamboyant</b> : XVe s.</li></ul>`,`Beauvais : voûte de 48 m.`,1]],
+ p:[`Le vitrail`,`<p>Un vitrail est composé de morceaux de verre colorés dans la masse, peints de détails à la grisaille, assemblés par des baguettes de plomb. Il filtre la lumière, raconte des histoires saintes et transforme l'intérieur en espace coloré.</p>`,`Bleu de Chartres.`],
+ q:[[`L'art gothique naît vers :`,`1140`,[`1000`,`1500`,`800, sous Charlemagne`],`Île-de-France.`],
+    [`Où naît l'art gothique ?`,`à Saint-Denis`,[`à Rome`,`à Florence`,`à Conques, sur le chemin de Compostelle`],`Abbé Suger.`],
+    [`L'abbé Suger recherchait :`,`la lumière`,[`l'obscurité`,`la richesse seule`,`des murs plus épais`],`Lumière divine.`],
+    [`L'arc gothique est :`,`brisé`,[`en plein cintre`,`plat`,`en fer à cheval`],`Ogive.`],
+    [`La croisée d'ogives :`,`concentre les poussées sur des piliers`,[`décore seulement`,`éclaire`,`remplace le toit`],`Voûte.`],
+    [`Les arcs-boutants sont :`,`des arcs extérieurs`,[`des vitraux en forme de rosace`,`des statues`,`des cloches`],`Report des poussées.`],
+    [`La rosace est :`,`un grand vitrail circulaire`,[`une fleur sculptée`,`un clocher`,`un tympan roman`],`Façade.`],
+    [`Chartres est célèbre pour :`,`ses vitraux bleus`,[`son amphithéâtre`,`ses fresques romaines`,`ses pyramides`],`Bleu de Chartres.`],
+    [`Dans quelle cathédrale sacrait-on les rois de France ?`,`Reims`,[`Chartres`,`Amiens`,`Beauvais`],`Sacre.`],
+    [`La voûte la plus haute est celle de :`,`Beauvais`,[`Paris`,`Chartres`,`Saint-Denis`],`48 m.`],
+    [`L'Ange au sourire se trouve à :`,`Reims`,[`Paris`,`Rome`,`Conques`],`Sculpture.`],
+    [`Le gothique flamboyant date du :`,`XVe siècle`,[`XIe siècle`,`XVIIIe siècle`,`IIe siècle`],`Flammes.`],
+    [`Les vitraux sont assemblés avec :`,`du plomb`,[`de l'or`,`du bois`,`de la colle`],`Baguettes.`],
+    [`La grisaille sert à :`,`peindre les détails sur le verre`,[`colorer la masse`,`souder les plombs entre eux`,`nettoyer`],`Peinture.`],
+    [`Grâce aux arcs-boutants, les murs peuvent :`,`s'ouvrir sur des vitraux`,[`s'épaissir pour soutenir la voûte`,`disparaître`,`devenir sombres`],`Libération.`],
+    [`Le gothique se diffuse jusqu'au :`,`XVe siècle`,[`Xe siècle`,`XXe siècle`,`IIIe siècle`],`Europe.`],
+    [`La sculpture gothique devient :`,`plus naturelle`,[`plus figée`,`abstraite`,`absente des façades gothiques`],`Expressive.`],
+    [`Le gothique recherche :`,`la hauteur`,[`l'horizontalité`,`l'obscurité`,`la petitesse`],`Élévation.`],
+    [`Un hôtel de ville gothique est un exemple :`,`de gothique civil`,[`d'art roman`,`de baroque`,`de classicisme`],`Profane.`],
+    [`Notre-Dame de Paris est :`,`gothique`,[`romane, comme Conques`,`baroque`,`romaine`],`XIIe-XIVe s.`]]},
+{n:`Renaissance italienne`,s:`Florence, Rome, Venise`,h:`La Renaissance naît en Italie au XVe siècle (Quattrocento), d'abord à Florence, grâce au mécénat de familles comme les Médicis. Les artistes redécouvrent l'Antiquité, placent l'homme au centre (humanisme) et maîtrisent la perspective. Brunelleschi construit la coupole de la cathédrale de Florence ; Masaccio applique la perspective en peinture ; Donatello renouvelle la sculpture ; Botticelli peint La Naissance de Vénus. Au XVIe siècle (Cinquecento), la Haute Renaissance culmine à Rome : Léonard de Vinci (La Joconde, La Cène), Michel-Ange (le David, le plafond de la chapelle Sixtine), Raphaël (L'École d'Athènes). Le pape et les grandes familles commandent des œuvres prestigieuses. À Venise, Titien et Giorgione privilégient la couleur et la lumière. L'artiste acquiert un statut intellectuel ; Vasari écrit en 1550 les Vies des meilleurs peintres, sculpteurs et architectes.`,
+ l:[[`Quattrocento (XVe)`,`<ul><li><b>Florence</b>, Médicis.</li><li><b>Brunelleschi</b> : coupole.</li><li><b>Masaccio</b>, <b>Donatello</b>.</li><li><b>Botticelli</b> : Naissance de Vénus.</li></ul>`,`Humanisme, perspective.`],
+    [`Cinquecento (XVIe)`,`<ul><li><b>Léonard</b> : Joconde.</li><li><b>Michel-Ange</b> : David, Sixtine.</li><li><b>Raphaël</b> : École d'Athènes.</li><li><b>Venise</b> : Titien.</li></ul>`,`Vasari : les Vies (1550).`,1]],
+ p:[`Le plafond de la Sixtine`,`<p>De 1508 à 1512, Michel-Ange peint seul le plafond de la chapelle Sixtine, au Vatican, sur commande du pape Jules II : des scènes de la Genèse, dont la Création d'Adam. Il y revient plus tard pour peindre le Jugement dernier sur le mur de l'autel.</p>`,`Fresque monumentale.`],
+ q:[[`La Renaissance naît d'abord à :`,`Florence`,[`Paris`,`Londres`,`Athènes, en Grèce`],`XVe siècle.`],
+    [`Quelle famille florentine est célèbre pour son mécénat ?`,`les Médicis`,[`les Bourbons`,`les Habsbourg`,`les Tudor, en Angleterre`],`Banquiers.`],
+    [`L'humanisme place au centre :`,`l'homme`,[`la machine`,`l'animal`,`la nature sauvage sans présence humaine`],`Savoir antique.`],
+    [`Brunelleschi construit :`,`la coupole de Florence`,[`la tour de Pise`,`le Colisée`,`la cathédrale de Chartres`],`Duomo.`],
+    [`La Naissance de Vénus est de :`,`Botticelli`,[`Raphaël`,`Titien`,`Léonard de Vinci, en 1503`],`Florence.`],
+    [`La Joconde est de :`,`Léonard de Vinci`,[`Michel-Ange`,`Raphaël`,`Botticelli, peintre des Médicis`],`Louvre.`],
+    [`Le David de marbre est de :`,`Michel-Ange`,[`Donatello`,`Bernin`,`Rodin, au XIXe siècle`],`1504.`],
+    [`L'École d'Athènes est de :`,`Raphaël`,[`Léonard`,`Titien`,`Caravage, peintre baroque`],`Vatican.`],
+    [`Le plafond de la Sixtine est peint entre :`,`1508 et 1512`,[`1400 et 1410`,`1600 et 1610`,`1789 et 1799`],`Michel-Ange.`],
+    [`Quel pape commande le plafond de la Sixtine ?`,`Jules II`,[`Léon XIII`,`Jean-Paul II`,`Urbain VIII, protecteur de Bernin`],`Vatican.`],
+    [`Les Vénitiens privilégient :`,`la couleur et la lumière`,[`le dessin seul`,`l'abstraction`,`le noir et blanc`],`Colorito.`],
+    [`Titien était :`,`vénitien`,[`florentin`,`romain`,`flamand`],`XVIe s.`],
+    [`Vasari a écrit :`,`les Vies des artistes`,[`un roman`,`une Bible`,`un traité de musique`],`1550.`],
+    [`Le Quattrocento désigne :`,`le XVe siècle`,[`le XIVe siècle`,`le XVIe siècle`,`le XIXe siècle`],`Les années 1400.`],
+    [`Masaccio est un pionnier de :`,`la perspective en peinture`,[`la gravure`,`la photographie`,`l'abstraction`],`Trinité.`],
+    [`Donatello était :`,`sculpteur`,[`architecte seulement`,`musicien`,`écrivain`],`Florence.`],
+    [`La Cène de Léonard se trouve à :`,`Milan`,[`Paris`,`Rome`,`Venise`],`Réfectoire.`],
+    [`La Renaissance redécouvre :`,`l'Antiquité`,[`la Préhistoire`,`l'art gothique`,`l'art chinois`],`Modèles.`],
+    [`À la Renaissance, l'artiste devient :`,`un intellectuel reconnu`,[`un simple ouvrier`,`anonyme`,`interdit`],`Statut.`],
+    [`La Création d'Adam est une scène :`,`de la Sixtine`,[`de la Joconde`,`de Versailles`,`de Chartres`],`Michel-Ange.`]]},
+{n:`Renaissance du Nord et en France`,s:`Flandre, Allemagne, châteaux`,h:`Au nord de l'Europe, les « primitifs flamands » perfectionnent la peinture à l'huile au XVe siècle : Jan van Eyck (Les Époux Arnolfini, 1434 ; le retable de l'Agneau mystique à Gand) peint les détails et les reflets avec une précision extraordinaire. Jérôme Bosch invente des mondes fantastiques. En Allemagne, Albrecht Dürer, peintre et graveur, voyage en Italie et diffuse la Renaissance par ses gravures. Au XVIe siècle, Pieter Bruegel l'Ancien peint la vie paysanne et les paysages. En France, François Ier (règne 1515-1547) attire des artistes italiens : Léonard de Vinci finit sa vie à Amboise ; Rosso et Primatice décorent le château de Fontainebleau (« école de Fontainebleau »). Les châteaux de la Loire (Chambord, avec son escalier à double révolution, Chenonceau, Blois) mêlent tradition médiévale et formes nouvelles. Jean Goujon sculpte la fontaine des Innocents.`,
+ l:[[`Nord`,`<ul><li><b>Van Eyck</b> : huile, détails.</li><li><b>Bosch</b> : fantastique.</li><li><b>Dürer</b> : gravure.</li><li><b>Bruegel</b> : vie paysanne.</li></ul>`,`Les Époux Arnolfini (1434).`],
+    [`France`,`<ul><li><b>François Ier</b>.</li><li>Léonard à <b>Amboise</b>.</li><li><b>Fontainebleau</b> : Rosso, Primatice.</li><li><b>Chambord</b> : double escalier.</li></ul>`,`Châteaux de la Loire.`,1]],
+ p:[`Le miroir des Arnolfini`,`<p>Au centre du tableau de Van Eyck, un petit miroir convexe reflète toute la pièce et deux personnages à la porte, dont peut-être le peintre. Au-dessus, une inscription indique « Jan van Eyck fut ici ». La précision des détails témoigne de la maîtrise de l'huile.</p>`,`1434, National Gallery.`],
+ q:[[`Les Époux Arnolfini est de :`,`Van Eyck`,[`Bruegel`,`Dürer`,`Bosch, peintre de mondes fantastiques`],`1434.`],
+    [`Les primitifs flamands perfectionnent :`,`la peinture à l'huile`,[`la fresque`,`la mosaïque`,`la photographie en couleurs`],`XVe s.`],
+    [`Jérôme Bosch est connu pour :`,`ses mondes fantastiques`,[`ses portraits royaux`,`ses cathédrales`,`ses paysages impressionnistes`],`Jardin des délices.`],
+    [`Albrecht Dürer était :`,`allemand`,[`italien`,`français`,`espagnol, peintre de la cour`],`Graveur.`],
+    [`Dürer diffuse la Renaissance par :`,`ses gravures`,[`ses films`,`ses chansons`,`ses mosaïques`],`Multiplication.`],
+    [`Bruegel l'Ancien peint surtout :`,`la vie paysanne`,[`des rois`,`des dieux grecs`,`des cathédrales`],`Paysages.`],
+    [`Quel roi attire des artistes italiens en France ?`,`François Ier`,[`Louis XIV`,`Napoléon`,`Saint Louis, au XIIIe siècle`],`1515-1547.`],
+    [`Léonard de Vinci finit sa vie à :`,`Amboise`,[`Florence`,`Rome`,`Paris`],`Clos Lucé.`],
+    [`L'école de Fontainebleau est liée à :`,`Rosso et Primatice`,[`Van Eyck`,`Bosch`,`Bruegel`],`Château.`],
+    [`Chambord est célèbre pour :`,`son escalier à double révolution`,[`ses vitraux`,`son amphithéâtre`,`ses arcs-boutants`],`Loire.`],
+    [`Le retable de l'Agneau mystique se trouve à :`,`Gand`,[`Paris`,`Rome`,`Venise`],`Van Eyck.`],
+    [`Jean Goujon a sculpté :`,`la fontaine des Innocents`,[`le David`,`la Victoire de Samothrace`,`le Penseur`],`Paris.`],
+    [`Les châteaux de la Loire mêlent :`,`tradition médiévale et formes nouvelles`,[`béton et acier`,`art égyptien`,`abstraction`],`Transition.`],
+    [`Le miroir des Arnolfini est :`,`convexe`,[`plat`,`carré`,`brisé`],`Reflet.`],
+    [`Chenonceau enjambe :`,`le Cher`,[`la Seine`,`le Rhône`,`la Garonne`],`Rivière.`],
+    [`Bruegel a peint :`,`Les Chasseurs dans la neige`,[`La Joconde`,`Le Sacre`,`Guernica`],`1565.`],
+    [`La précision des détails flamands est permise par :`,`l'huile`,[`la tempera`,`la fresque`,`le fusain`],`Glacis.`],
+    [`Dürer a voyagé en :`,`Italie`,[`Chine`,`Amérique`,`Égypte`],`Venise.`],
+    [`François Ier a acquis :`,`La Joconde`,[`le David`,`le Parthénon`,`les Ménines`],`Collection royale.`],
+    [`Le Jardin des délices est de :`,`Bosch`,[`Bruegel`,`Van Eyck`,`Dürer`],`Prado.`]]},
+{n:`Le baroque`,s:`Mouvement et émotion`,h:`Le baroque se développe à la fin du XVIe et au XVIIe siècle, d'abord à Rome, dans le contexte de la Contre-Réforme catholique : l'Église veut émouvoir et convaincre les fidèles face au protestantisme. L'art baroque privilégie le mouvement, les courbes, les contrastes, le spectaculaire, l'émotion. En peinture, Caravage invente un clair-obscur dramatique (ténébrisme) et prend des modèles populaires ; Rubens, à Anvers, peint des compositions tourbillonnantes ; Rembrandt, aux Pays-Bas protestants, explore la lumière et l'introspection. En sculpture et architecture, Bernin crée L'Extase de sainte Thérèse, le baldaquin et la colonnade de Saint-Pierre de Rome ; Borromini joue sur les façades ondulantes. Les églises baroques mêlent architecture, sculpture et peinture en trompe-l'œil (plafonds ouverts sur le ciel). Le baroque se diffuse en Europe centrale, en Espagne (Velázquez, Les Ménines) et en Amérique latine.`,
+ l:[[`Caractères`,`<ul><li><b>Contre-Réforme</b>.</li><li>Mouvement, courbes, contrastes.</li><li>Émotion, spectacle.</li><li>Trompe-l'œil.</li></ul>`,`Rome, fin XVIe-XVIIe s.`],
+    [`Artistes`,`<ul><li><b>Caravage</b> : ténébrisme.</li><li><b>Rubens</b>, <b>Rembrandt</b>.</li><li><b>Bernin</b>, <b>Borromini</b>.</li><li><b>Velázquez</b> : Les Ménines.</li></ul>`,`Diffusion jusqu'en Amérique latine.`,1]],
+ p:[`L'Extase de sainte Thérèse`,`<p>Dans une chapelle romaine, Bernin met en scène une sainte en extase, un ange, des rayons dorés éclairés par une fenêtre cachée, et des membres de la famille du commanditaire sculptés dans des loges, comme au théâtre. Architecture, sculpture et lumière forment un tout.</p>`,`1647-1652.`],
+ q:[[`Le baroque naît dans le contexte de :`,`la Contre-Réforme`,[`la Révolution française`,`la Renaissance carolingienne`,`la révolution industrielle anglaise`],`Église catholique.`],
+    [`Le baroque privilégie :`,`le mouvement et l'émotion`,[`le calme et la symétrie stricte`,`l'abstraction`,`la sobriété géométrique`],`Spectacle.`],
+    [`Caravage est célèbre pour :`,`son clair-obscur dramatique`,[`ses pastels`,`ses paysages lumineux`,`ses sculptures en bronze`],`Ténébrisme.`],
+    [`Caravage prenait comme modèles :`,`des gens du peuple`,[`des dieux`,`uniquement des rois`,`des statues antiques seulement`],`Réalisme.`],
+    [`Rubens travaillait à :`,`Anvers`,[`Rome`,`Madrid`,`Paris, à la cour de Louis XIV`],`Flandre.`],
+    [`Rembrandt était :`,`hollandais`,[`italien, élève de Caravage`,`espagnol`,`français`],`Lumière.`],
+    [`L'Extase de sainte Thérèse est de :`,`Bernin`,[`Michel-Ange`,`Borromini`,`Caravage`],`Rome.`],
+    [`Bernin a conçu la colonnade de :`,`Saint-Pierre de Rome`,[`Notre-Dame`,`Versailles`,`Chartres, la cathédrale gothique`],`Place.`],
+    [`Borromini est connu pour :`,`ses façades ondulantes`,[`ses vitraux aux couleurs vives`,`ses fresques`,`ses gravures`],`Courbes.`],
+    [`Les Ménines est de :`,`Velázquez`,[`Rubens`,`Rembrandt`,`Goya`],`1656.`],
+    [`Les plafonds baroques sont souvent :`,`en trompe-l'œil`,[`nus`,`plats et blancs`,`en verre`],`Ciel ouvert.`],
+    [`Le baroque se diffuse jusqu'en :`,`Amérique latine`,[`Australie`,`Antarctique`,`Chine impériale seulement`],`Colonisation.`],
+    [`Le ténébrisme oppose :`,`ombres profondes et lumière vive`,[`couleurs pastel`,`lignes droites`,`noir et blanc photographique`],`Contraste.`],
+    [`L'art baroque cherche à :`,`émouvoir et convaincre`,[`ennuyer les fidèles pour les éloigner`,`cacher la religion`,`imiter l'art égyptien`],`Persuasion.`],
+    [`Le baldaquin de Saint-Pierre est de :`,`Bernin`,[`Raphaël`,`Brunelleschi`,`Bramante`],`Bronze.`],
+    [`Rembrandt travaillait dans un pays :`,`protestant`,[`catholique`,`musulman`,`orthodoxe`],`Provinces-Unies.`],
+    [`Le baroque mêle :`,`architecture, sculpture, peinture`,[`seulement la peinture`,`seulement la musique`,`aucun art`],`Œuvre totale.`],
+    [`La Ronde de nuit est de :`,`Rembrandt`,[`Rubens, le maître d'Anvers`,`Caravage`,`Vermeer`],`1642.`],
+    [`Le mot « baroque » désignait d'abord :`,`une perle irrégulière`,[`un pape`,`une ville`,`un instrument`],`Portugais.`],
+    [`Le baroque domine au :`,`XVIIe siècle`,[`XIIe siècle`,`XIXe siècle`,`XXe siècle, avec le cubisme`],`Europe.`]]},
+{n:`Le classicisme français`,s:`Ordre et grandeur sous Louis XIV`,h:`Au XVIIe siècle, la France développe un art classique qui recherche l'ordre, la clarté, la mesure et la symétrie, en référence à l'Antiquité. Nicolas Poussin, qui travaille à Rome, peint des compositions rigoureuses inspirées de l'histoire et de la mythologie ; Claude Lorrain peint des paysages baignés de lumière. Louis XIV fait de l'art un instrument de prestige : le château de Versailles est transformé par l'architecte Louis Le Vau puis Jules Hardouin-Mansart (galerie des Glaces, 1678-1684), décoré sous la direction de Charles Le Brun, premier peintre du roi, et entouré des jardins à la française d'André Le Nôtre (perspectives, symétrie, bassins). L'Académie royale de peinture et de sculpture (1648) fixe les règles et la hiérarchie des genres. La colonnade du Louvre (Claude Perrault) et l'hôtel des Invalides illustrent ce style. En musique, Lully, et au théâtre, Molière, Racine et Corneille, accompagnent ce « Grand Siècle ».`,
+ l:[[`Caractères`,`<ul><li>Ordre, clarté, mesure.</li><li><b>Symétrie</b>.</li><li>Référence à l'<b>Antiquité</b>.</li><li><b>Académie</b> (1648).</li></ul>`,`Poussin, Lorrain.`],
+    [`Versailles`,`<ul><li>Le Vau, <b>Hardouin-Mansart</b>.</li><li><b>Galerie des Glaces</b> (1678-1684).</li><li><b>Le Brun</b> : décor.</li><li><b>Le Nôtre</b> : jardins.</li></ul>`,`Art au service du roi.`,1]],
+ p:[`Le jardin à la française`,`<p>À Versailles, Le Nôtre organise la nature selon des axes et des perspectives qui partent du château : parterres géométriques, bassins, allées rectilignes, Grand Canal. Le jardin exprime la maîtrise du roi sur le monde.</p>`,`Nature ordonnée.`],
+ q:[[`Le classicisme recherche :`,`l'ordre et la mesure`,[`le désordre`,`l'excès de mouvement`,`l'abstraction géométrique pure`],`Clarté.`],
+    [`Nicolas Poussin travaillait surtout à :`,`Rome`,[`Versailles`,`Londres`,`Amsterdam, chez Rembrandt`],`Compositions rigoureuses.`],
+    [`Claude Lorrain est célèbre pour :`,`ses paysages lumineux`,[`ses portraits`,`ses sculptures`,`ses gravures fantastiques`],`Ports, soleil.`],
+    [`Qui dessine les jardins de Versailles ?`,`Le Nôtre`,[`Le Brun`,`Le Vau`,`Mansart, architecte de la galerie`],`Jardin à la française.`],
+    [`La galerie des Glaces date de :`,`1678-1684`,[`1500-1510`,`1789-1799`,`1850-1860`],`Hardouin-Mansart.`],
+    [`Charles Le Brun était :`,`premier peintre du roi`,[`jardinier`,`musicien`,`architecte du Louvre`],`Décor.`],
+    [`L'Académie royale de peinture est fondée en :`,`1648`,[`1789`,`1515`,`1900`],`Règles.`],
+    [`Le jardin à la française se caractérise par :`,`la symétrie`,[`le désordre`,`des sentiers sinueux`,`une nature sauvage`],`Géométrie.`],
+    [`La colonnade du Louvre est attribuée à :`,`Claude Perrault`,[`Le Nôtre`,`Bernin`,`Michel-Ange`],`Façade est.`],
+    [`Le classicisme se réfère à :`,`l'Antiquité`,[`la Préhistoire`,`l'art gothique`,`l'art asiatique`],`Modèle.`],
+    [`Le « Grand Siècle » est le :`,`XVIIe siècle`,[`XVe siècle`,`XIXe siècle`,`XIIe siècle`],`Louis XIV.`],
+    [`Louis XIV fait de l'art :`,`un instrument de prestige`,[`une activité interdite`,`un passe-temps privé`,`une affaire populaire`],`Pouvoir.`],
+    [`L'hôtel des Invalides est :`,`classique`,[`gothique`,`roman`,`baroque italien`],`Dôme.`],
+    [`Racine est un auteur de :`,`tragédies`,[`romans`,`films`,`ballets modernes`],`Théâtre classique.`],
+    [`Les jardins de Le Nôtre partent :`,`du château`,[`de la forêt`,`du village`,`de la mer`],`Axes.`],
+    [`L'architecte Le Vau a travaillé à :`,`Versailles`,[`Chartres`,`Florence`,`Rome`],`Château.`],
+    [`La hiérarchie des genres est fixée par :`,`l'Académie`,[`le pape`,`les marchands`,`les jardiniers`],`Peinture d'histoire.`],
+    [`Le Grand Canal se trouve à :`,`Versailles`,[`Venise uniquement`,`Fontainebleau`,`Chambord`],`Jardins.`],
+    [`Le classicisme s'oppose souvent au :`,`baroque`,[`roman`,`gothique`,`cubisme`],`Mesure contre excès.`],
+    [`Molière et Lully ont créé des :`,`comédies-ballets`,[`tragédies grecques`,`cathédrales`,`fresques`],`Cour.`]]},
+{n:`Le XVIIIe siècle`,s:`Rococo et néoclassicisme`,h:`Au début du XVIIIe siècle, après la mort de Louis XIV (1715), le goût change. Le style rococo (ou rocaille) privilégie la légèreté, les courbes asymétriques, les couleurs pastel, les décors intérieurs raffinés. Antoine Watteau invente la « fête galante » (Pèlerinage à l'île de Cythère, 1717) ; François Boucher et Jean-Honoré Fragonard (Les Hasards heureux de l'escarpolette) peignent des scènes aimables. Chardin peint natures mortes et scènes de genre d'une grande sobriété. Les Salons, expositions de l'Académie, et la critique d'art (Diderot) se développent. Dans la seconde moitié du siècle, les fouilles de Pompéi et Herculanum relancent le goût de l'Antiquité : c'est le néoclassicisme, qui prône la vertu, la clarté et la ligne. Jacques-Louis David peint Le Serment des Horaces (1784), puis La Mort de Marat (1793) pendant la Révolution. L'architecte Soufflot construit le Panthéon de Paris.`,
+ l:[[`Rococo`,`<ul><li>Légèreté, courbes, pastel.</li><li><b>Watteau</b> : fête galante.</li><li><b>Boucher</b>, <b>Fragonard</b>.</li><li><b>Chardin</b> : sobriété.</li></ul>`,`Salons, critique : Diderot.`],
+    [`Néoclassicisme`,`<ul><li>Fouilles de <b>Pompéi</b>.</li><li>Vertu, ligne, clarté.</li><li><b>David</b> : Serment des Horaces (1784).</li><li><b>Soufflot</b> : Panthéon.</li></ul>`,`Art et Révolution.`,1]],
+ p:[`Diderot critique d'art`,`<p>Le philosophe Denis Diderot rédige des comptes rendus des Salons de l'Académie. Il décrit les tableaux pour des lecteurs qui ne les voient pas, admire Chardin et Greuze, critique la frivolité de Boucher. Il fonde ainsi la critique d'art moderne.</p>`,`Salons de 1759 à 1781.`],
+ q:[[`Le rococo privilégie :`,`la légèreté et les courbes`,[`la rigueur antique`,`le noir et blanc`,`les formes géométriques strictes`],`Pastel.`],
+    [`Qui invente la « fête galante » ?`,`Watteau`,[`David`,`Chardin`,`Poussin, au siècle précédent`],`Cythère.`],
+    [`Fragonard a peint :`,`Les Hasards heureux de l'escarpolette`,[`Le Serment des Horaces`,`La Joconde`,`La Ronde de nuit`],`Rococo.`],
+    [`Chardin peint surtout :`,`natures mortes et scènes de genre`,[`batailles`,`paysages de montagne`,`fêtes de cour`],`Sobriété.`],
+    [`Qui écrit des comptes rendus des Salons ?`,`Diderot`,[`Voltaire`,`Rousseau`,`Molière, auteur de comédies`],`Critique d'art.`],
+    [`Le néoclassicisme est relancé par :`,`les fouilles de Pompéi`,[`la découverte de l'Amérique`,`l'invention de la photo`,`la Révolution industrielle`],`Antiquité.`],
+    [`Le néoclassicisme prône :`,`la vertu et la clarté`,[`la frivolité`,`le désordre`,`le mouvement baroque`],`Ligne.`],
+    [`Le Serment des Horaces est de :`,`David`,[`Watteau`,`Fragonard`,`Boucher`],`1784.`],
+    [`La Mort de Marat date de :`,`1793`,[`1715`,`1650`,`1830`],`Révolution.`],
+    [`Le Panthéon de Paris est de :`,`Soufflot`,[`Le Vau, architecte de Versailles`,`Mansart`,`Eiffel`],`Néoclassique.`],
+    [`Le rococo est aussi appelé :`,`rocaille`,[`roman`,`gothique`,`cubisme`],`Coquillages.`],
+    [`Louis XIV meurt en :`,`1715`,[`1789`,`1661`,`1643`],`Changement de goût.`],
+    [`Les Salons étaient :`,`des expositions de l'Académie`,[`des salons de coiffure`,`des cafés où l'on discutait de peinture`,`des théâtres`],`Louvre.`],
+    [`Boucher était critiqué par Diderot pour sa :`,`frivolité`,[`rigueur`,`tristesse`,`sobriété`],`Rococo.`],
+    [`Le néoclassicisme se développe :`,`dans la seconde moitié du XVIIIe`,[`au XIIe`,`au XVe, à Florence`,`au XXe`],`Retour à l'antique.`],
+    [`David a été le peintre :`,`de la Révolution puis de Napoléon`,[`de Louis XIV`,`de François Ier`,`du pape Jules II`],`Engagé.`],
+    [`Herculanum a été ensevelie par :`,`le Vésuve`,[`l'Etna`,`un tremblement de terre`,`une inondation`],`79 apr. J.-C.`],
+    [`Les couleurs du rococo sont :`,`pastel`,[`sombres`,`fluo`,`noires`],`Douceur.`],
+    [`Le Pèlerinage à l'île de Cythère date de :`,`1717`,[`1617`,`1817`,`1917`],`Watteau.`],
+    [`Le rococo se voit surtout dans :`,`les décors intérieurs`,[`les cathédrales gothiques`,`les ponts`,`les usines`],`Salons.`]]},
+{n:`Le XIXe siècle`,s:`Romantisme, réalisme, impressionnisme`,h:`Le XIXe siècle voit se succéder et se croiser plusieurs mouvements. Le romantisme (1820-1850) exalte l'émotion, l'individu, la nature sauvage, l'histoire et l'exotisme : Géricault (Le Radeau de la Méduse, 1819), Delacroix (La Liberté guidant le peuple, 1830), Friedrich en Allemagne, Turner en Angleterre. Le réalisme (vers 1850) veut représenter la réalité contemporaine sans l'embellir, y compris le peuple : Courbet (Un enterrement à Ornans), Millet (Les Glaneuses), Daumier. Manet fait scandale (Le Déjeuner sur l'herbe, Salon des refusés de 1863 ; Olympia). L'impressionnisme (première exposition en 1874) peint en plein air la lumière et l'instant : Monet, Renoir, Degas, Pissarro, Berthe Morisot. Puis les post-impressionnistes (Cézanne, Van Gogh, Gauguin, Seurat) ouvrent la voie à l'art moderne. En architecture, le fer et le verre triomphent (tour Eiffel, 1889, pour l'Exposition universelle ; gares). La photographie naît en 1839.`,
+ l:[[`Mouvements`,`<ul><li><b>Romantisme</b> : Géricault, Delacroix.</li><li><b>Réalisme</b> : Courbet, Millet.</li><li><b>Impressionnisme</b> (1874) : Monet, Renoir, Morisot.</li><li><b>Post-impressionnisme</b> : Cézanne, Van Gogh.</li></ul>`,`Manet : scandales.`],
+    [`Techniques`,`<ul><li>Fer et verre : <b>tour Eiffel</b> (1889).</li><li>Gares, verrières.</li><li><b>Photographie</b> (1839).</li></ul>`,`Expositions universelles.`,1]],
+ p:[`La Liberté guidant le peuple`,`<p>Delacroix peint en 1830 une allégorie de la Liberté, drapeau tricolore à la main, menant des insurgés de toutes conditions sur une barricade, lors des Trois Glorieuses. Le tableau devient un symbole de la République.</p>`,`Louvre.`],
+ q:[[`Le romantisme exalte :`,`l'émotion et l'individu`,[`la raison seule`,`l'ordre classique`,`la géométrie pure`],`1820-1850.`],
+    [`La Liberté guidant le peuple est de :`,`Delacroix`,[`Géricault`,`Courbet`,`David, peintre néoclassique`],`1830.`],
+    [`Le réalisme représente :`,`la réalité contemporaine`,[`des mythes`,`des rêves`,`des scènes de l'Antiquité grecque`],`Sans embellir.`],
+    [`Un enterrement à Ornans est de :`,`Courbet`,[`Millet`,`Manet, avec Olympia`,`Monet`],`Réalisme.`],
+    [`Les Glaneuses est de :`,`Millet`,[`Courbet`,`Daumier`,`Renoir`],`Paysannes.`],
+    [`Le Déjeuner sur l'herbe est de :`,`Manet`,[`Monet`,`Renoir`,`Degas`],`1863.`],
+    [`La première exposition impressionniste a lieu en :`,`1874`,[`1830`,`1900`,`1863`],`Paris.`],
+    [`Les impressionnistes peignent :`,`la lumière et l'instant`,[`l'histoire antique`,`des icônes`,`des formes géométriques`],`Plein air.`],
+    [`Berthe Morisot est :`,`impressionniste`,[`romantique`,`réaliste, comme Courbet et Millet`,`néoclassique`],`Peintre.`],
+    [`La tour Eiffel est construite pour :`,`l'Exposition universelle de 1889`,[`les JO de 1924`,`le sacre de Napoléon`,`la Révolution de 1789`],`Fer.`],
+    [`La photographie naît en :`,`1839`,[`1789`,`1900`,`1874`],`Daguerre.`],
+    [`Cézanne est un peintre :`,`post-impressionniste`,[`romantique`,`baroque`,`gothique`],`Vers le cubisme.`],
+    [`Daumier était aussi :`,`caricaturiste`,[`architecte`,`photographe`,`musicien dans les cafés-concerts`],`Presse.`],
+    [`Olympia a fait scandale car :`,`elle montre une femme réelle et contemporaine`,[`elle est abstraite`,`elle est en sculpture`,`elle est trop petite`],`Manet.`],
+    [`Les architectures de fer et de verre servent pour :`,`gares et verrières`,[`cathédrales romanes`,`grottes`,`temples grecs`],`Industrie.`],
+    [`Van Gogh était :`,`néerlandais`,[`français`,`espagnol`,`anglais, comme Turner`],`Post-impressionniste.`],
+    [`Le Radeau de la Méduse est :`,`romantique`,[`impressionniste`,`réaliste`,`cubiste`],`Géricault.`],
+    [`Degas a beaucoup peint :`,`des danseuses`,[`des cathédrales`,`des batailles`,`des natures mortes`],`Opéra.`],
+    [`Les Trois Glorieuses ont lieu en :`,`1830`,[`1789`,`1848`,`1870`],`Révolution de Juillet.`],
+    [`Gauguin a peint en :`,`Polynésie`,[`Russie`,`Chine`,`Amérique du Nord`],`Tahiti.`]]}
+];
+
+const GENS=B.map(b=>[...(b.g||[]),...b.q.map(it=>()=>mcq(it[0],it[1],it[2],it[3],b.h))]);
+let _gi=0;const DOM=SECT.map(([n,s,c])=>({n,s,p:Array.from({length:c},()=>_gi++)}));
+function build(gens,k){return REV.serie(gens,k)}
+const note=(t,h,trap)=>`<div class="note${trap?' trap':''}"><b>${t}</b>${h}</div>`;
+const M=B.map(b=>({name:b.n,sub:b.s,lesson:b.l.map(c=>`<h2>${c[0]}</h2>${c[1][0]==='<'?c[1]:`<p>${c[1]}</p>`}${c[2]?note(c[3]?'Piège':'À retenir',c[2],c[3]):''}`)}));
+const RANKS=[[0,'Bronze'],[200,'Argent'],[600,'Or'],[1300,'Platine'],[2300,'Diamant'],[3600,'Maître'],[5200,'Légende']];
+const BADGES=[['first','Premier module','Valider un module'],['perfect','8 sur 8','Une série sans erreur'],['combo','En feu','5 bonnes réponses d\'affilée'],['domain','Domaine bouclé','Valider tous les modules d\'un domaine'],['ranked','Classé','Gagner un match classé'],['sprint','Sprinteur','10 bonnes réponses en un sprint'],['all','Programme bouclé','Valider les 12 modules'],['six','Quatre sur quatre','Gagner les 4 matchs classés']];
+const LEVEL=['À faire','Validé','Solide','Maîtrisé'];
+const KEY='xpertl-1re-histoire-des-arts-joueurs';
+const fresh=n=>({name:n,xp:0,m:Array(12).fill(0),badges:{},cert:[0,0,0,0],g:0,ok:0,tot:0,best:0});
+const fix=(d,n)=>{const s=Object.assign(fresh(n),d);s.name=String(s.name||n).slice(0,16);if(!Array.isArray(s.m))s.m=[];s.m=s.m.slice(0,12);while(s.m.length<12)s.m.push(0);if(!Array.isArray(s.cert)||s.cert.length!==4)s.cert=[0,0,0,0];s.g=s.g>=0&&s.g<4?s.g:0;return s};
+let DB={cur:null,pl:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pl){for(const k in d.pl)DB.pl[k]=fix(d.pl[k],k);DB.cur=DB.pl[d.cur]?d.cur:null}}catch(e){}
+const _P=REV.profil();if(_P){const _k=_P.nom.toLowerCase();if(!DB.pl[_k])DB.pl[_k]=fresh(_P.nom);DB.pl[_k].name=_P.nom;DB.cur=_k}else if(!/[?&]test/.test(location.search)){location.replace('index.html');}let S=DB.pl[DB.cur]||null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app');
+if(_P)save();let V={name:S?'map':'who'},Q=null,TICK=null;
+
+const rank=(p=S)=>{let i=0;RANKS.forEach((r,k)=>{if(p.xp>=r[0])i=k});return i};
+const pips=n=>`<span class="pips" aria-label="${LEVEL[n]}"><i class="${n>0?'on':''}"></i><i class="${n>1?'on':''}"></i><i class="${n>2?'on':''}"></i></span>`;
+const domOf=i=>DOM.findIndex(g=>g.p.includes(i));
+const domDone=g=>DOM[g].p.every(i=>S.m[i]>0);
+const validated=()=>S.m.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
+const pct=p=>p.tot?Math.round(100*p.ok/p.tot)+' %':'—';
+function topBar(){return `<div class="top"><button class="logo" data-act="map" aria-label="Retour à l'accueil">${S?esc(S.name):''} <em>XPert</em><span>Spécialité</span></button><div class="tools">${V.name==='map'?REV.moi():V.name!=='who'?'<button class="ghost" data-act="map">Quitter</button>':''}</div></div>`}
+
+function renderWho(){
+  const ps=Object.values(DB.pl);
+  app.innerHTML=topBar()+`<section class="hello"><h1>Qui joue ?</h1><p>Chaque pseudo garde sa progression sur cet appareil : ligue, modules, records.</p></section>`+
+  (ps.length?`<h2 class="sec">Reprendre</h2><div class="plist">${ps.map((p,k)=>`<button class="pl${p===S?' on':''}" data-act="play" data-i="${k}"><b>${esc(p.name)}</b><span>Ligue ${RANKS[rank(p)][1]} · ${p.xp} XP</span><span>${p.m.filter(Boolean).length} modules sur 12</span></button>`).join('')}</div>`:'')+
+  `<h2 class="sec">Nouveau joueur</h2><div class="card"><label for="prenom"><strong>Ton pseudo</strong></label><div class="who"><input id="prenom" maxlength="16" autocomplete="off"><button class="btn go" data-act="newp">Commencer</button></div><p class="small" id="who-msg">Si le pseudo existe déjà, tu reprends sa partie.</p></div>`;
+}
+function newPlayer(){
+  const n=(document.getElementById('prenom').value||'').trim().replace(/\s+/g,' ').slice(0,16);
+  if(!n){document.getElementById('who-msg').textContent='Écris ton pseudo pour commencer.';return}
+  const k=n.toLowerCase();if(!DB.pl[k])DB.pl[k]=fresh(n);
+  DB.cur=k;S=DB.pl[k];save();go({name:'map'});
+}
+
+function renderMap(){
+  const r=rank(),next=RANKS[r+1],base=RANKS[r][0],w=next?Math.round((S.xp-base)/(next[0]-base)*100):100;
+  const done=S.m.filter(Boolean).length,G=DOM[S.g],val=validated().length;
+  let h=topBar()+`<section class="hello"><h1>${S.xp>0?'Content de te revoir':'Bienvenue'}, ${esc(S.name)}.</h1><p>La spécialité histoire des arts de première en 12 modules : méthode d'analyse, Préhistoire et Égypte, Grèce, Rome, art roman, gothique, Renaissance italienne et du Nord, baroque, classicisme, XVIIIe siècle et XIXe siècle. Chaque module : une fiche, puis une série de 8 questions. 6 bonnes réponses le valident, 8 le font passer en « Maîtrisé ».</p></section>
+  <section class="board" aria-label="Tableau de bord"><div><span class="lab">Ligue</span><b>${RANKS[r][1]}</b></div><div><span class="lab">XP</span><b>${S.xp}</b></div><div><span class="lab">Précision</span><b>${pct(S)}</b></div><div><span class="lab">Modules</span><b>${done}/12</b></div></section>
+  ${REV.ligues(RANKS,S.xp,'ligue')}
+  <ul class="mods"><li class="mod special${val<2?' locked':''}"><span class="n">90 s</span><div><div class="name">Sprint</div><div class="sub">${val<2?'Valide 2 modules pour le débloquer.':`Un maximum de bonnes réponses en 90 secondes, sur tes modules validés. Record : ${S.best}.`}</div></div><span></span><div class="act">${val<2?'':'<button class="btn go" data-act="sprint">Lancer</button>'}</div></li></ul>
+  <h2 class="sec">Domaines</h2><div class="tabs">${DOM.map((g,k)=>`<button class="tab${k===S.g?' on':''}${S.cert[k]?' cert':''}" data-act="dom" data-i="${k}" aria-pressed="${k===S.g}">${g.n}<span>${g.p.filter(i=>S.m[i]>0).length}/${g.p.length}</span></button>`).join('')}</div>
+  <p class="small">${G.s}.</p><ul class="mods">`;
+  G.p.forEach((i,k)=>{const m=M[i];h+=`<li class="mod"><span class="n">${String(k+1).padStart(2,'0')}</span><div><div class="name">${m.name}</div><div class="sub">${m.sub} · ${LEVEL[S.m[i]]}</div></div>${pips(S.m[i])}<div class="act"><button class="btn${S.m[i]?' alt':''}" data-act="lesson" data-i="${i}">${S.m[i]?'Rejouer':'Ouvrir'}</button></div></li>`});
+  const b=domDone(S.g);
+  h+=`<li class="mod special${b?'':' locked'}"><span class="n">VS</span><div><div class="name">Match classé</div><div class="sub">${b?`Tout le domaine mélangé. 10 points à marquer, 3 vies.${S.cert[S.g]?' Déjà gagné.':''}`:`Valide les ${G.p.length} modules du domaine pour y accéder.`}</div></div><span></span><div class="act">${b?`<button class="btn go" data-act="boss" data-i="${S.g}">Jouer</button>`:''}</div></li></ul>
+  <h2 class="sec">Succès</h2><div class="badges">${BADGES.map(([k,t,d])=>`<div class="badge ${S.badges[k]?'on':'off'}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  app.innerHTML=h;
+}
+
+function renderLesson(){
+  const m=M[V.i],n=m.lesson.length,c=V.c;
+  app.innerHTML=topBar()+`<div class="hud"><span class="lab">${DOM[domOf(V.i)].n} · ${m.name} · fiche ${c+1}/${n}</span><button class="ghost" data-act="quiz" data-i="${V.i}">Passer aux questions</button></div>
+  <article class="card">${m.lesson[c]}</article>
+  <div class="steps">${m.lesson.map((_,k)=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>
+  <div class="nav"><button class="btn alt" data-act="prev" ${c?'':'disabled'}>Précédent</button>${c<n-1?'<button class="btn" data-act="nextc">Suivant</button>':`<button class="btn go big" data-act="quiz" data-i="${V.i}">Lancer la série de 8</button>`}</div>`;
+}
+
+const cur=()=>Q.qs?Q.qs[Q.i]:Q.cur;
+const blank=o=>Object.assign({i:0,score:0,combo:0,gain:0,log:[],nb:[],tk:0},o);
+function resetQ(){Q.done=false;Q.hint=false;Q.input='';Q.picked=null}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function go(v){stopTick();V=v;render();window.scrollTo(0,0)}
+function startQuiz(i){Q=blank({mi:i,qs:build(GENS[i],8)});resetQ();go({name:'quiz'})}
+function startBoss(g){const pool=REV.pioche(DOM[g].p,GENS);Q=blank({boss:true,g,pool,hp:10,sh:3,cur:pool()});resetQ();go({name:'quiz'})}
+function startSprint(){const ids=validated();if(ids.length<2)return;const pool=REV.pioche(ids,GENS);Q=blank({sprint:true,pool,left:90,cur:pool()});resetQ();go({name:'quiz'});TICK=setInterval(tick,1000)}
+function tick(){if(!Q||!Q.sprint||V.name!=='quiz'){stopTick();return}Q.left--;const c=document.getElementById('clock');if(c)c.textContent=Q.left;if(Q.left<=0)finish()}
+function earn(k){if(!S.badges[k]){S.badges[k]=1;Q.nb.push(k)}}
+function answer(val){
+  if(!Q||Q.done)return;const q=cur();const ok=q.t==='mcq'?val===q.ok:Math.abs(val-q.ans)<1e-9;
+  Q.done=true;Q.right=ok;Q.picked=val;Q.log.push(ok);REV.vu(q);if(!ok)REV.err(Q,q,val,Fx);if(window.XP)XP.trace(Q,q,ok,Fx);S.tot++;
+  if(ok){S.ok++;Q.score++;Q.combo++;const g=Q.sprint?5:(Q.hint?5:10)+(Q.combo>=3?5:0);Q.gain+=g;S.xp+=g;Q.last=g;if(Q.combo>=5)earn('combo');if(Q.boss)Q.hp--;if(Q.sprint&&Q.score>=10)earn('sprint')}
+  else{Q.combo=0;if(Q.boss)Q.sh--}
+  save();render();
+  if(Q.sprint){const tk=++Q.tk,me=Q;setTimeout(()=>{if(Q===me&&Q.tk===tk&&Q.done&&V.name==='quiz')nextQ()},ok?500:2600)}
+}
+function nextQ(){
+  if(!Q||V.name!=='quiz')return;
+  if(Q.boss){if(Q.hp<=0||Q.sh<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else if(Q.sprint){if(Q.left<=0)return finish();Q.cur=Q.pool();Q.i++}
+  else{Q.i++;if(Q.i>=Q.qs.length)return finish()}
+  resetQ();render();
+}
+function finish(){
+  stopTick();const r={};
+  if(Q.sprint){r.rec=Q.score>S.best;if(r.rec)S.best=Q.score}
+  else if(Q.boss){r.win=Q.hp<=0;if(r.win){const g=S.cert[Q.g]?50:200;S.xp+=g;Q.gain+=g;S.cert[Q.g]=1;earn('ranked');if(S.cert.every(Boolean))earn('six')}}
+  else{const st=Q.score>=8?3:Q.score>=7?2:Q.score>=6?1:0;r.st=st;r.win=st>0;if(st){S.xp+=20;Q.gain+=20;earn('first');if(st===3)earn('perfect')}
+    S.m[Q.mi]=Math.max(S.m[Q.mi],st);if(domDone(domOf(Q.mi)))earn('domain');if(S.m.every(v=>v>0))earn('all')}
+  save();V={name:'result',r};render();window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+  const q=cur(),d=Q.done;let hud;
+  if(Q.sprint)hud=`<div class="hud"><span class="lab">Sprint · ${Q.score} bonne${Q.score>1?'s':''} réponse${Q.score>1?'s':''} · record ${S.best}</span><span class="clock" aria-label="Secondes restantes"><span id="clock">${Q.left}</span> s</span></div>`;
+  else if(Q.boss)hud=`<div class="hud"><span class="lab">Match classé · ${DOM[Q.g].n} · ${10-Q.hp}/10</span><span class="lives" aria-label="${Q.sh} vies">${'●'.repeat(Q.sh)}<span class="off">${'●'.repeat(3-Q.sh)}</span></span></div><div class="bar"><i style="width:${(10-Q.hp)*10}%"></i></div>`;
+  else hud=`<div class="hud"><span class="lab">${M[Q.mi].name} · question ${Q.i+1}/8</span><span class="combo">${Q.combo>=2?'série ×'+Q.combo+(Q.combo>=3?' · bonus +5':''):''}</span></div><div class="steps">${Q.qs.map((_,k)=>`<i class="${k<Q.log.length?(Q.log[k]?'good':'bad'):k===Q.i?'on':''}"></i>`).join('')}</div>`;
+  const long=q.q.replace(/<small>.*<\/small>|<pre.*<\/pre>|<table.*<\/table>|<[^>]+>/gs,'').length>34;
+  let body=`<div class="math${long?' long':''}">${q.q}</div>`;
+  if(q.t==='mcq'){
+    const txt=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>13);
+    body+=`<div class="choices"${q.ch.length===2||txt?' style="grid-template-columns:1fr"':''}>${q.ch.map((c,k)=>`<button class="choice${txt?' txt':''}${d&&k===q.ok?' ok':''}${d&&k===Q.picked&&k!==q.ok?' ko':''}" data-act="pick" data-k="${k}" ${d?'disabled':''}>${c}</button>`).join('')}</div>`;
+  }else{
+    body+=`<div class="ansline"><span>Réponse</span><output id="disp" class="${d?(Q.right?'ok':'ko'):''}">${Q.input||'&nbsp;'}</output></div>`;
+    if(!d)body+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="key" data-k="${k}">${k}</button>`).join('')}<button data-act="key" data-k="-" aria-label="Changer le signe">+/−</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="," aria-label="Virgule">,</button><button class="wide" data-act="key" data-k="b">Effacer</button></div><div class="nav" style="justify-content:center"><button class="btn go big" data-act="submit">Valider</button></div>`;
+  }
+  if(!d){if(!Q.sprint)body+=Q.hint?`<p class="hint"><strong>Indice.</strong> ${q.hint}</p>`:`<div class="nav" style="justify-content:center"><button class="ghost" data-act="hint">Voir un indice (la question rapportera 5 XP au lieu de 10)</button></div>`}
+  else{
+    const end=Q.boss?(Q.hp<=0||Q.sh<=0):Q.sprint?false:Q.i>=Q.qs.length-1;
+    body+=`<div class="fb ${Q.right?'ok':'ko'}" role="status"><strong>${Q.right?'Correct · +'+Q.last+' XP':Q.komsg}</strong>${Q.right?`<span>${q.ex}</span>`:REV.detail(Q,q)}</div><div class="nav" style="justify-content:flex-end"><button class="btn big" id="next" data-act="next">${end?'Voir le résultat':'Suivant'}</button></div>`;
+  }
+  app.innerHTML=topBar()+hud+`<article class="card">${body}</article>`;
+  if(d){const b=document.getElementById('next');if(b)b.focus()}
+}
+
+function renderResult(){
+  const r=V.r;let h;
+  const nb=Q.nb.length?`<div class="badges" style="width:100%">${Q.nb.map(k=>{const b=BADGES.find(x=>x[0]===k);return `<div class="badge on"><b>${b[1]}</b><span>Succès débloqué</span></div>`}).join('')}</div>`:'';
+  if(Q.sprint){
+    h=`<span class="lab">Sprint terminé</span><div class="score">${Q.score}<span> en 90 s</span></div><h2>${r.rec?'Nouveau record.':`Record à battre : ${S.best}.`}</h2><p>${Q.log.length} question${Q.log.length>1?'s':''} tentée${Q.log.length>1?'s':''}, ${Q.log.length?Math.round(100*Q.score/Q.log.length):0} % de réussite.</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="sprint">Rejouer</button></div>`;
+  }else if(Q.boss){
+    h=`<span class="lab">Match classé · ${DOM[Q.g].n}</span><div class="score">${10-Q.hp}<span>/10</span></div><h2>${r.win?'Match gagné.':'Match perdu.'}</h2><p>${r.win?`Le domaine « ${DOM[Q.g].n} » est certifié sur ton profil.`:`Il te manquait ${Q.hp} point${Q.hp>1?'s':''}. Reprends les modules où tu as hésité, puis retente.`}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav"><button class="btn alt" data-act="map">Accueil</button><button class="btn go" data-act="boss" data-i="${Q.g}">Rejouer</button></div>`;
+  }else{
+    const i=Q.mi,nx=DOM[domOf(i)].p.includes(i+1),msg=['Il faut 6 bonnes réponses pour valider. Relis la fiche et relance : les questions changent à chaque série.','Module validé.','Module validé, niveau « Solide ». Une seule erreur.','Sans-faute : module « Maîtrisé ».'][r.st];
+    h=`<span class="lab">${M[i].name}</span><div class="score">${Q.score}<span>/8</span></div><h2>${LEVEL[r.st]==='À faire'?'Pas encore validé':LEVEL[r.st]}</h2><p>${msg}</p><p class="xp">+${Q.gain} XP</p>${nb}<div class="nav">${r.win?'':`<button class="btn go" data-act="lesson" data-i="${i}">Revoir la fiche</button>`}<button class="btn alt" data-act="quiz" data-i="${i}">Rejouer</button>${r.win&&nx?`<button class="btn go" data-act="lesson" data-i="${i+1}">Module suivant</button>`:`<button class="btn${r.win?' go':' alt'}" data-act="map">Accueil</button>`}</div>`;
+  }
+  app.innerHTML=topBar()+`<article class="card result">${h}</article>`+REV.recap(Q);
+}
+
+if(window.LABO)LABO.pages('1re-histoire-des-arts',M);
+function render(){({map:renderMap,lesson:renderLesson,quiz:renderQuiz,result:renderResult,who:renderWho})[V.name]();}
+function key(k){
+  if(!Q||Q.done)return;let s=Q.input;
+  if(k==='b')s=s.slice(0,-1);else if(k==='-')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=','}else if(s.replace('−','').length<6)s+=k;
+  Q.input=s;const o=document.getElementById('disp');if(o)o.innerHTML=s||'&nbsp;';
+}
+function submit(){const s=Q.input.replace('−','-').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return;answer(parseFloat(s))}
+
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,i=+t.dataset.i;
+  if(a!=='reset'&&V.confirm)V.confirm=false;
+  if(a==='map'){if(S)go({name:'map'})}
+  else if(a==='who')go({name:'who'});
+  else if(a==='newp')newPlayer();
+  else if(a==='play'){S=Object.values(DB.pl)[i];DB.cur=Object.keys(DB.pl)[i];save();go({name:'map'})}
+  else if(a==='dom'){S.g=i;save();render()}
+  else if(a==='lesson')go({name:'lesson',i,c:0});
+  else if(a==='prev'){V.c--;render()}
+  else if(a==='nextc'){V.c++;render()}
+  else if(a==='quiz')startQuiz(i);
+  else if(a==='boss')startBoss(i);
+  else if(a==='sprint')startSprint();
+  else if(a==='pick')answer(+t.dataset.k);
+  else if(a==='key')key(t.dataset.k);
+  else if(a==='submit')submit();
+  else if(a==='hint'){Q.hint=true;render()}
+  else if(a==='next')nextQ();
+  else if(a==='reset'){if(V.confirm){S=DB.pl[DB.cur]=fresh(S.name);save();V={name:'map'}}else V.confirm=true;render()}
+});
+document.addEventListener('keydown',ev=>{
+  if(V.name==='who'){if(ev.key==='Enter'&&ev.target.id==='prenom')newPlayer();return}
+  if(V.name!=='quiz'||!Q||Q.done||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=cur(),k=ev.key;
+  if(q.t==='mcq'){const n=+k;if(n>=1&&n<=q.ch.length)answer(n-1)}
+  else if(/^\d$/.test(k))key(k);
+  else if(k==='-')key('-');
+  else if(k===','||k==='.')key(',');
+  else if(k==='Backspace'){ev.preventDefault();key('b')}
+  else if(k==='Enter'&&!(ev.target instanceof HTMLButtonElement)){ev.preventDefault();submit()}
+});
+/*TEST*/
+/*PLUS-DEBUT*/
+const PLUS=B.map(b=>b.p||null);
+if(PLUS.length!==M.length)console.warn('PLUS',PLUS.length,M.length);
+document.head.insertAdjacentHTML('beforeend','<style>.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:60ch}.card .plus-tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}</style>');
+M.forEach((m,i)=>{const P=PLUS[i];if(!P)return;m.lesson.push(`<span class="plus-tag">Pour aller plus loin</span><h2>${P[0]}</h2>${P[1][0]==='<'?P[1]:`<p>${P[1]}</p>`}${P[2]?note('Exemple',P[2]):''}${P[3]?note('Piège',P[3],true):''}`)});
+const XTRA=[["<span class=\"plus-tag\">Le cours</span><h2>Méthode et vocabulaire</h2><div class=\"cours\"><p>L'histoire des arts étudie les œuvres de tous les domaines : architecture, peinture, sculpture, arts décoratifs, musique, théâtre, cinéma, photographie… Pour analyser une œuvre, on commence par l'identifier : auteur, titre, date, technique et support, dimensions, lieu de conservation, commanditaire éventuel. On la situe ensuite dans son <b>contexte</b> historique, culturel et artistique (courant, mouvement).</p><p>La <b>description</b> organisée (du général au particulier, des plans successifs) précède l'analyse des <b>choix formels</b> (composition, couleurs, lumière, matériaux, espace) et l'<b>interprétation</b> (sens, fonction, réception). Une œuvre peut avoir une fonction religieuse, politique, commémorative, décorative, utilitaire ou purement esthétique. On distingue l'iconographie (identification des sujets et symboles) et l'iconologie (sens profond dans une culture).</p><p>La réception étudie comment l'œuvre a été perçue à son époque et après.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Analyser une œuvre : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Identifier une œuvre, c'est donner :</span> <b>auteur, titre, date, technique</b> <span class=\"mx\">· Carte d'identité.</span></li><li><span class=\"mq\">Le commanditaire est :</span> <b>celui qui commande l'œuvre</b> <span class=\"mx\">· Client.</span></li><li><span class=\"mq\">L'iconographie étudie :</span> <b>les sujets et symboles</b> <span class=\"mx\">· Identification.</span></li><li><span class=\"mq\">L'iconologie cherche :</span> <b>le sens profond dans une culture</b> <span class=\"mx\">· Interprétation.</span></li><li><span class=\"mq\">La réception d'une œuvre est :</span> <b>la façon dont elle est perçue</b> <span class=\"mx\">· Public, critique.</span></li><li><span class=\"mq\">Un retable a une fonction :</span> <b>religieuse</b> <span class=\"mx\">· Autel.</span></li><li><span class=\"mq\">Une statue équestre sert souvent à :</span> <b>glorifier un souverain</b> <span class=\"mx\">· Pouvoir.</span></li><li><span class=\"mq\">Un monument aux morts a une fonction :</span> <b>commémorative</b> <span class=\"mx\">· Mémoire.</span></li><li><span class=\"mq\">La description doit être :</span> <b>organisée</b> <span class=\"mx\">· Du général au particulier.</span></li><li><span class=\"mq\">Le contexte d'une œuvre est :</span> <b>historique, culturel, artistique</b> <span class=\"mx\">· Situer.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Analyser une œuvre : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'histoire des arts étudie :</span> <b>tous les domaines artistiques</b> <span class=\"mx\">· Arts visuels, sonores, du spectacle.</span></li><li><span class=\"mq\">Les choix formels concernent :</span> <b>composition, couleurs, matériaux</b></li><li><span class=\"mq\">Un mouvement artistique regroupe :</span> <b>des artistes aux idées communes</b> <span class=\"mx\">· Courant.</span></li><li><span class=\"mq\">Les arts décoratifs comprennent :</span> <b>mobilier, céramique, orfèvrerie</b> <span class=\"mx\">· Objets.</span></li><li><span class=\"mq\">Interpréter une œuvre, c'est :</span> <b>proposer un sens argumenté</b> <span class=\"mx\">· Hypothèse.</span></li><li><span class=\"mq\">Le support d'une peinture peut être :</span> <b>toile, bois, mur</b> <span class=\"mx\">· Matériau.</span></li><li><span class=\"mq\">Une œuvre peut avoir :</span> <b>plusieurs fonctions</b> <span class=\"mx\">· Pluralité.</span></li><li><span class=\"mq\">Les dimensions d'une œuvre s'indiquent :</span> <b>hauteur puis largeur</b> <span class=\"mx\">· Convention.</span></li><li><span class=\"mq\">Une tapisserie peut aussi servir à :</span> <b>réchauffer une pièce</b> <span class=\"mx\">· Utilitaire.</span></li><li><span class=\"mq\">Analyser avant d'interpréter évite :</span> <b>les contresens</b> <span class=\"mx\">· Méthode.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Les premières images</h2><div class=\"cours\"><p>Les premières œuvres connues datent du Paléolithique supérieur. Les grottes ornées présentent des animaux peints ou gravés : la grotte <b>Chauvet</b> (Ardèche, environ 36 000 ans), <b>Lascaux</b> (Dordogne, environ 18 000 ans). Les artistes utilisaient des pigments minéraux (ocres, oxydes de manganèse, charbon), soufflés ou appliqués, et profitaient des reliefs de la paroi.</p><p>Des statuettes féminines (comme la Vénus de Brassempouy, ou celle de Willendorf) témoignent aussi de cet art. Au Néolithique apparaissent les mégalithes (menhirs, dolmens, alignements de <b>Carnac</b>). L'Égypte ancienne, pendant près de 3 000 ans, développe un art au service des pharaons et des dieux, lié à la vie après la mort : <b>pyramides de Gizeh</b> (vers 2600-2500 av. J.-C.), temples, tombeaux de la Vallée des Rois, statues et peintures.</p><p>Les conventions sont stables : personnages représentés avec le visage de profil, l'œil et les épaules de face ; taille selon l'importance (<b>perspective hiérarchique</b>).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Préhistoire et Égypte : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La grotte Chauvet a environ :</span> <b>36 000 ans</b> <span class=\"mx\">· Ardèche.</span></li><li><span class=\"mq\">Lascaux se trouve en :</span> <b>Dordogne</b> <span class=\"mx\">· ≈ 18 000 ans.</span></li><li><span class=\"mq\">Les peintres préhistoriques utilisaient :</span> <b>des pigments minéraux</b> <span class=\"mx\">· Ocres, charbon.</span></li><li><span class=\"mq\">Les grottes ornées représentent surtout :</span> <b>des animaux</b> <span class=\"mx\">· Bisons, chevaux.</span></li><li><span class=\"mq\">Un menhir est :</span> <b>une pierre dressée</b> <span class=\"mx\">· Mégalithe.</span></li><li><span class=\"mq\">Carnac est célèbre pour :</span> <b>ses alignements</b> <span class=\"mx\">· Bretagne.</span></li><li><span class=\"mq\">Les pyramides de Gizeh datent d'environ :</span> <b>2600-2500 av. J.-C.</b> <span class=\"mx\">· Ancien Empire.</span></li><li><span class=\"mq\">L'art égyptien est lié surtout à :</span> <b>la vie après la mort</b> <span class=\"mx\">· Funéraire.</span></li><li><span class=\"mq\">Dans l'art égyptien, le visage est représenté :</span> <b>de profil</b> <span class=\"mx\">· Convention.</span></li><li><span class=\"mq\">La perspective hiérarchique représente plus grand :</span> <b>le plus important</b> <span class=\"mx\">· Pharaon.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Préhistoire et Égypte : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Qui déchiffre les hiéroglyphes ?</span> <b>Champollion</b> <span class=\"mx\">· 1822.</span></li><li><span class=\"mq\">La pierre de Rosette a permis de :</span> <b>déchiffrer les hiéroglyphes</b> <span class=\"mx\">· Trois écritures.</span></li><li><span class=\"mq\">La Vallée des Rois abrite :</span> <b>des tombeaux de pharaons</b> <span class=\"mx\">· Thèbes.</span></li><li><span class=\"mq\">Un dolmen est :</span> <b>une table de pierre</b> <span class=\"mx\">· Sépulture.</span></li><li><span class=\"mq\">La Vénus de Brassempouy est :</span> <b>une tête sculptée préhistorique</b> <span class=\"mx\">· Ivoire.</span></li><li><span class=\"mq\">Les artistes préhistoriques utilisaient :</span> <b>les reliefs de la paroi</b> <span class=\"mx\">· Volume.</span></li><li><span class=\"mq\">L'art égyptien est marqué par :</span> <b>la stabilité de ses conventions</b> <span class=\"mx\">· Trois millénaires.</span></li><li><span class=\"mq\">Le Paléolithique précède :</span> <b>le Néolithique</b> <span class=\"mx\">· Chronologie.</span></li><li><span class=\"mq\">Les mégalithes apparaissent au :</span> <b>Néolithique</b> <span class=\"mx\">· Pierres.</span></li><li><span class=\"mq\">Les hiéroglyphes sont :</span> <b>à la fois images et signes</b> <span class=\"mx\">· Écriture.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Temples et corps idéal</h2><div class=\"cours\"><p>L'art grec a profondément marqué l'Occident. L'architecture des temples repose sur des ordres, systèmes de colonnes et d'entablements : l'ordre <b>dorique</b> (sobre, chapiteau simple, sans base), l'ordre <b>ionique</b> (volutes en spirale) et l'ordre <b>corinthien</b> (feuilles d'acanthe). Le <b>Parthénon</b>, sur l'Acropole d'Athènes (Ve siècle av. J.-C.), dédié à Athéna, est l'exemple le plus célèbre ; Phidias en dirige le décor sculpté.</p><p>La sculpture évolue : période <b>archaïque</b> (kouroï figés, « sourire archaïque »), <b>classique</b> (Ve-IVe siècles : équilibre, proportions idéales, contrapposto ; Polyclète, Praxitèle) et <b>hellénistique</b> (après Alexandre : mouvement, émotion, réalisme ; Victoire de Samothrace, Laocoon). La céramique peinte (figures noires puis figures rouges) montre mythes et vie quotidienne. Le théâtre grec (Épidaure) est aussi un modèle architectural.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>La Grèce antique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'ordre dorique est :</span> <b>sobre</b> <span class=\"mx\">· Sans base.</span></li><li><span class=\"mq\">L'ordre ionique se reconnaît à :</span> <b>ses volutes</b> <span class=\"mx\">· Spirales.</span></li><li><span class=\"mq\">L'ordre corinthien se reconnaît à :</span> <b>ses feuilles d'acanthe</b> <span class=\"mx\">· Chapiteau orné.</span></li><li><span class=\"mq\">Le Parthénon est dédié à :</span> <b>Athéna</b> <span class=\"mx\">· Acropole.</span></li><li><span class=\"mq\">Le Parthénon date du :</span> <b>Ve siècle av. J.-C.</b> <span class=\"mx\">· Périclès.</span></li><li><span class=\"mq\">Qui dirige le décor sculpté du Parthénon ?</span> <b>Phidias</b> <span class=\"mx\">· Sculpteur.</span></li><li><span class=\"mq\">Un kouros est :</span> <b>une statue de jeune homme</b> <span class=\"mx\">· Archaïque.</span></li><li><span class=\"mq\">La période classique recherche :</span> <b>l'équilibre et l'idéal</b> <span class=\"mx\">· Ve-IVe s.</span></li><li><span class=\"mq\">La Victoire de Samothrace est :</span> <b>hellénistique</b> <span class=\"mx\">· Mouvement.</span></li><li><span class=\"mq\">Le Laocoon exprime :</span> <b>la douleur</b> <span class=\"mx\">· Hellénistique.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>La Grèce antique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'époque hellénistique commence après :</span> <b>Alexandre le Grand</b> <span class=\"mx\">· IVe s. av. J.-C.</span></li><li><span class=\"mq\">Dans les figures rouges, le fond est :</span> <b>noir</b> <span class=\"mx\">· Vers 530 av. J.-C.</span></li><li><span class=\"mq\">Les céramiques grecques montrent :</span> <b>mythes et vie quotidienne</b> <span class=\"mx\">· Récits.</span></li><li><span class=\"mq\">Épidaure est célèbre pour :</span> <b>son théâtre</b> <span class=\"mx\">· Acoustique.</span></li><li><span class=\"mq\">Praxitèle est un sculpteur :</span> <b>classique</b> <span class=\"mx\">· IVe s. av. J.-C.</span></li><li><span class=\"mq\">Le contrapposto apparaît à l'époque :</span> <b>classique</b> <span class=\"mx\">· Appui sur une jambe.</span></li><li><span class=\"mq\">Le « sourire archaïque » est typique des :</span> <b>kouroï</b> <span class=\"mx\">· Expression figée.</span></li><li><span class=\"mq\">L'Acropole se trouve à :</span> <b>Athènes</b> <span class=\"mx\">· Colline sacrée.</span></li><li><span class=\"mq\">Une cariatide est :</span> <b>une colonne en forme de femme</b> <span class=\"mx\">· Érechthéion.</span></li><li><span class=\"mq\">Le Doryphore est de :</span> <b>Polyclète</b> <span class=\"mx\">· Canon.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Bâtir un empire</h2><div class=\"cours\"><p>Les Romains admirent l'art grec et le copient, mais ils innovent surtout en architecture et en ingénierie. Ils utilisent l'<b>arc</b> en plein cintre, la <b>voûte</b> et la <b>coupole</b>, ainsi que le <b>béton</b> romain (opus caementicium), qui permet de grandes constructions. Le <b>Colisée</b> (amphithéâtre flavien, achevé en 80 apr. J.-C.) accueille les combats ; le <b>Panthéon</b> (reconstruit vers 125 apr. J.-C.) possède une immense coupole percée d'un oculus.</p><p>Les aqueducs (<b>pont du Gard</b>), les thermes, les basiliques, les forums et les routes structurent l'Empire. Les <b>arcs de triomphe</b> et les colonnes historiées (<b>colonne Trajane</b>) célèbrent les victoires. Le portrait romain est souvent réaliste (rides, traits individuels).</p><p>Les maisons de <b>Pompéi</b>, ensevelies par l'éruption du Vésuve en 79, ont conservé fresques et mosaïques. L'art romain est un art du pouvoir et de la propagande impériale.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Rome antique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Les Romains innovent surtout en :</span> <b>architecture</b> <span class=\"mx\">· Ingénierie.</span></li><li><span class=\"mq\">L'arc romain est en :</span> <b>plein cintre</b> <span class=\"mx\">· Demi-cercle.</span></li><li><span class=\"mq\">Le Colisée est :</span> <b>un amphithéâtre</b> <span class=\"mx\">· Combats.</span></li><li><span class=\"mq\">Le Panthéon possède :</span> <b>une coupole avec oculus</b> <span class=\"mx\">· Lumière zénithale.</span></li><li><span class=\"mq\">Le pont du Gard est :</span> <b>un aqueduc</b> <span class=\"mx\">· Eau.</span></li><li><span class=\"mq\">La colonne Trajane raconte :</span> <b>des campagnes militaires</b> <span class=\"mx\">· Frise en spirale.</span></li><li><span class=\"mq\">Le portrait romain est souvent :</span> <b>réaliste</b> <span class=\"mx\">· Rides.</span></li><li><span class=\"mq\">Pompéi a été ensevelie en :</span> <b>79 apr. J.-C.</b> <span class=\"mx\">· Vésuve.</span></li><li><span class=\"mq\">Les fresques de Pompéi ont été :</span> <b>conservées par les cendres</b> <span class=\"mx\">· Éruption.</span></li><li><span class=\"mq\">Le béton romain permet :</span> <b>de grandes constructions</b> <span class=\"mx\">· Opus caementicium.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Rome antique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Un arc de triomphe célèbre :</span> <b>une victoire</b> <span class=\"mx\">· Pouvoir.</span></li><li><span class=\"mq\">Les thermes sont :</span> <b>des bains publics</b> <span class=\"mx\">· Vie sociale.</span></li><li><span class=\"mq\">Le forum est :</span> <b>la place publique</b> <span class=\"mx\">· Centre de la cité.</span></li><li><span class=\"mq\">Le Colisée est achevé en :</span> <b>80 apr. J.-C.</b> <span class=\"mx\">· Flaviens.</span></li><li><span class=\"mq\">Les Romains admiraient et copiaient :</span> <b>l'art grec</b> <span class=\"mx\">· Copies.</span></li><li><span class=\"mq\">La mosaïque est faite de :</span> <b>petits cubes assemblés</b> <span class=\"mx\">· Tesselles.</span></li><li><span class=\"mq\">L'art romain est un art :</span> <b>du pouvoir</b> <span class=\"mx\">· Propagande.</span></li><li><span class=\"mq\">Une basilique romaine était :</span> <b>un bâtiment civil</b> <span class=\"mx\">· Justice, commerce.</span></li><li><span class=\"mq\">Le diamètre de la coupole du Panthéon dépasse :</span> <b>43 mètres</b> <span class=\"mx\">· Record.</span></li><li><span class=\"mq\">Les voies romaines servaient :</span> <b>à relier l'Empire</b> <span class=\"mx\">· Routes.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>XIe-XIIe siècles</h2><div class=\"cours\"><p>L'art roman se développe en Europe aux XIe et XIIe siècles, dans un monde où l'Église joue un rôle central et où les pèlerinages (Saint-Jacques-de-Compostelle) se multiplient. Les églises romanes ont des murs épais, peu d'ouvertures, des voûtes en berceau (demi-cylindre) ou d'arêtes, des arcs en <b>plein cintre</b> et des contreforts. Elles semblent massives et sombres.</p><p>Le plan est souvent en croix latine, avec un chœur entouré d'un déambulatoire et de chapelles rayonnantes pour accueillir les pèlerins. La sculpture se concentre sur les <b>chapiteaux</b> et les <b>tympans</b> des portails, qui représentent souvent le Jugement dernier (Conques, Autun, Moissac) pour enseigner les fidèles, qui pour la plupart ne savent pas lire. Les <b>fresques</b> couvrent les murs (Saint-Savin-sur-Gartempe).</p><p>Les monastères, comme <b>Cluny</b>, sont de grands centres artistiques.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'art roman : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'art roman se développe aux :</span> <b>XIe-XIIe siècles</b> <span class=\"mx\">· Moyen Âge.</span></li><li><span class=\"mq\">Les murs romans sont :</span> <b>épais</b> <span class=\"mx\">· Soutien de la voûte.</span></li><li><span class=\"mq\">La voûte en berceau a la forme :</span> <b>d'un demi-cylindre</b> <span class=\"mx\">· Roman.</span></li><li><span class=\"mq\">L'arc roman est en :</span> <b>plein cintre</b> <span class=\"mx\">· Demi-cercle.</span></li><li><span class=\"mq\">Les églises romanes sont plutôt :</span> <b>sombres</b> <span class=\"mx\">· Peu d'ouvertures.</span></li><li><span class=\"mq\">Le tympan est :</span> <b>la partie sculptée au-dessus du portail</b> <span class=\"mx\">· Décor.</span></li><li><span class=\"mq\">Le thème fréquent des tympans romans est :</span> <b>le Jugement dernier</b> <span class=\"mx\">· Enseignement.</span></li><li><span class=\"mq\">Pourquoi tant d'images ?</span> <b>la plupart des fidèles ne savaient pas lire</b> <span class=\"mx\">· Bible de pierre.</span></li><li><span class=\"mq\">Conques est sur le chemin de :</span> <b>Saint-Jacques-de-Compostelle</b> <span class=\"mx\">· Pèlerinage.</span></li><li><span class=\"mq\">Le déambulatoire permet :</span> <b>la circulation des pèlerins</b> <span class=\"mx\">· Autour du chœur.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'art roman : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Un chapiteau historié :</span> <b>raconte une histoire</b> <span class=\"mx\">· Sculpté.</span></li><li><span class=\"mq\">Saint-Savin-sur-Gartempe est célèbre pour :</span> <b>ses fresques</b> <span class=\"mx\">· Voûte peinte.</span></li><li><span class=\"mq\">Cluny était :</span> <b>un grand monastère</b> <span class=\"mx\">· Bourgogne.</span></li><li><span class=\"mq\">Le plan en croix latine a :</span> <b>une branche plus longue</b> <span class=\"mx\">· Nef.</span></li><li><span class=\"mq\">Les contreforts servent à :</span> <b>renforcer les murs</b> <span class=\"mx\">· Poussée.</span></li><li><span class=\"mq\">Autun et Moissac ont des :</span> <b>tympans célèbres</b> <span class=\"mx\">· Sculpture romane.</span></li><li><span class=\"mq\">Les pèlerinages favorisent :</span> <b>la construction d'églises</b> <span class=\"mx\">· Routes.</span></li><li><span class=\"mq\">L'art roman est surtout :</span> <b>religieux</b> <span class=\"mx\">· Église.</span></li><li><span class=\"mq\">Les chapelles rayonnantes entourent :</span> <b>le chœur</b> <span class=\"mx\">· Reliques.</span></li><li><span class=\"mq\">La voûte d'arêtes résulte :</span> <b>du croisement de deux berceaux</b> <span class=\"mx\">· Roman.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Hauteur et lumière</h2><div class=\"cours\"><p>L'art gothique naît en Île-de-France vers 1140, avec le chœur de la basilique de <b>Saint-Denis</b> voulu par l'abbé Suger, qui recherche une lumière divine. Il se diffuse en Europe jusqu'au XVe siècle. Les innovations techniques sont l'<b>arc brisé</b>, la voûte sur <b>croisée d'ogives</b> (deux arcs croisés qui concentrent les poussées sur des piliers) et les <b>arcs-boutants</b> (arcs extérieurs qui reportent les poussées vers des contreforts).</p><p>Les murs se libèrent et s'ouvrent sur d'immenses <b>vitraux</b> et des <b>rosaces</b>. Les cathédrales s'élèvent toujours plus haut : Notre-Dame de Paris, <b>Chartres</b> (célèbre pour ses vitraux bleus), <b>Reims</b> (sacre des rois), Amiens, Beauvais (la plus haute voûte, 48 m). La sculpture devient plus naturelle et expressive (l'Ange au sourire de Reims).</p><p>Le gothique <b>flamboyant</b> (XVe siècle) multiplie les motifs en forme de flammes. On parle aussi de gothique civil (palais, hôtels de ville).</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>L'art gothique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'art gothique naît vers :</span> <b>1140</b> <span class=\"mx\">· Île-de-France.</span></li><li><span class=\"mq\">Où naît l'art gothique ?</span> <b>à Saint-Denis</b> <span class=\"mx\">· Abbé Suger.</span></li><li><span class=\"mq\">L'abbé Suger recherchait :</span> <b>la lumière</b> <span class=\"mx\">· Lumière divine.</span></li><li><span class=\"mq\">L'arc gothique est :</span> <b>brisé</b> <span class=\"mx\">· Ogive.</span></li><li><span class=\"mq\">La croisée d'ogives :</span> <b>concentre les poussées sur des piliers</b> <span class=\"mx\">· Voûte.</span></li><li><span class=\"mq\">Les arcs-boutants sont :</span> <b>des arcs extérieurs</b> <span class=\"mx\">· Report des poussées.</span></li><li><span class=\"mq\">La rosace est :</span> <b>un grand vitrail circulaire</b> <span class=\"mx\">· Façade.</span></li><li><span class=\"mq\">Chartres est célèbre pour :</span> <b>ses vitraux bleus</b> <span class=\"mx\">· Bleu de Chartres.</span></li><li><span class=\"mq\">Dans quelle cathédrale sacrait-on les rois de France ?</span> <b>Reims</b> <span class=\"mx\">· Sacre.</span></li><li><span class=\"mq\">La voûte la plus haute est celle de :</span> <b>Beauvais</b> <span class=\"mx\">· 48 m.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>L'art gothique : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">L'Ange au sourire se trouve à :</span> <b>Reims</b> <span class=\"mx\">· Sculpture.</span></li><li><span class=\"mq\">Le gothique flamboyant date du :</span> <b>XVe siècle</b> <span class=\"mx\">· Flammes.</span></li><li><span class=\"mq\">Les vitraux sont assemblés avec :</span> <b>du plomb</b> <span class=\"mx\">· Baguettes.</span></li><li><span class=\"mq\">La grisaille sert à :</span> <b>peindre les détails sur le verre</b> <span class=\"mx\">· Peinture.</span></li><li><span class=\"mq\">Grâce aux arcs-boutants, les murs peuvent :</span> <b>s'ouvrir sur des vitraux</b> <span class=\"mx\">· Libération.</span></li><li><span class=\"mq\">Le gothique se diffuse jusqu'au :</span> <b>XVe siècle</b> <span class=\"mx\">· Europe.</span></li><li><span class=\"mq\">La sculpture gothique devient :</span> <b>plus naturelle</b> <span class=\"mx\">· Expressive.</span></li><li><span class=\"mq\">Le gothique recherche :</span> <b>la hauteur</b> <span class=\"mx\">· Élévation.</span></li><li><span class=\"mq\">Un hôtel de ville gothique est un exemple :</span> <b>de gothique civil</b> <span class=\"mx\">· Profane.</span></li><li><span class=\"mq\">Notre-Dame de Paris est :</span> <b>gothique</b> <span class=\"mx\">· XIIe-XIVe s.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Florence, Rome, Venise</h2><div class=\"cours\"><p>La Renaissance naît en Italie au XVe siècle (Quattrocento), d'abord à <b>Florence</b>, grâce au mécénat de familles comme les Médicis. Les artistes redécouvrent l'Antiquité, placent l'homme au centre (humanisme) et maîtrisent la perspective. <b>Brunelleschi</b> construit la coupole de la cathédrale de Florence ; <b>Masaccio</b> applique la perspective en peinture ; <b>Donatello</b> renouvelle la sculpture ; <b>Botticelli</b> peint La Naissance de Vénus.</p><p>Au XVIe siècle (Cinquecento), la Haute Renaissance culmine à Rome : <b>Léonard</b> de Vinci (La Joconde, La Cène), <b>Michel-Ange</b> (le David, le plafond de la chapelle Sixtine), <b>Raphaël</b> (L'École d'Athènes). Le pape et les grandes familles commandent des œuvres prestigieuses. À <b>Venise</b>, Titien et Giorgione privilégient la couleur et la lumière.</p><p>L'artiste acquiert un statut intellectuel ; Vasari écrit en 1550 les Vies des meilleurs peintres, sculpteurs et architectes.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Renaissance italienne : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La Renaissance naît d'abord à :</span> <b>Florence</b> <span class=\"mx\">· XVe siècle.</span></li><li><span class=\"mq\">Quelle famille florentine est célèbre pour son mécénat ?</span> <b>les Médicis</b> <span class=\"mx\">· Banquiers.</span></li><li><span class=\"mq\">L'humanisme place au centre :</span> <b>l'homme</b> <span class=\"mx\">· Savoir antique.</span></li><li><span class=\"mq\">Brunelleschi construit :</span> <b>la coupole de Florence</b> <span class=\"mx\">· Duomo.</span></li><li><span class=\"mq\">La Naissance de Vénus est de :</span> <b>Botticelli</b> <span class=\"mx\">· Florence.</span></li><li><span class=\"mq\">La Joconde est de :</span> <b>Léonard de Vinci</b> <span class=\"mx\">· Louvre.</span></li><li><span class=\"mq\">Le David de marbre est de :</span> <b>Michel-Ange</b> <span class=\"mx\">· 1504.</span></li><li><span class=\"mq\">L'École d'Athènes est de :</span> <b>Raphaël</b> <span class=\"mx\">· Vatican.</span></li><li><span class=\"mq\">Le plafond de la Sixtine est peint entre :</span> <b>1508 et 1512</b> <span class=\"mx\">· Michel-Ange.</span></li><li><span class=\"mq\">Quel pape commande le plafond de la Sixtine ?</span> <b>Jules II</b> <span class=\"mx\">· Vatican.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Renaissance italienne : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Les Vénitiens privilégient :</span> <b>la couleur et la lumière</b> <span class=\"mx\">· Colorito.</span></li><li><span class=\"mq\">Titien était :</span> <b>vénitien</b> <span class=\"mx\">· XVIe s.</span></li><li><span class=\"mq\">Vasari a écrit :</span> <b>les Vies des artistes</b> <span class=\"mx\">· 1550.</span></li><li><span class=\"mq\">Le Quattrocento désigne :</span> <b>le XVe siècle</b> <span class=\"mx\">· Les années 1400.</span></li><li><span class=\"mq\">Masaccio est un pionnier de :</span> <b>la perspective en peinture</b> <span class=\"mx\">· Trinité.</span></li><li><span class=\"mq\">Donatello était :</span> <b>sculpteur</b> <span class=\"mx\">· Florence.</span></li><li><span class=\"mq\">La Cène de Léonard se trouve à :</span> <b>Milan</b> <span class=\"mx\">· Réfectoire.</span></li><li><span class=\"mq\">La Renaissance redécouvre :</span> <b>l'Antiquité</b> <span class=\"mx\">· Modèles.</span></li><li><span class=\"mq\">À la Renaissance, l'artiste devient :</span> <b>un intellectuel reconnu</b> <span class=\"mx\">· Statut.</span></li><li><span class=\"mq\">La Création d'Adam est une scène :</span> <b>de la Sixtine</b> <span class=\"mx\">· Michel-Ange.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Flandre, Allemagne, châteaux</h2><div class=\"cours\"><p>Au nord de l'Europe, les « primitifs flamands » perfectionnent la peinture à l'huile au XVe siècle : Jan <b>van Eyck</b> (Les Époux Arnolfini, 1434 ; le retable de l'Agneau mystique à Gand) peint les détails et les reflets avec une précision extraordinaire. Jérôme <b>Bosch</b> invente des mondes fantastiques. En Allemagne, Albrecht <b>Dürer</b>, peintre et graveur, voyage en Italie et diffuse la Renaissance par ses gravures.</p><p>Au XVIe siècle, Pieter <b>Bruegel</b> l'Ancien peint la vie paysanne et les paysages. En France, <b>François Ier</b> (règne 1515-1547) attire des artistes italiens : Léonard de Vinci finit sa vie à <b>Amboise</b> ; Rosso et Primatice décorent le château de <b>Fontainebleau</b> (« école de Fontainebleau »). Les châteaux de la Loire (<b>Chambord</b>, avec son escalier à double révolution, Chenonceau, Blois) mêlent tradition médiévale et formes nouvelles.</p><p>Jean Goujon sculpte la fontaine des Innocents.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Renaissance du Nord et en France : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Les Époux Arnolfini est de :</span> <b>Van Eyck</b> <span class=\"mx\">· 1434.</span></li><li><span class=\"mq\">Les primitifs flamands perfectionnent :</span> <b>la peinture à l'huile</b> <span class=\"mx\">· XVe s.</span></li><li><span class=\"mq\">Jérôme Bosch est connu pour :</span> <b>ses mondes fantastiques</b> <span class=\"mx\">· Jardin des délices.</span></li><li><span class=\"mq\">Albrecht Dürer était :</span> <b>allemand</b> <span class=\"mx\">· Graveur.</span></li><li><span class=\"mq\">Dürer diffuse la Renaissance par :</span> <b>ses gravures</b> <span class=\"mx\">· Multiplication.</span></li><li><span class=\"mq\">Bruegel l'Ancien peint surtout :</span> <b>la vie paysanne</b> <span class=\"mx\">· Paysages.</span></li><li><span class=\"mq\">Quel roi attire des artistes italiens en France ?</span> <b>François Ier</b> <span class=\"mx\">· 1515-1547.</span></li><li><span class=\"mq\">Léonard de Vinci finit sa vie à :</span> <b>Amboise</b> <span class=\"mx\">· Clos Lucé.</span></li><li><span class=\"mq\">L'école de Fontainebleau est liée à :</span> <b>Rosso et Primatice</b> <span class=\"mx\">· Château.</span></li><li><span class=\"mq\">Chambord est célèbre pour :</span> <b>son escalier à double révolution</b> <span class=\"mx\">· Loire.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Renaissance du Nord et en France : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le retable de l'Agneau mystique se trouve à :</span> <b>Gand</b> <span class=\"mx\">· Van Eyck.</span></li><li><span class=\"mq\">Jean Goujon a sculpté :</span> <b>la fontaine des Innocents</b> <span class=\"mx\">· Paris.</span></li><li><span class=\"mq\">Les châteaux de la Loire mêlent :</span> <b>tradition médiévale et formes nouvelles</b> <span class=\"mx\">· Transition.</span></li><li><span class=\"mq\">Le miroir des Arnolfini est :</span> <b>convexe</b> <span class=\"mx\">· Reflet.</span></li><li><span class=\"mq\">Chenonceau enjambe :</span> <b>le Cher</b> <span class=\"mx\">· Rivière.</span></li><li><span class=\"mq\">Bruegel a peint :</span> <b>Les Chasseurs dans la neige</b> <span class=\"mx\">· 1565.</span></li><li><span class=\"mq\">La précision des détails flamands est permise par :</span> <b>l'huile</b> <span class=\"mx\">· Glacis.</span></li><li><span class=\"mq\">Dürer a voyagé en :</span> <b>Italie</b> <span class=\"mx\">· Venise.</span></li><li><span class=\"mq\">François Ier a acquis :</span> <b>La Joconde</b> <span class=\"mx\">· Collection royale.</span></li><li><span class=\"mq\">Le Jardin des délices est de :</span> <b>Bosch</b> <span class=\"mx\">· Prado.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Mouvement et émotion</h2><div class=\"cours\"><p>Le baroque se développe à la fin du XVIe et au XVIIe siècle, d'abord à Rome, dans le contexte de la <b>Contre-Réforme</b> catholique : l'Église veut émouvoir et convaincre les fidèles face au protestantisme. L'art baroque privilégie le mouvement, les courbes, les contrastes, le spectaculaire, l'émotion. En peinture, <b>Caravage</b> invente un clair-obscur dramatique (ténébrisme) et prend des modèles populaires ; <b>Rubens</b>, à Anvers, peint des compositions tourbillonnantes ; <b>Rembrandt</b>, aux Pays-Bas protestants, explore la lumière et l'introspection.</p><p>En sculpture et architecture, <b>Bernin</b> crée L'Extase de sainte Thérèse, le baldaquin et la colonnade de Saint-Pierre de Rome ; <b>Borromini</b> joue sur les façades ondulantes. Les églises baroques mêlent architecture, sculpture et peinture en trompe-l'œil (plafonds ouverts sur le ciel). Le baroque se diffuse en Europe centrale, en Espagne (<b>Velázquez</b>, Les Ménines) et en Amérique latine.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le baroque : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le baroque naît dans le contexte de :</span> <b>la Contre-Réforme</b> <span class=\"mx\">· Église catholique.</span></li><li><span class=\"mq\">Le baroque privilégie :</span> <b>le mouvement et l'émotion</b> <span class=\"mx\">· Spectacle.</span></li><li><span class=\"mq\">Caravage est célèbre pour :</span> <b>son clair-obscur dramatique</b> <span class=\"mx\">· Ténébrisme.</span></li><li><span class=\"mq\">Caravage prenait comme modèles :</span> <b>des gens du peuple</b> <span class=\"mx\">· Réalisme.</span></li><li><span class=\"mq\">Rubens travaillait à :</span> <b>Anvers</b> <span class=\"mx\">· Flandre.</span></li><li><span class=\"mq\">Rembrandt était :</span> <b>hollandais</b> <span class=\"mx\">· Lumière.</span></li><li><span class=\"mq\">L'Extase de sainte Thérèse est de :</span> <b>Bernin</b> <span class=\"mx\">· Rome.</span></li><li><span class=\"mq\">Bernin a conçu la colonnade de :</span> <b>Saint-Pierre de Rome</b> <span class=\"mx\">· Place.</span></li><li><span class=\"mq\">Borromini est connu pour :</span> <b>ses façades ondulantes</b> <span class=\"mx\">· Courbes.</span></li><li><span class=\"mq\">Les Ménines est de :</span> <b>Velázquez</b> <span class=\"mx\">· 1656.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le baroque : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Les plafonds baroques sont souvent :</span> <b>en trompe-l'œil</b> <span class=\"mx\">· Ciel ouvert.</span></li><li><span class=\"mq\">Le baroque se diffuse jusqu'en :</span> <b>Amérique latine</b> <span class=\"mx\">· Colonisation.</span></li><li><span class=\"mq\">Le ténébrisme oppose :</span> <b>ombres profondes et lumière vive</b> <span class=\"mx\">· Contraste.</span></li><li><span class=\"mq\">L'art baroque cherche à :</span> <b>émouvoir et convaincre</b> <span class=\"mx\">· Persuasion.</span></li><li><span class=\"mq\">Le baldaquin de Saint-Pierre est de :</span> <b>Bernin</b> <span class=\"mx\">· Bronze.</span></li><li><span class=\"mq\">Rembrandt travaillait dans un pays :</span> <b>protestant</b> <span class=\"mx\">· Provinces-Unies.</span></li><li><span class=\"mq\">Le baroque mêle :</span> <b>architecture, sculpture, peinture</b> <span class=\"mx\">· Œuvre totale.</span></li><li><span class=\"mq\">La Ronde de nuit est de :</span> <b>Rembrandt</b> <span class=\"mx\">· 1642.</span></li><li><span class=\"mq\">Le mot « baroque » désignait d'abord :</span> <b>une perle irrégulière</b> <span class=\"mx\">· Portugais.</span></li><li><span class=\"mq\">Le baroque domine au :</span> <b>XVIIe siècle</b> <span class=\"mx\">· Europe.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Ordre et grandeur sous Louis XIV</h2><div class=\"cours\"><p>Au XVIIe siècle, la France développe un art classique qui recherche l'ordre, la clarté, la mesure et la <b>symétrie</b>, en référence à l'<b>Antiquité</b>. Nicolas Poussin, qui travaille à Rome, peint des compositions rigoureuses inspirées de l'histoire et de la mythologie ; Claude Lorrain peint des paysages baignés de lumière. Louis XIV fait de l'art un instrument de prestige : le château de Versailles est transformé par l'architecte Louis Le Vau puis Jules <b>Hardouin-Mansart</b> (<b>galerie des Glaces</b>, 1678-1684), décoré sous la direction de Charles <b>Le Brun</b>, premier peintre du roi, et entouré des jardins à la française d'André <b>Le Nôtre</b> (perspectives, symétrie, bassins).</p><p>L'<b>Académie</b> royale de peinture et de sculpture (1648) fixe les règles et la hiérarchie des genres. La colonnade du Louvre (Claude Perrault) et l'hôtel des Invalides illustrent ce style. En musique, Lully, et au théâtre, Molière, Racine et Corneille, accompagnent ce « Grand Siècle ».</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le classicisme français : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le classicisme recherche :</span> <b>l'ordre et la mesure</b> <span class=\"mx\">· Clarté.</span></li><li><span class=\"mq\">Nicolas Poussin travaillait surtout à :</span> <b>Rome</b> <span class=\"mx\">· Compositions rigoureuses.</span></li><li><span class=\"mq\">Claude Lorrain est célèbre pour :</span> <b>ses paysages lumineux</b> <span class=\"mx\">· Ports, soleil.</span></li><li><span class=\"mq\">Qui dessine les jardins de Versailles ?</span> <b>Le Nôtre</b> <span class=\"mx\">· Jardin à la française.</span></li><li><span class=\"mq\">La galerie des Glaces date de :</span> <b>1678-1684</b> <span class=\"mx\">· Hardouin-Mansart.</span></li><li><span class=\"mq\">Charles Le Brun était :</span> <b>premier peintre du roi</b> <span class=\"mx\">· Décor.</span></li><li><span class=\"mq\">L'Académie royale de peinture est fondée en :</span> <b>1648</b> <span class=\"mx\">· Règles.</span></li><li><span class=\"mq\">Le jardin à la française se caractérise par :</span> <b>la symétrie</b> <span class=\"mx\">· Géométrie.</span></li><li><span class=\"mq\">La colonnade du Louvre est attribuée à :</span> <b>Claude Perrault</b> <span class=\"mx\">· Façade est.</span></li><li><span class=\"mq\">Le classicisme se réfère à :</span> <b>l'Antiquité</b> <span class=\"mx\">· Modèle.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le classicisme français : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le « Grand Siècle » est le :</span> <b>XVIIe siècle</b> <span class=\"mx\">· Louis XIV.</span></li><li><span class=\"mq\">Louis XIV fait de l'art :</span> <b>un instrument de prestige</b> <span class=\"mx\">· Pouvoir.</span></li><li><span class=\"mq\">L'hôtel des Invalides est :</span> <b>classique</b> <span class=\"mx\">· Dôme.</span></li><li><span class=\"mq\">Racine est un auteur de :</span> <b>tragédies</b> <span class=\"mx\">· Théâtre classique.</span></li><li><span class=\"mq\">Les jardins de Le Nôtre partent :</span> <b>du château</b> <span class=\"mx\">· Axes.</span></li><li><span class=\"mq\">L'architecte Le Vau a travaillé à :</span> <b>Versailles</b> <span class=\"mx\">· Château.</span></li><li><span class=\"mq\">La hiérarchie des genres est fixée par :</span> <b>l'Académie</b> <span class=\"mx\">· Peinture d'histoire.</span></li><li><span class=\"mq\">Le Grand Canal se trouve à :</span> <b>Versailles</b> <span class=\"mx\">· Jardins.</span></li><li><span class=\"mq\">Le classicisme s'oppose souvent au :</span> <b>baroque</b> <span class=\"mx\">· Mesure contre excès.</span></li><li><span class=\"mq\">Molière et Lully ont créé des :</span> <b>comédies-ballets</b> <span class=\"mx\">· Cour.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Rococo et néoclassicisme</h2><div class=\"cours\"><p>Au début du XVIIIe siècle, après la mort de Louis XIV (1715), le goût change. Le style rococo (ou rocaille) privilégie la légèreté, les courbes asymétriques, les couleurs pastel, les décors intérieurs raffinés. Antoine <b>Watteau</b> invente la « fête galante » (Pèlerinage à l'île de Cythère, 1717) ; François <b>Boucher</b> et Jean-Honoré <b>Fragonard</b> (Les Hasards heureux de l'escarpolette) peignent des scènes aimables. <b>Chardin</b> peint natures mortes et scènes de genre d'une grande sobriété.</p><p>Les Salons, expositions de l'Académie, et la critique d'art (Diderot) se développent. Dans la seconde moitié du siècle, les fouilles de <b>Pompéi</b> et Herculanum relancent le goût de l'Antiquité : c'est le néoclassicisme, qui prône la vertu, la clarté et la ligne. Jacques-Louis <b>David</b> peint Le Serment des Horaces (1784), puis La Mort de Marat (1793) pendant la Révolution.</p><p>L'architecte <b>Soufflot</b> construit le Panthéon de Paris.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le XVIIIe siècle : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le rococo privilégie :</span> <b>la légèreté et les courbes</b> <span class=\"mx\">· Pastel.</span></li><li><span class=\"mq\">Qui invente la « fête galante » ?</span> <b>Watteau</b> <span class=\"mx\">· Cythère.</span></li><li><span class=\"mq\">Fragonard a peint :</span> <b>Les Hasards heureux de l'escarpolette</b> <span class=\"mx\">· Rococo.</span></li><li><span class=\"mq\">Chardin peint surtout :</span> <b>natures mortes et scènes de genre</b> <span class=\"mx\">· Sobriété.</span></li><li><span class=\"mq\">Qui écrit des comptes rendus des Salons ?</span> <b>Diderot</b> <span class=\"mx\">· Critique d'art.</span></li><li><span class=\"mq\">Le néoclassicisme est relancé par :</span> <b>les fouilles de Pompéi</b> <span class=\"mx\">· Antiquité.</span></li><li><span class=\"mq\">Le néoclassicisme prône :</span> <b>la vertu et la clarté</b> <span class=\"mx\">· Ligne.</span></li><li><span class=\"mq\">Le Serment des Horaces est de :</span> <b>David</b> <span class=\"mx\">· 1784.</span></li><li><span class=\"mq\">La Mort de Marat date de :</span> <b>1793</b> <span class=\"mx\">· Révolution.</span></li><li><span class=\"mq\">Le Panthéon de Paris est de :</span> <b>Soufflot</b> <span class=\"mx\">· Néoclassique.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le XVIIIe siècle : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le rococo est aussi appelé :</span> <b>rocaille</b> <span class=\"mx\">· Coquillages.</span></li><li><span class=\"mq\">Louis XIV meurt en :</span> <b>1715</b> <span class=\"mx\">· Changement de goût.</span></li><li><span class=\"mq\">Les Salons étaient :</span> <b>des expositions de l'Académie</b> <span class=\"mx\">· Louvre.</span></li><li><span class=\"mq\">Boucher était critiqué par Diderot pour sa :</span> <b>frivolité</b> <span class=\"mx\">· Rococo.</span></li><li><span class=\"mq\">Le néoclassicisme se développe :</span> <b>dans la seconde moitié du XVIIIe</b> <span class=\"mx\">· Retour à l'antique.</span></li><li><span class=\"mq\">David a été le peintre :</span> <b>de la Révolution puis de Napoléon</b> <span class=\"mx\">· Engagé.</span></li><li><span class=\"mq\">Herculanum a été ensevelie par :</span> <b>le Vésuve</b> <span class=\"mx\">· 79 apr. J.-C.</span></li><li><span class=\"mq\">Les couleurs du rococo sont :</span> <b>pastel</b> <span class=\"mx\">· Douceur.</span></li><li><span class=\"mq\">Le Pèlerinage à l'île de Cythère date de :</span> <b>1717</b> <span class=\"mx\">· Watteau.</span></li><li><span class=\"mq\">Le rococo se voit surtout dans :</span> <b>les décors intérieurs</b> <span class=\"mx\">· Salons.</span></li></ul>"],["<span class=\"plus-tag\">Le cours</span><h2>Romantisme, réalisme, impressionnisme</h2><div class=\"cours\"><p>Le XIXe siècle voit se succéder et se croiser plusieurs mouvements. Le <b>romantisme</b> (1820-1850) exalte l'émotion, l'individu, la nature sauvage, l'histoire et l'exotisme : Géricault (Le Radeau de la Méduse, 1819), Delacroix (La Liberté guidant le peuple, 1830), Friedrich en Allemagne, Turner en Angleterre. Le <b>réalisme</b> (vers 1850) veut représenter la réalité contemporaine sans l'embellir, y compris le peuple : Courbet (Un enterrement à Ornans), Millet (Les Glaneuses), Daumier.</p><p>Manet fait scandale (Le Déjeuner sur l'herbe, Salon des refusés de 1863 ; Olympia). L'<b>impressionnisme</b> (première exposition en 1874) peint en plein air la lumière et l'instant : Monet, Renoir, Degas, Pissarro, Berthe Morisot. Puis les post-impressionnistes (Cézanne, Van Gogh, Gauguin, Seurat) ouvrent la voie à l'art moderne.</p><p>En architecture, le fer et le verre triomphent (<b>tour Eiffel</b>, 1889, pour l'Exposition universelle ; gares). La <b>photographie</b> naît en 1839.</p></div>","<span class=\"plus-tag\">L'essentiel 1/2</span><h2>Le XIXe siècle : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">Le romantisme exalte :</span> <b>l'émotion et l'individu</b> <span class=\"mx\">· 1820-1850.</span></li><li><span class=\"mq\">La Liberté guidant le peuple est de :</span> <b>Delacroix</b> <span class=\"mx\">· 1830.</span></li><li><span class=\"mq\">Le réalisme représente :</span> <b>la réalité contemporaine</b> <span class=\"mx\">· Sans embellir.</span></li><li><span class=\"mq\">Un enterrement à Ornans est de :</span> <b>Courbet</b> <span class=\"mx\">· Réalisme.</span></li><li><span class=\"mq\">Les Glaneuses est de :</span> <b>Millet</b> <span class=\"mx\">· Paysannes.</span></li><li><span class=\"mq\">Le Déjeuner sur l'herbe est de :</span> <b>Manet</b> <span class=\"mx\">· 1863.</span></li><li><span class=\"mq\">La première exposition impressionniste a lieu en :</span> <b>1874</b> <span class=\"mx\">· Paris.</span></li><li><span class=\"mq\">Les impressionnistes peignent :</span> <b>la lumière et l'instant</b> <span class=\"mx\">· Plein air.</span></li><li><span class=\"mq\">Berthe Morisot est :</span> <b>impressionniste</b> <span class=\"mx\">· Peintre.</span></li><li><span class=\"mq\">La tour Eiffel est construite pour :</span> <b>l'Exposition universelle de 1889</b> <span class=\"mx\">· Fer.</span></li></ul>","<span class=\"plus-tag\">L'essentiel 2/2</span><h2>Le XIXe siècle : à savoir</h2><ul class=\"memo\"><li><span class=\"mq\">La photographie naît en :</span> <b>1839</b> <span class=\"mx\">· Daguerre.</span></li><li><span class=\"mq\">Cézanne est un peintre :</span> <b>post-impressionniste</b> <span class=\"mx\">· Vers le cubisme.</span></li><li><span class=\"mq\">Daumier était aussi :</span> <b>caricaturiste</b> <span class=\"mx\">· Presse.</span></li><li><span class=\"mq\">Olympia a fait scandale car :</span> <b>elle montre une femme réelle et contemporaine</b> <span class=\"mx\">· Manet.</span></li><li><span class=\"mq\">Les architectures de fer et de verre servent pour :</span> <b>gares et verrières</b> <span class=\"mx\">· Industrie.</span></li><li><span class=\"mq\">Van Gogh était :</span> <b>néerlandais</b> <span class=\"mx\">· Post-impressionniste.</span></li><li><span class=\"mq\">Le Radeau de la Méduse est :</span> <b>romantique</b> <span class=\"mx\">· Géricault.</span></li><li><span class=\"mq\">Degas a beaucoup peint :</span> <b>des danseuses</b> <span class=\"mx\">· Opéra.</span></li><li><span class=\"mq\">Les Trois Glorieuses ont lieu en :</span> <b>1830</b> <span class=\"mx\">· Révolution de Juillet.</span></li><li><span class=\"mq\">Gauguin a peint en :</span> <b>Polynésie</b> <span class=\"mx\">· Tahiti.</span></li></ul>"]];
+M.forEach((m,i)=>{const X=XTRA[i];m.lesson.unshift(X[0]);m.lesson.push(...X.slice(1))});
+document.head.insertAdjacentHTML('beforeend','<style>.card .memo{list-style:none;padding-left:0;gap:9px}.card .memo li{line-height:1.35}.card .memo .mq{opacity:.75}.card .memo .mx{opacity:.6;font-size:.9em}.card .cours p{margin:0 0 10px;max-width:62ch;line-height:1.5}.card ol.etapes{padding-left:22px;display:flex;flex-direction:column;gap:7px;max-width:62ch}.card .enonce{max-width:62ch;line-height:1.45}</style>');
+window.__M=M;
+/*PLUS-FIN*/
+render();
+})();
+</script>
+<!-- À propos (ajouté au build) -->
+<style>
+#apropos-barre{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:18px auto 8px}
+#menu-lien,#param-lien{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid currentColor;font:700 14px/1.2 system-ui,sans-serif;color:inherit;opacity:.85;text-decoration:none}
+#apropos-lien{display:block;padding:8px 14px;background:none;border:0;font:600 13px/1.2 system-ui,sans-serif;color:inherit;opacity:.6;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#apropos-fond{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,40,.55);backdrop-filter:blur(3px)}
+#apropos-fond.ouvert{display:flex;animation:apf .2s ease-out}
+#apropos-boite{max-width:360px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:20px;padding:26px 22px 20px;text-align:center;background:#fff;color:#1e2054;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:apb .25s cubic-bezier(.2,1.4,.4,1)}
+#apropos-boite img{width:72px;height:72px;border-radius:18px}
+#apropos-boite h2{margin:12px 0 2px;font-size:20px}
+#apropos-boite .v{opacity:.65;font-size:13px}
+#apropos-boite .pour{margin:16px 0 18px;padding:12px;border-radius:12px;background:#e8501e1f;font-weight:700;font-size:17px}
+#apropos-boite .txt{margin:12px 0 0}
+#apropos-boite .pour span{font-weight:500;font-size:14px}
+#apropos-boite .aide{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid #e8501e40;text-align:left;font-size:14px;line-height:1.45}
+#apropos-boite .aide b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8501e}
+#apropos-boite .aide p{margin:0 0 8px}
+#apropos-mail{display:inline-block;margin:2px 0 4px;padding:8px 14px;border-radius:999px;border:1.5px solid #e8501e;color:#e8501e;font-weight:700;text-decoration:none}
+#apropos-boite button{border:0;border-radius:12px;padding:10px 22px;font:700 15px system-ui,sans-serif;background:#e8501e;color:#fff;cursor:pointer}
+@keyframes apf{from{opacity:0}}@keyframes apb{from{transform:scale(.85);opacity:0}}
+</style>
+<div id="apropos-fond" role="dialog" aria-modal="true" aria-labelledby="apropos-titre"><div id="apropos-boite">
+<img src="icon.png" alt="">
+<h2 id="apropos-titre">XPert Lycée · Histoire des arts</h2>
+<div>XPert 1re · Spécialité</div>
+<div class="v">Version 1.5</div>
+<p class="txt">Des fiches, des quiz et des ligues pour réviser à ton rythme.</p><div class="pour">Gratuite · sans pub · sans compte<br><span>Ta progression reste sur cet ordinateur.</span></div>
+<div class="aide"><b>Une aide, pas un cours</b>
+<p>XPert t'aide à réviser et à t'entraîner, mais ne remplace pas l'école : appuie-toi avant tout sur tes cours, tes leçons et les conseils de tes professeurs.</p>
+<p>L'application est fournie telle quelle. Nous vérifions les contenus avec soin, mais une erreur peut s'être glissée : en cas de doute, c'est ton cours qui a raison.</p>
+<p>Une idée, une erreur repérée, une suggestion ? Elles sont toutes les bienvenues.</p>
+<a id="apropos-mail" href="mailto:jeermi@gmail.com?subject=XPert%20Coll%C3%A8ge%20v1.5%20%3A%20suggestion">✉ Écrire au développeur</a></div>
+<button type="button" id="apropos-ok">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var fond=document.getElementById('apropos-fond');
+  function ouvrir(){fond.classList.add('ouvert');}
+  function fermer(){fond.classList.remove('ouvert');}
+  document.getElementById('apropos-ok').onclick=fermer;
+  fond.addEventListener('click',function(e){if(e.target===fond)fermer();});
+  function assurer(){
+    var app=document.getElementById('app')||document.body;
+    if(document.getElementById('apropos-barre'))return;
+    var barre=document.createElement('div');barre.id='apropos-barre';
+    if('1'==='1'){var m=document.createElement('a');m.id='menu-lien';m.href='index.html';m.textContent='← Toutes les matières';
+      m.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(m);
+      var p=document.createElement('a');p.id='param-lien';p.href='index.html#parametres';p.textContent='⚙ Paramètres';p.addEventListener('click',function(e){e.stopPropagation();});barre.appendChild(p);}
+    var b=document.createElement('button');b.type='button';b.id='apropos-lien';b.textContent='À propos · v1.5';
+    b.addEventListener('click',function(e){e.stopPropagation();ouvrir();});
+    barre.appendChild(b);app.appendChild(barre);
+  }
+  assurer();
+  new MutationObserver(assurer).observe(document.getElementById('app')||document.body,{childList:true});
+})();
+</script>
+</body>
+</html>
