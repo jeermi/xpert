@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Confidentialité XPert Réflexion</title>
-<meta name="description" content="Politique de confidentialité de l'appli XPert Réflexion : aucune donnée collectée.">
+<meta name="description" content="Politique de confidentialité de l'appli XPert Réflexion : aucune donnée collectée, pseudo et coups échangés seulement avec les autres joueurs.">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
@@ -16,19 +16,27 @@
 <h1>Politique de confidentialité : XPert Réflexion</h1>
 <p class="meta">Application concernée : <strong>XPert Réflexion</strong> (fr.xpert.reflexion).<br>
 Éditeur : Xpert révisions · contact : <a href="mailto:jeermi@gmail.com">jeermi@gmail.com</a><br>
-Dernière mise à jour : 28 novembre 2026.</p>
+Dernière mise à jour : 19 décembre 2026 (version 3.0 : jeu par internet).</p>
 
-<h2>Aucune donnée collectée</h2>
-<p>XPert Réflexion ne collecte, ne transmet et ne partage aucune donnée personnelle. L'application ne contient ni publicité, ni outil de statistiques, ni traceur, et ne demande la création d'aucun compte. Elle ne demande ni le nom, ni l'âge, ni l'adresse e-mail de l'utilisateur.</p>
+<h2>En résumé</h2>
+<p>XPert Réflexion ne contient ni publicité, ni outil de statistiques, ni traceur, et ne demande la création d'aucun compte. Elle ne demande ni le nom, ni l'âge, ni l'adresse e-mail de l'utilisateur. Seul le jeu à plusieurs sur des téléphones différents (en Bluetooth ou par internet) échange quelques informations avec les autres joueurs, décrites ci-dessous.</p>
 
 <h2>Données enregistrées sur le téléphone</h2>
-<p>Pour garder la progression, l'application enregistre uniquement sur le téléphone : le nombre de parties réussies et les records par jeu et par niveau, les jours joués (série de jours), les défis du jour réussis, la partie en cours et les réglages (thème choisi, sons et volume, vibrations, affichage des erreurs). Ces informations ne quittent jamais l'appareil, sauf si l'utilisateur a activé la sauvegarde Android de son compte Google, qui peut les inclure dans la sauvegarde de ses applications. Elles sont supprimées en désinstallant l'application ou avec le bouton « Effacer mes records et mes grilles » dans les réglages de l'application.</p>
+<p>Pour garder la progression, l'application enregistre uniquement sur le téléphone : le pseudo et l'avatar choisis (un dessin parmi 100, aucune photo), le nombre de parties réussies et les records par jeu et par niveau, les jours joués, les défis réussis, les jeux débloqués, l'historique des parties à plusieurs, la partie en cours et les réglages. Ces informations ne sont envoyées à aucun serveur, sauf si l'utilisateur a activé la sauvegarde Android de son compte Google, qui peut les inclure dans la sauvegarde de ses applications. Elles sont supprimées en désinstallant l'application ou avec le bouton « Effacer mes records et mes grilles » des réglages.</p>
 
-<h2>Connexion à Internet</h2>
-<p>L'application fonctionne entièrement hors connexion : les grilles sont créées sur le téléphone et le dictionnaire des jeux de lettres est intégré à l'application. Elle n'envoie aucune requête vers Internet. Le lien « Écris au développeur » ouvre seulement l'application de messagerie du téléphone, si l'utilisateur le touche.</p>
+<h2>Pseudo et avatar</h2>
+<p>Au premier lancement, l'application demande un pseudo (2 à 16 caractères) et un avatar. Ils servent à reconnaître les joueurs dans les parties à plusieurs. Nous conseillons de choisir un surnom plutôt que son vrai nom. Les pseudos grossiers sont refusés.</p>
+
+<h2>Jeu sur deux téléphones en Bluetooth</h2>
+<p>Quand l'utilisateur choisit de jouer en Bluetooth, les téléphones s'échangent directement, sans passer par internet : le pseudo, le numéro de l'avatar, la langue de l'application, les coups joués et les émoticônes choisies. L'autorisation « Appareils à proximité » sert seulement à trouver l'autre téléphone ; l'application n'utilise pas la position.</p>
+
+<h2>Jeu par internet</h2>
+<p>Quand l'utilisateur choisit « Par internet », un joueur crée une partie et reçoit un code de 6 caractères à donner aux autres ; seuls ceux qui ont ce code peuvent rejoindre la partie. Pendant la partie, les téléphones s'échangent, par l'intermédiaire d'un serveur de relais en temps réel : le pseudo, le numéro de l'avatar, la langue de l'application, les coups joués, les émoticônes choisies dans une liste fixe et un identifiant technique tiré au hasard à chaque partie. Il n'y a pas de discussion libre.</p>
+<p>Le relais est assuré par le service Supabase Realtime (Supabase, Inc.), utilisé sans compte et sans base de données : l'application n'enregistre rien sur ce serveur, qui transmet les messages aux téléphones de la partie puis les oublie. Comme tout service en ligne, Supabase peut conserver brièvement des journaux techniques (adresse IP, date) pour la sécurité et le bon fonctionnement du service ; voir la <a href="https://supabase.com/privacy">politique de confidentialité de Supabase</a>. Les échanges sont chiffrés (connexion sécurisée WSS).</p>
+<p>Le jeu par internet ne démarre que si l'utilisateur le choisit. Le reste de l'application fonctionne entièrement hors connexion : les parties sont créées sur le téléphone et le dictionnaire des jeux de lettres est intégré.</p>
 
 <h2>Notifications et autorisations</h2>
-<p>L'application n'envoie aucune notification et ne demande aucune autorisation particulière (ni position, ni contacts, ni photos, ni micro, ni caméra). Elle déclare seulement l'usage du vibreur, pour les vibrations pendant les parties ; il se coupe dans les réglages de l'application. Les sons sont fabriqués par l'application elle-même : aucun fichier n'est téléchargé.</p>
+<p>L'application n'envoie aucune notification et ne demande ni position, ni contacts, ni photos, ni micro, ni caméra. Elle déclare l'accès à internet (jeu par internet), le Bluetooth (jeu sur deux téléphones) et le vibreur (vibrations pendant les parties, réglables). Les sons sont fabriqués par l'application elle-même. Le lien « Écris au développeur » ouvre seulement l'application de messagerie du téléphone, si l'utilisateur le touche.</p>
 
 <h2>Public</h2>
 <p>L'application s'adresse aux adolescents et aux adultes (13 ans et plus).</p>
